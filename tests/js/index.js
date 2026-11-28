@@ -21,3 +21,4 @@ import './smart-checkout/workerPayload.test.mjs';
 import './smart-checkout/learning.test.mjs';
 import './smart-checkout/seedGallery.test.mjs';
 import './smart-checkout/engineLearning.test.mjs';
+import './pos/keyboardShortcuts.test.mjs';

@@ -25,9 +25,18 @@ const emit = defineEmits([
 ]);
 
 const confirm = useConfirm();
-const requireConfirmation = (event) => {
+
+/**
+ * The clear cart confirmation is anchored to whatever element triggered it, so
+ * the trash button and the F10 shortcut land on the same popup.
+ *
+ * @param {HTMLElement|null} target
+ */
+const requireConfirmation = (target) => {
+    if (!target) return;
+
     confirm.require({
-        target: event.currentTarget,
+        target,
         group: 'cart-actions',
         message: '¿Estás seguro de que quieres limpiar el carrito?',
         icon: 'pi pi-exclamation-triangle',
@@ -36,6 +45,10 @@ const requireConfirmation = (event) => {
         accept: () => emit('clearCart'),
     });
 };
+
+const clearCartButton = ref(null);
+const customerSearch = ref(null);
+const clearCustomerButton = ref(null);
 
 const isCreateCustomerModalVisible = ref(false);
 const isModeHelpVisible = ref(false); 
@@ -175,6 +188,50 @@ const handlePaymentSubmit = (paymentData) => {
 const formatCurrency = (value) => {
     return new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN' }).format(value || 0);
 };
+
+// --- Shortcuts API (F12, F8, F10 and F3) ---
+//
+// The POS page calls these through a template ref, so every shortcut runs the
+// exact same code path as the button next to it.
+
+const hasItems = computed(() => (props.items?.length ?? 0) > 0);
+
+/** F12: opens the payment modal, never over an empty cart. */
+const requestCheckout = () => {
+    if (!hasItems.value) return;
+    emit('open-payment-modal');
+};
+
+/** F8: holds the current sale using the same payload as the clock button. */
+const requestHoldSale = () => {
+    if (!hasItems.value) return;
+    emit('saveCart', { total: total.value });
+};
+
+/** F10: asks for confirmation before wiping the cart. */
+const requestClearCart = () => {
+    if (!hasItems.value) return;
+    requireConfirmation(clearCartButton.value?.$el ?? null);
+};
+
+/**
+ * F3: focuses the customer selector. When a customer is already attached the
+ * search box is not rendered, so it focuses the button that removes it.
+ */
+const focusCustomerSelector = () => {
+    const searchInput = customerSearch.value?.querySelector('input');
+
+    if (searchInput) {
+        searchInput.focus();
+        searchInput.select?.();
+
+        return;
+    }
+
+    clearCustomerButton.value?.$el?.focus?.();
+};
+
+defineExpose({ requestCheckout, requestHoldSale, requestClearCart, focusCustomerSelector });
 </script>
 
 <template>
@@ -201,10 +258,11 @@ const formatCurrency = (value) => {
 
                 <div class="flex items-center gap-2">
                     <Button @click="$emit('saveCart', { total: total })" :disabled="items.length === 0"
-                        icon="pi pi-bookmark" rounded severity="secondary"
+                        icon="pi pi-clock" rounded severity="secondary"
                         v-tooltip.bottom="'Poner en espera'"
                         class="!bg-gray-50 dark:!bg-[#1a1a1a] !border-gray-200 dark:!border-[#3a3a3a] !text-gray-600 dark:!text-gray-300 hover:!border-primary-500 !w-8 !h-8" />
-                    <Button @click="requireConfirmation($event)" :disabled="items.length === 0" 
+                    <Button @click="requireConfirmation($event.currentTarget)" :disabled="items.length === 0" 
+                        ref="clearCartButton"
                         icon="pi pi-trash" rounded severity="danger" 
                         v-tooltip.bottom="'Limpiar carrito'"
                         class="!bg-red-50 dark:!bg-red-900/20 !border-red-200 dark:!border-red-900/50 !text-red-500 hover:!bg-red-500 hover:!text-white !w-8 !h-8" />
@@ -216,7 +274,7 @@ const formatCurrency = (value) => {
                 <template v-if="posMode === 'retail'">
                     
                     <!-- Búsqueda si no hay cliente seleccionado -->
-                    <div v-if="!client" class="flex items-center gap-2 mb-1">
+                    <div v-if="!client" ref="customerSearch" class="flex items-center gap-2 mb-1">
                         <IconField iconPosition="left" class="w-full">
                             <InputIcon v-if="!isSearchingCustomer" class="pi pi-search text-gray-400"></InputIcon>
                             <InputIcon v-else class="pi pi-spin pi-spinner text-primary-500 font-bold"></InputIcon>
@@ -257,7 +315,7 @@ const formatCurrency = (value) => {
                                 Info <i class="pi pi-angle-down !text-[8px]"></i>
                             </button>
                             <!-- Botón para remover cliente -->
-                            <button @click="clearCustomer" class="w-7 h-7 rounded-full bg-white dark:bg-[#232323] text-gray-400 hover:text-red-500 border border-transparent group-hover:border-gray-200 dark:group-hover:border-[#3a3a3a] flex items-center justify-center transition-colors">
+                            <button @click="clearCustomer" ref="clearCustomerButton" class="w-7 h-7 rounded-full bg-white dark:bg-[#232323] text-gray-400 hover:text-red-500 border border-transparent group-hover:border-gray-200 dark:group-hover:border-[#3a3a3a] flex items-center justify-center transition-colors">
                                 <i class="pi pi-times !text-[10px]"></i>
                             </button>
                         </div>

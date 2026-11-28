@@ -38,6 +38,7 @@ Point of Sale terminal (desktop and mobile views), transaction processing (sales
 |---|---|
 | `Pages/POS/Index.vue` | Desktop POS terminal |
 | `Pages/POS/IndexMobile.vue` | Mobile POS terminal |
+| `Pages/POS/Partials/PosLeftPanel.vue` | Product grid + toolbar shared by both terminals |
 | `Pages/Transaction/Index.vue` | Transaction list/history |
 | `Pages/Transaction/Show.vue` | Transaction detail |
 | `Components/VirtualNumpad.vue` | On-screen number pad |
@@ -45,6 +46,42 @@ Point of Sale terminal (desktop and mobile views), transaction processing (sales
 | `Components/PaymentModalPartials/` | Payment sub-components |
 | `Components/CreateProductModal.vue` | Quick product creation from POS |
 | `Components/CreateCustomerModal.vue` | Quick customer creation from POS |
+
+### POS keyboard shortcuts (desktop terminal)
+
+Declared once in `Composables/posShortcuts.js`, bound by `Composables/usePosShortcuts.js` and
+rendered by `Pages/POS/Partials/KeyboardShortcutsModal.vue` (the "Atajos de teclado" button).
+
+| Key | Action |
+|---|---|
+| F12 | Collect the current sale (opens the payment modal) |
+| F2 | Focus the product search / barcode box |
+| F3 | Focus the customer selector |
+| F4 | Open the pending carts popover |
+| F8 | Hold the current sale |
+| F10 | Clear the cart (asks for confirmation) |
+| Esc | Close the open dialog/overlay (also closes the virtual numpad) |
+| F11 | Native browser fullscreen — never intercepted |
+
+Shortcuts stay inert while a modal is open. Opening the POS also collapses the sidebar and
+requests browser fullscreen (`Composables/usePosFocusMode.js`); leaving the module restores both.
+
+### POS toolbar (desktop and mobile)
+
+`Pages/POS/Partials/PosLeftPanel.vue` renders seven controls, left to right: online-store orders
+(only when the business has a store), quick product creation, session summary, pending carts (with a
+count badge), fullscreen (desktop only), **"Más opciones"** and "Cerrar caja".
+
+- The session summary popup shows cash movements, the cash balance, the card/transfer totals of the
+  session and a **"Ver historial"** row that opens `SessionHistoryModal`.
+- **"Más opciones"** (`pi pi-ellipsis-v`) groups the actions a cashier changes once per shift, so the
+  bar never grows: switch between retail and comandas, turn the on-screen keyboard on/off, turn the
+  smart checkout mode on/off, open "Productos a granel" and open "Atajos de teclado". Every item is
+  always rendered; there is no "Preferencias de caja" button anymore.
+
+The scale and the smart checkout mode are always reachable from the toolbar. The business-level flags
+(`scale_enabled`, `smart_checkout_enabled` in `smart_pos_settings`) still gate the API, so a business
+with a flag off gets a 403 on those endpoints.
 
 ---
 

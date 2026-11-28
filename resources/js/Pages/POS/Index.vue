@@ -13,6 +13,9 @@ import PrintModal from '@/Components/PrintModal.vue';
 import JoinSessionModal from '@/Components/JoinSessionModal.vue';
 import OrderFormModal from './Partials/OrderFormModal.vue';
 import VirtualNumpad from '@/Components/VirtualNumpad.vue';
+import { useVirtualNumpad } from '@/Composables/useVirtualNumpad';
+import { usePosShortcuts } from '@/Composables/usePosShortcuts';
+import { usePosFocusMode } from '@/Composables/usePosFocusMode';
 import { v4 as uuidv4 } from 'uuid';
 
 const props = defineProps({
@@ -93,14 +96,12 @@ onMounted(() => {
 
     // The mode is remembered per terminal (decision D2). Only when the cashier
     // left it on do we load the session and start the engine again.
-    if (smartCheckoutEnabled.value) {
-        (async () => {
-            const { readTerminalMode } = await import('./SmartCheckout/useSmartCheckout.js');
-            if (!readTerminalMode(terminalUser(), terminalBranch()).active) return;
-            const session = await loadSmartSession();
-            await session.activate();
-        })();
-    }
+    (async () => {
+        const { readTerminalMode } = await import('./SmartCheckout/useSmartCheckout.js');
+        if (!readTerminalMode(terminalUser(), terminalBranch()).active) return;
+        const session = await loadSmartSession();
+        await session.activate();
+    })();
 });
 
 watch(cartItems, (newVal) => {
@@ -272,22 +273,18 @@ const clearCart = () => {
 };
 
 // --- Báscula (productos a granel) ---
-// Everything here is inert unless the business enabled the scale: the panel and
-// its settings are loaded with a dynamic import on demand, so a POS with the
-// scale off never downloads this code.
+// The panel and its settings are imported on demand, so the weighing code stays
+// out of the initial POS bundle until it is rendered.
 const scaleEnabled = computed(() => Boolean(props.scale?.enabled));
-const canUseScale = computed(() => scaleEnabled.value && Boolean(props.scale?.can_use));
 const canConfigureScale = computed(() => Boolean(props.scale?.can_configure));
 
 // Async components: Vite emits a separate chunk and it is fetched only when the
-// component is actually rendered, so a POS with the scale off never downloads it.
+// component is actually rendered.
 const ScalePanel = defineAsyncComponent(() => import('./SmartCheckout/ScalePanel.vue'));
 const ScaleSettingsModal = defineAsyncComponent(() => import('./SmartCheckout/ScaleSettingsModal.vue'));
-const ScalePreferencesModal = defineAsyncComponent(() => import('./SmartCheckout/ScalePreferencesModal.vue'));
 
 const isScalePanelVisible = ref(false);
 const isScaleSettingsVisible = ref(false);
-const isScalePreferencesVisible = ref(false);
 const scaleProduct = ref(null);
 const scaleProducts = ref([]);
 const scaleProductsLoading = ref(false);
@@ -303,7 +300,6 @@ const isWeighableProduct = (product) => {
 const roundQuantity = (value) => Math.round((Number(value) || 0) * 1000) / 1000;
 
 const loadWeighableProducts = async (search = '') => {
-    if (!canUseScale.value) return;
     scaleProductsLoading.value = true;
     try {
         const { data } = await axios.get(route('pos.smart-checkout.scale.products'), {
@@ -334,7 +330,7 @@ const openScalePanel = async (product = null) => {
  * the scale first, everything else keeps the untouched POS behaviour.
  */
 const handleAddToCart = (data) => {
-    if (canUseScale.value && !data?.quantity && isWeighableProduct(data?.product)) {
+    if (!data?.quantity && isWeighableProduct(data?.product)) {
         openScalePanel(data.product);
         return;
     }
@@ -365,8 +361,7 @@ const openScaleSettings = () => {
 
 // --- Modo Caja Inteligente (reconocimiento) ---
 // The session (and with it the engine) is imported dynamically the first time the
-// cashier turns the mode on: with the mode off nothing new is downloaded.
-const smartCheckoutEnabled = computed(() => Boolean(props.smartCheckout?.enabled));
+// cashier turns the mode on, so it never weighs on the initial POS bundle.
 const smartSession = shallowRef(null);
 const SmartCheckoutPanel = defineAsyncComponent(() => import('./SmartCheckout/SmartCheckoutPanel.vue'));
 const SmartCheckoutIndicators = defineAsyncComponent(() => import('./SmartCheckout/SmartCheckoutIndicators.vue'));
@@ -377,7 +372,7 @@ const terminalBranch = () => page.props.auth?.current_branch?.id ?? null;
 /** Everything the engine detects ends up here, on the same action the cards use. */
 const handleSmartCheckoutAdd = (product, meta = {}) => {
     if (!product) return;
-    if (canUseScale.value && isWeighableProduct(product)) {
+    if (isWeighableProduct(product)) {
         // Bulk products are weighed before they reach the cart.
         openScalePanel(product);
         return;
@@ -406,7 +401,6 @@ const loadSmartSession = async () => {
 };
 
 const toggleSmartCheckout = async () => {
-    if (!smartCheckoutEnabled.value) return;
     const session = await loadSmartSession();
     if (session.active) {
         await session.deactivate();
@@ -449,21 +443,6 @@ const notifySaleClosed = () => {
 onBeforeUnmount(() => {
     void smartSession.value?.deactivate();
 });
-
-const openScalePreferences = () => {
-    isScalePreferencesVisible.value = true;
-};
-
-/** The business preferences live in the backend: reload only those props. */
-const handlePreferencesSaved = (payload = {}) => {
-    scaleProducts.value = [];
-    router.reload({
-        only: ['scale', 'smartCheckout'],
-        onSuccess: () => {
-            if (payload.configure && canUseScale.value) openScaleSettings();
-        },
-    });
-};
 
 // --- Clientes y Carritos Pendientes ---
 const localCustomers = ref([...props.customers]);
@@ -680,6 +659,49 @@ const currentCartTotal = computed(() => {
 const cartSubtotal = computed(() => {
     return cartItems.value.reduce((acc, item) => acc + ((item.original_price ?? item.price) * item.quantity), 0);
 });
+
+// --- POS keyboard shortcuts (Eleventa style) ---
+// This page is the only one that knows which panel owns each action, so it is
+// also the one that wires the keys to them (see Composables/posShortcuts.js for
+// the catalogue the help modal renders).
+const posLeftPanel = ref(null);
+const shoppingCart = ref(null);
+
+// The terminal takes the whole screen: sidebar hidden + browser fullscreen.
+const { isFullscreen, isFullscreenSupported, toggleFullscreen } = usePosFocusMode();
+
+const numpad = useVirtualNumpad();
+
+/** True while a modal owns the screen: the shortcuts must stay silent. */
+const isShortcutBlocked = () => Boolean(document.querySelector('.p-dialog-mask, .p-confirm-popup'));
+
+/**
+ * A command always takes the focus away from the numeric field it was typed in,
+ * so the on-screen keypad closes together with it.
+ */
+const runShortcut = (handler) => () => {
+    if (numpad.isVisible.value) {
+        numpad.close();
+    }
+
+    handler();
+};
+
+usePosShortcuts({
+    collect: runShortcut(() => shoppingCart.value?.requestCheckout()),
+    focusSearch: runShortcut(() => posLeftPanel.value?.focusSearch()),
+    focusCustomer: runShortcut(() => shoppingCart.value?.focusCustomerSelector()),
+    pendingCarts: runShortcut(() => posLeftPanel.value?.openPendingCarts()),
+    holdSale: runShortcut(() => shoppingCart.value?.requestHoldSale()),
+    clearCart: runShortcut(() => shoppingCart.value?.requestClearCart()),
+    closeOverlay: () => {
+        // Dialogs and popovers already close themselves on Escape; the virtual
+        // numpad is a custom overlay, so it needs an explicit close.
+        if (!document.querySelector('.p-dialog-mask') && numpad.isVisible.value) {
+            numpad.close();
+        }
+    },
+}, { isBlocked: isShortcutBlocked });
 </script>
 
 <template>
@@ -690,26 +712,27 @@ const cartSubtotal = computed(() => {
         <template v-if="activeSession">
             <!-- Indicadores del Modo Caja Inteligente (solo con el modo activo) -->
             <component v-if="smartSession?.active && SmartCheckoutIndicators" :is="SmartCheckoutIndicators"
-                :session="smartSession" :scale-enabled="canUseScale" />
+                :session="smartSession" :scale-enabled="scaleEnabled" />
 
             <div class="flex flex-col lg:flex-row gap-4 h-[calc(100vh-98px)] max-w-[1920px] mx-auto">
                 <div class="lg:w-2/3 xl:w-3/4 h-full overflow-hidden rounded-3xl">
-                    <PosLeftPanel :products="products" :categories="categories" :pending-carts="pendingCarts"
+                    <PosLeftPanel ref="posLeftPanel" :products="products" :categories="categories" :pending-carts="pendingCarts"
                         :filters="filters" :active-session="activeSession" :cart-items="cartItems" :pos-mode="posMode"
-                        :has-online-store="hasOnlineStore" :scale="scale"
-                        :smart-checkout="{ enabled: smartCheckoutEnabled, active: Boolean(smartSession?.active) }"
+                        :has-online-store="hasOnlineStore"
+                        :smart-checkout="{ active: Boolean(smartSession?.active) }"
+                        :is-fullscreen="isFullscreen" :is-fullscreen-supported="isFullscreenSupported"
                         @add-to-cart="handleAddToCart" @resume-cart="resumePendingCart" @delete-cart="deletePendingCart"
                         @product-created-and-add-to-cart="handleProductCreatedAndAddToCart"
                         @refresh-session-data="handleRefreshSessionData"
                         @open-history-modal="isHistoryModalVisible = true"
                         @open-close-session-modal="isCloseSessionModalVisible = true"
                         @open-scale="openScalePanel()"
-                        @open-preferences="openScalePreferences"
                         @toggle-smart-checkout="toggleSmartCheckout"
+                        @toggle-fullscreen="toggleFullscreen"
                         @update:posMode="posMode = $event" class="h-full" />
                 </div>
                 <div class="lg:w-1/3 xl:w-1/4 h-full overflow-hidden rounded-3xl">
-                    <ShoppingCart :items="cartItems" :client="selectedClient" :customers="localCustomers"
+                    <ShoppingCart ref="shoppingCart" :items="cartItems" :client="selectedClient" :customers="localCustomers"
                         :default-customer="defaultCustomer" :active-promotions="activePromotions"
                         :loading="form.processing" :payment-modal-visible="isPaymentModalVisible" :pos-mode="posMode"
                         @update-quantity="updateCartQuantity" @update-price="updateCartPrice"
@@ -791,20 +814,18 @@ const cartSubtotal = computed(() => {
         <OrderFormModal v-model:visible="isOrderModalVisible" :cart-total="currentCartTotal" :client="selectedClient"
             :loading="form.processing" @submit="handleOrderSubmit" />
 
-        <!-- Báscula: solo se monta (y solo entonces se descarga su código) si el negocio la tiene activa -->
-        <component v-if="canUseScale" :is="ScalePanel" v-model:visible="isScalePanelVisible" :scale="scale"
+        <!-- Báscula: el panel se monta (y descarga su código) la primera vez que se abre -->
+        <component :is="ScalePanel" v-model:visible="isScalePanelVisible" :scale="scale"
             :product="scaleProduct" :products="scaleProducts" :loading-products="scaleProductsLoading"
             :user-id="page.props.auth?.user?.id" :branch-id="page.props.auth?.current_branch?.id"
             @add="handleScaleAdd" @open-settings="openScaleSettings" @search="loadWeighableProducts" />
-        <component v-if="canUseScale && canConfigureScale" :is="ScaleSettingsModal" v-model:visible="isScaleSettingsVisible"
+        <component v-if="canConfigureScale" :is="ScaleSettingsModal" v-model:visible="isScaleSettingsVisible"
             :can-configure="canConfigureScale" />
-        <component v-if="canConfigureScale" :is="ScalePreferencesModal" v-model:visible="isScalePreferencesVisible"
-            :scale="scale" @saved="handlePreferencesSaved" />
 
         <!-- Modo Caja Inteligente: el panel solo se monta con el modo activo -->
         <component v-if="smartSession?.active && SmartCheckoutPanel" :is="SmartCheckoutPanel"
             :session="smartSession" :smart-checkout="smartCheckout" :products="products?.data ?? []"
-            :scale-enabled="canUseScale" :user-id="page.props.auth?.user?.id"
+            :scale-enabled="scaleEnabled" :user-id="page.props.auth?.user?.id"
             :branch-id="page.props.auth?.current_branch?.id"
             @close="toggleSmartCheckout" @product-created="handleSmartProductCreated" />
 

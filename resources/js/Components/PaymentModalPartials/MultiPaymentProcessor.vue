@@ -4,7 +4,7 @@ import Button from 'primevue/button';
 import InputNumber from 'primevue/inputnumber';
 import Select from 'primevue/select';
 import DatePicker from 'primevue/datepicker';
-import InputSwitch from 'primevue/inputswitch';
+import ToggleSwitch from 'primevue/toggleswitch';
 import { useVirtualNumpad } from '@/Composables/useVirtualNumpad';
 import VirtualNumpad from '@/Components/VirtualNumpad.vue';
 
@@ -37,7 +37,14 @@ const formatCurrency = (value) => {
 // --- Estado Interno: Lista de Pagos y Saldo ---
 const payments = ref([]);
 const useBalance = ref(true);
+const allowMixedPayments = ref(false);
 const expirationDate = ref(null); // Renombrado internamente para ser más genérico (Apartado o Crédito)
+
+// Estilo del interruptor de PrimeVue (mismo tamaño que usa el resto de la app).
+const togglePt = {
+    root: { class: '!w-10 !h-5' },
+    input: { class: '!rounded-full' },
+};
 
 // --- Configurar fecha default al cambiar a modo Apartado O Crédito ---
 watch(() => props.transactionType, (newType) => {
@@ -140,33 +147,34 @@ const remainingAmount = computed(() => props.totalAmount - totalPaid.value);
 // --- Lógica de unicidad y edición de pagos ---
 const usedPaymentMethods = computed(() => new Set(payments.value.map(p => p.method)));
 
+const createPayment = (methodId, amount) => ({
+    id: crypto.randomUUID(),
+    method: methodId,
+    amount,
+    bank_account_id: null,
+    notes: ''
+});
+
 const addPaymentMethod = (method) => {
     if (usedPaymentMethods.value.has(method.id)) return;
 
-    // MEJORA UX (Sustitución Inteligente): 
-    // Si hay exactamente un pago (el efectivo por defecto), cubre el total exacto, 
-    // y el cajero hace clic en "Tarjeta" o "Transferencia", asumimos que no quiere 
-    // dividir la cuenta, sino cambiar el método principal. Borramos el efectivo para ahorrar un clic de borrado.
-    if (remainingAmount.value <= 0.01 && payments.value.length === 1 && payments.value[0].amount === props.totalAmount) {
-        payments.value = []; // Limpiamos para sustituir
+    // Pago combinado apagado: solo puede existir un método. Al pulsar otro se
+    // reemplaza el actual conservando el monto ya capturado por el cajero.
+    if (!allowMixedPayments.value) {
+        const amount = payments.value.length > 0
+            ? payments.value[0].amount
+            : Math.max(props.totalAmount - effectiveBalanceUsed.value, 0);
+
+        payments.value = [createPayment(method.id, amount)];
+        return;
     }
 
-    // Calculamos el amount a agregar basándonos en el estado ACTUAL síncrono.
+    // Pago combinado encendido: cada método se suma a la lista y todos quedan
+    // visibles al mismo tiempo, con su monto y cuenta destino editables.
     const currentPaid = payments.value.reduce((sum, p) => sum + (p.amount || 0), 0) + effectiveBalanceUsed.value;
     const currentRemaining = props.totalAmount - currentPaid;
 
-    let amountToAdd = 0;
-    if (currentRemaining > 0.01) {
-        amountToAdd = currentRemaining;
-    }
-
-    payments.value.push({
-        id: crypto.randomUUID(),
-        method: method.id,
-        amount: amountToAdd,
-        bank_account_id: null,
-        notes: ''
-    });
+    payments.value.push(createPayment(method.id, currentRemaining > 0.01 ? currentRemaining : 0));
 };
 
 const removePayment = (idToRemove) => {
@@ -187,7 +195,9 @@ const creditDeficit = computed(() => {
 // --- INICIALIZACIÓN DE PAGOS (MEJORA UX) ---
 const initializeDefaultPayments = () => {
     payments.value = [];
-    
+    // El pago combinado siempre arranca apagado: un solo método por cobro.
+    allowMixedPayments.value = false;
+
     if (props.totalAmount <= 0 && props.client && props.client.balance > 0) {
         useBalance.value = true;
     } else {
@@ -213,7 +223,16 @@ watch([() => props.totalAmount, () => props.transactionType], () => {
 
 
 // --- Lógica del Botón Finalizar (Computada) ---
+// En pago combinado cada método seleccionado debe llevar un monto: una fila en
+// cero se descarta al enviar y el cajero creería que sí quedó registrada.
+const hasEmptyPayment = computed(
+    () => allowMixedPayments.value && payments.value.some((payment) => (payment.amount || 0) <= 0.01)
+);
+
 const isFinalizeButtonDisabled = computed(() => {
+    // 0. VALIDACIÓN DE PAGO COMBINADO
+    if (hasEmptyPayment.value) return true;
+
     // 1. VALIDACIÓN DE CUENTAS BANCARIAS
     const hasMissingBankAccount = payments.value.some(p => 
         ['tarjeta', 'transferencia'].includes(p.method) && 
@@ -321,7 +340,7 @@ const dateSectionStyle = computed(() => {
             <span class="text-sm font-medium text-yellow-800 dark:text-yellow-200">
                 Usar saldo a favor ({{ formatCurrency(clientBalanceToUse) }})
             </span>
-            <InputSwitch v-model="useBalance" />
+            <ToggleSwitch v-model="useBalance" inputId="use-customer-balance" :pt="togglePt" />
         </div>
         <div v-if="effectiveBalanceUsed > 0" class="mb-4">
             <div class="flex justify-between items-center bg-green-100 dark:bg-green-700 p-3 rounded-lg text-sm">
@@ -333,6 +352,21 @@ const dateSectionStyle = computed(() => {
                     {{ formatCurrency(effectiveBalanceUsed) }}
                 </span>
             </div>
+        </div>
+
+        <!-- Combinar distintos métodos de pago -->
+        <div class="flex items-start justify-between gap-4 mb-4 p-3 rounded-2xl bg-gray-50 dark:bg-[#1a1a1a] border border-gray-100 dark:border-[#3a3a3a]">
+            <div class="flex flex-col gap-0.5">
+                <label for="mixed-payment-toggle"
+                    class="text-sm font-medium text-gray-800 dark:text-gray-200 cursor-pointer select-none m-0">
+                    Combinar distintos métodos de pago
+                </label>
+                <span class="text-xs text-gray-500 dark:text-gray-400">
+                    Elige 2 o 3 métodos y ajusta el monto de cada uno.
+                </span>
+            </div>
+            <ToggleSwitch v-model="allowMixedPayments" inputId="mixed-payment-toggle" :pt="togglePt"
+                :disabled="props.loading" />
         </div>
 
         <!-- Botones de Método de Pago -->
@@ -406,6 +440,10 @@ const dateSectionStyle = computed(() => {
 
         <!-- Botón de Finalización -->
         <div class="mt-4">
+            <Message v-if="hasEmptyPayment" severity="warn" :closable="false" class="mb-3">
+                Asigna un monto mayor a cero o elimina el método que no vas a usar.
+            </Message>
+
             <Message v-if="creditDeficit > 0" severity="warn" :closable="false" class="mb-3">
                 El cliente no tiene suficiente crédito.
                 Se excede por {{ formatCurrency(creditDeficit) }}.
