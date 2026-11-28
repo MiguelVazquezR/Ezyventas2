@@ -84,7 +84,7 @@ const fetchData = (options = {}) => {
         page: options.page || 1,
         rows: options.rows || props.expenses.per_page,
         sortField: options.sortField || props.filters.sortField,
-        sortOrder: options.sortOrder === 1 ? 'asc' : 'desc',
+        sortOrder: options.sortOrder === 1 ? 'asc' : (options.sortOrder === -1 ? 'desc' : (props.filters.sortOrder || 'desc')),
         search: searchTerm.value,
     };
     router.get(route('expenses.index'), queryParams, { preserveState: true, replace: true });
@@ -93,6 +93,34 @@ const fetchData = (options = {}) => {
 const onPage = (event) => fetchData({ page: event.page + 1, rows: event.rows });
 const onSort = (event) => fetchData({ sortField: event.sortField, sortOrder: event.sortOrder });
 watch(searchTerm, () => fetchData());
+
+// --- ORDEN EN MÓVIL (la tabla no se muestra en pantallas pequeñas) ---
+const MOBILE_SORT_OPTIONS = [
+    { label: 'Más recientes', value: 'expense_date:desc' },
+    { label: 'Más antiguos', value: 'expense_date:asc' },
+    { label: 'Monto mayor', value: 'amount:desc' },
+    { label: 'Monto menor', value: 'amount:asc' },
+];
+
+const mobileSort = ref(`${props.filters.sortField || 'expense_date'}:${props.filters.sortOrder || 'desc'}`);
+
+watch(mobileSort, (value) => {
+    if (!value) return;
+    const [sortField, sortOrder] = value.split(':');
+    fetchData({ sortField, sortOrder: sortOrder === 'asc' ? 1 : -1 });
+});
+
+// Mantiene el selector sincronizado cuando se ordena desde la tabla de escritorio.
+watch(() => [props.filters.sortField, props.filters.sortOrder], ([sortField, sortOrder]) => {
+    const next = `${sortField || 'expense_date'}:${sortOrder || 'desc'}`;
+    if (MOBILE_SORT_OPTIONS.some((option) => option.value === next) && next !== mobileSort.value) {
+        mobileSort.value = next;
+    }
+});
+
+const statusDotClass = (status) => status === 'pagado'
+    ? 'bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.7)]'
+    : 'bg-amber-500 shadow-[0_0_8px_rgba(245,158,11,0.7)]';
 
 const getStatusSeverity = (status) => {
     return status === 'pagado' ? 'success' : 'warn';
@@ -133,15 +161,19 @@ const getOriginLabel = (expense) => {
     return { label: 'Cuenta del negocio', icon: 'pi pi-building', severity: 'success', tooltip: 'Gasto con cuenta bancaria del negocio.' };
 };
 
+const openExpense = (expense) => {
+    if (hasPermission('expenses.see_details')) {
+        router.visit(route('expenses.show', expense.id));
+    }
+};
+
 const onRowClick = (event) => {
     const target = event.originalEvent.target;
     if (target.closest('button') || target.closest('.p-button') || target.closest('.p-checkbox')) {
         return;
     }
-    
-    if (hasPermission('expenses.see_details')) {
-        router.visit(route('expenses.show', event.data.id));
-    }
+
+    openExpense(event.data);
 };
 
 // --- TESLA UI PASS-THROUGH (PT) CONFIGURATIONS ---
@@ -169,32 +201,45 @@ const tagPt = {
     root: { class: '!rounded-full !px-3 !py-1 !text-[10px] !uppercase !tracking-widest !font-bold' },
     icon: { class: '!text-[10px] !mr-1.5' }
 };
+
+const selectPt = {
+    root: { class: '!rounded-xl !bg-white dark:!bg-[#232323] !border-gray-200 dark:!border-[#3a3a3a] focus:dark:!border-primary-500 transition-colors !text-sm w-full' },
+    label: { class: '!text-sm !text-gray-700 dark:!text-gray-300' },
+    dropdown: { class: '!w-8 !text-gray-400' },
+    panel: { class: 'dark:!bg-[#232323] !border-gray-200 dark:!border-[#3a3a3a] !rounded-xl !shadow-2xl' },
+    item: { class: '!text-sm !text-gray-700 dark:!text-gray-200' }
+};
 </script>
 
 <template>
     <Head title="Gastos" />
     <AppLayout>
-        <div class="p-4 md:p-6 lg:p-8 max-w-[1600px] mx-auto space-y-6">
+        <div class="w-full px-3 sm:px-4 lg:px-6 py-4 md:py-6 space-y-4 md:space-y-6">
             
-            <div class="bg-white dark:bg-[#232323] p-6 lg:p-8 rounded-3xl border border-gray-100 dark:border-[#3a3a3a]">
+            <div class="md:bg-white md:dark:bg-[#232323] md:p-6 lg:p-8 md:rounded-3xl md:border md:border-gray-100 md:dark:border-[#3a3a3a]">
                 
                 <!-- Header con Título -->
-                <div class="mb-8">
-                    <h1 class="text-3xl md:text-4xl font-light tracking-tight text-gray-900 dark:text-white m-0">Historial de gastos</h1>
+                <div class="mb-4 md:mb-8">
+                    <h1 class="text-2xl md:text-4xl font-light tracking-tight text-gray-900 dark:text-white m-0">Historial de gastos</h1>
                     <p class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0 mt-2 flex items-center gap-2">
-                        <span class="w-1.5 h-1.5 rounded-full bg-red-500 shadow-[0_0_8px_rgba(239,68,68,0.8)] animate-pulse"></span>
-                        Egresos operativos y administrativos
+                        <span class="w-1.5 h-1.5 rounded-full bg-red-500 shadow-[0_0_8px_rgba(239,68,68,0.8)] animate-pulse shrink-0"></span>
+                        {{ expenses.total }} gastos · Egresos operativos y administrativos
                     </p>
                 </div>
 
                 <!-- Barra de Herramientas de Filtros (Estilo Panel de Control) -->
-                <div class="flex flex-col md:flex-row gap-4 items-center justify-between bg-gray-50 dark:bg-[#1a1a1a] p-3 rounded-2xl border border-gray-100 dark:border-[#3a3a3a] mb-6">
-                    <IconField iconPosition="left" class="w-full md:w-1/2 lg:w-1/3">
-                        <InputIcon class="pi pi-search !text-sm text-gray-400 dark:text-gray-500"></InputIcon>
-                        <InputText v-model="searchTerm" placeholder="Buscar por folio, concepto o descripción..." :pt="inputPt" class="!pl-10" />
-                    </IconField>
+                <div class="flex flex-col md:flex-row gap-3 md:gap-4 items-center justify-between bg-gray-50 dark:bg-[#1a1a1a] p-3 rounded-2xl border border-gray-100 dark:border-[#3a3a3a] mb-4 md:mb-6">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 w-full md:flex md:items-center md:w-1/2 lg:w-2/3">
+                        <IconField iconPosition="left" class="w-full sm:col-span-2 md:flex-1">
+                            <InputIcon class="pi pi-search !text-sm text-gray-400 dark:text-gray-500"></InputIcon>
+                            <InputText v-model="searchTerm" placeholder="Buscar por folio, concepto o descripción..." :pt="inputPt" class="!pl-10" />
+                        </IconField>
+                        <Select v-model="mobileSort" :options="MOBILE_SORT_OPTIONS" optionLabel="label"
+                            optionValue="value" class="w-full md:hidden" :pt="selectPt"
+                            v-tooltip.top="'Ordenar gastos'" />
+                    </div>
                     
-                    <div class="flex items-center gap-2 w-full md:w-auto">
+                    <div class="flex flex-wrap items-center gap-2 w-full md:w-auto">
                         <Button v-if="hasPermission('expenses.create')" label="Nuevo gasto"
                             icon="pi pi-plus" @click="router.get(route('expenses.create'))"
                             severity="warning"
@@ -208,7 +253,7 @@ const tagPt = {
                 </div>
 
                 <!-- Barra de Acciones Masivas Contextual -->
-                <div v-if="selectedExpenses.length > 0" class="bg-red-50 dark:bg-red-900/10 border border-red-100 dark:border-red-900/30 rounded-2xl p-3 mb-6 flex flex-col md:flex-row justify-between items-center gap-4 transition-all duration-300">
+                <div v-if="selectedExpenses.length > 0" class="bg-red-50 dark:bg-red-900/10 border border-red-100 dark:border-red-900/30 rounded-2xl p-3 mb-4 md:mb-6 flex flex-col md:flex-row justify-between items-center gap-4 transition-all duration-300">
                     <span class="font-bold text-xs uppercase tracking-widest text-red-700 dark:text-red-300 m-0">
                         <i class="pi pi-check-square mr-1"></i> {{ selectedExpenses.length }} seleccionados
                     </span>
@@ -219,7 +264,92 @@ const tagPt = {
                     </div>
                 </div>
 
-                <!-- Tabla de Gastos -->
+                <!-- Tarjetas de gastos (móvil) -->
+                <div class="md:hidden space-y-3">
+                    <div v-for="expense in expenses.data" :key="expense.id"
+                        class="bg-white dark:bg-[#232323] rounded-3xl border border-gray-100 dark:border-[#3a3a3a] p-4 transition-colors active:bg-gray-50 dark:active:bg-[#1a1a1a]"
+                        @click="openExpense(expense)">
+
+                        <div class="flex items-start justify-between gap-2">
+                            <div class="min-w-0 w-full">
+                                <div class="flex items-center gap-1.5 min-w-0">
+                                    <span class="w-1.5 h-1.5 rounded-full animate-pulse shrink-0" :class="statusDotClass(expense.status)"></span>
+                                    <span class="font-mono text-xs font-bold text-gray-500 dark:text-gray-400 truncate">{{ expense.folio || 'Sin folio' }}</span>
+                                </div>
+                                <p class="text-sm font-medium text-gray-900 dark:text-white truncate m-0 mt-1">
+                                    {{ expense.category?.name || 'Sin categoría' }}
+                                </p>
+                                <p class="text-xs text-gray-500 dark:text-gray-400 truncate m-0 mt-0.5" :title="expense.description">
+                                    {{ expense.description || 'Sin descripción' }}
+                                </p>
+                            </div>
+                            <Checkbox v-model="selectedExpenses" :value="expense" @click.stop class="shrink-0 mt-0.5" />
+                        </div>
+
+                        <div class="mt-3 flex items-end justify-between gap-3">
+                            <div class="flex flex-col shrink-0">
+                                <span class="text-[10px] uppercase tracking-widest font-bold text-gray-500">Monto</span>
+                                <span class="text-2xl font-light tracking-tight text-gray-900 dark:text-white">{{ formatCurrency(expense.amount) }}</span>
+                            </div>
+                            <div class="flex flex-wrap items-center justify-end gap-1.5 min-w-0">
+                                <Tag :value="expense.status" :severity="getStatusSeverity(expense.status)" :pt="tagPt" />
+                                <Tag :value="getOriginLabel(expense).label" :severity="getOriginLabel(expense).severity"
+                                    :pt="tagPt" v-tooltip.top="getOriginLabel(expense).tooltip">
+                                    <i :class="getOriginLabel(expense).icon" class="mr-1"></i>
+                                </Tag>
+                            </div>
+                        </div>
+
+                        <div class="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-gray-500 dark:text-gray-400">
+                            <span class="flex items-center gap-1">
+                                <i class="pi pi-calendar !text-[10px]"></i>{{ formatDate(expense.expense_date) }}
+                            </span>
+                            <span class="flex items-center gap-1 capitalize">
+                                <i :class="getPaymentMethodIcon(expense.payment_method)" class="!text-[10px]"></i>{{ expense.payment_method }}
+                            </span>
+                            <span v-if="expense.bank_account" class="flex items-center gap-1 min-w-0"
+                                v-tooltip.top="expense.bank_account.bank_name">
+                                <i class="pi pi-building !text-[10px]"></i>
+                                <span class="truncate max-w-[9rem]">{{ expense.bank_account.account_name }}</span>
+                            </span>
+                            <span class="flex items-center gap-1 min-w-0">
+                                <i class="pi pi-user !text-[10px]"></i>
+                                <span class="truncate max-w-[9rem]">{{ expense.user?.name || 'N/A' }}</span>
+                            </span>
+                        </div>
+
+                        <div class="mt-3 pt-3 border-t border-gray-100 dark:border-[#2a2a2a] flex items-center justify-end gap-1">
+                            <Button v-if="hasPermission('expenses.see_details')" @click.stop="openExpense(expense)"
+                                icon="pi pi-eye" text rounded size="small"
+                                class="!w-8 !h-8 !text-gray-400 hover:!bg-gray-200 dark:hover:!bg-[#2a2a2a] !transition-colors"
+                                v-tooltip.top="'Ver detalle'" />
+                            <Button v-if="hasPermission('expenses.edit')" @click.stop="router.get(route('expenses.edit', expense.id))"
+                                icon="pi pi-pencil" text rounded size="small"
+                                class="!w-8 !h-8 !text-gray-400 hover:!bg-gray-200 dark:hover:!bg-[#2a2a2a] !transition-colors"
+                                v-tooltip.top="'Editar gasto'" />
+                            <Button @click.stop="toggleMenu($event, expense)" icon="pi pi-ellipsis-v" text rounded size="small"
+                                class="!w-8 !h-8 !text-gray-400 hover:!bg-gray-200 dark:hover:!bg-[#2a2a2a] !transition-colors"
+                                v-tooltip.top="'Más acciones'" aria-haspopup="true" aria-controls="overlay_menu" />
+                        </div>
+                    </div>
+
+                    <div v-if="!expenses.data.length"
+                        class="flex flex-col items-center justify-center text-center py-12 bg-white dark:bg-[#232323] rounded-3xl border border-gray-100 dark:border-[#3a3a3a]">
+                        <i class="pi pi-arrow-up-right !text-3xl text-gray-400 mb-3"></i>
+                        <p class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Sin resultados</p>
+                        <p class="text-xs text-gray-400 mt-1">No hay gastos que coincidan con la búsqueda actual.</p>
+                    </div>
+
+                    <Paginator v-if="expenses.data.length" :rows="expenses.per_page" :totalRecords="expenses.total"
+                        :rowsPerPageOptions="[20, 50, 100, 200]"
+                        :first="(expenses.current_page - 1) * expenses.per_page" @page="onPage"
+                        template="FirstPageLink PrevPageLink CurrentPageReport NextPageLink LastPageLink"
+                        currentPageReportTemplate="{first}-{last} de {totalRecords}"
+                        class="!bg-transparent !border-0 !p-0" />
+                </div>
+
+                <!-- Tabla de Gastos (escritorio) -->
+                <div class="hidden md:block">
                 <DataTable :value="expenses.data" v-model:selection="selectedExpenses" lazy paginator
                     :totalRecords="expenses.total" :rows="expenses.per_page" :rowsPerPageOptions="[20, 50, 100, 200]"
                     dataKey="id" @page="onPage" @sort="onSort" removableSort tableStyle="min-width: 60rem"
@@ -310,6 +440,7 @@ const tagPt = {
                         </div>
                     </template>
                 </DataTable>
+                </div>
 
                 <Menu ref="menu" id="overlay_menu" :model="menuItems" :popup="true" :pt="menuPt" />
             </div>

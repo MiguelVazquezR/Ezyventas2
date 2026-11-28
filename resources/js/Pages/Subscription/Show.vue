@@ -54,7 +54,7 @@ const formatCurrency = (value) => new Intl.NumberFormat('es-MX', { style: 'curre
     <Head title="Mi suscripción" />
     <AppLayout>
         
-        <div class="p-4 md:p-6 lg:p-8 max-w-[1600px] mx-auto space-y-6">
+        <div class="p-3 sm:p-4 lg:p-8 max-w-[1600px] mx-auto space-y-4 md:space-y-6">
             
             <!-- Breadcrumb / Botón de regreso -->
             <div class="flex items-center">
@@ -64,9 +64,9 @@ const formatCurrency = (value) => new Intl.NumberFormat('es-MX', { style: 'curre
             </div>
 
             <!-- Header Principal -->
-            <div class="bg-white dark:bg-[#232323] p-6 lg:p-8 rounded-3xl border border-gray-100 dark:border-[#3a3a3a] flex flex-col sm:flex-row justify-between items-start sm:items-center gap-6">
+            <div class="bg-white dark:bg-[#232323] p-4 sm:p-6 lg:p-8 rounded-3xl border border-gray-100 dark:border-[#3a3a3a] flex flex-col sm:flex-row justify-between items-start sm:items-center gap-6">
                 <div>
-                    <h1 class="text-3xl md:text-4xl font-light tracking-tight text-gray-900 dark:text-white m-0">Mi suscripción</h1>
+                    <h1 class="text-2xl md:text-4xl font-light tracking-tight text-gray-900 dark:text-white m-0">Mi suscripción</h1>
                     <p class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0 mt-2 flex items-center gap-2">
                         <span class="w-1.5 h-1.5 rounded-full bg-blue-500 shadow-[0_0_8px_rgba(59,130,246,0.8)] animate-pulse"></span>
                         Gestión de plan, sucursales y facturación

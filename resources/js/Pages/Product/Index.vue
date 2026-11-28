@@ -9,6 +9,7 @@ import ProductNavigation from './Partials/ProductNavigation.vue';
 import InventorySummaryModal from './Partials/InventorySummaryModal.vue'; 
 import ProductDrawerDetails from './Partials/ProductDrawerDetails.vue';
 import BulkEditProductsModal from './Partials/BulkEditProductsModal.vue';
+import ProductVisibilityToggles from './Partials/ProductVisibilityToggles.vue';
 import PrintModal from '@/Components/PrintModal.vue';
 import ReportsModal from './Partials/ReportsModal.vue';
 import { useConfirm } from "primevue/useconfirm";
@@ -285,20 +286,61 @@ const onSort = (event) => fetchData({ sortField: event.sortField, sortOrder: eve
 watch(searchTerm, () => fetchData());
 watch(reservedFilter, () => fetchData());
 
+// --- ORDEN EN MÓVIL (la tabla no se muestra en pantallas pequeñas) ---
+const MOBILE_SORT_OPTIONS = [
+    { label: 'Más recientes', value: 'created_at:desc' },
+    { label: 'Nombre (A-Z)', value: 'name:asc' },
+    { label: 'Precio mayor', value: 'selling_price:desc' },
+    { label: 'Menos existencias', value: 'current_stock:asc' },
+];
+
+const mobileSort = ref(`${props.filters.sortField || 'created_at'}:${props.filters.sortOrder || 'desc'}`);
+
+watch(mobileSort, (value) => {
+    if (!value) return;
+    const [sortField, sortOrder] = value.split(':');
+    fetchData({ sortField, sortOrder: sortOrder === 'asc' ? 1 : -1 });
+});
+
+// Mantiene el selector sincronizado cuando se ordena desde la tabla de escritorio.
+watch(() => [props.filters.sortField, props.filters.sortOrder], ([sortField, sortOrder]) => {
+    const next = `${sortField || 'created_at'}:${sortOrder || 'desc'}`;
+    if (MOBILE_SORT_OPTIONS.some((option) => option.value === next) && next !== mobileSort.value) {
+        mobileSort.value = next;
+    }
+});
+
+// --- HELPERS DE PRESENTACIÓN ---
+const formatCurrency = (value) => new Intl.NumberFormat('es-MX', {
+    style: 'currency',
+    currency: 'MXN',
+}).format(Number(value) || 0);
+
+const stockDotClass = (product) => {
+    const severity = getStockSeverity(product);
+    if (severity === 'danger') return 'bg-red-500 shadow-[0_0_8px_rgba(239,68,68,0.7)]';
+    if (severity === 'warn') return 'bg-amber-500 shadow-[0_0_8px_rgba(245,158,11,0.7)]';
+    return 'bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.7)]';
+};
+
+const openProduct = (product) => {
+    const clickAction = page.props.auth.preferences?.product_table_row_click_action || 'Vista lateral con algunos detalles';
+
+    if (clickAction === 'Redirección a vista de detalles') {
+        router.get(route('products.show', product.id));
+    } else {
+        selectedProductDetails.value = product;
+        isDrawerVisible.value = true;
+    }
+};
+
 const onRowClick = (event) => {
     const target = event.originalEvent.target;
     if (target.closest('button') || target.closest('.p-image-preview-indicator') || target.closest('.p-checkbox')) {
         return;
     }
 
-    const clickAction = page.props.auth.preferences?.product_table_row_click_action || 'Vista lateral con algunos detalles';
-
-    if (clickAction === 'Redirección a vista de detalles') {
-        router.get(route('products.show', event.data.id));
-    } else {
-        selectedProductDetails.value = event.data;
-        isDrawerVisible.value = true;
-    }
+    openProduct(event.data);
 };
 
 const goToDetails = (id) => {
@@ -354,16 +396,16 @@ const drawerPt = {
 
 <template>
     <AppLayout title="Mis productos">
-        <div class="p-4 md:p-6 lg:p-8 max-w-[1600px] mx-auto space-y-6">
+        <div class="w-full px-3 sm:px-4 lg:px-6 py-4 md:py-6 space-y-4 md:space-y-6">
             
-            <div class="bg-white dark:bg-[#232323] p-6 lg:p-8 rounded-3xl border border-gray-100 dark:border-[#3a3a3a]">
+            <div class="md:bg-white md:dark:bg-[#232323] md:p-6 lg:p-8 md:rounded-3xl md:border md:border-gray-100 md:dark:border-[#3a3a3a]">
                 
                 <!-- Header con Título -->
-                <div class="mb-8">
-                    <h1 class="text-3xl md:text-4xl font-light tracking-tight text-gray-900 dark:text-white m-0">Catálogo de productos</h1>
+                <div class="mb-4 md:mb-8">
+                    <h1 class="text-2xl md:text-4xl font-light tracking-tight text-gray-900 dark:text-white m-0">Catálogo de productos</h1>
                     <p class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0 mt-2 flex items-center gap-2">
-                        <span class="w-1.5 h-1.5 rounded-full bg-blue-500 shadow-[0_0_8px_rgba(59,130,246,0.8)] animate-pulse"></span>
-                        Gestión de inventario y artículos
+                        <span class="w-1.5 h-1.5 rounded-full bg-blue-500 shadow-[0_0_8px_rgba(59,130,246,0.8)] animate-pulse shrink-0"></span>
+                        {{ products.total }} productos · Gestión de inventario y artículos
                     </p>
                 </div>
 
@@ -371,18 +413,21 @@ const drawerPt = {
                 <ProductNavigation v-if="hasPermission('products.manage_global_products')" class="mb-6" />
 
                 <!-- Barra de Herramientas de Filtros (Estilo Panel de Control) -->
-                <div class="flex flex-col md:flex-row gap-4 items-center justify-between bg-gray-50 dark:bg-[#1a1a1a] p-3 rounded-2xl border border-gray-100 dark:border-[#3a3a3a] mb-6">
-                    <div class="flex flex-col sm:flex-row gap-3 w-full md:w-1/2 lg:w-1/2">
-                        <IconField iconPosition="left" class="w-full">
+                <div class="flex flex-col md:flex-row gap-3 md:gap-4 items-center justify-between bg-gray-50 dark:bg-[#1a1a1a] p-3 rounded-2xl border border-gray-100 dark:border-[#3a3a3a] mb-4 md:mb-6">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 w-full md:flex md:w-1/2 lg:w-1/2">
+                        <IconField iconPosition="left" class="w-full sm:col-span-2 md:flex-1">
                             <InputIcon class="pi pi-search !text-sm text-gray-400 dark:text-gray-500"></InputIcon>
                             <InputText v-model="searchTerm" placeholder="Buscar por código o nombre..." :pt="inputPt" class="!pl-10" />
                         </IconField>
                         <Select v-model="reservedFilter" :options="reservedOptions" optionLabel="label"
-                            optionValue="value" class="w-full sm:w-56" :pt="selectPt"
+                            optionValue="value" class="w-full md:w-56" :pt="selectPt"
                             v-tooltip.top="'Filtrar productos con apartados (stock reservado)'" />
+                        <Select v-model="mobileSort" :options="MOBILE_SORT_OPTIONS" optionLabel="label"
+                            optionValue="value" class="w-full md:hidden" :pt="selectPt"
+                            v-tooltip.top="'Ordenar productos'" />
                     </div>
                     
-                    <div class="flex items-center gap-2 w-full md:w-auto">
+                    <div class="flex flex-wrap items-center gap-2 w-full md:w-auto">
                         <Button v-if="hasPermission('products.create')" label="Nuevo producto"
                             icon="pi pi-plus" @click="router.get(route('products.create'))"
                             severity="warning" :disabled="limitReached" 
@@ -422,7 +467,108 @@ const drawerPt = {
                     </div>
                 </div>
 
-                <!-- Tabla de Productos -->
+                <!-- Tarjetas de productos (móvil) -->
+                <div class="md:hidden space-y-3">
+                    <div v-for="product in products.data" :key="product.id"
+                        class="bg-white dark:bg-[#232323] rounded-3xl border border-gray-100 dark:border-[#3a3a3a] p-4 transition-colors active:bg-gray-50 dark:active:bg-[#1a1a1a]"
+                        @click="openProduct(product)">
+
+                        <div class="flex items-start gap-3">
+                            <div @click.stop
+                                class="w-14 h-14 shrink-0 flex items-center justify-center bg-gray-100 dark:bg-[#1a1a1a] rounded-2xl overflow-hidden border border-gray-200 dark:border-[#3a3a3a]">
+                                <Image v-if="product.media && product.media.length > 0" :src="product.media[0].original_url"
+                                    :alt="product.name" class="!h-full w-full object-cover" preview />
+                                <i v-else class="pi pi-image !text-lg text-gray-400 dark:text-gray-500"></i>
+                            </div>
+
+                            <div class="flex-1 min-w-0">
+                                <div class="flex items-start justify-between gap-2">
+                                    <div class="min-w-0 w-full">
+                                        <p class="text-sm font-medium text-gray-900 dark:text-white truncate m-0">{{ product.name }}</p>
+                                        <div class="flex items-center gap-1.5 mt-1 min-w-0">
+                                            <span class="font-mono text-[11px] text-gray-500 dark:text-gray-400 truncate">{{ product.sku || 'Sin código' }}</span>
+                                            <span class="w-1 h-1 rounded-full bg-gray-300 dark:bg-[#3a3a3a] shrink-0"></span>
+                                            <span class="flex items-center gap-1 text-[10px] uppercase tracking-widest font-bold text-gray-500 shrink-0">
+                                                <span class="w-1.5 h-1.5 rounded-full animate-pulse" :class="stockDotClass(product)"></span>
+                                                Stock
+                                            </span>
+                                        </div>
+                                    </div>
+                                    <Checkbox v-model="selectedProducts" :value="product" @click.stop class="shrink-0 mt-0.5" />
+                                </div>
+
+                                <div class="flex flex-wrap items-center gap-1.5 mt-2">
+                                    <Tag v-if="isComposite(product)" value="Kit/Combo" severity="contrast" :pt="tagPt" />
+                                    <Tag v-else-if="isBulk(product)" value="Venta a granel" severity="warn" :pt="tagPt" />
+                                    <Tag v-for="branch in product.branches?.slice(0, 2)" :key="branch.id" :value="branch.name"
+                                        severity="info" :pt="tagPt" />
+                                    <Tag v-if="product.branches?.length > 2" :value="`+${product.branches.length - 2}`"
+                                        severity="secondary" :pt="tagPt"
+                                        v-tooltip.top="product.branches.slice(2).map(b => b.name).join(', ')" />
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mt-3 flex items-end justify-between gap-3">
+                            <div class="flex flex-col shrink-0">
+                                <span class="text-[10px] uppercase tracking-widest font-bold text-gray-500">Precio</span>
+                                <span class="text-2xl font-light tracking-tight text-gray-900 dark:text-white">{{ formatCurrency(product.selling_price) }}</span>
+                            </div>
+                            <div class="flex flex-wrap items-center justify-end gap-1.5 min-w-0">
+                                <Tag v-if="isComposite(product)" value="Stock dinámico" severity="info" icon="pi pi-link"
+                                    :pt="tagPt" />
+                                <template v-else>
+                                    <Tag :value="`${formatStock(getAvailableStock(product), isBulk(product))} disp.`"
+                                        :severity="getStockSeverity(product)" :pt="tagPt" />
+                                    <Tag v-if="getCalculatedReserved(product) > 0"
+                                        :value="`${formatStock(getCalculatedReserved(product), isBulk(product))} apartados`"
+                                        severity="secondary" :pt="tagPt"
+                                        v-tooltip.top="`Stock físico total: ${formatStock(getCalculatedStock(product), isBulk(product))}`" />
+                                </template>
+                                <i v-if="hasVariants(product)" class="pi pi-sitemap !text-xs cursor-help"
+                                    :class="hasNegativeVariants(product) ? 'text-red-500' : 'text-gray-400'"
+                                    v-tooltip.top="{ value: getVariantsTooltip(product), escape: false }"></i>
+                            </div>
+                        </div>
+
+                        <div class="mt-3 pt-3 border-t border-gray-100 dark:border-[#2a2a2a] flex items-center justify-between gap-2">
+                            <ProductVisibilityToggles :product="product" :has-online-store="hasOnlineStore"
+                                @toggle-pos="togglePos(product)" @toggle-online="toggleOnline(product)"
+                                @toggle-featured="toggleFeatured(product)" />
+
+                            <div class="flex items-center gap-1 shrink-0">
+                                <Button @click.stop="openProduct(product)" icon="pi pi-eye" text rounded size="small"
+                                    class="!w-8 !h-8 !text-gray-400 hover:!bg-gray-200 dark:hover:!bg-[#2a2a2a] !transition-colors"
+                                    v-tooltip.top="'Ver detalle'" />
+                                <Button v-if="product.sku && hasPermission('pos.access')" @click.stop="openPrintModal(product)"
+                                    icon="pi pi-print" text rounded size="small"
+                                    class="!w-8 !h-8 !text-gray-400 hover:!bg-gray-200 dark:hover:!bg-[#2a2a2a] !transition-colors"
+                                    v-tooltip.top="'Imprimir etiqueta'" />
+                                <Button @click.stop="toggleMenu($event, product)" icon="pi pi-ellipsis-v" text rounded
+                                    size="small"
+                                    class="!w-8 !h-8 !text-gray-400 hover:!bg-gray-200 dark:hover:!bg-[#2a2a2a] !transition-colors"
+                                    v-tooltip.top="'Más acciones'" aria-haspopup="true" aria-controls="overlay_menu" />
+                            </div>
+                        </div>
+                    </div>
+
+                    <div v-if="!products.data.length"
+                        class="flex flex-col items-center justify-center text-center py-12 bg-white dark:bg-[#232323] rounded-3xl border border-gray-100 dark:border-[#3a3a3a]">
+                        <i class="pi pi-box !text-3xl text-gray-400 mb-3"></i>
+                        <p class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Sin resultados</p>
+                        <p class="text-xs text-gray-400 mt-1">No hay productos que coincidan con la búsqueda actual.</p>
+                    </div>
+
+                    <Paginator v-if="products.data.length" :rows="products.per_page" :totalRecords="products.total"
+                        :rowsPerPageOptions="[20, 50, 100, 200]"
+                        :first="(products.current_page - 1) * products.per_page" @page="onPage"
+                        template="FirstPageLink PrevPageLink CurrentPageReport NextPageLink LastPageLink"
+                        currentPageReportTemplate="{first}-{last} de {totalRecords}"
+                        class="!bg-transparent !border-0 !p-0" />
+                </div>
+
+                <!-- Tabla de Productos (escritorio) -->
+                <div class="hidden md:block">
                 <DataTable :value="products.data" v-model:selection="selectedProducts" lazy paginator
                     :totalRecords="products.total" :rows="products.per_page" :rowsPerPageOptions="[20, 50, 100, 200]"
                     dataKey="id" @page="onPage" @sort="onSort" removableSort tableStyle="min-width: 75rem"
@@ -466,36 +612,9 @@ const drawerPt = {
 
                     <Column field="show_in_pos" header="Visibilidad" sortable>
                         <template #body="{ data }">
-                            <div class="flex items-center gap-1.5">
-                                <!-- POS visibility -->
-                                <button @click.stop="togglePos(data)"
-                                    class="flex items-center gap-1 px-2 py-1 rounded-full text-[10px] font-semibold uppercase tracking-wider cursor-pointer transition-all border"
-                                    :class="data.show_in_pos
-                                        ? 'bg-blue-50 dark:bg-blue-900/20 text-blue-700 dark:text-blue-400 border-blue-200 dark:border-blue-800/50 hover:bg-blue-100 dark:hover:bg-blue-900/40'
-                                        : 'bg-gray-50 dark:bg-[#1a1a1a] text-gray-400 dark:text-gray-500 border-gray-200 dark:border-[#3a3a3a] hover:bg-gray-100 dark:hover:bg-[#2a2a2a]'"
-                                    v-tooltip.top="data.show_in_pos ? 'Visible en Punto de Venta — clic para ocultar' : 'Oculto en Punto de Venta — clic para mostrar'">
-                                    <i :class="data.show_in_pos ? 'pi pi-shop !text-[10px]' : 'pi pi-eye-slash !text-[10px]'" />
-                                </button>
-                                <!-- Online visibility -->
-                                <button v-if="hasOnlineStore" @click.stop="toggleOnline(data)"
-                                    class="flex items-center gap-1 px-2 py-1 rounded-full text-[10px] font-semibold uppercase tracking-wider cursor-pointer transition-all border"
-                                    :class="data.show_online
-                                        ? 'bg-green-50 dark:bg-green-900/20 text-green-700 dark:text-green-400 border-green-200 dark:border-green-800/50 hover:bg-green-100 dark:hover:bg-green-900/40'
-                                        : 'bg-gray-50 dark:bg-[#1a1a1a] text-gray-400 dark:text-gray-500 border-gray-200 dark:border-[#3a3a3a] hover:bg-gray-100 dark:hover:bg-[#2a2a2a]'"
-                                    v-tooltip.top="data.show_online ? 'Visible en tienda en línea — clic para ocultar' : 'Oculto en tienda — clic para mostrar'">
-                                    <span class="w-1.5 h-1.5 rounded-full" :class="data.show_online ? 'bg-green-500' : 'bg-gray-400'" />
-                                    <i class="pi pi-globe !text-[10px]" />
-                                </button>
-                                <!-- Featured -->
-                                <button v-if="hasOnlineStore" @click.stop="toggleFeatured(data)"
-                                    class="flex items-center gap-1 px-2 py-1 rounded-full text-[10px] font-semibold uppercase tracking-wider cursor-pointer transition-all border"
-                                    :class="data.is_featured
-                                        ? 'bg-yellow-50 dark:bg-yellow-900/20 text-yellow-700 dark:text-yellow-400 border-yellow-200 dark:border-yellow-800/50 hover:bg-yellow-100 dark:hover:bg-yellow-900/40'
-                                        : 'bg-gray-50 dark:bg-[#1a1a1a] text-gray-400 dark:text-gray-500 border-gray-200 dark:border-[#3a3a3a] hover:bg-gray-100 dark:hover:bg-[#2a2a2a]'"
-                                    v-tooltip.top="data.is_featured ? 'Destacado en tienda — clic para quitar' : 'No destacado — clic para destacar'">
-                                    <i :class="data.is_featured ? 'pi pi-star-fill !text-[10px]' : 'pi pi-star !text-[10px]'" />
-                                </button>
-                            </div>
+                            <ProductVisibilityToggles :product="data" :has-online-store="hasOnlineStore"
+                                @toggle-pos="togglePos(data)" @toggle-online="toggleOnline(data)"
+                                @toggle-featured="toggleFeatured(data)" />
                         </template>
                     </Column>
 
@@ -576,6 +695,7 @@ const drawerPt = {
                         </div>
                     </template>
                 </DataTable>
+                </div>
 
                 <Menu ref="menu" id="overlay_menu" :model="menuItems" :popup="true" :pt="menuPt" />
             </div>

@@ -48,6 +48,17 @@ const statuses = [
     { label: 'Entregado por pagar', value: 'entregado_por_pagar' },
 ];
 
+// --- ORDEN EN MÓVIL ---
+// En escritorio se ordena desde las cabeceras de la tabla; las tarjetas necesitan su propio control.
+const MOBILE_SORT_OPTIONS = [
+    { label: 'Más recientes primero', value: 'created_at:desc' },
+    { label: 'Más antiguas primero', value: 'created_at:asc' },
+    { label: 'Mayor total', value: 'total:desc' },
+    { label: 'Menor total', value: 'total:asc' },
+];
+
+const mobileSort = ref(`${props.filters.sortField || 'created_at'}:${props.filters.sortOrder || 'desc'}`);
+
 // --- Lógica del Modal de Impresión ---
 const isPrintModalVisible = ref(false);
 const printDataSource = ref(null);
@@ -158,20 +169,27 @@ const toggleMenu = (event, data) => {
     menu.value.toggle(event);
 };
 
+// Abre una venta respetando la preferencia del usuario (vista lateral o vista de detalle).
+// Lo comparten la fila de la tabla y la tarjeta móvil.
+const openTransaction = (transaction) => {
+    const clickAction = page.props.auth.preferences?.sale_table_row_click_action || 'Vista lateral con algunos detalles';
+
+    if (clickAction === 'Redirección a vista de detalles') {
+        router.get(route('transactions.show', transaction.id));
+        return;
+    }
+
+    drawerTransaction.value = transaction;
+    isDrawerVisible.value = true;
+};
+
 const onRowClick = (event) => {
     const target = event.originalEvent.target;
     if (target.closest('button') || target.closest('.p-button') || target.closest('.p-checkbox') || target.closest('a')) {
         return;
     }
-    
-    const clickAction = page.props.auth.preferences?.sale_table_row_click_action || 'Vista lateral con algunos detalles';
 
-    if (clickAction === 'Redirección a vista de detalles') {
-        router.get(route('transactions.show', event.data.id));
-    } else {
-        drawerTransaction.value = event.data;
-        isDrawerVisible.value = true;
-    }
+    openTransaction(event.data);
 };
 
 const confirmDeleteTransaction = () => {
@@ -254,6 +272,19 @@ watch(dateRange, (newVal) => {
     if (!newVal || (Array.isArray(newVal) && newVal[0] && newVal[1])) fetchData({ page: 1 });
 });
 
+watch(mobileSort, (value) => {
+    const [sortField, sortOrder] = value.split(':');
+    fetchData({ page: 1, sortField, sortOrder: sortOrder === 'asc' ? 1 : -1 });
+});
+
+// Mantiene el selector de móvil alineado cuando se ordena desde la tabla en escritorio.
+watch(() => [props.filters.sortField, props.filters.sortOrder], ([field, order]) => {
+    const value = `${field || 'created_at'}:${order || 'desc'}`;
+    if (MOBILE_SORT_OPTIONS.some(option => option.value === value)) {
+        mobileSort.value = value;
+    }
+});
+
 // Helper para colores e íconos de canales de venta
 const getChannelConfig = (channel) => {
     const map = {
@@ -321,6 +352,38 @@ const formatCurrency = (value) => {
      return new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN' }).format(numberValue);
 };
 
+// Fecha compacta para las tarjetas móviles: "12 nov · 10:32".
+const formatCompactDate = (dateString) => {
+    if (!dateString) return '';
+    try {
+        const date = new Date(dateString);
+        const day = date.toLocaleDateString('es-MX', { day: '2-digit', month: 'short' });
+        const time = date.toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit' });
+        return `${day} · ${time}`;
+    } catch (e) { return dateString; }
+};
+
+// Punto de estatus animado por estado (Tesla UI: indicador vivo con glow).
+const STATUS_DOT_CLASS = {
+    completado: 'bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.7)]',
+    pendiente: 'bg-amber-500 shadow-[0_0_8px_rgba(245,158,11,0.7)]',
+    apartado: 'bg-amber-500 shadow-[0_0_8px_rgba(245,158,11,0.7)]',
+    entregado_por_pagar: 'bg-amber-500 shadow-[0_0_8px_rgba(245,158,11,0.7)]',
+    por_entregar: 'bg-sky-500 shadow-[0_0_8px_rgba(14,165,233,0.7)]',
+    en_ruta: 'bg-sky-500 shadow-[0_0_8px_rgba(14,165,233,0.7)]',
+    cancelado: 'bg-red-500 shadow-[0_0_8px_rgba(239,68,68,0.7)]',
+    reembolsado: 'bg-blue-500 shadow-[0_0_8px_rgba(59,130,246,0.7)]',
+    cambiado: 'bg-gray-400',
+};
+
+const statusDotClass = (status) => STATUS_DOT_CLASS[status] || 'bg-gray-400';
+
+// Las ventas anuladas se atenúan para no competir visualmente con las activas.
+const VOIDED_STATUSES = ['cancelado', 'reembolsado', 'cambiado'];
+
+const isVoidedTransaction = (transaction) => VOIDED_STATUSES.includes(transaction.status);
+
+
 // --- TESLA UI PASS-THROUGH (PT) CONFIGURATIONS ---
 const menuPt = {
     root: { class: 'dark:!bg-[#232323] !border-gray-200 dark:!border-[#3a3a3a] !rounded-2xl !p-2 !shadow-2xl' },
@@ -362,23 +425,23 @@ const tagPt = {
 
 <template>
     <AppLayout title="Historial de ventas">
-        <div class="p-4 md:p-6 lg:p-8 max-w-[1600px] mx-auto space-y-6">
+        <div class="w-full px-3 sm:px-4 lg:px-6 py-4 md:py-6 space-y-4 md:space-y-6">
             
-            <div class="bg-white dark:bg-[#232323] p-6 lg:p-8 rounded-3xl border border-gray-100 dark:border-[#3a3a3a]">
+            <div class="md:bg-white md:dark:bg-[#232323] md:p-6 lg:p-8 md:rounded-3xl md:border md:border-gray-100 md:dark:border-[#3a3a3a]">
                 
                 <!-- Header con Título -->
-                <div class="mb-8">
-                    <h1 class="text-3xl md:text-4xl font-light tracking-tight text-gray-900 dark:text-white m-0">Historial de ventas</h1>
-                    <p class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0 mt-2 flex items-center gap-2">
-                        <span class="w-1.5 h-1.5 rounded-full bg-blue-500 shadow-[0_0_8px_rgba(59,130,246,0.8)] animate-pulse"></span>
-                        Registro operativo y financiero
+                <div class="mb-4 md:mb-8">
+                    <h1 class="text-2xl md:text-4xl font-light tracking-tight text-gray-900 dark:text-white m-0">Historial de ventas</h1>
+                    <p class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0 mt-1.5 md:mt-2 flex items-center gap-2">
+                        <span class="w-1.5 h-1.5 shrink-0 rounded-full bg-blue-500 shadow-[0_0_8px_rgba(59,130,246,0.8)] animate-pulse"></span>
+                        <span class="truncate">{{ transactions.total }} ventas · Registro operativo y financiero</span>
                     </p>
                 </div>
                 
                 <!-- Barra de Herramientas de Filtros (Estilo Panel de Control) -->
-                <div class="flex flex-col md:flex-row gap-4 items-center bg-gray-50 dark:bg-[#1a1a1a] p-3 rounded-2xl border border-gray-100 dark:border-[#3a3a3a] mb-6">
+                <div class="grid grid-cols-1 sm:grid-cols-2 md:flex md:flex-row md:items-center gap-2 md:gap-4 bg-gray-50 dark:bg-[#1a1a1a] p-2.5 md:p-3 rounded-2xl border border-gray-100 dark:border-[#3a3a3a] mb-4 md:mb-6">
                     <!-- Buscador -->
-                    <IconField iconPosition="left" class="w-full md:w-1/3">
+                    <IconField iconPosition="left" class="w-full sm:col-span-2 md:w-1/3">
                         <InputIcon class="pi pi-search !text-sm text-gray-400 dark:text-gray-500"></InputIcon>
                         <InputText v-model="searchTerm" placeholder="Buscar por folio o cliente..." :pt="inputPt" class="!pl-10" />
                     </IconField>
@@ -397,9 +460,106 @@ const tagPt = {
                     <div class="w-full md:w-1/4">
                         <Select v-model="statusFilter" :options="statuses" optionLabel="label" optionValue="value" placeholder="Filtrar por estatus" :pt="selectPt" showClear />
                     </div>
+
+                    <!-- Orden (solo móvil: la tabla ordena desde sus cabeceras) -->
+                    <div class="w-full sm:col-span-2 md:hidden">
+                        <Select v-model="mobileSort" :options="MOBILE_SORT_OPTIONS" optionLabel="label" optionValue="value" placeholder="Ordenar por" :pt="selectPt" />
+                    </div>
                 </div>
 
-                <!-- Tabla de Transacciones -->
+                <!-- ═══ Tarjetas de venta (móvil) ═══ -->
+                <div class="md:hidden space-y-3">
+                    <article v-for="transaction in transactions.data" :key="transaction.id"
+                        class="rounded-2xl border border-gray-100 dark:border-[#3a3a3a] bg-white dark:bg-[#232323] p-4 cursor-pointer transition-colors active:bg-gray-50 dark:active:bg-[#1a1a1a]"
+                        :class="{ 'opacity-60': isVoidedTransaction(transaction) }"
+                        @click="openTransaction(transaction)">
+
+                        <!-- Folio, fecha y estatus -->
+                        <div class="flex items-start justify-between gap-3">
+                            <div class="flex items-center gap-2 min-w-0">
+                                <span class="w-1.5 h-1.5 shrink-0 rounded-full animate-pulse"
+                                    :class="statusDotClass(transaction.status)"></span>
+                                <div class="min-w-0">
+                                    <p class="font-mono font-bold text-sm text-gray-900 dark:text-white m-0 truncate">{{ transaction.folio }}</p>
+                                    <p class="text-[9px] uppercase tracking-widest font-bold text-gray-400 m-0 mt-0.5 truncate">
+                                        {{ formatCompactDate(transaction.created_at) }}
+                                    </p>
+                                </div>
+                            </div>
+                            <Tag :value="formatStatusLabel(transaction.status)" :severity="getStatusSeverity(transaction.status)"
+                                :pt="tagPt" class="shrink-0" />
+                        </div>
+
+                        <!-- Cliente -->
+                        <div class="mt-3 flex items-center gap-2 min-w-0">
+                            <i class="pi pi-user !text-[11px] text-gray-300 dark:text-gray-600 shrink-0"></i>
+                            <Link v-if="transaction.customer" :href="route('customers.show', transaction.customer.id)"
+                                class="text-sm font-medium text-gray-900 dark:text-gray-100 m-0 truncate hover:text-primary-500 transition-colors"
+                                @click.stop>{{ transaction.customer.name }}</Link>
+                            <span v-else-if="transaction.contact_info && transaction.contact_info.name"
+                                class="text-sm font-medium text-gray-900 dark:text-gray-100 truncate">
+                                {{ transaction.contact_info.name }}
+                            </span>
+                            <span v-else class="text-sm italic text-gray-500 truncate">Público en general</span>
+                            <Tag v-if="isOrderLike(transaction)" severity="info" :value="getOrderTagLabel(transaction)"
+                                class="!text-[9px] !px-1.5 !py-0.5 shrink-0" />
+                        </div>
+
+                        <!-- Canal, cajero y total -->
+                        <div class="mt-3 pt-3 border-t border-gray-100 dark:border-[#3a3a3a] flex items-end justify-between gap-3">
+                            <div class="min-w-0 overflow-hidden">
+                                <Tag :value="getChannelConfig(transaction.channel).label"
+                                    :icon="getChannelConfig(transaction.channel).icon"
+                                    :severity="getChannelConfig(transaction.channel).severity"
+                                    :pt="tagPt" />
+                                <p v-if="transaction.user?.name"
+                                    class="text-[9px] uppercase tracking-widest font-bold text-gray-400 m-0 mt-1.5 truncate">
+                                    Atendió: {{ transaction.user.name }}
+                                </p>
+                            </div>
+                            <div class="text-right shrink-0">
+                                <p class="text-[9px] uppercase tracking-widest font-bold text-gray-400 m-0">Total</p>
+                                <p class="text-2xl font-light tracking-tight text-gray-900 dark:text-white m-0">{{ formatCurrency(transaction.total) }}</p>
+                                <p v-if="Number(transaction.remaining_due) > 0.01"
+                                    class="text-[10px] font-bold text-amber-600 dark:text-amber-400 m-0 mt-0.5">
+                                    Saldo {{ formatCurrency(transaction.remaining_due) }}
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- Acciones -->
+                        <div class="mt-3 flex items-center gap-1.5" @click.stop>
+                            <Button v-if="hasPermission('transactions.see_details')" label="Ver detalle" icon="pi pi-eye"
+                                size="small" outlined severity="secondary"
+                                class="flex-1 !justify-center !rounded-full !text-[11px] !uppercase !tracking-wider"
+                                @click="openTransaction(transaction)" />
+                            <Button v-if="hasPermission('pos.access')" icon="pi pi-print" text rounded
+                                class="!w-9 !h-9 !text-gray-400 hover:!bg-gray-200 dark:hover:!bg-[#2a2a2a] !transition-colors"
+                                aria-label="Imprimir" @click="openPrintModal(transaction)" />
+                            <Button icon="pi pi-ellipsis-v" text rounded
+                                class="!w-9 !h-9 !text-gray-400 hover:!bg-gray-200 dark:hover:!bg-[#2a2a2a] !transition-colors"
+                                aria-label="Más acciones" @click="toggleMenu($event, transaction)" />
+                        </div>
+                    </article>
+
+                    <!-- Estado vacío -->
+                    <div v-if="!transactions.data.length"
+                        class="bg-white dark:bg-[#232323] rounded-2xl border border-gray-100 dark:border-[#3a3a3a] flex flex-col items-center justify-center text-center py-12 px-6">
+                        <i class="pi pi-inbox !text-3xl text-gray-300 dark:text-gray-600 mb-3"></i>
+                        <p class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Sin resultados</p>
+                        <p class="text-xs text-gray-400 mt-1">No hay ventas que coincidan con la búsqueda actual.</p>
+                    </div>
+
+                    <!-- Paginación -->
+                    <Paginator v-if="transactions.total > transactions.per_page"
+                        :rows="transactions.per_page" :totalRecords="transactions.total"
+                        :first="(transactions.current_page - 1) * transactions.per_page"
+                        template="PrevPageLink PageLinks NextPageLink" @page="onPage"
+                        class="!rounded-2xl !border !border-gray-100 dark:!border-[#3a3a3a] !bg-white dark:!bg-[#232323]" />
+                </div>
+
+                <!-- ═══ Tabla de transacciones (tablet y escritorio) ═══ -->
+                <div class="hidden md:block">
                 <DataTable :value="transactions.data" v-model:selection="selectedTransactions" lazy paginator
                     :totalRecords="transactions.total" :rows="transactions.per_page"
                     :rowsPerPageOptions="[20, 50, 100, 200]" dataKey="id" @page="onPage" @sort="onSort" removableSort
@@ -480,6 +640,7 @@ const tagPt = {
                         </div>
                     </template>
                 </DataTable>
+                </div>
 
                 <Menu ref="menu" :model="menuItems" :popup="true" :pt="menuPt" />
             </div>

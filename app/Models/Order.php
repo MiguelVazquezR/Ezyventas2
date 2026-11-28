@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\OrderStatus;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -12,6 +13,16 @@ use Illuminate\Database\Eloquent\Relations\MorphOne;
 class Order extends Model
 {
     use HasFactory;
+
+    /**
+     * Columns exposed for server-side sorting on the orders index.
+     */
+    public const SORTABLE_COLUMNS = [
+        'order_number',
+        'created_at',
+        'total',
+        'customer_name',
+    ];
 
     protected $fillable = [
         'subscription_id',
@@ -103,6 +114,36 @@ class Order extends Model
     public function scopeByStatus($query, OrderStatus $status)
     {
         return $query->where('status', $status);
+    }
+
+    public function scopeSearch(Builder $query, ?string $term): Builder
+    {
+        $term = trim((string) $term);
+
+        if ($term === '') {
+            return $query;
+        }
+
+        return $query->where(function (Builder $query) use ($term) {
+            $query->where('customer_name', 'LIKE', "%{$term}%")
+                ->orWhere('customer_phone', 'LIKE', "%{$term}%")
+                ->orWhere('customer_email', 'LIKE', "%{$term}%");
+
+            if (ctype_digit($term)) {
+                $query->orWhere('order_number', (int) $term);
+            }
+        });
+    }
+
+    /**
+     * Applies a whitelisted sort, falling back to the newest orders first.
+     */
+    public function scopeSorted(Builder $query, ?string $field, ?string $direction = 'desc'): Builder
+    {
+        $column = in_array($field, self::SORTABLE_COLUMNS, true) ? $field : 'created_at';
+        $sortDirection = $direction === 'asc' ? 'asc' : 'desc';
+
+        return $query->orderBy($column, $sortDirection);
     }
 
     // Helpers

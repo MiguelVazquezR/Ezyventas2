@@ -53,7 +53,7 @@ const progressBarPt = {
 </script>
 
 <template>
-    <div v-if="currentVersion" class="bg-white dark:bg-[#232323] p-6 lg:p-8 rounded-3xl border border-gray-100 dark:border-[#3a3a3a] flex flex-col">
+    <div v-if="currentVersion" class="bg-white dark:bg-[#232323] p-4 sm:p-6 lg:p-8 rounded-3xl border border-gray-100 dark:border-[#3a3a3a] flex flex-col">
         
         <!-- Header -->
         <div class="mb-6 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">

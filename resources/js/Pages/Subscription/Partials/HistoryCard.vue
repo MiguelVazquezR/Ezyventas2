@@ -60,8 +60,8 @@ const accordionPt = {
     root: { class: 'space-y-4' },
     panel: { class: 'border border-gray-100 dark:border-[#3a3a3a] rounded-2xl bg-gray-50 dark:bg-[#1a1a1a] overflow-hidden' },
     header: { class: 'bg-transparent dark:text-white' },
-    headerAction: { class: 'p-5 hover:bg-gray-100 dark:hover:bg-[#2a2a2a] transition-colors flex items-center justify-between outline-none focus:ring-0 text-sm font-medium dark:text-gray-200' },
-    content: { class: 'p-5 pt-0 bg-transparent dark:text-gray-400' }
+    headerAction: { class: 'p-4 sm:p-5 hover:bg-gray-100 dark:hover:bg-[#2a2a2a] transition-colors flex items-center justify-between outline-none focus:ring-0 text-sm font-medium dark:text-gray-200' },
+    content: { class: 'p-4 sm:p-5 pt-0 bg-transparent dark:text-gray-400' }
 };
 
 const subDataTablePt = {
@@ -88,8 +88,8 @@ const dialogPt = {
 </script>
 
 <template>
-    <div class="bg-white dark:bg-[#232323] p-6 lg:p-8 rounded-3xl border border-gray-100 dark:border-[#3a3a3a] flex flex-col">
-        
+    <div class="bg-white dark:bg-[#232323] p-4 sm:p-6 lg:p-8 rounded-3xl border border-gray-100 dark:border-[#3a3a3a] flex flex-col">
+
         <!-- Header -->
         <div class="mb-6 flex items-center gap-3">
             <div class="w-10 h-10 rounded-full bg-blue-50 dark:bg-blue-900/20 flex items-center justify-center flex-shrink-0 border border-blue-100 dark:border-blue-900/30">
@@ -104,18 +104,57 @@ const dialogPt = {
         <Accordion :value="['0']" :multiple="true" :pt="accordionPt">
             <AccordionPanel v-for="(version, index) in subscription.versions" :key="version.id" :value="String(index)">
                 <AccordionHeader>
-                    <div class="flex items-center gap-2">
-                        <i class="pi pi-calendar !text-xs text-gray-400"></i>
-                        <span class="font-medium text-sm text-gray-900 dark:text-gray-100 m-0">Periodo: {{ formatDate(version.start_date) }} - {{ formatDate(version.end_date) }}</span>
+                    <div class="flex items-center gap-2 min-w-0">
+                        <i class="pi pi-calendar !text-xs text-gray-400 shrink-0"></i>
+                        <span class="font-medium text-xs sm:text-sm text-gray-900 dark:text-gray-100 m-0 leading-snug">
+                            Periodo: {{ formatDate(version.start_date) }} - {{ formatDate(version.end_date) }}
+                        </span>
                     </div>
                 </AccordionHeader>
                 <AccordionContent>
                     <div class="pt-2">
-                        
-                        <!-- Tabla Conceptos -->
+
+                        <!-- Conceptos del plan -->
                         <div class="mb-6">
                             <h4 class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0 mb-3">Conceptos del plan</h4>
-                            <div class="overflow-x-auto w-full min-w-0 rounded-2xl">
+
+                            <!-- Conceptos (móvil) -->
+                            <div class="md:hidden space-y-2">
+                                <div v-for="item in version.processed_items" :key="item.name + '-' + item.billing_period"
+                                    class="bg-white dark:bg-[#232323] rounded-2xl border border-gray-100 dark:border-[#3a3a3a] p-3">
+
+                                    <div class="flex items-start justify-between gap-2">
+                                        <span class="text-sm font-medium text-gray-900 dark:text-white min-w-0">{{ item.name }}</span>
+                                        <Tag v-if="item.status === 'new'" value="Nuevo" severity="success" :pt="tagPt" class="shrink-0" />
+                                        <Tag v-else-if="item.status === 'upgraded'" value="Mejora" severity="info" :pt="tagPt" class="shrink-0" />
+                                        <Tag v-else-if="item.status === 'unchanged'" value="Sin cambio" severity="secondary" :pt="tagPt" class="shrink-0" />
+                                        <Tag v-else-if="item.status === 'downgraded'" value="Reducción" severity="warning" :pt="tagPt" class="shrink-0" />
+                                    </div>
+
+                                    <div class="mt-2 flex items-center justify-between gap-2">
+                                        <div class="flex items-center gap-1.5 font-mono text-sm">
+                                            <template v-if="item.status === 'upgraded' || item.status === 'downgraded'">
+                                                <span class="text-gray-400 line-through">{{ item.previous_quantity }}</span>
+                                                <i class="pi pi-arrow-right !text-[10px]" :class="item.status === 'upgraded' ? 'text-primary-500' : 'text-orange-500'"></i>
+                                                <span class="font-bold" :class="item.status === 'upgraded' ? 'text-primary-600 dark:text-primary-400' : 'text-orange-600 dark:text-orange-400'">{{ item.quantity }}</span>
+                                            </template>
+                                            <span v-else class="dark:text-gray-300">{{ item.quantity }}</span>
+                                        </div>
+                                        <span class="text-[10px] uppercase tracking-widest font-bold text-gray-500 capitalize">{{ item.billing_period }}</span>
+                                    </div>
+
+                                    <div class="mt-2 pt-2 border-t border-gray-100 dark:border-[#2a2a2a] flex items-center justify-between">
+                                        <span class="text-[10px] uppercase tracking-widest font-bold text-gray-500">P. unitario</span>
+                                        <span class="font-mono text-xs text-gray-900 dark:text-gray-300">{{ formatCurrency(item.unit_price) }}</span>
+                                    </div>
+                                </div>
+
+                                <p v-if="!version.processed_items || version.processed_items.length === 0"
+                                    class="text-center text-xs italic text-gray-500 py-4 m-0">Sin conceptos registrados.</p>
+                            </div>
+
+                            <!-- Conceptos (escritorio) -->
+                            <div class="hidden md:block overflow-x-auto w-full min-w-0 rounded-2xl">
                                 <DataTable :value="version.processed_items" responsiveLayout="scroll" :pt="subDataTablePt" class="min-w-[500px]">
                                     <Column field="name" header="Concepto">
                                         <template #body="{ data }"><span class="font-medium text-gray-900 dark:text-white m-0">{{ data.name }}</span></template>
@@ -150,7 +189,7 @@ const dialogPt = {
                                             <span class="capitalize text-xs">{{ data.billing_period }}</span>
                                         </template>
                                     </Column>
-                                    <Column header="P. Unitario" class="text-right">
+                                    <Column header="P. unitario" class="text-right">
                                         <template #body="{ data }">
                                             <span class="font-mono">{{ formatCurrency(data.unit_price) }}</span>
                                         </template>
@@ -158,59 +197,105 @@ const dialogPt = {
                                 </DataTable>
                             </div>
                         </div>
-                        
-                        <!-- Tabla Pagos -->
+
+                        <!-- Pagos realizados -->
                         <div>
                             <h4 class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0 mb-3">Pagos realizados</h4>
-                            <div class="overflow-x-auto w-full min-w-0 rounded-2xl">
-                                <DataTable :value="version.payments" responsiveLayout="scroll" :pt="subDataTablePt" class="min-w-[500px]">
-                                <Column field="created_at" header="Fecha de Pago">
-                                    <template #body="{ data }">
-                                        <span class="text-xs text-gray-500 dark:text-gray-400">{{ formatDate(data.created_at) }}</span>
-                                    </template>
-                                </Column>
-                                <Column field="payment_method" header="Método">
-                                    <template #body="{ data }"><span class="capitalize">{{ data.payment_method }}</span></template>
-                                </Column>
-                                <Column field="amount" header="Monto" class="text-right">
-                                    <template #body="{ data }">
-                                        <div v-if="data.referral_discount_pct" class="flex flex-col items-end gap-0.5">
-                                            <span class="text-xs text-gray-400 line-through font-mono">{{ formatCurrency(parseFloat(data.amount) + parseFloat(data.referral_discount_amount || 0)) }}</span>
-                                            <span class="text-[10px] text-green-600 dark:text-green-400">-{{ data.referral_discount_pct }}% ref.</span>
-                                            <span class="font-mono font-medium text-gray-900 dark:text-white">{{ formatCurrency(data.amount) }}</span>
+
+                            <!-- Pagos (móvil) -->
+                            <div class="md:hidden space-y-2">
+                                <div v-for="payment in version.payments" :key="payment.id"
+                                    class="bg-white dark:bg-[#232323] rounded-2xl border border-gray-100 dark:border-[#3a3a3a] p-3">
+
+                                    <div class="flex items-start justify-between gap-2">
+                                        <div class="min-w-0">
+                                            <span class="block text-[11px] text-gray-500 dark:text-gray-400">{{ formatDate(payment.created_at) }}</span>
+                                            <span class="block text-sm font-medium text-gray-900 dark:text-white capitalize">{{ payment.payment_method }}</span>
                                         </div>
-                                        <span v-else class="font-mono font-medium text-gray-900 dark:text-white">{{ formatCurrency(data.amount) }}</span>
-                                    </template>
-                                </Column>
-                                <Column field="status" header="Estado">
-                                    <template #body="{ data }">
-                                        <Tag :value="getPaymentStatusTag(data.status).text"
-                                             :severity="getPaymentStatusTag(data.status).severity"
-                                             class="capitalize" :pt="tagPt" />
-                                    </template>
-                                </Column>
-                                <Column field="invoice_status" header="Factura" class="text-center">
-                                    <template #body="{ data }">
-                                        <div v-if="data.status === 'approved' && data.invoice_status === 'no_solicitada'">
-                                            <Button @click="confirmRequestInvoice(data.id)"
-                                                label="Solicitar" size="small" outlined
-                                                :disabled="!fiscalDocumentUrl"
-                                                v-tooltip.top="!fiscalDocumentUrl ? 'Debes subir tu constancia fiscal' : 'Solicitar factura'" 
-                                                class="!rounded-xl !text-[9px] !uppercase !tracking-widest !font-bold !py-1 !px-3" />
-                                        </div>
-                                        <Tag v-else-if="data.status === 'approved'"
-                                            :value="getInvoiceStatusTag(data.invoice_status).text"
-                                            :severity="getInvoiceStatusTag(data.invoice_status).severity"
-                                            class="capitalize" :pt="tagPt" />
-                                        <span v-else class="text-gray-400">-</span>
-                                    </template>
-                                </Column>
-                                <template #empty>
-                                    <div class="text-center text-gray-500 py-6 text-xs italic">
-                                        No hay pagos registrados para este periodo.
+                                        <Tag :value="getPaymentStatusTag(payment.status).text"
+                                            :severity="getPaymentStatusTag(payment.status).severity"
+                                            :pt="tagPt" class="shrink-0" />
                                     </div>
-                                </template>
-                            </DataTable>
+
+                                    <div class="mt-3 flex items-end justify-between gap-3">
+                                        <div v-if="payment.referral_discount_pct" class="flex flex-col text-[10px] text-gray-400 leading-tight">
+                                            <span class="font-mono line-through">{{ formatCurrency(parseFloat(payment.amount) + parseFloat(payment.referral_discount_amount || 0)) }}</span>
+                                            <span class="text-green-600 dark:text-green-400">-{{ payment.referral_discount_pct }}% por referido</span>
+                                        </div>
+                                        <span class="text-2xl font-light tracking-tight font-mono text-gray-900 dark:text-white leading-none ml-auto">{{ formatCurrency(payment.amount) }}</span>
+                                    </div>
+
+                                    <div v-if="payment.status === 'approved'" class="mt-3 pt-3 border-t border-gray-100 dark:border-[#2a2a2a]">
+                                        <div v-if="payment.invoice_status === 'no_solicitada'">
+                                            <Button @click="confirmRequestInvoice(payment.id)"
+                                                label="Solicitar factura" icon="pi pi-file-pdf" size="small" outlined
+                                                :disabled="!fiscalDocumentUrl"
+                                                v-tooltip.top="!fiscalDocumentUrl ? 'Debes subir tu constancia fiscal' : 'Solicitar factura'"
+                                                class="!rounded-xl !text-[10px] !uppercase !tracking-widest !font-bold w-full" />
+                                        </div>
+                                        <div v-else class="flex items-center justify-between gap-2">
+                                            <span class="text-[10px] uppercase tracking-widest font-bold text-gray-500">Factura</span>
+                                            <Tag :value="getInvoiceStatusTag(payment.invoice_status).text"
+                                                :severity="getInvoiceStatusTag(payment.invoice_status).severity"
+                                                :pt="tagPt" />
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <p v-if="!version.payments || version.payments.length === 0"
+                                    class="text-center text-xs italic text-gray-500 py-4 m-0">No hay pagos registrados para este periodo.</p>
+                            </div>
+
+                            <!-- Pagos (escritorio) -->
+                            <div class="hidden md:block overflow-x-auto w-full min-w-0 rounded-2xl">
+                                <DataTable :value="version.payments" responsiveLayout="scroll" :pt="subDataTablePt" class="min-w-[500px]">
+                                    <Column field="created_at" header="Fecha de pago">
+                                        <template #body="{ data }">
+                                            <span class="text-xs text-gray-500 dark:text-gray-400">{{ formatDate(data.created_at) }}</span>
+                                        </template>
+                                    </Column>
+                                    <Column field="payment_method" header="Método">
+                                        <template #body="{ data }"><span class="capitalize">{{ data.payment_method }}</span></template>
+                                    </Column>
+                                    <Column field="amount" header="Monto" class="text-right">
+                                        <template #body="{ data }">
+                                            <div v-if="data.referral_discount_pct" class="flex flex-col items-end gap-0.5">
+                                                <span class="text-xs text-gray-400 line-through font-mono">{{ formatCurrency(parseFloat(data.amount) + parseFloat(data.referral_discount_amount || 0)) }}</span>
+                                                <span class="text-[10px] text-green-600 dark:text-green-400">-{{ data.referral_discount_pct }}% ref.</span>
+                                                <span class="font-mono font-medium text-gray-900 dark:text-white">{{ formatCurrency(data.amount) }}</span>
+                                            </div>
+                                            <span v-else class="font-mono font-medium text-gray-900 dark:text-white">{{ formatCurrency(data.amount) }}</span>
+                                        </template>
+                                    </Column>
+                                    <Column field="status" header="Estado">
+                                        <template #body="{ data }">
+                                            <Tag :value="getPaymentStatusTag(data.status).text"
+                                                 :severity="getPaymentStatusTag(data.status).severity"
+                                                 class="capitalize" :pt="tagPt" />
+                                        </template>
+                                    </Column>
+                                    <Column field="invoice_status" header="Factura" class="text-center">
+                                        <template #body="{ data }">
+                                            <div v-if="data.status === 'approved' && data.invoice_status === 'no_solicitada'">
+                                                <Button @click="confirmRequestInvoice(data.id)"
+                                                    label="Solicitar" size="small" outlined
+                                                    :disabled="!fiscalDocumentUrl"
+                                                    v-tooltip.top="!fiscalDocumentUrl ? 'Debes subir tu constancia fiscal' : 'Solicitar factura'"
+                                                    class="!rounded-xl !text-[9px] !uppercase !tracking-widest !font-bold !py-1 !px-3" />
+                                            </div>
+                                            <Tag v-else-if="data.status === 'approved'"
+                                                :value="getInvoiceStatusTag(data.invoice_status).text"
+                                                :severity="getInvoiceStatusTag(data.invoice_status).severity"
+                                                class="capitalize" :pt="tagPt" />
+                                            <span v-else class="text-gray-400">-</span>
+                                        </template>
+                                    </Column>
+                                    <template #empty>
+                                        <div class="text-center text-gray-500 py-6 text-xs italic">
+                                            No hay pagos registrados para este periodo.
+                                        </div>
+                                    </template>
+                                </DataTable>
                             </div>
                         </div>
 
@@ -219,7 +304,7 @@ const dialogPt = {
             </AccordionPanel>
         </Accordion>
 
-        <!-- Modal de Confirmación de Factura (Estilo Tesla UI) -->
+        <!-- Modal de confirmación de factura -->
         <Dialog v-model:visible="isInvoiceModalVisible" modal class="w-full max-w-md mx-4" :pt="dialogPt">
             <template #header>
                 <div class="flex items-center gap-4">
@@ -232,7 +317,7 @@ const dialogPt = {
                     </div>
                 </div>
             </template>
-            
+
             <div class="pt-2">
                 <div class="bg-blue-50 dark:bg-blue-900/10 p-4 rounded-2xl flex items-start gap-3 border border-blue-100 dark:border-blue-900/30">
                     <i class="pi pi-info-circle mt-0.5 !text-lg text-blue-500"></i>
@@ -244,9 +329,9 @@ const dialogPt = {
                     </div>
                 </div>
             </div>
-            
+
             <template #footer>
-                <div class="flex justify-end gap-3 mt-4 pt-6 border-t border-gray-100 dark:border-[#3a3a3a] w-full">
+                <div class="flex flex-col-reverse sm:flex-row justify-end gap-3 mt-4 pt-6 border-t border-gray-100 dark:border-[#3a3a3a] w-full">
                     <Button label="Cancelar" text severity="secondary" @click="isInvoiceModalVisible = false" class="!rounded-xl !uppercase !tracking-widest !text-xs !font-bold" />
                     <Button label="Confirmar y solicitar" icon="pi pi-check" @click="requestInvoice" severity="primary" class="!rounded-xl !uppercase !tracking-widest !text-xs !font-bold px-6 shadow-sm" />
                 </div>

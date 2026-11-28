@@ -4,6 +4,7 @@ import axios from 'axios';
 import { useToast } from 'primevue/usetoast';
 import { router } from '@inertiajs/vue3';
 import InputLabel from './InputLabel.vue';
+import PrintPluginGuideDialog from '@/Components/Printing/PrintPluginGuideDialog.vue';
 
 // --- Importar Composables ---
 import { usePrintPlugin } from '@/Composables/usePrintPlugin';
@@ -205,6 +206,9 @@ const printJobs = ref([]);
 const isPrinting = ref(false);
 const generalError = ref(null);
 const openDrawer = ref(true);
+// Printing plugin installer. Keep the version in sync with the file in public/downloads.
+const pluginDownloadUrl = '/downloads/ezy_plugin_v1.1.0.exe';
+const isPluginGuideVisible = ref(false);
 
 // Modo de impresión: 'plugin' | 'bluetooth'
 const printMode = ref(isMobile.value ? 'bluetooth' : 'plugin');
@@ -500,6 +504,7 @@ const closeModal = () => {
     generalError.value = null;
     isWhatsAppModalVisible.value = false;
     whatsappPhoneError.value = null;
+    isPluginGuideVisible.value = false;
 };
 
 // --- Auto-selección de plantillas ---
@@ -892,8 +897,26 @@ const getTemplateTypeSeverity = (type) => {
                             </div>
                         </div>
                         <InlineMessage v-if="pluginError" severity="error" class="mt-3 text-sm">
-                            {{ pluginError }}
-                            Si no tienes el plugin, envíanos un whatsapp al +52 33 2170 5650 o un correo a notificaciones@ezyventas.com para compartirtelo.
+                            <div class="space-y-2">
+                                <p class="m-0">{{ pluginError }}</p>
+
+                                <p class="m-0">
+                                    Descarga el plugin de impresión y sigue las instrucciones para activarlo:
+                                    <a
+                                        :href="pluginDownloadUrl"
+                                        download
+                                        class="text-primary-600 font-medium underline"
+                                        @click="isPluginGuideVisible = true"
+                                    >
+                                        descargar plugin
+                                    </a>.
+                                </p>
+
+                                <p class="m-0 text-xs">
+                                    ¿Problemas para descargar? Envíanos un whatsapp al +52 33 2170 5650
+                                    o un correo a notificaciones@ezyventas.com y te lo compartimos.
+                                </p>
+                            </div>
                         </InlineMessage>
                         <Message
                             v-if="!isLoadingPluginPrinters && pluginPrinters.length === 0 && !pluginError && (hasTicketJobs || hasLabelJobs)"
@@ -1070,4 +1093,7 @@ const getTemplateTypeSeverity = (type) => {
             />
         </template>
     </Dialog>
+
+    <!-- Guided help: printing plugin installation -->
+    <PrintPluginGuideDialog v-model:visible="isPluginGuideVisible" :download-url="pluginDownloadUrl" />
 </template>

@@ -137,7 +137,7 @@ const toggleMenu = (event, data) => {
     });
 
     // Acción: Editar
-    const canEdit = ['borrador', 'enviado', 'autorizada'].includes(quote.status);
+    const canEdit = canEditQuote(quote);
     if (canEdit) {
         items.push({
             label: 'Editar cotización',
@@ -194,7 +194,7 @@ const fetchData = (options = {}) => {
         page: options.page || 1,
         rows: options.rows || props.quotes.per_page,
         sortField: options.sortField || props.filters.sortField,
-        sortOrder: options.sortOrder === 1 ? 'asc' : 'desc',
+        sortOrder: options.sortOrder === 1 ? 'asc' : (options.sortOrder === -1 ? 'desc' : (props.filters.sortOrder || 'desc')),
         search: searchTerm.value,
     };
     router.get(route('quotes.index'), queryParams, { preserveState: true, replace: true });
@@ -203,6 +203,31 @@ const fetchData = (options = {}) => {
 const onPage = (event) => fetchData({ page: event.page + 1, rows: event.rows });
 const onSort = (event) => fetchData({ sortField: event.sortField, sortOrder: event.sortOrder });
 watch(searchTerm, () => fetchData());
+
+// --- ORDEN EN MÓVIL (la tabla no se muestra en pantallas pequeñas) ---
+const MOBILE_SORT_OPTIONS = [
+    { label: 'Más recientes', value: 'created_at:desc' },
+    { label: 'Vencimiento más próximo', value: 'expiry_date:asc' },
+    { label: 'Total mayor', value: 'total_amount:desc' },
+    { label: 'Folio (A-Z)', value: 'folio:asc' },
+    { label: 'Cliente (A-Z)', value: 'customer.name:asc' },
+];
+
+const mobileSort = ref(`${props.filters.sortField || 'created_at'}:${props.filters.sortOrder || 'desc'}`);
+
+watch(mobileSort, (value) => {
+    if (!value) return;
+    const [sortField, sortOrder] = value.split(':');
+    fetchData({ sortField, sortOrder: sortOrder === 'asc' ? 1 : -1 });
+});
+
+// Mantiene el selector sincronizado cuando se ordena desde la tabla de escritorio.
+watch(() => [props.filters.sortField, props.filters.sortOrder], ([sortField, sortOrder]) => {
+    const next = `${sortField || 'created_at'}:${sortOrder || 'desc'}`;
+    if (MOBILE_SORT_OPTIONS.some((option) => option.value === next) && next !== mobileSort.value) {
+        mobileSort.value = next;
+    }
+});
 
 const getStatusSeverity = (status) => {
     const map = {
@@ -226,6 +251,34 @@ const formatDate = (dateString) => {
 
 const formatCurrency = (value) => new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN' }).format(value);
 
+// Punto de telemetría del estatus para las tarjetas móviles.
+const statusDotClass = (status) => {
+    const map = {
+        borrador: 'bg-gray-400 shadow-[0_0_8px_rgba(156,163,175,0.6)]',
+        enviado: 'bg-sky-500 shadow-[0_0_8px_rgba(14,165,233,0.8)]',
+        autorizada: 'bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.8)]',
+        venta_generada: 'bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.8)]',
+        expirada: 'bg-amber-500 shadow-[0_0_8px_rgba(245,158,11,0.8)]',
+        rechazada: 'bg-red-500 shadow-[0_0_8px_rgba(239,68,68,0.8)]',
+        cancelada: 'bg-red-500 shadow-[0_0_8px_rgba(239,68,68,0.8)]',
+    };
+    return map[status] || 'bg-gray-400 shadow-[0_0_8px_rgba(156,163,175,0.6)]';
+};
+
+// Una cotización es editable mientras no se haya convertido en venta.
+const canEditQuote = (quote) => ['borrador', 'enviado', 'autorizada'].includes(quote?.status);
+
+const openQuote = (quote) => {
+    const clickAction = page.props.auth.preferences?.quote_table_row_click_action || 'Vista lateral con algunos detalles';
+
+    if (clickAction === 'Redirección a vista de detalles') {
+        router.get(route('quotes.show', quote.id));
+    } else {
+        selectedQuoteForDrawer.value = quote;
+        isDrawerVisible.value = true;
+    }
+};
+
 const onRowClick = (event) => {
     const target = event.originalEvent.target;
     // Evitar abrir el drawer si se hace clic en botones, checkboxes o el icono para expandir filas
@@ -233,15 +286,7 @@ const onRowClick = (event) => {
         return;
     }
 
-    const clickAction = page.props.auth.preferences?.quote_table_row_click_action || 'Vista lateral con algunos detalles';
-
-    if (clickAction === 'Redirección a vista de detalles') {
-        router.get(route('quotes.show', event.data.id));
-    } else {
-        selectedQuoteForDrawer.value = event.data;
-        isDrawerVisible.value = true;
-    }
-    
+    openQuote(event.data);
 };
 
 // --- TESLA UI PASS-THROUGH (PT) CONFIGURATIONS ---
@@ -277,6 +322,14 @@ const tagPt = {
     root: { class: '!rounded-full !px-3 !py-1 !text-[10px] !uppercase !tracking-widest !font-bold' }
 };
 
+const selectPt = {
+    root: { class: '!rounded-xl !bg-white dark:!bg-[#232323] !border-gray-200 dark:!border-[#3a3a3a] focus:dark:!border-primary-500 transition-colors !text-sm w-full' },
+    label: { class: '!text-sm !text-gray-700 dark:!text-gray-300 !py-2' },
+    dropdown: { class: '!text-gray-400 !text-sm' },
+    panel: { class: 'dark:!bg-[#232323] !border-gray-200 dark:!border-[#3a3a3a] !rounded-2xl !p-2' },
+    item: { class: 'dark:!text-gray-300 !rounded-xl !text-sm' }
+};
+
 const drawerPt = {
     root: { class: 'dark:!bg-[#232323] !border-l-gray-100 dark:!border-l-[#3a3a3a]' },
     header: { class: 'dark:bg-[#232323] border-b border-gray-100 dark:border-[#3a3a3a] px-6 py-5' },
@@ -291,27 +344,32 @@ const drawerPt = {
 <template>
     <Head title="Cotizaciones" />
     <AppLayout>
-        <div class="p-4 md:p-6 lg:p-8 max-w-[1600px] mx-auto space-y-6">
+        <div class="w-full px-3 sm:px-4 lg:px-6 py-4 md:py-6 space-y-4 md:space-y-6">
             
-            <div class="bg-white dark:bg-[#232323] p-6 lg:p-8 rounded-3xl border border-gray-100 dark:border-[#3a3a3a]">
+            <div class="md:bg-white md:dark:bg-[#232323] md:p-6 lg:p-8 md:rounded-3xl md:border md:border-gray-100 md:dark:border-[#3a3a3a]">
                 
                 <!-- Header con Título -->
-                <div class="mb-8">
-                    <h1 class="text-3xl md:text-4xl font-light tracking-tight text-gray-900 dark:text-white m-0">Catálogo de cotizaciones</h1>
+                <div class="mb-4 md:mb-8">
+                    <h1 class="text-2xl md:text-4xl font-light tracking-tight text-gray-900 dark:text-white m-0">Catálogo de cotizaciones</h1>
                     <p class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0 mt-2 flex items-center gap-2">
-                        <span class="w-1.5 h-1.5 rounded-full bg-blue-500 shadow-[0_0_8px_rgba(59,130,246,0.8)] animate-pulse"></span>
-                        Gestión de propuestas comerciales
+                        <span class="w-1.5 h-1.5 rounded-full bg-blue-500 shadow-[0_0_8px_rgba(59,130,246,0.8)] animate-pulse shrink-0"></span>
+                        {{ quotes.total }} cotizaciones · Gestión de propuestas comerciales
                     </p>
                 </div>
 
                 <!-- Barra de Herramientas de Filtros (Estilo Panel de Control) -->
-                <div class="flex flex-col md:flex-row gap-4 items-center justify-between bg-gray-50 dark:bg-[#1a1a1a] p-3 rounded-2xl border border-gray-100 dark:border-[#3a3a3a] mb-6">
-                    <IconField iconPosition="left" class="w-full md:w-1/2 lg:w-1/3">
-                        <InputIcon class="pi pi-search !text-sm text-gray-400 dark:text-gray-500"></InputIcon>
-                        <InputText v-model="searchTerm" placeholder="Buscar por folio o cliente..." :pt="inputPt" class="!pl-10" />
-                    </IconField>
+                <div class="flex flex-col md:flex-row gap-3 md:gap-4 items-center justify-between bg-gray-50 dark:bg-[#1a1a1a] p-3 rounded-2xl border border-gray-100 dark:border-[#3a3a3a] mb-4 md:mb-6">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 w-full md:flex md:items-center md:w-1/2 lg:w-2/3">
+                        <IconField iconPosition="left" class="w-full sm:col-span-2 md:flex-1">
+                            <InputIcon class="pi pi-search !text-sm text-gray-400 dark:text-gray-500"></InputIcon>
+                            <InputText v-model="searchTerm" placeholder="Buscar por folio o cliente..." :pt="inputPt" class="!pl-10" />
+                        </IconField>
+                        <Select v-model="mobileSort" :options="MOBILE_SORT_OPTIONS" optionLabel="label"
+                            optionValue="value" class="w-full md:hidden" :pt="selectPt"
+                            v-tooltip.top="'Ordenar cotizaciones'" />
+                    </div>
                     
-                    <div class="flex items-center gap-2 w-full md:w-auto">
+                    <div class="flex flex-wrap items-center gap-2 w-full md:w-auto">
                         <Button v-if="hasPermission('quotes.create')" label="Nueva cotización"
                             icon="pi pi-plus" @click="router.get(route('quotes.create'))"
                             severity="warning"
@@ -325,7 +383,7 @@ const drawerPt = {
                 </div>
 
                 <!-- Barra de Acciones Masivas Contextual -->
-                <div v-if="selectedQuotes.length > 0" class="bg-blue-50 dark:bg-blue-900/10 border border-blue-100 dark:border-blue-900/30 rounded-2xl p-3 mb-6 flex flex-col md:flex-row justify-between items-center gap-4 transition-all duration-300">
+                <div v-if="selectedQuotes.length > 0" class="bg-blue-50 dark:bg-blue-900/10 border border-blue-100 dark:border-blue-900/30 rounded-2xl p-3 mb-4 md:mb-6 flex flex-col md:flex-row justify-between items-center gap-4 transition-all duration-300">
                     <span class="font-bold text-xs uppercase tracking-widest text-blue-700 dark:text-blue-300 m-0">
                         <i class="pi pi-check-square mr-1"></i> {{ selectedQuotes.length }} seleccionadas
                     </span>
@@ -336,7 +394,83 @@ const drawerPt = {
                     </div>
                 </div>
 
-                <!-- Tabla de Cotizaciones -->
+                <!-- Tarjetas de cotizaciones (móvil) -->
+                <div class="md:hidden space-y-3">
+                    <div v-for="quote in quotes.data" :key="quote.id"
+                        class="bg-white dark:bg-[#232323] rounded-3xl border border-gray-100 dark:border-[#3a3a3a] p-4 transition-colors active:bg-gray-50 dark:active:bg-[#1a1a1a]"
+                        @click="openQuote(quote)">
+
+                        <div class="flex items-start justify-between gap-2">
+                            <div class="min-w-0 w-full">
+                                <div class="flex flex-wrap items-center gap-1.5 min-w-0">
+                                    <span class="w-1.5 h-1.5 rounded-full animate-pulse shrink-0" :class="statusDotClass(quote.status)"></span>
+                                    <span class="font-mono text-xs font-bold text-gray-500 dark:text-gray-400 truncate">{{ quote.folio }}</span>
+                                    <Tag v-if="quote.versions && quote.versions.length > 0"
+                                        :value="`+${quote.versions.length} ${quote.versions.length > 1 ? 'versiones' : 'versión'}`"
+                                        severity="secondary" class="shrink-0" :pt="tagPt" />
+                                </div>
+                                <p class="text-sm font-medium text-gray-900 dark:text-white truncate m-0 mt-1">
+                                    {{ quote.customer?.name || quote.recipient_name || 'N/A' }}
+                                </p>
+                                <p v-if="quote.recipient_name && quote.recipient_name !== quote.customer?.name"
+                                    class="text-[10px] uppercase tracking-widest text-gray-500 truncate m-0 mt-0.5">
+                                    <i class="pi pi-user !text-[9px] mr-1"></i>{{ quote.recipient_name }}
+                                </p>
+                            </div>
+                            <Checkbox v-model="selectedQuotes" :value="quote" @click.stop class="shrink-0 mt-0.5" />
+                        </div>
+
+                        <div class="mt-3 flex items-end justify-between gap-3">
+                            <div class="flex flex-col shrink-0">
+                                <span class="text-[10px] uppercase tracking-widest font-bold text-gray-500">Total</span>
+                                <span class="text-2xl font-light tracking-tight text-gray-900 dark:text-white">{{ formatCurrency(quote.total_amount) }}</span>
+                            </div>
+                            <Tag :value="(quote.status || '').replace('_', ' ')" :severity="getStatusSeverity(quote.status)" class="capitalize" :pt="tagPt" />
+                        </div>
+
+                        <div class="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-gray-500 dark:text-gray-400">
+                            <span class="flex items-center gap-1" v-tooltip.top="'Fecha de vencimiento'">
+                                <i class="pi pi-calendar-clock !text-[10px]"></i>Vence {{ formatDate(quote.expiry_date) }}
+                            </span>
+                            <span v-if="quote.transaction_id" class="flex items-center gap-1 min-w-0">
+                                <i class="pi pi-shopping-cart !text-[10px]"></i>
+                                <span class="truncate">Venta vinculada</span>
+                            </span>
+                        </div>
+
+                        <div class="mt-3 pt-3 border-t border-gray-100 dark:border-[#2a2a2a] flex items-center justify-end gap-1">
+                            <Button v-if="hasPermission('quotes.see_details')" @click.stop="openQuote(quote)"
+                                icon="pi pi-eye" text rounded size="small"
+                                class="!w-8 !h-8 !text-gray-400 hover:!bg-gray-200 dark:hover:!bg-[#2a2a2a] !transition-colors"
+                                v-tooltip.top="'Ver detalle'" />
+                            <Button v-if="hasPermission('quotes.edit') && canEditQuote(quote)"
+                                @click.stop="router.get(route('quotes.edit', quote.id))"
+                                icon="pi pi-pencil" text rounded size="small"
+                                class="!w-8 !h-8 !text-gray-400 hover:!bg-gray-200 dark:hover:!bg-[#2a2a2a] !transition-colors"
+                                v-tooltip.top="'Editar cotización'" />
+                            <Button @click.stop="toggleMenu($event, quote)" icon="pi pi-ellipsis-v" text rounded size="small"
+                                class="!w-8 !h-8 !text-gray-400 hover:!bg-gray-200 dark:hover:!bg-[#2a2a2a] !transition-colors"
+                                v-tooltip.top="'Más acciones'" aria-haspopup="true" />
+                        </div>
+                    </div>
+
+                    <div v-if="!quotes.data.length"
+                        class="flex flex-col items-center justify-center text-center py-12 bg-white dark:bg-[#232323] rounded-3xl border border-gray-100 dark:border-[#3a3a3a]">
+                        <i class="pi pi-file !text-3xl text-gray-400 mb-3"></i>
+                        <p class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Sin resultados</p>
+                        <p class="text-xs text-gray-400 mt-1">No hay cotizaciones que coincidan con la búsqueda actual.</p>
+                    </div>
+
+                    <Paginator v-if="quotes.data.length" :rows="quotes.per_page" :totalRecords="quotes.total"
+                        :rowsPerPageOptions="[20, 50, 100, 200]"
+                        :first="(quotes.current_page - 1) * quotes.per_page" @page="onPage"
+                        template="FirstPageLink PrevPageLink CurrentPageReport NextPageLink LastPageLink"
+                        currentPageReportTemplate="{first}-{last} de {totalRecords}"
+                        class="!bg-transparent !border-0 !p-0" />
+                </div>
+
+                <!-- Tabla de Cotizaciones (escritorio) -->
+                <div class="hidden md:block">
                 <DataTable :value="quotes.data" v-model:selection="selectedQuotes" lazy paginator
                     :totalRecords="quotes.total" :rows="quotes.per_page" :rowsPerPageOptions="[20, 50, 100, 200]"
                     dataKey="id" @page="onPage" @sort="onSort" removableSort tableStyle="min-width: 60rem"
@@ -443,6 +577,7 @@ const drawerPt = {
                     </template>
 
                 </DataTable>
+                </div>
 
                 <Menu ref="menu" :model="menuItems" :popup="true" :pt="menuPt" />
             </div>

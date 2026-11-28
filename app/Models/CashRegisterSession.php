@@ -21,6 +21,19 @@ class CashRegisterSession extends Model
 
     protected $table = 'cash_register_sessions';
 
+    /**
+     * Columns exposed for server-side sorting on the session history index.
+     */
+    public const SORTABLE_COLUMNS = [
+        'id',
+        'closed_at',
+        'opening_cash_balance',
+        'calculated_cash_total',
+        'cash_difference',
+        'opener.name',
+        'cash_register.name',
+    ];
+
     protected $fillable = [
         'cash_register_id',
         'user_id',

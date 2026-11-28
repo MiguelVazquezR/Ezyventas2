@@ -5,6 +5,7 @@ namespace App\Http\Controllers\OnlineStore;
 use App\Enums\OrderStatus;
 use App\Enums\TransactionStatus;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\OnlineStore\IndexOrderRequest;
 use App\Models\Branch;
 use App\Models\Order;
 use App\Models\Product;
@@ -18,19 +19,23 @@ use Inertia\Response;
 
 class OrderController extends Controller
 {
-    public function index(Request $request): Response
+    public function index(IndexOrderRequest $request): Response
     {
         $user = Auth::user();
         $subscriptionId = $user->branch->subscription_id;
 
-        $statusFilter = $request->input('status');
+        $validated = $request->validated();
+        $statusFilter = $validated['status'] ?? null;
+        $sortField = $validated['sortField'] ?? 'created_at';
+        $sortOrder = $validated['sortOrder'] ?? 'desc';
 
-        $query = Order::with(['items', 'statusLogs'])
+        $orders = Order::with(['items', 'statusLogs'])
             ->where('subscription_id', $subscriptionId)
-            ->when($statusFilter, fn($q) => $q->where('status', $statusFilter))
-            ->latest();
-
-        $orders = $query->paginate(20)->withQueryString();
+            ->when($statusFilter, fn ($query) => $query->byStatus(OrderStatus::from($statusFilter)))
+            ->search($validated['search'] ?? null)
+            ->sorted($sortField, $sortOrder)
+            ->paginate($validated['rows'] ?? 20)
+            ->withQueryString();
 
         // Count by status for tabs
         $counts = Order::where('subscription_id', $subscriptionId)
@@ -41,7 +46,12 @@ class OrderController extends Controller
 
         return Inertia::render('OnlineStore/Orders/Index', [
             'orders' => $orders,
-            'filters' => $request->only(['status']),
+            'filters' => [
+                'status' => $statusFilter,
+                'search' => $validated['search'] ?? null,
+                'sortField' => $sortField,
+                'sortOrder' => $sortOrder,
+            ],
             'statuses' => OrderStatus::cases(),
             'counts' => $counts,
         ]);
