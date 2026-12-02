@@ -5,7 +5,7 @@ import AppLayout from '@/Layouts/AppLayout.vue';
 import TutorialVideoList from '@/Components/HelpCenter/TutorialVideoList.vue';
 
 /**
- * Documentation of one module: written guides plus videos grouped by section.
+ * Documentation of one module: videos grouped by section plus written guides.
  */
 const props = defineProps({
     module: { type: Object, required: true },
@@ -64,12 +64,12 @@ onMounted(() => {
 
                 <div class="flex items-center gap-5 md:ml-auto text-[10px] uppercase tracking-widest font-bold text-gray-500">
                     <span class="flex items-center gap-1.5">
-                        <span class="w-1.5 h-1.5 rounded-full bg-primary-500"></span>
-                        {{ module.articles_count }} {{ module.articles_count === 1 ? 'guía' : 'guías' }}
-                    </span>
-                    <span class="flex items-center gap-1.5">
                         <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
                         {{ totalVideos }} {{ totalVideos === 1 ? 'video' : 'videos' }}
+                    </span>
+                    <span class="flex items-center gap-1.5">
+                        <span class="w-1.5 h-1.5 rounded-full bg-primary-500"></span>
+                        {{ module.articles_count }} {{ module.articles_count === 1 ? 'guía' : 'guías' }}
                     </span>
                 </div>
             </div>
@@ -78,6 +78,16 @@ onMounted(() => {
                 <!-- Index -->
                 <aside class="lg:sticky lg:top-24 flex flex-col gap-2 p-4 rounded-3xl border border-gray-100 dark:border-[#3a3a3a] bg-gray-50 dark:bg-[#232323]">
                     <p class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0 px-2">En este módulo</p>
+
+                    <button
+                        v-if="totalVideos > 0"
+                        type="button"
+                        class="flex items-center gap-2 p-2 rounded-xl text-left text-sm text-gray-700 dark:text-gray-300 hover:bg-white dark:hover:bg-[#1a1a1a] transition-colors"
+                        @click="scrollTo('module-videos')"
+                    >
+                        <i class="pi pi-play-circle !text-xs text-gray-400"></i>
+                        <span class="leading-snug">Videotutoriales</span>
+                    </button>
 
                     <button
                         v-for="(article, index) in module.articles"
@@ -90,16 +100,6 @@ onMounted(() => {
                         <span class="leading-snug">{{ article.title }}</span>
                     </button>
 
-                    <button
-                        v-if="totalVideos > 0"
-                        type="button"
-                        class="flex items-center gap-2 p-2 rounded-xl text-left text-sm text-gray-700 dark:text-gray-300 hover:bg-white dark:hover:bg-[#1a1a1a] transition-colors"
-                        @click="scrollTo('module-videos')"
-                    >
-                        <i class="pi pi-play-circle !text-xs text-gray-400"></i>
-                        <span class="leading-snug">Videotutoriales</span>
-                    </button>
-
                     <p v-if="module.articles.length === 0 && totalVideos === 0" class="text-xs text-gray-400 m-0 px-2 pb-2">
                         Sin contenido publicado.
                     </p>
@@ -107,6 +107,16 @@ onMounted(() => {
 
                 <!-- Content -->
                 <div class="flex flex-col gap-6 min-w-0">
+                    <!-- Videos -->
+                    <div id="module-videos" class="scroll-mt-24 flex flex-col gap-4 p-6 rounded-3xl border border-gray-100 dark:border-[#3a3a3a] bg-white dark:bg-[#232323]">
+                        <div class="flex items-center gap-2">
+                            <i class="pi pi-play-circle !text-sm text-gray-400"></i>
+                            <h2 class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Videotutoriales</h2>
+                        </div>
+
+                        <TutorialVideoList :sections="module.videos" />
+                    </div>
+
                     <!-- Written guides -->
                     <div v-if="module.articles.length > 0" class="flex flex-col gap-4">
                         <div
@@ -128,16 +138,6 @@ onMounted(() => {
                                 v-html="article.content"
                             ></div>
                         </div>
-                    </div>
-
-                    <!-- Videos -->
-                    <div id="module-videos" class="scroll-mt-24 flex flex-col gap-4 p-6 rounded-3xl border border-gray-100 dark:border-[#3a3a3a] bg-white dark:bg-[#232323]">
-                        <div class="flex items-center gap-2">
-                            <i class="pi pi-play-circle !text-sm text-gray-400"></i>
-                            <h2 class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Videotutoriales</h2>
-                        </div>
-
-                        <TutorialVideoList :sections="module.videos" />
                     </div>
                 </div>
             </div>

@@ -5,6 +5,7 @@ import AppLayout from '@/Layouts/AppLayout.vue';
 import { useConfirm } from "primevue/useconfirm";
 import { usePermissions } from '@/Composables';
 import PrintModal from '@/Components/PrintModal.vue';
+import BarcodeScannerModal from '@/Components/Scanner/BarcodeScannerModal.vue';
 import { useToast } from 'primevue/usetoast';
 
 // Importamos los nuevos parciales
@@ -27,6 +28,27 @@ const selectedTransactions = ref([]);
 const searchTerm = ref(props.filters.search || '');
 const menu = ref();
 const selectedTransactionForMenu = ref(null);
+
+// --- ESCÁNER DE FOLIOS POR CÁMARA (sólo en la vista móvil) ---
+// En el teléfono no hay lector físico: la cámara lee el folio impreso del ticket
+// y lo escribe en el buscador, que es el que filtra la lista.
+const isScannerVisible = ref(false);
+
+/**
+ * El folio leído entra al buscador y dispara el mismo filtro que la búsqueda
+ * escrita a mano (watch sobre `searchTerm`).
+ *
+ * @param {string} code
+ */
+const handleScannedCode = (code) => {
+    isScannerVisible.value = false;
+
+    const cleanCode = String(code ?? '').trim();
+
+    if (!cleanCode) return;
+
+    searchTerm.value = cleanCode;
+};
 
 // --- FILTROS ---
 const dateRange = ref(props.filters.date_start && props.filters.date_end 
@@ -441,10 +463,17 @@ const tagPt = {
                 <!-- Barra de Herramientas de Filtros (Estilo Panel de Control) -->
                 <div class="grid grid-cols-1 sm:grid-cols-2 md:flex md:flex-row md:items-center gap-2 md:gap-4 bg-gray-50 dark:bg-[#1a1a1a] p-2.5 md:p-3 rounded-2xl border border-gray-100 dark:border-[#3a3a3a] mb-4 md:mb-6">
                     <!-- Buscador -->
-                    <IconField iconPosition="left" class="w-full sm:col-span-2 md:w-1/3">
-                        <InputIcon class="pi pi-search !text-sm text-gray-400 dark:text-gray-500"></InputIcon>
-                        <InputText v-model="searchTerm" placeholder="Buscar por folio o cliente..." :pt="inputPt" class="!pl-10" />
-                    </IconField>
+                    <div class="w-full min-w-0 sm:col-span-2 md:w-1/3 flex items-center gap-2">
+                        <IconField iconPosition="left" class="w-full flex-1 min-w-0">
+                            <InputIcon class="pi pi-search !text-sm text-gray-400 dark:text-gray-500"></InputIcon>
+                            <InputText v-model="searchTerm" placeholder="Buscar por folio o cliente..." :pt="inputPt" class="!pl-10" />
+                        </IconField>
+
+                        <!-- Escáner por cámara: sólo vista móvil, ahí no hay lector físico -->
+                        <Button @click="isScannerVisible = true" icon="pi pi-camera" severity="primary" rounded
+                            aria-label="Escanear folio con la cámara" v-tooltip.top="'Escanear folio con la cámara'"
+                            class="md:!hidden !rounded-xl !size-10 !p-0 shrink-0" />
+                    </div>
 
                     <!-- Filtro de Fechas -->
                     <div class="w-full md:w-1/4 flex items-center gap-2">
@@ -656,6 +685,9 @@ const tagPt = {
             :active-session="activeSession" 
             :bank-accounts="userBankAccounts"
         />
+
+        <!-- Escáner de folios por cámara (móvil) -->
+        <BarcodeScannerModal v-model:visible="isScannerVisible" @detected="handleScannedCode" />
         
     </AppLayout>
 </template>

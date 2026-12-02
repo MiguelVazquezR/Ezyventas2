@@ -11,6 +11,7 @@ import ProductDrawerDetails from './Partials/ProductDrawerDetails.vue';
 import BulkEditProductsModal from './Partials/BulkEditProductsModal.vue';
 import ProductVisibilityToggles from './Partials/ProductVisibilityToggles.vue';
 import PrintModal from '@/Components/PrintModal.vue';
+import BarcodeScannerModal from '@/Components/Scanner/BarcodeScannerModal.vue';
 import ReportsModal from './Partials/ReportsModal.vue';
 import { useConfirm } from "primevue/useconfirm";
 import { usePermissions } from '@/Composables';
@@ -286,6 +287,27 @@ const onSort = (event) => fetchData({ sortField: event.sortField, sortOrder: eve
 watch(searchTerm, () => fetchData());
 watch(reservedFilter, () => fetchData());
 
+// --- ESCÁNER POR CÁMARA (sólo en la vista móvil) ---
+// En el teléfono no hay lector físico: la cámara lee el código del producto y lo
+// escribe en el buscador, que es el que filtra la lista.
+const isScannerVisible = ref(false);
+
+/**
+ * El código leído entra al buscador y dispara el mismo filtro que la búsqueda
+ * escrita a mano (watch sobre `searchTerm`).
+ *
+ * @param {string} code
+ */
+const handleScannedCode = (code) => {
+    isScannerVisible.value = false;
+
+    const cleanCode = String(code ?? '').trim();
+
+    if (!cleanCode) return;
+
+    searchTerm.value = cleanCode;
+};
+
 // --- ORDEN EN MÓVIL (la tabla no se muestra en pantallas pequeñas) ---
 const MOBILE_SORT_OPTIONS = [
     { label: 'Más recientes', value: 'created_at:desc' },
@@ -415,10 +437,17 @@ const drawerPt = {
                 <!-- Barra de Herramientas de Filtros (Estilo Panel de Control) -->
                 <div class="flex flex-col md:flex-row gap-3 md:gap-4 items-center justify-between bg-gray-50 dark:bg-[#1a1a1a] p-3 rounded-2xl border border-gray-100 dark:border-[#3a3a3a] mb-4 md:mb-6">
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 w-full md:flex md:w-1/2 lg:w-1/2">
-                        <IconField iconPosition="left" class="w-full sm:col-span-2 md:flex-1">
-                            <InputIcon class="pi pi-search !text-sm text-gray-400 dark:text-gray-500"></InputIcon>
-                            <InputText v-model="searchTerm" placeholder="Buscar por código o nombre..." :pt="inputPt" class="!pl-10" />
-                        </IconField>
+                        <div class="flex items-center gap-2 w-full min-w-0 sm:col-span-2 md:flex-1">
+                            <IconField iconPosition="left" class="w-full flex-1 min-w-0">
+                                <InputIcon class="pi pi-search !text-sm text-gray-400 dark:text-gray-500"></InputIcon>
+                                <InputText v-model="searchTerm" placeholder="Buscar por código o nombre..." :pt="inputPt" class="!pl-10" />
+                            </IconField>
+
+                            <!-- Escáner por cámara: sólo vista móvil, ahí no hay lector físico -->
+                            <Button @click="isScannerVisible = true" icon="pi pi-camera" severity="primary" rounded
+                                aria-label="Escanear código con la cámara" v-tooltip.top="'Escanear código con la cámara'"
+                                class="md:!hidden !rounded-xl !size-10 !p-0 shrink-0" />
+                        </div>
                         <Select v-model="reservedFilter" :options="reservedOptions" optionLabel="label"
                             optionValue="value" class="w-full md:w-56" :pt="selectPt"
                             v-tooltip.top="'Filtrar productos con apartados (stock reservado)'" />
@@ -736,6 +765,9 @@ const drawerPt = {
         <ExportProductsModal v-model:visible="showExportModal" />
 
         <ReportsModal v-model:visible="showReportsModal" :categories="reportCategories" />
+
+        <!-- Escáner por cámara del dispositivo (vista móvil) -->
+        <BarcodeScannerModal v-model:visible="isScannerVisible" @detected="handleScannedCode" />
 
         <PrintModal v-if="printDataSource" v-model:visible="isPrintModalVisible" :data-source="printDataSource"
             :available-templates="availableTemplates" />

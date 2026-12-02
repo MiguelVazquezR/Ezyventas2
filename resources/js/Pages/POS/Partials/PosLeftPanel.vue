@@ -14,6 +14,7 @@ import CashMovementModal from '@/Components/CashMovementModal.vue';
 import OnlineOrdersModal from './OnlineOrdersModal.vue';
 import TutorialHelp from '@/Components/Tutorial/TutorialHelp.vue';
 import KeyboardShortcutsModal from './KeyboardShortcutsModal.vue';
+import BarcodeScannerModal from '@/Components/Scanner/BarcodeScannerModal.vue';
 
 const props = defineProps({
     products: { type: Object, required: true },
@@ -189,7 +190,8 @@ const handleGlobalKeyDown = async (event) => {
     const isOtherInputFocused = ['INPUT', 'TEXTAREA'].includes(activeElement.tagName) && !isSearchInput;
     const isModalVisible = document.querySelector('.p-dialog-mask.p-component-overlay-enter');
 
-    if (isOtherInputFocused || isModalVisible) {
+    // The camera scanner owns the terminal while it is open.
+    if (isOtherInputFocused || isModalVisible || isScannerVisible.value) {
         return;
     }
 
@@ -230,6 +232,36 @@ const handleManualSearch = async () => {
             searchTerm.value = cleanQuery;
         }
     }
+};
+
+// --- Escáner por cámara (terminales móviles sin lector físico) ---
+// Phones and tablets have no hardware scanner, so the search bar offers the
+// device camera. The device test is the same one PrintModal uses.
+const isTouchTerminal = (() => {
+    if (typeof window === 'undefined' || typeof navigator === 'undefined') return false;
+
+    const mobileAgent = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+
+    return mobileAgent || ('ontouchstart' in window && window.innerWidth < 1024);
+})();
+
+const isScannerVisible = ref(false);
+
+/**
+ * A code was read by the camera: it lands in the search box and follows exactly
+ * the same path as the hardware scanner (folio/customer lookup first, then the
+ * product filter).
+ *
+ * @param {string} code
+ */
+const handleScannedCode = async (code) => {
+    isScannerVisible.value = false;
+
+    const cleanQuery = sanitizeInput(code);
+    if (!cleanQuery) return;
+
+    searchTerm.value = cleanQuery;
+    await handleManualSearch();
 };
 
 // --- Lógica del Menú de Sesión y Modales ---
@@ -450,20 +482,27 @@ defineExpose({ focusSearch, openPendingCarts });
 
             <!-- BARRA DE BÚSQUEDA INTEGRADA -->
             <div class="mb-6 flex flex-col md:flex-row gap-2 bg-gray-50 dark:bg-[#1a1a1a] p-2 rounded-3xl border border-gray-100 dark:border-[#3a3a3a]">
-                <div class="flex-grow relative">
-                    <IconField iconPosition="left" class="w-full">
-                        <InputIcon v-if="!isCheckingEntity" class="pi pi-search text-gray-400" />
-                        <InputIcon v-else class="pi pi-spin pi-spinner text-primary-500 font-bold" />
-                        <InputText v-model="searchTerm" @keydown.enter="handleManualSearch"
-                            placeholder="Escanear o buscar producto..."
-                            class="w-full pos-search-input !bg-transparent !border-none !shadow-none !pl-10 !py-3 focus:!ring-0 dark:!text-white" />
-                    </IconField>
+                <div class="flex flex-grow items-center gap-2">
+                    <div class="relative flex-grow">
+                        <IconField iconPosition="left" class="w-full">
+                            <InputIcon v-if="!isCheckingEntity" class="pi pi-search text-gray-400" />
+                            <InputIcon v-else class="pi pi-spin pi-spinner text-primary-500 font-bold" />
+                            <InputText v-model="searchTerm" @keydown.enter="handleManualSearch"
+                                placeholder="Escanear o buscar producto..."
+                                class="w-full pos-search-input !bg-transparent !border-none !shadow-none !pl-10 !py-3 focus:!ring-0 dark:!text-white" />
+                        </IconField>
 
-                    <button v-if="searchTerm" @click="clearSearch"
-                        class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-red-500 transition-colors size-7 flex items-center justify-center rounded-full hover:bg-gray-200 dark:hover:bg-[#2a2a2a]"
-                        type="button" aria-label="Limpiar búsqueda">
-                        <i class="pi pi-times !text-xs font-bold"></i>
-                    </button>
+                        <button v-if="searchTerm" @click="clearSearch"
+                            class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-red-500 transition-colors size-7 flex items-center justify-center rounded-full hover:bg-gray-200 dark:hover:bg-[#2a2a2a]"
+                            type="button" aria-label="Limpiar búsqueda">
+                            <i class="pi pi-times !text-xs font-bold"></i>
+                        </button>
+                    </div>
+
+                    <!-- Escáner por cámara: los terminales móviles no tienen lector físico -->
+                    <Button v-if="isTouchTerminal" @click="isScannerVisible = true" icon="pi pi-camera" rounded
+                        aria-label="Escanear con la cámara" v-tooltip.bottom="'Escanear con la cámara'"
+                        class="!w-11 !h-11 !shrink-0 !bg-white dark:!bg-[#232323] !border-gray-200 dark:!border-[#3a3a3a] !text-gray-600 dark:!text-gray-300 hover:!border-primary-500 transition-colors" />
                 </div>
 
                 <Button label="Búsqueda inteligente" icon="pi pi-sparkles" 
@@ -509,6 +548,9 @@ defineExpose({ focusSearch, openPendingCarts });
         <OnlineOrdersModal v-model:visible="isOnlineOrdersModalVisible" />
 
         <KeyboardShortcutsModal v-model:visible="isKeyboardShortcutsModalVisible" />
+
+        <!-- Escáner por cámara del dispositivo (móvil y tablet) -->
+        <BarcodeScannerModal v-model:visible="isScannerVisible" @detected="handleScannedCode" />
 
         <!-- MODAL AYUDA BÚSQUEDA INTELIGENTE -->
         <Dialog v-model:visible="isSmartSearchHelpVisible" modal header="Búsqueda inteligente"

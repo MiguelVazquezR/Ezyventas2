@@ -5,6 +5,7 @@ import AppLayout from '@/Layouts/AppLayout.vue';
 import { useConfirm } from "primevue/useconfirm";
 import ImportServiceOrdersModal from './Partials/ImportServiceOrdersModal.vue';
 import PrintModal from '@/Components/PrintModal.vue';
+import BarcodeScannerModal from '@/Components/Scanner/BarcodeScannerModal.vue';
 import { usePermissions } from '@/Composables';
 
 // Importamos el nuevo componente
@@ -24,6 +25,27 @@ const { hasPermission } = usePermissions();
 const selectedOrders = ref([]);
 const searchTerm = ref(props.filters.search || '');
 const showImportModal = ref(false);
+
+// --- ESCÁNER DE FOLIOS POR CÁMARA (sólo en la vista móvil) ---
+// En el teléfono no hay lector físico: la cámara lee el folio impreso de la orden
+// y lo escribe en el buscador, que es el que filtra la lista.
+const isScannerVisible = ref(false);
+
+/**
+ * El folio leído entra al buscador y dispara el mismo filtro que la búsqueda
+ * escrita a mano (watch sobre `searchTerm`).
+ *
+ * @param {string} code
+ */
+const handleScannedCode = (code) => {
+    isScannerVisible.value = false;
+
+    const cleanCode = String(code ?? '').trim();
+
+    if (!cleanCode) return;
+
+    searchTerm.value = cleanCode;
+};
 
 const headerMenu = ref();
 const toggleHeaderMenu = (event) => {
@@ -339,10 +361,17 @@ const drawerPt = {
                 <!-- Barra de Herramientas de Filtros (Estilo Panel de Control) -->
                 <div class="flex flex-col md:flex-row gap-3 md:gap-4 items-center justify-between bg-gray-50 dark:bg-[#1a1a1a] p-3 rounded-2xl border border-gray-100 dark:border-[#3a3a3a] mb-4 md:mb-6">
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 w-full md:flex md:items-center md:w-1/2 lg:w-2/3">
-                        <IconField iconPosition="left" class="w-full sm:col-span-2 md:flex-1">
-                            <InputIcon class="pi pi-search !text-sm text-gray-400 dark:text-gray-500"></InputIcon>
-                            <InputText v-model="searchTerm" placeholder="Buscar por folio, cliente o equipo..." :pt="inputPt" class="!pl-10" />
-                        </IconField>
+                        <div class="flex items-center gap-2 w-full min-w-0 sm:col-span-2 md:flex-1">
+                            <IconField iconPosition="left" class="w-full flex-1 min-w-0">
+                                <InputIcon class="pi pi-search !text-sm text-gray-400 dark:text-gray-500"></InputIcon>
+                                <InputText v-model="searchTerm" placeholder="Buscar por folio, cliente o equipo..." :pt="inputPt" class="!pl-10" />
+                            </IconField>
+
+                            <!-- Escáner por cámara: sólo vista móvil, ahí no hay lector físico -->
+                            <Button @click="isScannerVisible = true" icon="pi pi-camera" severity="primary" rounded
+                                aria-label="Escanear folio con la cámara" v-tooltip.top="'Escanear folio con la cámara'"
+                                class="md:!hidden !rounded-xl !size-10 !p-0 shrink-0" />
+                        </div>
                         <Select v-model="mobileSort" :options="MOBILE_SORT_OPTIONS" optionLabel="label"
                             optionValue="value" class="w-full md:hidden" :pt="selectPt"
                             v-tooltip.top="'Ordenar órdenes'" />
@@ -552,5 +581,8 @@ const drawerPt = {
         <!-- Modal de Impresión -->
         <PrintModal v-if="printDataSource" v-model:visible="isPrintModalVisible" :data-source="printDataSource"
             :available-templates="availableTemplates" />
+
+        <!-- Escáner de folios por cámara (móvil) -->
+        <BarcodeScannerModal v-model:visible="isScannerVisible" @detected="handleScannedCode" />
     </AppLayout>
 </template>

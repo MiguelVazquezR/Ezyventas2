@@ -49,7 +49,7 @@ const filteredModules = computed(() => {
             <div class="flex flex-col gap-2">
                 <h1 class="text-3xl font-light tracking-tight text-gray-900 dark:text-white m-0">Centro de ayuda</h1>
                 <p class="text-sm text-gray-500 dark:text-gray-400 m-0">
-                    Guías paso a paso y videotutoriales por módulo. Aprende a registrar y administrar tu información.
+                    Videotutoriales y guías paso a paso por módulo. Aprende a registrar y administrar tu información.
                 </p>
             </div>
 
@@ -84,12 +84,12 @@ const filteredModules = computed(() => {
 
                     <div class="flex items-center gap-4 text-[10px] uppercase tracking-widest font-bold text-gray-500 mt-auto">
                         <span class="flex items-center gap-1.5">
-                            <i class="pi pi-file-edit !text-[11px] text-gray-400"></i>
-                            {{ module.articles_count }} {{ module.articles_count === 1 ? 'guía' : 'guías' }}
-                        </span>
-                        <span class="flex items-center gap-1.5">
                             <i class="pi pi-video !text-[11px] text-gray-400"></i>
                             {{ module.videos_count }} {{ module.videos_count === 1 ? 'video' : 'videos' }}
+                        </span>
+                        <span class="flex items-center gap-1.5">
+                            <i class="pi pi-file-edit !text-[11px] text-gray-400"></i>
+                            {{ module.articles_count }} {{ module.articles_count === 1 ? 'guía' : 'guías' }}
                         </span>
                         <i class="pi pi-arrow-right !text-[10px] ml-auto text-gray-300 dark:text-gray-600 group-hover:text-primary-500 transition-colors"></i>
                     </div>
