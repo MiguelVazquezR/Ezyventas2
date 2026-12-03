@@ -99,7 +99,7 @@ const menuPt = {
 const dataTablePt = {
     root: { class: 'border border-gray-100 dark:border-[#3a3a3a] rounded-2xl overflow-hidden' },
     headerRow: { class: 'bg-gray-50 dark:bg-[#1a1a1a]' },
-    headerCell: { class: 'bg-transparent text-[10px] uppercase tracking-widest text-gray-500 font-bold py-4 px-4 border-b border-gray-100 dark:border-[#3a3a3a]' },
+    headerCell: { class: 'bg-transparent text-2xs uppercase tracking-widest text-gray-500 font-bold py-4 px-4 border-b border-gray-100 dark:border-[#3a3a3a]' },
     bodyRow: { class: 'dark:bg-[#232323] hover:bg-gray-50 dark:hover:bg-[#1a1a1a] transition-colors text-sm text-gray-700 dark:text-gray-300 group' },
     bodyCell: { class: 'py-4 px-4 border-b border-gray-50 dark:border-[#2a2a2a]' },
     paginator: { root: { class: 'dark:bg-[#1a1a1a] border-t border-gray-100 dark:border-[#3a3a3a] p-3' } }
@@ -118,7 +118,7 @@ const selectPt = {
 };
 
 const tagPt = {
-    root: { class: '!rounded-full !px-3 !py-1 !text-[10px] !uppercase !tracking-widest !font-bold' }
+    root: { class: '!rounded-full !px-3 !py-1 !text-2xs !uppercase !tracking-widest !font-bold' }
 };
 </script>
 
@@ -131,7 +131,7 @@ const tagPt = {
                 <!-- Encabezado -->
                 <div>
                     <h1 class="text-2xl md:text-4xl font-light tracking-tight text-gray-900 dark:text-white m-0">Historial de cortes de caja</h1>
-                    <p class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0 mt-2 flex items-center gap-2">
+                    <p class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0 mt-2 flex items-center gap-2">
                         <span class="w-1.5 h-1.5 rounded-full bg-blue-500 shadow-[0_0_8px_rgba(59,130,246,0.8)] animate-pulse shrink-0"></span>
                         {{ sessions.total }} cortes · Arqueos y cierres operativos
                     </p>
@@ -157,7 +157,7 @@ const tagPt = {
 
                         <div class="flex items-start justify-between gap-3">
                             <div class="min-w-0">
-                                <p class="text-[10px] uppercase tracking-widest font-bold text-gray-400 m-0 mb-0.5">Corte</p>
+                                <p class="text-2xs uppercase tracking-widest font-bold text-gray-400 m-0 mb-0.5">Corte</p>
                                 <p class="font-mono font-bold text-gray-900 dark:text-white m-0">#{{ session.id }}</p>
                             </div>
                             <Tag :value="differenceMeta(session).label" :severity="differenceMeta(session).severity" :pt="tagPt" />
@@ -165,31 +165,31 @@ const tagPt = {
 
                         <div class="mt-3 flex flex-col gap-1.5">
                             <span class="flex items-center gap-1.5 text-xs text-gray-500 dark:text-gray-400">
-                                <i class="pi pi-desktop !text-[10px]"></i>{{ session.cash_register?.name || 'N/A' }}
+                                <i class="pi pi-desktop !text-2xs"></i>{{ session.cash_register?.name || 'N/A' }}
                             </span>
                             <span class="flex items-center gap-1.5 text-xs text-gray-500 dark:text-gray-400">
-                                <i class="pi pi-user !text-[10px]"></i>{{ session.opener?.name || 'N/A' }}
+                                <i class="pi pi-user !text-2xs"></i>{{ session.opener?.name || 'N/A' }}
                             </span>
                             <span class="flex items-center gap-1.5 text-xs text-gray-500 dark:text-gray-400">
-                                <i class="pi pi-calendar-times !text-[10px]"></i>{{ formatDate(session.closed_at) }}
+                                <i class="pi pi-calendar-times !text-2xs"></i>{{ formatDate(session.closed_at) }}
                             </span>
                         </div>
 
                         <div class="mt-3 rounded-xl bg-gray-50 dark:bg-[#232323] border border-gray-100 dark:border-[#2a2a2a] p-3">
                             <div class="flex items-end justify-between gap-3">
                                 <div class="min-w-0">
-                                    <p class="text-[10px] uppercase tracking-widest font-bold text-gray-400 m-0">Dinero esperado</p>
+                                    <p class="text-2xs uppercase tracking-widest font-bold text-gray-400 m-0">Dinero esperado</p>
                                     <p class="text-2xl font-light tracking-tight text-gray-900 dark:text-white m-0 leading-tight">{{ formatCurrency(session.calculated_cash_total) }}</p>
                                 </div>
                                 <div class="text-right shrink-0">
-                                    <p class="text-[10px] uppercase tracking-widest font-bold text-gray-400 m-0">Diferencia</p>
+                                    <p class="text-2xs uppercase tracking-widest font-bold text-gray-400 m-0">Diferencia</p>
                                     <p class="text-sm font-mono font-bold m-0"
                                         :class="session.cash_difference < 0 ? 'text-red-500' : (session.cash_difference > 0 ? 'text-green-500' : 'text-gray-400')">
                                         {{ session.cash_difference > 0 ? '+' : '' }}{{ formatCurrency(session.cash_difference) }}
                                     </p>
                                 </div>
                             </div>
-                            <div class="mt-2 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-[9px] font-mono">
+                            <div class="mt-2 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-3xs font-mono">
                                 <span class="text-green-500 font-semibold">+{{ formatCurrency(getCashReceived(session)) }}</span>
                                 <span class="text-gray-300 dark:text-gray-600">·</span>
                                 <span class="text-red-500 font-semibold">-{{ formatCurrency(getCashWithdrawn(session)) }}</span>
@@ -210,7 +210,7 @@ const tagPt = {
                     <div v-if="!sessions.data.length"
                         class="rounded-2xl border border-dashed border-gray-200 dark:border-[#2a2a2a] bg-white dark:bg-[#1a1a1a] py-12 text-center">
                         <i class="pi pi-calculator !text-2xl text-gray-300 dark:text-gray-600"></i>
-                        <p class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0 mt-3">Sin resultados</p>
+                        <p class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0 mt-3">Sin resultados</p>
                         <p class="text-xs text-gray-400 mt-1 px-6">No hay cortes de caja que coincidan con la búsqueda actual.</p>
                     </div>
 
@@ -238,7 +238,7 @@ const tagPt = {
                             <template #body="{ data }">
                                 <div class="flex items-center gap-2">
                                     <div class="w-6 h-6 rounded-full bg-blue-50 dark:bg-blue-900/20 flex items-center justify-center shrink-0 border border-blue-100 dark:border-blue-900/30">
-                                        <i class="pi pi-desktop text-blue-500 !text-[10px]"></i>
+                                        <i class="pi pi-desktop text-blue-500 !text-2xs"></i>
                                     </div>
                                     <span class="font-medium text-gray-900 dark:text-gray-100 m-0">{{ data.cash_register?.name || 'N/A' }}</span>
                                 </div>
@@ -248,7 +248,7 @@ const tagPt = {
                         <Column field="closed_at" header="Fecha de cierre" sortable>
                             <template #body="{ data }">
                                 <span class="text-gray-600 dark:text-gray-400 flex items-center gap-1.5">
-                                    <i class="pi pi-calendar-times !text-[10px]"></i> {{ formatDate(data.closed_at) }}
+                                    <i class="pi pi-calendar-times !text-2xs"></i> {{ formatDate(data.closed_at) }}
                                 </span>
                             </template>
                         </Column>
@@ -256,7 +256,7 @@ const tagPt = {
                         <Column field="opener.name" header="Operador" sortable>
                             <template #body="{ data }">
                                 <span class="text-gray-600 dark:text-gray-400">
-                                    <i class="pi pi-user !text-[10px] mr-1"></i> {{ data.opener?.name || 'N/A' }}
+                                    <i class="pi pi-user !text-2xs mr-1"></i> {{ data.opener?.name || 'N/A' }}
                                 </span>
                             </template>
                         </Column>
@@ -272,7 +272,7 @@ const tagPt = {
                                 <div class="flex flex-col gap-1">
                                     <span class="font-light tracking-tight text-lg text-gray-900 dark:text-white leading-tight m-0">{{ formatCurrency(data.calculated_cash_total) }}</span>
                                     <div v-tooltip.bottom="'Fondo inicial + efectivo ingresado - efectivo retirado de caja'"
-                                        class="flex items-center gap-1.5 text-[9px] font-mono whitespace-nowrap cursor-help">
+                                        class="flex items-center gap-1.5 text-3xs font-mono whitespace-nowrap cursor-help">
                                         <span class="text-green-500 font-semibold">Ingresos +{{ formatCurrency(getCashReceived(data)) }}</span>
                                         <span class="text-gray-300 dark:text-gray-600">·</span>
                                         <span class="text-red-500 font-semibold">Retiros -{{ formatCurrency(getCashWithdrawn(data)) }}</span>
@@ -287,7 +287,7 @@ const tagPt = {
                                     <span class="font-mono font-bold text-sm" :class="data.cash_difference < 0 ? 'text-red-500' : (data.cash_difference > 0 ? 'text-green-500' : 'text-gray-400')">
                                         {{ data.cash_difference > 0 ? '+' : '' }}{{ formatCurrency(data.cash_difference) }}
                                     </span>
-                                    <i v-if="data.cash_difference !== 0" class="pi !text-[10px]"
+                                    <i v-if="data.cash_difference !== 0" class="pi !text-2xs"
                                         :class="data.cash_difference < 0 ? 'pi-arrow-down text-red-500' : 'pi-arrow-up text-green-500'"></i>
                                 </div>
                             </template>
@@ -303,7 +303,7 @@ const tagPt = {
                         <template #empty>
                             <div class="flex flex-col items-center justify-center text-center py-10">
                                 <i class="pi pi-calculator !text-3xl text-gray-400 mb-3"></i>
-                                <p class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Sin resultados</p>
+                                <p class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Sin resultados</p>
                                 <p class="text-xs text-gray-400 mt-1">No hay cortes de caja que coincidan con la búsqueda actual.</p>
                             </div>
                         </template>

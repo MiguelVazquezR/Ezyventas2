@@ -67,13 +67,13 @@ const accordionPt = {
 const subDataTablePt = {
     root: { class: 'border border-gray-100 dark:border-[#3a3a3a] rounded-2xl overflow-hidden' },
     headerRow: { class: 'bg-gray-100 dark:bg-[#111111]' },
-    headerCell: { class: 'bg-transparent text-[9px] uppercase tracking-widest text-gray-500 font-bold py-3 px-3 border-b border-gray-200 dark:border-[#3a3a3a]' },
+    headerCell: { class: 'bg-transparent text-3xs uppercase tracking-widest text-gray-500 font-bold py-3 px-3 border-b border-gray-200 dark:border-[#3a3a3a]' },
     bodyRow: { class: 'dark:bg-[#1a1a1a] hover:bg-gray-100 dark:hover:bg-[#232323] transition-colors text-xs text-gray-600 dark:text-gray-400 group' },
     bodyCell: { class: 'py-3 px-3 border-b border-gray-100 dark:border-[#2a2a2a]' },
 };
 
 const tagPt = {
-    root: { class: '!rounded-full !px-2 !py-0.5 !text-[9px] !uppercase !tracking-widest !font-bold' }
+    root: { class: '!rounded-full !px-2 !py-0.5 !text-3xs !uppercase !tracking-widest !font-bold' }
 };
 
 const dialogPt = {
@@ -97,7 +97,7 @@ const dialogPt = {
             </div>
             <div>
                 <h2 class="text-xs font-bold text-gray-400 dark:text-gray-500 tracking-widest uppercase m-0">Historial de versiones y pagos</h2>
-                <p class="text-[10px] text-gray-500 uppercase tracking-widest mt-1 m-0">Auditoría de tu suscripción</p>
+                <p class="text-2xs text-gray-500 uppercase tracking-widest mt-1 m-0">Auditoría de tu suscripción</p>
             </div>
         </div>
 
@@ -116,7 +116,7 @@ const dialogPt = {
 
                         <!-- Conceptos del plan -->
                         <div class="mb-6">
-                            <h4 class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0 mb-3">Conceptos del plan</h4>
+                            <h4 class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0 mb-3">Conceptos del plan</h4>
 
                             <!-- Conceptos (móvil) -->
                             <div class="md:hidden space-y-2">
@@ -135,16 +135,16 @@ const dialogPt = {
                                         <div class="flex items-center gap-1.5 font-mono text-sm">
                                             <template v-if="item.status === 'upgraded' || item.status === 'downgraded'">
                                                 <span class="text-gray-400 line-through">{{ item.previous_quantity }}</span>
-                                                <i class="pi pi-arrow-right !text-[10px]" :class="item.status === 'upgraded' ? 'text-primary-500' : 'text-orange-500'"></i>
+                                                <i class="pi pi-arrow-right !text-2xs" :class="item.status === 'upgraded' ? 'text-primary-500' : 'text-orange-500'"></i>
                                                 <span class="font-bold" :class="item.status === 'upgraded' ? 'text-primary-600 dark:text-primary-400' : 'text-orange-600 dark:text-orange-400'">{{ item.quantity }}</span>
                                             </template>
                                             <span v-else class="dark:text-gray-300">{{ item.quantity }}</span>
                                         </div>
-                                        <span class="text-[10px] uppercase tracking-widest font-bold text-gray-500 capitalize">{{ item.billing_period }}</span>
+                                        <span class="text-2xs uppercase tracking-widest font-bold text-gray-500 capitalize">{{ item.billing_period }}</span>
                                     </div>
 
                                     <div class="mt-2 pt-2 border-t border-gray-100 dark:border-[#2a2a2a] flex items-center justify-between">
-                                        <span class="text-[10px] uppercase tracking-widest font-bold text-gray-500">P. unitario</span>
+                                        <span class="text-2xs uppercase tracking-widest font-bold text-gray-500">P. unitario</span>
                                         <span class="font-mono text-xs text-gray-900 dark:text-gray-300">{{ formatCurrency(item.unit_price) }}</span>
                                     </div>
                                 </div>
@@ -163,12 +163,12 @@ const dialogPt = {
                                         <template #body="{ data }">
                                             <div v-if="data.status === 'upgraded'" class="flex items-center gap-1.5 font-mono text-sm">
                                                 <span class="text-gray-400 line-through">{{ data.previous_quantity }}</span>
-                                                <i class="pi pi-arrow-right !text-[10px] text-primary-500"></i>
+                                                <i class="pi pi-arrow-right !text-2xs text-primary-500"></i>
                                                 <span class="font-bold text-primary-600 dark:text-primary-400">{{ data.quantity }}</span>
                                             </div>
                                             <div v-else-if="data.status === 'downgraded'" class="flex items-center gap-1.5 font-mono text-sm">
                                                 <span class="text-gray-400 line-through">{{ data.previous_quantity }}</span>
-                                                <i class="pi pi-arrow-right !text-[10px] text-orange-500"></i>
+                                                <i class="pi pi-arrow-right !text-2xs text-orange-500"></i>
                                                 <span class="font-bold text-orange-600 dark:text-orange-400">{{ data.quantity }}</span>
                                             </div>
                                             <span v-else class="font-mono text-sm dark:text-gray-300">
@@ -200,7 +200,7 @@ const dialogPt = {
 
                         <!-- Pagos realizados -->
                         <div>
-                            <h4 class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0 mb-3">Pagos realizados</h4>
+                            <h4 class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0 mb-3">Pagos realizados</h4>
 
                             <!-- Pagos (móvil) -->
                             <div class="md:hidden space-y-2">
@@ -209,7 +209,7 @@ const dialogPt = {
 
                                     <div class="flex items-start justify-between gap-2">
                                         <div class="min-w-0">
-                                            <span class="block text-[11px] text-gray-500 dark:text-gray-400">{{ formatDate(payment.created_at) }}</span>
+                                            <span class="block text-xs text-gray-500 dark:text-gray-400">{{ formatDate(payment.created_at) }}</span>
                                             <span class="block text-sm font-medium text-gray-900 dark:text-white capitalize">{{ payment.payment_method }}</span>
                                         </div>
                                         <Tag :value="getPaymentStatusTag(payment.status).text"
@@ -218,7 +218,7 @@ const dialogPt = {
                                     </div>
 
                                     <div class="mt-3 flex items-end justify-between gap-3">
-                                        <div v-if="payment.referral_discount_pct" class="flex flex-col text-[10px] text-gray-400 leading-tight">
+                                        <div v-if="payment.referral_discount_pct" class="flex flex-col text-2xs text-gray-400 leading-tight">
                                             <span class="font-mono line-through">{{ formatCurrency(parseFloat(payment.amount) + parseFloat(payment.referral_discount_amount || 0)) }}</span>
                                             <span class="text-green-600 dark:text-green-400">-{{ payment.referral_discount_pct }}% por referido</span>
                                         </div>
@@ -231,10 +231,10 @@ const dialogPt = {
                                                 label="Solicitar factura" icon="pi pi-file-pdf" size="small" outlined
                                                 :disabled="!fiscalDocumentUrl"
                                                 v-tooltip.top="!fiscalDocumentUrl ? 'Debes subir tu constancia fiscal' : 'Solicitar factura'"
-                                                class="!rounded-xl !text-[10px] !uppercase !tracking-widest !font-bold w-full" />
+                                                class="!rounded-xl !text-2xs !uppercase !tracking-widest !font-bold w-full" />
                                         </div>
                                         <div v-else class="flex items-center justify-between gap-2">
-                                            <span class="text-[10px] uppercase tracking-widest font-bold text-gray-500">Factura</span>
+                                            <span class="text-2xs uppercase tracking-widest font-bold text-gray-500">Factura</span>
                                             <Tag :value="getInvoiceStatusTag(payment.invoice_status).text"
                                                 :severity="getInvoiceStatusTag(payment.invoice_status).severity"
                                                 :pt="tagPt" />
@@ -261,7 +261,7 @@ const dialogPt = {
                                         <template #body="{ data }">
                                             <div v-if="data.referral_discount_pct" class="flex flex-col items-end gap-0.5">
                                                 <span class="text-xs text-gray-400 line-through font-mono">{{ formatCurrency(parseFloat(data.amount) + parseFloat(data.referral_discount_amount || 0)) }}</span>
-                                                <span class="text-[10px] text-green-600 dark:text-green-400">-{{ data.referral_discount_pct }}% ref.</span>
+                                                <span class="text-2xs text-green-600 dark:text-green-400">-{{ data.referral_discount_pct }}% ref.</span>
                                                 <span class="font-mono font-medium text-gray-900 dark:text-white">{{ formatCurrency(data.amount) }}</span>
                                             </div>
                                             <span v-else class="font-mono font-medium text-gray-900 dark:text-white">{{ formatCurrency(data.amount) }}</span>
@@ -281,7 +281,7 @@ const dialogPt = {
                                                     label="Solicitar" size="small" outlined
                                                     :disabled="!fiscalDocumentUrl"
                                                     v-tooltip.top="!fiscalDocumentUrl ? 'Debes subir tu constancia fiscal' : 'Solicitar factura'"
-                                                    class="!rounded-xl !text-[9px] !uppercase !tracking-widest !font-bold !py-1 !px-3" />
+                                                    class="!rounded-xl !text-3xs !uppercase !tracking-widest !font-bold !py-1 !px-3" />
                                             </div>
                                             <Tag v-else-if="data.status === 'approved'"
                                                 :value="getInvoiceStatusTag(data.invoice_status).text"
@@ -313,7 +313,7 @@ const dialogPt = {
                     </div>
                     <div>
                         <h2 class="text-xl font-light tracking-tight text-gray-900 dark:text-white m-0 leading-tight">Solicitar factura</h2>
-                        <p class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0 mt-1">Verificación de datos</p>
+                        <p class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0 mt-1">Verificación de datos</p>
                     </div>
                 </div>
             </template>
@@ -322,7 +322,7 @@ const dialogPt = {
                 <div class="bg-blue-50 dark:bg-blue-900/10 p-4 rounded-2xl flex items-start gap-3 border border-blue-100 dark:border-blue-900/30">
                     <i class="pi pi-info-circle mt-0.5 !text-lg text-blue-500"></i>
                     <div>
-                        <p class="text-[10px] font-bold text-blue-500 dark:text-blue-400 uppercase tracking-widest m-0 mb-1">Información fiscal</p>
+                        <p class="text-2xs font-bold text-blue-500 dark:text-blue-400 uppercase tracking-widest m-0 mb-1">Información fiscal</p>
                         <p class="text-xs text-blue-800 dark:text-blue-300 m-0 leading-relaxed">
                             Antes de continuar, por favor asegúrate de que la Constancia de Situación Fiscal que subiste esté actualizada. La factura se generará con los datos de ese documento.
                         </p>

@@ -13,15 +13,15 @@ const props = defineProps({
 const dataTablePt = {
     root: { class: 'border border-gray-100 dark:border-[#3a3a3a] rounded-2xl overflow-hidden' },
     headerRow: { class: 'bg-gray-50 dark:bg-[#1a1a1a]' },
-    headerCell: { class: 'bg-transparent !text-[10px] !uppercase !tracking-widest !font-bold !text-gray-400 py-4 px-4 border-b border-gray-100 dark:border-[#3a3a3a]' },
+    headerCell: { class: 'bg-transparent !text-2xs !uppercase !tracking-widest !font-bold !text-gray-400 py-4 px-4 border-b border-gray-100 dark:border-[#3a3a3a]' },
     bodyRow: { class: 'dark:bg-[#232323] hover:bg-gray-50 dark:hover:bg-[#1a1a1a] transition-colors text-sm text-gray-700 dark:text-gray-300' },
     bodyCell: { class: 'py-4 px-4 border-b border-gray-50 dark:border-[#2a2a2a]' },
     paginator: { root: { class: 'dark:bg-[#1a1a1a] border-t border-gray-100 dark:border-[#3a3a3a] p-3' } },
 };
 
 const tagPt = {
-    root: { class: '!rounded-full !px-3 !py-1 !text-[10px] !uppercase !tracking-widest !font-bold' },
-    icon: { class: '!text-[10px] !mr-1.5' },
+    root: { class: '!rounded-full !px-3 !py-1 !text-2xs !uppercase !tracking-widest !font-bold' },
+    icon: { class: '!text-2xs !mr-1.5' },
 };
 
 const dialogPt = {
@@ -209,7 +209,7 @@ function confirmReject() {
                                 >
                                     {{ data.fiscal_profile?.subscription?.commercial_name ?? '—' }}
                                 </Link>
-                                <span class="text-[9px] uppercase tracking-widest text-gray-400 dark:text-gray-500">ID: {{ data.fiscal_profile?.subscription_id }}</span>
+                                <span class="text-3xs uppercase tracking-widest text-gray-400 dark:text-gray-500">ID: {{ data.fiscal_profile?.subscription_id }}</span>
                             </div>
                         </template>
                     </Column>
@@ -217,7 +217,7 @@ function confirmReject() {
                         <template #body="{ data }">
                             <div class="flex flex-col">
                                 <span class="font-medium text-gray-900 dark:text-gray-100">{{ data.fiscal_profile?.razon_social ?? '—' }}</span>
-                                <span class="text-[9px] uppercase tracking-widest text-gray-400 dark:text-gray-500">RFC: {{ data.fiscal_profile?.rfc }}</span>
+                                <span class="text-3xs uppercase tracking-widest text-gray-400 dark:text-gray-500">RFC: {{ data.fiscal_profile?.rfc }}</span>
                             </div>
                         </template>
                     </Column>
@@ -281,7 +281,7 @@ function confirmReject() {
                                         label="Aplicar ahora"
                                         severity="success"
                                         size="small"
-                                        class="!rounded-full !text-[10px] !uppercase !tracking-wider"
+                                        class="!rounded-full !text-2xs !uppercase !tracking-wider"
                                         @click="approve(data)"
                                     />
                                 </template>
@@ -303,7 +303,7 @@ function confirmReject() {
             :pt="dialogPt"
         >
             <div class="flex flex-col gap-1.5">
-                <label class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Motivo del rechazo *</label>
+                <label class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Motivo del rechazo *</label>
                 <Textarea
                     v-model="rejectReason"
                     rows="3"

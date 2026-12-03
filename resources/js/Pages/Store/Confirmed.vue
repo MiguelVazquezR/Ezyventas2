@@ -70,7 +70,7 @@ onMounted(() => {
                 <!-- Success indicator -->
                 <div class="flex items-center justify-center gap-2 mb-6">
                     <span class="w-2.5 h-2.5 rounded-full bg-green-500 shadow-[0_0_10px_rgba(34,197,94,0.8)]" />
-                    <span class="text-[10px] uppercase tracking-widest font-bold text-green-500">Pedido confirmado</span>
+                    <span class="text-2xs uppercase tracking-widest font-bold text-green-500">Pedido confirmado</span>
                 </div>
 
                 <!-- Success icon (static, smaller) -->
@@ -93,7 +93,7 @@ onMounted(() => {
                     'rounded-2xl p-6 mb-8 inline-block',
                     isDarkTheme ? 'bg-[#1a1a1a]' : 'bg-gray-50'
                 ]">
-                    <p class="text-[10px] uppercase tracking-widest font-bold m-0 mb-1"
+                    <p class="text-2xs uppercase tracking-widest font-bold m-0 mb-1"
                         :class="isDarkTheme ? 'text-gray-500' : 'text-gray-400'">
                         Número de pedido
                     </p>

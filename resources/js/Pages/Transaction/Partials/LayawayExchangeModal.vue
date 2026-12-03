@@ -291,7 +291,7 @@ const formatCurrency = (value) => {
                                     <div class="flex-1">
                                         <span class="font-medium text-gray-700 dark:text-gray-300">{{
                                             formatAttributes(variant.attributes) }}</span>
-                                        <div class="flex gap-2 text-[10px] text-gray-500">
+                                        <div class="flex gap-2 text-2xs text-gray-500">
                                             <span>Stock: {{ variant.current_stock }}</span>
                                             <span class="font-bold">{{ formatCurrency(product.selling_price +
                                                 variant.selling_price_modifier) }}</span>
@@ -335,9 +335,9 @@ const formatCurrency = (value) => {
                                     <div class="flex flex-col">
                                         <span>{{ item.name }}</span>
                                         <span v-if="item.original_item_id"
-                                            class="w-fit text-[10px] bg-blue-100 text-blue-800 px-1 rounded border border-blue-200 mt-0.5">Original</span>
+                                            class="w-fit text-2xs bg-blue-100 text-blue-800 px-1 rounded border border-blue-200 mt-0.5">Original</span>
                                         <span v-else
-                                            class="w-fit text-[10px] bg-green-100 text-green-800 px-1 rounded border border-green-200 mt-0.5">Nuevo</span>
+                                            class="w-fit text-2xs bg-green-100 text-green-800 px-1 rounded border border-green-200 mt-0.5">Nuevo</span>
                                     </div>
                                 </td>
                                 <td class="px-4 py-2 text-center w-24">

@@ -26,19 +26,19 @@ const hasBilling = computed(() => usePage().props.auth.active_modules?.includes(
         </h2>
         <div class="grid grid-cols-1 md:grid-cols-6 gap-6">
             <div class="col-span-full md:col-span-6 flex flex-col gap-1.5">
-                <label for="name" class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Nombre del producto *</label>
+                <label for="name" class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Nombre del producto *</label>
                 <InputText v-model="form.name" id="name" class="w-full" placeholder="Ej: Funda de Silicón" autofocus :pt="{ root: { class: '!rounded-2xl !bg-gray-50 dark:!bg-[#1a1a1a] !border-gray-100 dark:!border-[#3a3a3a]' } }" />
                 <Message v-if="form.errors.name" severity="error" variant="simple" size="small">{{ form.errors.name }}</Message>
             </div>
 
             <div class="col-span-full md:col-span-3 flex flex-col gap-1.5">
-                <label for="sku" class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">SKU / Código de barras</label>
+                <label for="sku" class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">SKU / Código de barras</label>
                 <InputText v-model="form.sku" id="sku" class="w-full" :pt="{ root: { class: '!rounded-2xl !bg-gray-50 dark:!bg-[#1a1a1a] !border-gray-100 dark:!border-[#3a3a3a]' } }" />
                 <Message v-if="form.errors.sku" severity="error" variant="simple" size="small">{{ form.errors.sku }}</Message>
             </div>
 
             <div class="col-span-full md:col-span-3 flex flex-col gap-1.5">
-                <label for="location" class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Ubicación (Estante/Pasillo)</label>
+                <label for="location" class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Ubicación (Estante/Pasillo)</label>
                 <InputText v-model="form.location" id="location" class="w-full" placeholder="Ej: Pasillo 3, Nivel 2" :pt="{ root: { class: '!rounded-2xl !bg-gray-50 dark:!bg-[#1a1a1a] !border-gray-100 dark:!border-[#3a3a3a]' } }" />
                 <Message v-if="form.errors.location" severity="error" variant="simple" size="small">{{ form.errors.location }}</Message>
             </div>
@@ -46,12 +46,12 @@ const hasBilling = computed(() => usePage().props.auth.active_modules?.includes(
             <!-- SAT fiscal fields (only when billing module is active) -->
             <template v-if="hasBilling">
                 <div class="col-span-full md:col-span-3 flex flex-col gap-1.5">
-                    <label for="sat_product_code" class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Clave de Producto (En caso de emitir facturas)</label>
+                    <label for="sat_product_code" class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Clave de Producto (En caso de emitir facturas)</label>
                     <InputText v-model="form.sat_product_code" id="sat_product_code" class="w-full" placeholder="01010101" maxlength="8" :pt="{ root: { class: '!rounded-2xl !bg-gray-50 dark:!bg-[#1a1a1a] !border-gray-100 dark:!border-[#3a3a3a]' } }" />
                     <Message v-if="form.errors.sat_product_code" severity="error" variant="simple" size="small">{{ form.errors.sat_product_code }}</Message>
                 </div>
                 <div class="col-span-full md:col-span-3 flex flex-col gap-1.5">
-                    <label for="sat_unit_code" class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Clave Unidad (En caso de emitir facturas)</label>
+                    <label for="sat_unit_code" class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Clave Unidad (En caso de emitir facturas)</label>
                     <Select v-model="form.sat_unit_code" :options="[
                         { value: 'H87', label: 'H87 - Pieza', description: 'Artículos individuales / Productos físicos' },
                         { value: 'E48', label: 'E48 - Unidad de servicio', description: 'Servicios (consultoría, desarrollo, honorarios, comisiones)' },
@@ -70,7 +70,7 @@ const hasBilling = computed(() => usePage().props.auth.active_modules?.includes(
             </template>
 
             <div class="col-span-full flex flex-col gap-1.5">
-                <label for="branch_ids" class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Disponible en sucursales: *</label>
+                <label for="branch_ids" class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Disponible en sucursales: *</label>
                 <MultiSelect id="branch_ids" v-model="form.branch_ids" :options="branches" optionLabel="name"
                     optionValue="id" placeholder="Selecciona las sucursales" class="w-full" display="chip" :pt="{ root: { class: '!rounded-2xl !bg-gray-50 dark:!bg-[#1a1a1a] !border-gray-100 dark:!border-[#3a3a3a]' } }" />
                 <Message v-if="form.errors.branch_ids" severity="error" variant="simple" size="small">{{ form.errors.branch_ids }}</Message>
@@ -79,7 +79,7 @@ const hasBilling = computed(() => usePage().props.auth.active_modules?.includes(
             <!-- Categoría -->
             <div class="col-span-full md:col-span-2 flex flex-col gap-1.5 justify-end">
                 <div class="flex justify-between items-center">
-                    <label for="category" class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Categoría *</label>
+                    <label for="category" class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Categoría *</label>
                     <Button @click="$emit('open-category')" label="Gestionar" icon="pi pi-cog" text size="small" class="!p-0 !rounded-full" />
                 </div>
                 <Select id="category" v-model="form.category_id" :options="categories" optionLabel="name"
@@ -90,7 +90,7 @@ const hasBilling = computed(() => usePage().props.auth.active_modules?.includes(
             <!-- Marca -->
             <div class="col-span-full md:col-span-2 flex flex-col gap-1.5 justify-end">
                 <div class="flex justify-between items-center">
-                    <label for="brand" class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Marca</label>
+                    <label for="brand" class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Marca</label>
                     <Button @click="$emit('open-brand')" label="Gestionar" icon="pi pi-cog" text size="small" class="!p-0 !rounded-full" />
                 </div>
                 <Select id="brand" v-model="form.brand_id" :options="brands" optionLabel="name"
@@ -101,7 +101,7 @@ const hasBilling = computed(() => usePage().props.auth.active_modules?.includes(
             <!-- Proveedor -->
             <div class="col-span-full md:col-span-2 flex flex-col gap-1.5 justify-end">
                 <div class="flex justify-between items-center">
-                    <label for="provider" class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Proveedor</label>
+                    <label for="provider" class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Proveedor</label>
                     <Button @click="$emit('open-provider')" label="Gestionar" icon="pi pi-cog" text size="small" class="!p-0 !rounded-full" />
                 </div>
                 <Select id="provider" v-model="form.provider_id" :options="providers" optionLabel="name"
@@ -110,14 +110,14 @@ const hasBilling = computed(() => usePage().props.auth.active_modules?.includes(
             </div>
 
             <div v-if="showCreatedAt" class="col-span-full md:col-span-3 flex flex-col gap-1.5">
-                <label for="created_at" class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Fecha y hora de creación</label>
+                <label for="created_at" class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Fecha y hora de creación</label>
                 <DatePicker v-model="form.created_at" id="created_at" showTime hourFormat="24" dateFormat="dd/mm/yy"
                     class="w-full" :pt="{ root: { class: '!rounded-2xl !bg-gray-50 dark:!bg-[#1a1a1a] !border-gray-100 dark:!border-[#3a3a3a]' } }" />
                 <Message v-if="form.errors.created_at" severity="error" variant="simple" size="small">{{ form.errors.created_at }}</Message>
             </div>
 
             <div class="col-span-full flex flex-col gap-1.5">
-                <label for="description" class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Descripción</label>
+                <label for="description" class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Descripción</label>
                 <Editor v-model="form.description" editorStyle="height: 150px" :pt="{ root: { class: '!rounded-2xl !bg-gray-50 dark:!bg-[#1a1a1a] !border-gray-100 dark:!border-[#3a3a3a] overflow-hidden' } }" />
                 <Message v-if="form.errors.description" severity="error" variant="simple" size="small">{{ form.errors.description }}</Message>
             </div>

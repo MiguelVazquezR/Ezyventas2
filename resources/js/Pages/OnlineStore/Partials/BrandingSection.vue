@@ -75,14 +75,14 @@ defineExpose({ removedBannerIds });
         <h2 class="text-sm font-semibold text-gray-700 dark:text-gray-300 m-0 pb-2 border-b border-gray-100 dark:border-[#3a3a3a]">Personalización</h2>
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div class="flex flex-col gap-1.5">
-                <label class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Color primario</label>
+                <label class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Color primario</label>
                 <div class="flex items-center gap-3">
                     <ColorPicker v-model="form.primary_color" :pt="{ input: { class: '!w-10 !h-10 !rounded-xl' } }" />
                     <InputText v-model="form.primary_color" :pt="inputPt" class="w-32 !font-mono" />
                 </div>
             </div>
             <div class="flex flex-col gap-1.5">
-                <label class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Color secundario</label>
+                <label class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Color secundario</label>
                 <div class="flex items-center gap-3">
                     <ColorPicker v-model="form.secondary_color" :pt="{ input: { class: '!w-10 !h-10 !rounded-xl' } }" />
                     <InputText v-model="form.secondary_color" :pt="inputPt" class="w-32 !font-mono" />
@@ -90,12 +90,12 @@ defineExpose({ removedBannerIds });
             </div>
         </div>
         <div class="flex flex-col gap-1.5">
-            <label class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Logo</label>
+            <label class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Logo</label>
             <div class="flex items-center gap-4">
                 <div v-if="logoPreview" class="relative group">
                     <img :src="logoPreview" class="h-16 w-16 object-contain rounded-xl bg-gray-50 dark:bg-[#1a1a1a] border border-gray-100 dark:border-[#3a3a3a]" />
                     <button type="button" @click="removeLogo" class="absolute -top-2 -right-2 w-5 h-5 bg-red-500 text-white rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity shadow-md hover:bg-red-600" title="Eliminar logo">
-                        <i class="pi pi-times !text-[10px]" />
+                        <i class="pi pi-times !text-2xs" />
                     </button>
                 </div>
                 <FileUpload mode="basic" accept="image/*" :maxFileSize="2000000" customUpload auto @select="onLogoSelect" chooseLabel="Seleccionar logo" :pt="{ chooseButton: { class: '!rounded-xl' } }" />
@@ -103,7 +103,7 @@ defineExpose({ removedBannerIds });
             <Message v-if="form.errors.logo" severity="error" variant="simple" size="small">{{ form.errors.logo }}</Message>
         </div>
         <div class="flex flex-col gap-1.5">
-            <label class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Tema de la tienda</label>
+            <label class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Tema de la tienda</label>
             <SelectButton v-model="form.theme_mode" :options="[
                 { label: 'Claro', value: 'light', icon: 'pi pi-sun' },
                 { label: 'Oscuro', value: 'dark', icon: 'pi pi-moon' },
@@ -112,14 +112,14 @@ defineExpose({ removedBannerIds });
                     root: { class: '!bg-transparent !border-0 !p-0' },
                     button: { class: '!text-xs !rounded-xl !bg-white dark:!bg-[#1a1a1a] !border-gray-200 dark:!border-[#3a3a3a] !text-gray-600 dark:!text-gray-400' }
                 }" />
-            <p class="text-[11px] text-gray-400 dark:text-gray-500 m-0 leading-relaxed">
+            <p class="text-xs text-gray-400 dark:text-gray-500 m-0 leading-relaxed">
                 <i class="pi pi-info-circle !text-xs mr-1" />
                 Define si los fondos de tu tienda serán claros u oscuros.
             </p>
         </div>
         <div class="flex flex-col gap-1.5">
-            <label class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Banners</label>
-            <p class="text-[11px] text-gray-400 dark:text-gray-500 m-0 leading-relaxed">
+            <label class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Banners</label>
+            <p class="text-xs text-gray-400 dark:text-gray-500 m-0 leading-relaxed">
                 <i class="pi pi-info-circle !text-xs mr-1" />
                 Imágenes que aparecerán en un carrusel al inicio de tu tienda. Úsalas para promociones, nuevos productos u ofertas. Máximo 3 banners.
             </p>
@@ -129,7 +129,7 @@ defineExpose({ removedBannerIds });
                     <button type="button" @click="removeBanner(i)"
                         class="absolute -top-1.5 -right-1.5 w-5 h-5 bg-red-500 hover:bg-red-600 text-white rounded-full flex items-center justify-center shadow-md transition-colors"
                         title="Eliminar banner">
-                        <i class="pi pi-times !text-[9px]" />
+                        <i class="pi pi-times !text-3xs" />
                     </button>
                 </div>
             </div>

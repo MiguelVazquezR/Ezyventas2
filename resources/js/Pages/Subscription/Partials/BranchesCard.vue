@@ -42,13 +42,13 @@ const confirmDeleteBranch = (branch) => {
 const dataTablePt = {
     root: { class: 'border border-gray-100 dark:border-[#3a3a3a] rounded-2xl overflow-hidden' },
     headerRow: { class: 'bg-gray-50 dark:bg-[#1a1a1a]' },
-    headerCell: { class: 'bg-transparent text-[10px] uppercase tracking-widest text-gray-500 font-bold py-4 px-4 border-b border-gray-100 dark:border-[#3a3a3a]' },
+    headerCell: { class: 'bg-transparent text-2xs uppercase tracking-widest text-gray-500 font-bold py-4 px-4 border-b border-gray-100 dark:border-[#3a3a3a]' },
     bodyRow: { class: 'dark:bg-[#232323] hover:bg-gray-50 dark:hover:bg-[#1a1a1a] transition-colors text-sm text-gray-700 dark:text-gray-300 group' },
     bodyCell: { class: 'py-4 px-4 border-b border-gray-50 dark:border-[#2a2a2a]' },
 };
 
 const tagPt = {
-    root: { class: '!rounded-full !px-3 !py-1 !text-[9px] !uppercase !tracking-widest !font-bold' }
+    root: { class: '!rounded-full !px-3 !py-1 !text-3xs !uppercase !tracking-widest !font-bold' }
 };
 </script>
 
@@ -63,7 +63,7 @@ const tagPt = {
                 </div>
                 <div>
                     <h2 class="text-xs font-bold text-gray-400 dark:text-gray-500 tracking-widest uppercase m-0">Sucursales</h2>
-                    <p class="text-[10px] text-gray-500 uppercase tracking-widest mt-1 m-0">
+                    <p class="text-2xs text-gray-500 uppercase tracking-widest mt-1 m-0">
                         {{ subscription.branches?.length || 0 }} registradas
                         <span v-if="branchLimit && branchLimit.quantity !== -1"> · límite {{ branchLimit.quantity }}</span>
                     </p>
@@ -73,7 +73,7 @@ const tagPt = {
             <Button @click="openCreateBranchModal" label="Nueva sucursal" icon="pi pi-plus"
                 :disabled="branchLimitReached"
                 severity="primary"
-                class="!rounded-xl !uppercase !tracking-widest !text-[10px] !font-bold w-full sm:w-auto shadow-sm"
+                class="!rounded-xl !uppercase !tracking-widest !text-2xs !font-bold w-full sm:w-auto shadow-sm"
                 v-tooltip.bottom="branchLimitReached ? 'Límite de sucursales alcanzado' : 'Añadir nueva sucursal'" />
         </div>
 
@@ -88,7 +88,7 @@ const tagPt = {
                             <span class="w-1.5 h-1.5 rounded-full shrink-0" :class="branch.is_main ? 'bg-green-500 animate-pulse' : 'bg-gray-300 dark:bg-gray-600'"></span>
                             <span class="text-sm font-medium text-gray-900 dark:text-white truncate">{{ branch.name }}</span>
                         </div>
-                        <p class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0 mt-1">
+                        <p class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0 mt-1">
                             {{ branch.is_main ? 'Sucursal principal' : 'Sucursal adicional' }}
                         </p>
                     </div>
@@ -98,11 +98,11 @@ const tagPt = {
 
                 <div class="mt-3 flex flex-col gap-1 text-xs text-gray-600 dark:text-gray-400">
                     <span class="flex items-center gap-1.5 min-w-0">
-                        <i class="pi pi-envelope !text-[10px] shrink-0"></i>
+                        <i class="pi pi-envelope !text-2xs shrink-0"></i>
                         <span class="truncate">{{ branch.contact_email || 'Sin email registrado' }}</span>
                     </span>
                     <span class="flex items-center gap-1.5 min-w-0">
-                        <i class="pi pi-phone !text-[10px] shrink-0"></i>
+                        <i class="pi pi-phone !text-2xs shrink-0"></i>
                         <span class="truncate font-mono">{{ branch.contact_phone || 'Sin teléfono registrado' }}</span>
                     </span>
                 </div>
@@ -121,7 +121,7 @@ const tagPt = {
             <div v-if="!subscription.branches || subscription.branches.length === 0"
                 class="flex flex-col items-center justify-center text-center py-10 bg-gray-50 dark:bg-[#1a1a1a] rounded-2xl border border-gray-100 dark:border-[#3a3a3a]">
                 <i class="pi pi-sitemap !text-3xl text-gray-400 mb-3"></i>
-                <p class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Sin sucursales adicionales</p>
+                <p class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Sin sucursales adicionales</p>
                 <p class="text-xs text-gray-400 mt-1 px-6">Solo tienes la sucursal principal registrada.</p>
             </div>
         </div>
@@ -167,7 +167,7 @@ const tagPt = {
                 <template #empty>
                     <div class="flex flex-col items-center justify-center text-center py-8 opacity-60">
                         <i class="pi pi-sitemap !text-3xl text-gray-400 mb-3"></i>
-                        <p class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Sin sucursales adicionales</p>
+                        <p class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Sin sucursales adicionales</p>
                         <p class="text-xs text-gray-400 mt-1">Solo tienes la sucursal principal registrada.</p>
                     </div>
                 </template>

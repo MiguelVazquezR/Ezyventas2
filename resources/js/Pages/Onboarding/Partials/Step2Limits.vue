@@ -164,7 +164,7 @@ const limitRows = computed(() => {
     <div class="p-5 lg:p-6 space-y-6">
 
         <!-- Intro -->
-        <p class="text-[11px] text-gray-500 dark:text-gray-400 m-0">
+        <p class="text-xs text-gray-500 dark:text-gray-400 m-0">
             Tu plan esencial ya está activo. Puedes probar cualquier módulo adicional sin compromiso durante tus 30 días de prueba.
         </p>
 
@@ -175,10 +175,10 @@ const limitRows = computed(() => {
                     <div class="flex items-center gap-3 flex-1 min-w-0 text-left">
                         <i class="pi pi-check-circle text-green-500 !text-sm flex-shrink-0"></i>
                         <div class="flex flex-col min-w-0">
-                            <span class="text-[11px] font-bold uppercase tracking-widest text-green-600 dark:text-green-400">
+                            <span class="text-xs font-bold uppercase tracking-widest text-green-600 dark:text-green-400">
                                 Incluido en tu plan esencial
                             </span>
-                            <span class="text-[10px] text-green-700/60 dark:text-green-400/60">
+                            <span class="text-2xs text-green-700/60 dark:text-green-400/60">
                                 {{ includedModules.length }} módulos ya activos en tu cuenta
                             </span>
                         </div>
@@ -193,17 +193,17 @@ const limitRows = computed(() => {
                                 <i :class="[module.meta?.icon || 'pi pi-box', '!text-sm text-primary-500']"></i>
                             </div>
                             <div class="flex-1 min-w-0">
-                                <p class="text-[12px] font-semibold text-gray-900 dark:text-white m-0 leading-tight">{{ module.name }}</p>
-                                <p class="text-[11px] leading-snug text-gray-500 dark:text-gray-400 m-0 mt-0.5">
+                                <p class="text-xs font-semibold text-gray-900 dark:text-white m-0 leading-tight">{{ module.name }}</p>
+                                <p class="text-xs leading-snug text-gray-500 dark:text-gray-400 m-0 mt-0.5">
                                     {{ moduleDescription(module) || 'Siempre activo en tu cuenta' }}
                                 </p>
                                 <span v-if="module.key === AI_MODULE_KEY"
-                                    class="inline-flex items-center gap-1 mt-1 px-1.5 py-0.5 rounded-full text-[8.5px] font-bold uppercase tracking-widest bg-amber-500/10 text-amber-600 dark:text-amber-400">
-                                    <i class="pi pi-clock !text-[8px]"></i>
+                                    class="inline-flex items-center gap-1 mt-1 px-1.5 py-0.5 rounded-full text-3xs font-bold uppercase tracking-widest bg-amber-500/10 text-amber-600 dark:text-amber-400">
+                                    <i class="pi pi-clock !text-3xs"></i>
                                     Gratis por tiempo limitado
                                 </span>
                             </div>
-                            <i class="pi pi-check-circle !text-[12px] text-green-500 flex-shrink-0"></i>
+                            <i class="pi pi-check-circle !text-xs text-green-500 flex-shrink-0"></i>
                         </div>
                     </div>
                 </AccordionContent>
@@ -213,20 +213,20 @@ const limitRows = computed(() => {
         <!-- Módulos adicionales -->
         <div v-if="toggleableModules.length > 0" class="space-y-3">
             <div class="flex items-center justify-between gap-3">
-                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[9px] font-bold uppercase tracking-widest bg-gray-100 dark:bg-[#232323] text-gray-500 dark:text-gray-400 border border-gray-100 dark:border-[#3a3a3a]">
-                    <i class="pi pi-plus-circle !text-[10px]"></i>
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-3xs font-bold uppercase tracking-widest bg-gray-100 dark:bg-[#232323] text-gray-500 dark:text-gray-400 border border-gray-100 dark:border-[#3a3a3a]">
+                    <i class="pi pi-plus-circle !text-2xs"></i>
                     Módulos adicionales
                 </span>
 
                 <Button v-if="!allAdditionalModulesActive" label="Probar todos" icon="pi pi-bolt" outlined size="small"
                     @click="activateAllAdditionalModules"
-                    class="!rounded-full !text-[10px] !uppercase !tracking-wider" />
+                    class="!rounded-full !text-2xs !uppercase !tracking-wider" />
                 <Button v-else label="Desactivar todos" icon="pi pi-undo" text size="small"
                     @click="deactivateAllAdditionalModules"
-                    class="!rounded-full !text-[10px] !uppercase !tracking-wider !text-gray-400 hover:!bg-gray-100 dark:hover:!bg-[#2a2a2a]" />
+                    class="!rounded-full !text-2xs !uppercase !tracking-wider !text-gray-400 hover:!bg-gray-100 dark:hover:!bg-[#2a2a2a]" />
             </div>
 
-            <p class="text-[11px] text-gray-500 dark:text-gray-400 m-0">
+            <p class="text-xs text-gray-500 dark:text-gray-400 m-0">
                 Actívalos cuando quieras; puedes desactivarlos con un clic.
             </p>
 
@@ -237,8 +237,8 @@ const limitRows = computed(() => {
                         <i :class="[module.meta?.icon || 'pi pi-box', '!text-sm text-primary-500']"></i>
                     </div>
                     <div class="flex-1 min-w-0">
-                        <p class="text-[12px] font-semibold text-gray-900 dark:text-white m-0 leading-tight">{{ module.name }}</p>
-                        <p v-if="moduleDescription(module)" class="text-[11px] leading-snug text-gray-500 dark:text-gray-400 m-0 mt-0.5">
+                        <p class="text-xs font-semibold text-gray-900 dark:text-white m-0 leading-tight">{{ module.name }}</p>
+                        <p v-if="moduleDescription(module)" class="text-xs leading-snug text-gray-500 dark:text-gray-400 m-0 mt-0.5">
                             {{ moduleDescription(module) }}
                         </p>
                     </div>
@@ -255,7 +255,7 @@ const limitRows = computed(() => {
 
         <!-- Separador: los ajustes avanzados viven en su propia sección -->
         <div class="flex items-center gap-3 pt-2">
-            <span class="text-[9px] uppercase tracking-widest font-bold text-gray-400 dark:text-gray-500 whitespace-nowrap">
+            <span class="text-3xs uppercase tracking-widest font-bold text-gray-400 dark:text-gray-500 whitespace-nowrap">
                 Solo si lo necesitas
             </span>
             <div class="flex-1 border-t border-dashed border-gray-200 dark:border-[#3a3a3a]"></div>
@@ -269,7 +269,7 @@ const limitRows = computed(() => {
                         <i class="pi pi-sliders-h text-gray-400 !text-sm flex-shrink-0"></i>
                         <div class="flex flex-col min-w-0">
                             <span class="text-sm font-medium text-gray-900 dark:text-gray-100">Ajustes avanzados</span>
-                            <span class="text-[10px] text-gray-500 dark:text-gray-400">
+                            <span class="text-2xs text-gray-500 dark:text-gray-400">
                                 Límites de recursos — los valores predeterminados funcionan bien para empezar
                             </span>
                         </div>
@@ -285,8 +285,8 @@ const limitRows = computed(() => {
                                     <i :class="[row.icon, '!text-sm text-primary-500']"></i>
                                 </div>
                                 <div class="min-w-0">
-                                    <p class="text-[12px] font-semibold text-gray-900 dark:text-white m-0 leading-tight">{{ row.label }}</p>
-                                    <p class="text-[10px] leading-snug text-gray-500 dark:text-gray-400 m-0 mt-1">
+                                    <p class="text-xs font-semibold text-gray-900 dark:text-white m-0 leading-tight">{{ row.label }}</p>
+                                    <p class="text-2xs leading-snug text-gray-500 dark:text-gray-400 m-0 mt-1">
                                         {{ getLimitItem(row.key)?.description || row.fallback }}
                                     </p>
                                 </div>
@@ -304,14 +304,14 @@ const limitRows = computed(() => {
                                     <i class="pi pi-building !text-sm text-primary-500"></i>
                                 </div>
                                 <div class="min-w-0">
-                                    <p class="text-[12px] font-semibold text-gray-900 dark:text-white m-0 leading-tight">Sucursales</p>
-                                    <p class="text-[10px] leading-snug text-gray-500 dark:text-gray-400 m-0 mt-1">
+                                    <p class="text-xs font-semibold text-gray-900 dark:text-white m-0 leading-tight">Sucursales</p>
+                                    <p class="text-2xs leading-snug text-gray-500 dark:text-gray-400 m-0 mt-1">
                                         Se gestionan en el paso anterior
                                     </p>
                                 </div>
                             </div>
                             <div class="flex items-center justify-between rounded-xl bg-white dark:bg-[#232323] border border-gray-200 dark:border-[#3a3a3a] px-3.5 py-2.5">
-                                <span class="text-[10px] uppercase tracking-widest font-bold text-gray-500">Registradas</span>
+                                <span class="text-2xs uppercase tracking-widest font-bold text-gray-500">Registradas</span>
                                 <span class="text-base font-light text-gray-900 dark:text-white">{{ form.branches?.length || 0 }}</span>
                             </div>
                         </div>

@@ -122,7 +122,7 @@ const textareaPt = {
                 </div>
                 <div>
                     <h2 class="text-xl font-light tracking-tight text-gray-900 dark:text-white m-0 leading-tight">Editar pago</h2>
-                    <p class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0 mt-1">
+                    <p class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0 mt-1">
                         Ajuste de transacción
                     </p>
                 </div>
@@ -132,19 +132,19 @@ const textareaPt = {
         <div class="flex flex-col gap-5 pt-2">
             
             <div class="flex flex-col">
-                <label class="text-[10px] uppercase tracking-widest font-bold text-gray-400 dark:text-gray-500 mb-2">Monto del pago *</label>
+                <label class="text-2xs uppercase tracking-widest font-bold text-gray-400 dark:text-gray-500 mb-2">Monto del pago *</label>
                 <InputNumber v-model="editForm.amount" mode="currency" currency="MXN" locale="es-MX" :min="0.01" autofocus :pt="{ input: inputPt }" />
                 <span v-if="editForm.errors.amount" class="text-xs text-red-500 font-medium mt-1.5">{{ editForm.errors.amount }}</span>
             </div>
             
             <div class="flex flex-col">
-                <label class="text-[10px] uppercase tracking-widest font-bold text-gray-400 dark:text-gray-500 mb-2">Método de pago *</label>
+                <label class="text-2xs uppercase tracking-widest font-bold text-gray-400 dark:text-gray-500 mb-2">Método de pago *</label>
                 <Select v-model="editForm.payment_method" :options="paymentMethods" optionLabel="label" optionValue="value" placeholder="Seleccione método" :pt="selectPt" />
                 <span v-if="editForm.errors.payment_method" class="text-xs text-red-500 font-medium mt-1.5">{{ editForm.errors.payment_method }}</span>
             </div>
             
             <div v-if="editForm.payment_method !== 'efectivo' && editForm.payment_method !== 'saldo'" class="flex flex-col">
-                <label class="text-[10px] uppercase tracking-widest font-bold text-gray-400 dark:text-gray-500 mb-2">Cuenta bancaria de destino</label>
+                <label class="text-2xs uppercase tracking-widest font-bold text-gray-400 dark:text-gray-500 mb-2">Cuenta bancaria de destino</label>
                 <Select 
                     v-model="editForm.bank_account_id" 
                     :options="bankAccounts" 
@@ -156,7 +156,7 @@ const textareaPt = {
                     <template #option="slotProps">
                         <div class="flex flex-col py-0.5">
                             <span class="font-medium text-sm text-gray-900 dark:text-gray-100 m-0 leading-tight">{{ slotProps.option.bank_name }}</span>
-                            <span class="text-[10px] uppercase tracking-widest text-gray-500 mt-0.5">{{ slotProps.option.owner_name }} ({{ slotProps.option.account_name }})</span>
+                            <span class="text-2xs uppercase tracking-widest text-gray-500 mt-0.5">{{ slotProps.option.owner_name }} ({{ slotProps.option.account_name }})</span>
                         </div>
                     </template>
                 </Select>
@@ -164,7 +164,7 @@ const textareaPt = {
             </div>
             
             <div class="flex flex-col">
-                <label class="text-[10px] uppercase tracking-widest font-bold text-gray-400 dark:text-gray-500 mb-2">Notas internas / Referencia</label>
+                <label class="text-2xs uppercase tracking-widest font-bold text-gray-400 dark:text-gray-500 mb-2">Notas internas / Referencia</label>
                 <Textarea v-model="editForm.notes" rows="3" placeholder="Ej. Folio de transferencia, terminal usada, etc." :pt="textareaPt" />
                 <span v-if="editForm.errors.notes" class="text-xs text-red-500 font-medium mt-1.5">{{ editForm.errors.notes }}</span>
             </div>

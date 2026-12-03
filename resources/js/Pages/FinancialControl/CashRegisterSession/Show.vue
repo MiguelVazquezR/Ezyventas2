@@ -37,8 +37,8 @@ const formatDateTime = (dateString) => {
             
             <!-- Breadcrumb / Botón de regreso -->
             <div class="flex items-center">
-                <Link :href="route('cash-register-sessions.index')" class="inline-flex items-center gap-2 text-[10px] uppercase tracking-widest font-bold text-gray-500 hover:text-gray-900 dark:hover:text-white transition-colors">
-                    <i class="pi pi-arrow-left !text-[10px]"></i> Volver al historial de cortes
+                <Link :href="route('cash-register-sessions.index')" class="inline-flex items-center gap-2 text-2xs uppercase tracking-widest font-bold text-gray-500 hover:text-gray-900 dark:hover:text-white transition-colors">
+                    <i class="pi pi-arrow-left !text-2xs"></i> Volver al historial de cortes
                 </Link>
             </div>
 
@@ -49,7 +49,7 @@ const formatDateTime = (dateString) => {
                         Corte de caja #{{ session.id }}
                     </h1>
                     <div class="flex items-center gap-4 mt-3 flex-wrap">
-                        <p class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0 flex items-center gap-2">
+                        <p class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0 flex items-center gap-2">
                             <span class="w-1.5 h-1.5 rounded-full" :class="session.closed_at ? 'bg-gray-400 dark:bg-gray-600' : 'bg-blue-500 shadow-[0_0_8px_rgba(59,130,246,0.8)] animate-pulse'"></span>
                             {{ session.cash_register.name }}
                         </p>
@@ -57,9 +57,9 @@ const formatDateTime = (dateString) => {
                         <span class="text-gray-300 dark:text-gray-700 hidden sm:block">|</span>
                         
                         <div class="flex items-center gap-2">
-                            <span class="text-[10px] uppercase tracking-widest font-bold text-gray-400 m-0">Cierre:</span>
+                            <span class="text-2xs uppercase tracking-widest font-bold text-gray-400 m-0">Cierre:</span>
                             <span class="text-xs font-medium text-gray-900 dark:text-gray-100 flex items-center gap-1.5">
-                                <i class="pi pi-calendar-times !text-[10px] text-gray-400"></i>
+                                <i class="pi pi-calendar-times !text-2xs text-gray-400"></i>
                                 {{ formatDateTime(session.closed_at) }}
                             </span>
                         </div>
@@ -67,16 +67,16 @@ const formatDateTime = (dateString) => {
                         <span class="text-gray-300 dark:text-gray-700 hidden sm:block">|</span>
                         
                         <div class="flex items-center gap-2">
-                            <span class="text-[10px] uppercase tracking-widest font-bold text-gray-400 m-0">Operador:</span>
+                            <span class="text-2xs uppercase tracking-widest font-bold text-gray-400 m-0">Operador:</span>
                             <span class="text-xs font-medium text-gray-900 dark:text-gray-100">{{ session.opener.name }}</span>
                         </div>
                         
                         <span class="text-gray-300 dark:text-gray-700 hidden sm:block">|</span>
                         
                         <div class="flex items-center gap-2">
-                            <span class="text-[10px] uppercase tracking-widest font-bold text-gray-400 m-0">Participantes:</span>
+                            <span class="text-2xs uppercase tracking-widest font-bold text-gray-400 m-0">Participantes:</span>
                             <AvatarGroup>
-                                <Avatar v-for="user in session.users" :key="user.id" :label="user.name.charAt(0).toUpperCase()" v-tooltip.bottom="user.name" shape="circle" class="!w-6 !h-6 !text-[10px]" />
+                                <Avatar v-for="user in session.users" :key="user.id" :label="user.name.charAt(0).toUpperCase()" v-tooltip.bottom="user.name" shape="circle" class="!w-6 !h-6 !text-2xs" />
                             </AvatarGroup>
                         </div>
                     </div>

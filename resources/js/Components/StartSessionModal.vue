@@ -72,14 +72,14 @@ const closeModal = () => {
                 </div>
                 <div>
                     <h3 class="font-medium m-0 text-lg text-gray-900 dark:text-gray-100 tracking-tight">Apertura de terminal</h3>
-                    <p class="text-[10px] text-gray-500 uppercase tracking-widest mt-1">Confirmar saldos y habilitar ventas</p>
+                    <p class="text-2xs text-gray-500 uppercase tracking-widest mt-1">Confirmar saldos y habilitar ventas</p>
                 </div>
             </div>
 
             <form @submit.prevent="submit" class="space-y-6">
                 <!-- Selector de Caja -->
                 <div>
-                    <InputLabel for="cash-register" value="Equipo asignado *" class="!text-[10px] !uppercase !tracking-widest !text-gray-500 mb-2" />
+                    <InputLabel for="cash-register" value="Equipo asignado *" class="!text-2xs !uppercase !tracking-widest !text-gray-500 mb-2" />
                     <Select v-model="form.cash_register_id" :options="cashRegisters" optionLabel="name" optionValue="id" placeholder="Seleccionar terminal libre..." 
                         class="w-full"
                         :pt="{ root: { class: '!rounded-2xl dark:!bg-[#1a1a1a] dark:!border-[#3a3a3a] hover:dark:!border-primary-500 transition-colors' } }" />
@@ -88,13 +88,13 @@ const closeModal = () => {
                 
                 <!-- Saldos Iniciales -->
                 <div class="mt-8 pt-6 border-t border-gray-100 dark:border-[#3a3a3a]">
-                    <h5 class="text-[10px] font-bold text-gray-400 dark:text-gray-500 tracking-widest uppercase mb-4">Declaración de fondos iniciales</h5>
+                    <h5 class="text-2xs font-bold text-gray-400 dark:text-gray-500 tracking-widest uppercase mb-4">Declaración de fondos iniciales</h5>
                     
                     <div class="space-y-5 max-h-[40vh] overflow-y-auto pr-2 custom-scrollbar">
                         
                         <!-- Efectivo -->
                         <div>
-                            <InputLabel for="opening-balance" value="Efectivo físico en caja *" class="!text-[10px] !uppercase !tracking-widest !text-gray-500 mb-2" />
+                            <InputLabel for="opening-balance" value="Efectivo físico en caja *" class="!text-2xs !uppercase !tracking-widest !text-gray-500 mb-2" />
                             <InputNumber id="opening-balance" v-model="form.opening_cash_balance" mode="currency" currency="MXN" locale="es-MX" 
                                 class="w-full"
                                 :pt="{ input: { root: { class: '!rounded-2xl w-full dark:!bg-[#1a1a1a] dark:!border-[#3a3a3a] focus:dark:!border-primary-500 transition-colors !py-3 !font-light !text-2xl !text-gray-900 dark:!text-white' } } }" />
@@ -104,7 +104,7 @@ const closeModal = () => {
                         <!-- Cuentas Bancarias -->
                         <div v-if="form.bank_accounts && form.bank_accounts.length > 0" class="space-y-5">
                              <div v-for="(account, index) in form.bank_accounts" :key="account.id">
-                                <InputLabel :for="'bank-balance-' + account.id" :value="`Saldo en banco: ${account.bank_name} (${account.account_name})`" class="!text-[10px] !uppercase !tracking-widest !text-gray-500 mb-2" />
+                                <InputLabel :for="'bank-balance-' + account.id" :value="`Saldo en banco: ${account.bank_name} (${account.account_name})`" class="!text-2xs !uppercase !tracking-widest !text-gray-500 mb-2" />
                                 <InputNumber :id="'bank-balance-' + account.id" v-model="account.balance" mode="currency" currency="MXN" locale="es-MX" 
                                     class="w-full"
                                     :pt="{ input: { root: { class: '!rounded-2xl w-full dark:!bg-[#1a1a1a] dark:!border-[#3a3a3a] focus:dark:!border-primary-500 transition-colors !py-3 !font-light !text-2xl !text-gray-900 dark:!text-white' } } }" />

@@ -45,7 +45,7 @@ const formatCurrency = (value) => {
         <div class="mb-6 flex justify-between items-start">
             <div>
                 <h2 class="text-xs font-bold text-gray-400 dark:text-gray-500 tracking-widest uppercase m-0">Cuentas bancarias</h2>
-                <p class="text-[10px] text-gray-500 uppercase tracking-widest mt-1 m-0">Acciones rápidas por sucursal</p>
+                <p class="text-2xs text-gray-500 uppercase tracking-widest mt-1 m-0">Acciones rápidas por sucursal</p>
             </div>
             <div class="w-10 h-10 rounded-full bg-blue-50 dark:bg-blue-900/20 flex items-center justify-center flex-shrink-0 border border-blue-100 dark:border-blue-900/30">
                 <i class="pi pi-building !text-sm text-blue-500"></i>
@@ -55,7 +55,7 @@ const formatCurrency = (value) => {
         <div v-if="bankAccounts && bankAccounts.length > 0" class="flex-grow flex flex-col">
             <!-- Balance Total -->
             <div class="flex items-end justify-between mb-6 pb-6 border-b border-gray-100 dark:border-[#3a3a3a]">
-                <span class="text-[10px] font-bold uppercase tracking-widest text-gray-400 m-0">Balance total</span> 
+                <span class="text-2xs font-bold uppercase tracking-widest text-gray-400 m-0">Balance total</span> 
                 <span class="text-4xl lg:text-5xl font-light tracking-tight text-gray-900 dark:text-white m-0 leading-none">{{ formatCurrency(totalBalance) }}</span> 
             </div>
             
@@ -69,7 +69,7 @@ const formatCurrency = (value) => {
                         </div>
                         <div>
                             <p class="font-medium text-sm text-gray-900 dark:text-gray-100 m-0">{{ account.account_name }}</p>
-                            <p class="text-[10px] text-gray-500 uppercase tracking-widest m-0 mt-0.5">{{ account.bank_name }}</p>
+                            <p class="text-2xs text-gray-500 uppercase tracking-widest m-0 mt-0.5">{{ account.bank_name }}</p>
                         </div>
                     </div>
                     <div class="flex items-center gap-3"> 
@@ -94,7 +94,7 @@ const formatCurrency = (value) => {
         <!-- Empty State -->
         <div v-else class="flex flex-col items-center justify-center flex-grow text-center py-10 bg-gray-50 dark:bg-[#1a1a1a] rounded-2xl border border-gray-100 dark:border-[#3a3a3a]">
             <i class="pi pi-building !text-2xl text-gray-400 mb-2"></i>
-            <p class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Sin cuentas asignadas</p>
+            <p class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Sin cuentas asignadas</p>
             <p class="text-xs text-gray-400 mt-1 max-w-[200px]">Añade una cuenta para esta sucursal.</p>
         </div>
 

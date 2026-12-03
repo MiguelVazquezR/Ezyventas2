@@ -162,7 +162,7 @@ const accordionPt = {
                 <div class="mb-8 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
                     <div>
                         <h1 class="text-3xl md:text-4xl font-light tracking-tight text-gray-900 dark:text-white m-0">Roles y permisos</h1>
-                        <p class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0 mt-2 flex items-center gap-2">
+                        <p class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0 mt-2 flex items-center gap-2">
                             <span class="w-1.5 h-1.5 rounded-full bg-blue-500 shadow-[0_0_8px_rgba(59,130,246,0.8)] animate-pulse"></span>
                             Gestión de niveles de acceso y seguridad
                         </p>
@@ -180,7 +180,7 @@ const accordionPt = {
                     <!-- Columna de Roles (Listado Customizado) -->
                     <div class="lg:col-span-4 flex flex-col">
                         <div class="flex justify-between items-center mb-4">
-                            <h2 class="text-[10px] font-bold text-gray-400 dark:text-gray-500 uppercase tracking-widest m-0">Roles disponibles</h2>
+                            <h2 class="text-2xs font-bold text-gray-400 dark:text-gray-500 uppercase tracking-widest m-0">Roles disponibles</h2>
                             <Button v-if="hasPermission('settings.roles_permissions.manage')"
                                 @click="isCreateRoleModalVisible = true" icon="pi pi-plus" size="small" rounded text
                                 class="!w-8 !h-8 !bg-gray-100 dark:!bg-[#1a1a1a] hover:dark:!bg-[#2a2a2a] !text-gray-600 dark:!text-gray-300" v-tooltip.top="'Crear rol'" />
@@ -225,7 +225,7 @@ const accordionPt = {
                                     <h2 class="text-xl font-medium text-gray-900 dark:text-white m-0 tracking-tight flex items-center gap-2">
                                         Permisos asignados
                                     </h2>
-                                    <p class="text-[10px] uppercase tracking-widest text-gray-500 m-0 mt-1">
+                                    <p class="text-2xs uppercase tracking-widest text-gray-500 m-0 mt-1">
                                         Modificando rol: <span class="font-bold text-primary-500">{{ selectedRole.name }}</span>
                                     </p>
                                 </div>
@@ -252,7 +252,7 @@ const accordionPt = {
                                                 />
                                                 <div class="flex flex-col">
                                                     <span class="font-bold text-sm tracking-tight capitalize text-gray-900 dark:text-gray-100">{{ groupName }}</span>
-                                                    <span class="text-[9px] uppercase tracking-widest text-gray-400 font-normal mt-0.5">{{ group.length }} Permisos</span>
+                                                    <span class="text-3xs uppercase tracking-widest text-gray-400 font-normal mt-0.5">{{ group.length }} Permisos</span>
                                                 </div>
                                             </div>
                                         </AccordionHeader>
@@ -265,7 +265,7 @@ const accordionPt = {
                                                     
                                                     <div class="flex flex-col flex-grow cursor-pointer" @click="hasPermission('settings.roles_permissions.manage') ? (permissionsForm.permissions.includes(permission.id) ? permissionsForm.permissions = permissionsForm.permissions.filter(id => id !== permission.id) : permissionsForm.permissions.push(permission.id)) : null">
                                                         <label :for="`perm-${permission.id}`" class="text-sm font-medium text-gray-800 dark:text-gray-200 leading-tight m-0 cursor-pointer">{{ permission.description }}</label>
-                                                        <span class="text-[10px] font-mono text-gray-400 dark:text-gray-500 mt-1 block">{{ permission.name }}</span>
+                                                        <span class="text-2xs font-mono text-gray-400 dark:text-gray-500 mt-1 block">{{ permission.name }}</span>
                                                     </div>
 
                                                     <div v-if="$page.props.auth.user.id == 1" class="flex flex-col gap-1 opacity-0 group-hover/item:opacity-100 transition-opacity shrink-0">
@@ -302,13 +302,13 @@ const accordionPt = {
                     </div>
                     <div>
                         <h2 class="text-xl font-light tracking-tight text-gray-900 dark:text-white m-0 leading-tight">Nuevo rol</h2>
-                        <p class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0 mt-1">Crear perfil de acceso</p>
+                        <p class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0 mt-1">Crear perfil de acceso</p>
                     </div>
                 </div>
             </template>
             <form @submit.prevent="submitCreateRole" class="space-y-5">
                 <div>
-                    <span class="text-[10px] uppercase tracking-widest font-bold text-gray-400 dark:text-gray-500 block mb-2">Nombre del rol *</span>
+                    <span class="text-2xs uppercase tracking-widest font-bold text-gray-400 dark:text-gray-500 block mb-2">Nombre del rol *</span>
                     <InputText id="role-name" v-model="createRoleForm.name" placeholder="Ej: Gerente de Ventas" :pt="inputPt" />
                     <InputError :message="createRoleForm.errors.name" class="mt-2" />
                 </div>
@@ -328,23 +328,23 @@ const accordionPt = {
                     </div>
                     <div>
                         <h2 class="text-xl font-light tracking-tight text-gray-900 dark:text-white m-0 leading-tight">Nuevo permiso</h2>
-                        <p class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0 mt-1">Operación de sistema (Super Admin)</p>
+                        <p class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0 mt-1">Operación de sistema (Super Admin)</p>
                     </div>
                 </div>
             </template>
             <form @submit.prevent="submitCreatePermission" class="space-y-5">
                 <div>
-                    <span class="text-[10px] uppercase tracking-widest font-bold text-gray-400 dark:text-gray-500 block mb-2">Grupo o Módulo</span>
+                    <span class="text-2xs uppercase tracking-widest font-bold text-gray-400 dark:text-gray-500 block mb-2">Grupo o Módulo</span>
                     <InputText v-model="createPermissionForm.module" placeholder="Ej: Productos" :pt="inputPt" />
                     <InputError :message="createPermissionForm.errors.module" class="mt-2" />
                 </div>
                 <div>
-                    <span class="text-[10px] uppercase tracking-widest font-bold text-gray-400 dark:text-gray-500 block mb-2">Descripción (Visible)</span>
+                    <span class="text-2xs uppercase tracking-widest font-bold text-gray-400 dark:text-gray-500 block mb-2">Descripción (Visible)</span>
                     <InputText v-model="createPermissionForm.description" placeholder="Ej: Crear nuevos productos" :pt="inputPt" />
                     <InputError :message="createPermissionForm.errors.description" class="mt-2" />
                 </div>
                 <div>
-                    <span class="text-[10px] uppercase tracking-widest font-bold text-gray-400 dark:text-gray-500 block mb-2">Nombre Clave (System Name)</span>
+                    <span class="text-2xs uppercase tracking-widest font-bold text-gray-400 dark:text-gray-500 block mb-2">Nombre Clave (System Name)</span>
                     <InputText v-model="createPermissionForm.name" placeholder="Ej: products.create" class="font-mono text-sm" :pt="inputPt" />
                     <InputError :message="createPermissionForm.errors.name" class="mt-2" />
                 </div>
@@ -364,23 +364,23 @@ const accordionPt = {
                     </div>
                     <div>
                         <h2 class="text-xl font-light tracking-tight text-gray-900 dark:text-white m-0 leading-tight">Editar permiso</h2>
-                        <p class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0 mt-1">Ajuste de registro</p>
+                        <p class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0 mt-1">Ajuste de registro</p>
                     </div>
                 </div>
             </template>
             <form @submit.prevent="submitEditPermission" class="space-y-5">
                 <div>
-                    <span class="text-[10px] uppercase tracking-widest font-bold text-gray-400 dark:text-gray-500 block mb-2">Módulo</span>
+                    <span class="text-2xs uppercase tracking-widest font-bold text-gray-400 dark:text-gray-500 block mb-2">Módulo</span>
                     <InputText v-model="editPermissionForm.module" :pt="inputPt" />
                     <InputError :message="editPermissionForm.errors.module" class="mt-2" />
                 </div>
                 <div>
-                    <span class="text-[10px] uppercase tracking-widest font-bold text-gray-400 dark:text-gray-500 block mb-2">Descripción</span>
+                    <span class="text-2xs uppercase tracking-widest font-bold text-gray-400 dark:text-gray-500 block mb-2">Descripción</span>
                     <InputText v-model="editPermissionForm.description" :pt="inputPt" />
                     <InputError :message="editPermissionForm.errors.description" class="mt-2" />
                 </div>
                 <div>
-                    <span class="text-[10px] uppercase tracking-widest font-bold text-gray-400 dark:text-gray-500 block mb-2">Nombre Clave (name)</span>
+                    <span class="text-2xs uppercase tracking-widest font-bold text-gray-400 dark:text-gray-500 block mb-2">Nombre Clave (name)</span>
                     <InputText v-model="editPermissionForm.name" class="font-mono text-sm" :pt="inputPt" />
                     <InputError :message="editPermissionForm.errors.name" class="mt-2" />
                 </div>

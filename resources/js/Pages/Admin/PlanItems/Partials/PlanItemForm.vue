@@ -67,14 +67,14 @@ const cancel = () => {
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
                     <!-- Nombre -->
                     <div class="flex flex-col gap-1.5">
-                        <label class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Nombre visible *</label>
+                        <label class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Nombre visible *</label>
                         <InputText v-model="form.name" placeholder="Ej. Punto de Venta" :pt="inputPt" />
                         <Message v-if="form.errors.name" severity="error" variant="simple" size="small">{{ form.errors.name }}</Message>
                     </div>
 
                     <!-- Key -->
                     <div class="flex flex-col gap-1.5">
-                        <label class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Key (Identificador único) *</label>
+                        <label class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Key (Identificador único) *</label>
                         <InputText v-model="form.key" placeholder="Ej. module_pos" :pt="inputPt" class="font-mono" :disabled="isEdit" />
                         <Message v-if="form.errors.key" severity="error" variant="simple" size="small">{{ form.errors.key }}</Message>
                         <small v-if="isEdit" class="text-gray-500 text-xs">El key no se puede modificar una vez creado.</small>
@@ -82,14 +82,14 @@ const cancel = () => {
 
                     <!-- Tipo -->
                     <div class="flex flex-col gap-1.5">
-                        <label class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Tipo de ítem *</label>
+                        <label class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Tipo de ítem *</label>
                         <Select v-model="form.type" :options="itemTypes" optionLabel="label" optionValue="value" size="large" placeholder="Seleccionar tipo" :pt="selectPt" />
                         <Message v-if="form.errors.type" severity="error" variant="simple" size="small">{{ form.errors.type }}</Message>
                     </div>
 
                     <!-- Metadatos (Condicional según Tipo) -->
                     <div v-if="form.type === 'module'" class="flex flex-col gap-1.5">
-                        <label class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Ícono (PrimeIcons) *</label>
+                        <label class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Ícono (PrimeIcons) *</label>
                         <div class="relative">
                             <span v-if="form.meta.icon" class="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400">
                                 <i :class="[form.meta.icon, '!text-sm']"></i>
@@ -100,7 +100,7 @@ const cancel = () => {
                     </div>
 
                     <div v-if="form.type === 'limit'" class="flex flex-col gap-1.5">
-                        <label class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Cantidad (Límite base) *</label>
+                        <label class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Cantidad (Límite base) *</label>
                         <InputNumber v-model="form.meta.quantity" placeholder="Ej. 100" class="w-full" :pt="inputNumberPt" />
                         <Message v-if="form.errors['meta.quantity']" severity="error" variant="simple" size="small">{{ form.errors['meta.quantity'] }}</Message>
                     </div>
@@ -108,7 +108,7 @@ const cancel = () => {
 
                 <!-- Descripción -->
                 <div class="flex flex-col gap-1.5">
-                    <label class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Descripción técnica</label>
+                    <label class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Descripción técnica</label>
                     <Textarea v-model="form.description" rows="3" placeholder="Detalles operativos de este ítem..." :pt="textareaPt" />
                     <Message v-if="form.errors.description" severity="error" variant="simple" size="small">{{ form.errors.description }}</Message>
                 </div>
@@ -126,18 +126,18 @@ const cancel = () => {
                 </h2>
                 
                 <div class="flex flex-col gap-1.5 mb-2">
-                    <label class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Precio mensual *</label>
+                    <label class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Precio mensual *</label>
                     <InputNumber v-model="form.monthly_price" mode="currency" currency="MXN" locale="es-MX" class="w-full" :pt="telemetryNumberPt" />
                     <Message v-if="form.errors.monthly_price" severity="error" variant="simple" size="small">{{ form.errors.monthly_price }}</Message>
                 </div>
-                <p class="text-[10px] uppercase tracking-widest text-gray-500 m-0 mt-2">Valor en moneda base (MXN).</p>
+                <p class="text-2xs uppercase tracking-widest text-gray-500 m-0 mt-2">Valor en moneda base (MXN).</p>
             </div>
 
             <!-- Panel de Estado Operativo -->
             <div class="bg-white dark:bg-[#1a1a1a] p-6 rounded-3xl border border-gray-100 dark:border-[#3a3a3a] flex items-center justify-between">
                 <div>
                     <h3 class="text-sm font-medium text-gray-900 dark:text-white m-0">Estado operativo</h3>
-                    <p class="text-[10px] uppercase tracking-widest text-gray-500 m-0 mt-1 flex items-center gap-2">
+                    <p class="text-2xs uppercase tracking-widest text-gray-500 m-0 mt-1 flex items-center gap-2">
                         <span :class="['w-1.5 h-1.5 rounded-full', form.is_active ? 'bg-green-500 animate-pulse' : 'bg-gray-500']"></span>
                         {{ form.is_active ? 'Ítem disponible' : 'Ítem suspendido' }}
                     </p>

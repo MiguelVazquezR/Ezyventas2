@@ -87,7 +87,7 @@ watch([searchTerm, statusFilter], () => fetchData({ page: 1 }));
 const dataTablePt = {
     root: { class: 'border border-gray-100 dark:border-[#3a3a3a] rounded-2xl overflow-hidden' },
     headerRow: { class: 'bg-gray-50 dark:bg-[#1a1a1a]' },
-    headerCell: { class: 'bg-transparent text-[10px] uppercase tracking-widest text-gray-500 font-bold py-4 px-4 border-b border-gray-100 dark:border-[#3a3a3a]' },
+    headerCell: { class: 'bg-transparent text-2xs uppercase tracking-widest text-gray-500 font-bold py-4 px-4 border-b border-gray-100 dark:border-[#3a3a3a]' },
     bodyRow: { class: 'dark:bg-[#232323] hover:bg-gray-50 dark:hover:bg-[#1a1a1a] transition-colors text-sm text-gray-700 dark:text-gray-300 group' },
     bodyCell: { class: 'py-4 px-4 border-b border-gray-50 dark:border-[#2a2a2a]' },
     paginator: { root: { class: 'dark:bg-[#1a1a1a] border-t border-gray-100 dark:border-[#3a3a3a] p-3' } }
@@ -112,7 +112,7 @@ const clearFilters = () => {
                 <!-- Header (Tesla UI) -->
                 <div class="mb-8">
                     <h1 class="text-3xl md:text-4xl font-light tracking-tight text-gray-900 dark:text-white m-0">Suscriptores</h1>
-                    <p class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0 mt-2 flex items-center gap-2">
+                    <p class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0 mt-2 flex items-center gap-2">
                         <span class="w-1.5 h-1.5 rounded-full bg-blue-500 shadow-[0_0_8px_rgba(59,130,246,0.8)] animate-pulse"></span>
                         Directorio y estado operativo de clientes
                     </p>
@@ -161,7 +161,7 @@ const clearFilters = () => {
                         <template #body="{ data }">
                             <div class="flex flex-col gap-0.5 justify-center">
                                 <span class="font-medium text-gray-900 dark:text-gray-100">{{ data.commercial_name }}</span>
-                                <span class="text-[10px] font-mono text-gray-500">{{ data.business_name || 'Sin razón social' }}</span>
+                                <span class="text-2xs font-mono text-gray-500">{{ data.business_name || 'Sin razón social' }}</span>
                             </div>
                         </template>
                     </Column>
@@ -181,10 +181,10 @@ const clearFilters = () => {
                         <template #body="{ data }">
                             <div class="flex flex-col gap-1">
                                 <span v-if="data.contact_email" class="text-xs text-gray-600 dark:text-gray-400 flex items-center gap-1.5">
-                                    <i class="pi pi-envelope text-[10px] text-gray-500"></i> {{ data.contact_email }}
+                                    <i class="pi pi-envelope text-2xs text-gray-500"></i> {{ data.contact_email }}
                                 </span>
                                 <span v-if="data.contact_phone" class="text-xs text-gray-600 dark:text-gray-400 flex items-center gap-1.5">
-                                    <i class="pi pi-phone text-[10px] text-gray-500"></i> {{ data.contact_phone }}
+                                    <i class="pi pi-phone text-2xs text-gray-500"></i> {{ data.contact_phone }}
                                 </span>
                                 <span v-if="!data.contact_email && !data.contact_phone" class="text-xs text-gray-500">
                                     Sin contacto
@@ -222,7 +222,7 @@ const clearFilters = () => {
                     <template #empty>
                         <div class="flex flex-col items-center justify-center text-center py-12">
                             <i class="pi pi-users !text-4xl text-gray-300 dark:text-gray-600 mb-4"></i>
-                            <p class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Sin resultados</p>
+                            <p class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Sin resultados</p>
                             <p class="text-sm text-gray-400 mt-2">No se encontraron suscriptores con los filtros actuales.</p>
                         </div>
                     </template>

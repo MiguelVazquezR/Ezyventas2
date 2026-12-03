@@ -188,11 +188,11 @@ const statusLabel = computed(() => {
             <table class="w-full border-collapse mb-6">
                 <thead>
                     <tr class="border-b-2 border-gray-800">
-                        <th class="text-left py-2 text-[10px] uppercase tracking-widest font-bold text-gray-500">Tipo</th>
-                        <th class="text-left py-2 text-[10px] uppercase tracking-widest font-bold text-gray-500">Descripción</th>
-                        <th class="text-center py-2 text-[10px] uppercase tracking-widest font-bold text-gray-500">Cant.</th>
-                        <th class="text-right py-2 text-[10px] uppercase tracking-widest font-bold text-gray-500">Precio Unit.</th>
-                        <th class="text-right py-2 text-[10px] uppercase tracking-widest font-bold text-gray-500">Total</th>
+                        <th class="text-left py-2 text-2xs uppercase tracking-widest font-bold text-gray-500">Tipo</th>
+                        <th class="text-left py-2 text-2xs uppercase tracking-widest font-bold text-gray-500">Descripción</th>
+                        <th class="text-center py-2 text-2xs uppercase tracking-widest font-bold text-gray-500">Cant.</th>
+                        <th class="text-right py-2 text-2xs uppercase tracking-widest font-bold text-gray-500">Precio Unit.</th>
+                        <th class="text-right py-2 text-2xs uppercase tracking-widest font-bold text-gray-500">Total</th>
                     </tr>
                 </thead>
                 <tbody>

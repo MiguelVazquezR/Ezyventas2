@@ -70,8 +70,8 @@ const inputPt = computed(() => {
         <!-- Categories -->
         <section v-if="categories.length > 0">
             <div class="mb-3 flex items-center justify-between">
-                <span class="text-[10px] font-bold uppercase tracking-[0.2em]" :class="labelClass">Categorías</span>
-                <span class="text-[10px] font-medium tabular-nums" :class="countIdleClass">{{ categories.length }}</span>
+                <span class="text-2xs font-bold uppercase tracking-[0.2em]" :class="labelClass">Categorías</span>
+                <span class="text-2xs font-medium tabular-nums" :class="countIdleClass">{{ categories.length }}</span>
             </div>
 
             <div class="-mr-2 max-h-[42vh] space-y-0.5 overflow-y-auto pr-2 lg:max-h-[calc(100vh-420px)]">
@@ -81,7 +81,7 @@ const inputPt = computed(() => {
                     :style="!activeCategory ? { background: 'var(--store-primary-light)', color: 'var(--store-primary)' } : {}"
                     @click="emit('select-category', '')">
                     <span class="truncate font-medium">Todas las categorías</span>
-                    <span class="shrink-0 text-[10px] font-semibold tabular-nums">{{ totalProducts }}</span>
+                    <span class="shrink-0 text-2xs font-semibold tabular-nums">{{ totalProducts }}</span>
                 </button>
 
                 <button v-for="category in categories" :key="category.id" type="button"
@@ -90,7 +90,7 @@ const inputPt = computed(() => {
                     :style="activeCategory === String(category.id) ? { background: 'var(--store-primary-light)', color: 'var(--store-primary)' } : {}"
                     @click="emit('select-category', String(category.id))">
                     <span class="truncate font-medium">{{ category.name }}</span>
-                    <span class="shrink-0 text-[10px] font-semibold tabular-nums">{{ category.products_count ?? 0 }}</span>
+                    <span class="shrink-0 text-2xs font-semibold tabular-nums">{{ category.products_count ?? 0 }}</span>
                 </button>
             </div>
         </section>
@@ -98,7 +98,7 @@ const inputPt = computed(() => {
         <!-- Price range -->
         <section v-if="hasPriceRange">
             <div class="mb-3 flex items-center justify-between">
-                <span class="text-[10px] font-bold uppercase tracking-[0.2em]" :class="labelClass">Rango de precio</span>
+                <span class="text-2xs font-bold uppercase tracking-[0.2em]" :class="labelClass">Rango de precio</span>
             </div>
 
             <Slider :modelValue="[currentMin, currentMax]" range :min="bounds.min" :max="bounds.max"
@@ -113,18 +113,18 @@ const inputPt = computed(() => {
 
             <div class="mt-4 grid grid-cols-2 gap-2">
                 <div class="flex flex-col gap-1">
-                    <label class="text-[9px] font-bold uppercase tracking-[0.16em] m-0" :class="labelClass">Mínimo</label>
+                    <label class="text-3xs font-bold uppercase tracking-[0.16em] m-0" :class="labelClass">Mínimo</label>
                     <InputNumber :modelValue="currentMin" :min="bounds.min" :max="currentMax" :useGrouping="false"
                         @update:modelValue="onMinUpdate" :pt="inputPt" />
                 </div>
                 <div class="flex flex-col gap-1">
-                    <label class="text-[9px] font-bold uppercase tracking-[0.16em] m-0" :class="labelClass">Máximo</label>
+                    <label class="text-3xs font-bold uppercase tracking-[0.16em] m-0" :class="labelClass">Máximo</label>
                     <InputNumber :modelValue="currentMax" :min="currentMin" :max="bounds.max" :useGrouping="false"
                         @update:modelValue="onMaxUpdate" :pt="inputPt" />
                 </div>
             </div>
 
-            <div class="mt-2 flex items-center justify-between text-[10px] font-medium" :class="countIdleClass">
+            <div class="mt-2 flex items-center justify-between text-2xs font-medium" :class="countIdleClass">
                 <span>{{ formatCurrency(bounds.min) }}</span>
                 <span>{{ formatCurrency(bounds.max) }}</span>
             </div>
@@ -132,10 +132,10 @@ const inputPt = computed(() => {
 
         <!-- Reset -->
         <Button type="button" severity="secondary" text
-            class="!w-full !justify-center !rounded-xl !text-[11px] !font-semibold"
+            class="!w-full !justify-center !rounded-xl !text-xs !font-semibold"
             :pt="{ root: { class: dark ? '!text-gray-400 hover:!bg-[#2b2b2b]' : '!text-gray-500 hover:!bg-[#f7f4ef]' } }"
             @click="emit('clear')">
-            <i class="pi pi-filter-slash !text-[10px] mr-2" />
+            <i class="pi pi-filter-slash !text-2xs mr-2" />
             Limpiar filtros
         </Button>
     </div>

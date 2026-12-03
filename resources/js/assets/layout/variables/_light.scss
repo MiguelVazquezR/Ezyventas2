@@ -1,5 +1,6 @@
 :root {
-    --surface-ground: var(--p-surface-100);
+    /* Slightly lighter page ground so white cards and panels stand out. */
+    --surface-ground: var(--p-surface-50);
     --code-background: var(--p-surface-900);
     --code-color: var(--p-surface-200);
 }

@@ -382,7 +382,7 @@ const menuPt = {
 const dataTablePt = {
     root: { class: 'border border-gray-100 dark:border-[#3a3a3a] rounded-2xl overflow-hidden' },
     headerRow: { class: 'bg-gray-50 dark:bg-[#1a1a1a]' },
-    headerCell: { class: 'bg-transparent text-[10px] uppercase tracking-widest text-gray-500 font-bold py-4 px-4 border-b border-gray-100 dark:border-[#3a3a3a]' },
+    headerCell: { class: 'bg-transparent text-2xs uppercase tracking-widest text-gray-500 font-bold py-4 px-4 border-b border-gray-100 dark:border-[#3a3a3a]' },
     bodyRow: { class: 'dark:bg-[#232323] hover:bg-gray-50 dark:hover:bg-[#1a1a1a] transition-colors text-sm text-gray-700 dark:text-gray-300 group' },
     bodyCell: { class: 'py-4 px-4 border-b border-gray-50 dark:border-[#2a2a2a]' },
     paginator: { root: { class: 'dark:bg-[#1a1a1a] border-t border-gray-100 dark:border-[#3a3a3a] p-3' } }
@@ -401,8 +401,8 @@ const selectPt = {
 };
 
 const tagPt = {
-    root: { class: '!rounded-full !px-3 !py-1 !text-[10px] !uppercase !tracking-widest !font-bold' },
-    icon: { class: '!text-[10px] !mr-1.5' }
+    root: { class: '!rounded-full !px-3 !py-1 !text-2xs !uppercase !tracking-widest !font-bold' },
+    icon: { class: '!text-2xs !mr-1.5' }
 };
 
 const drawerPt = {
@@ -425,7 +425,7 @@ const drawerPt = {
                 <!-- Header con Título -->
                 <div class="mb-4 md:mb-8">
                     <h1 class="text-2xl md:text-4xl font-light tracking-tight text-gray-900 dark:text-white m-0">Catálogo de productos</h1>
-                    <p class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0 mt-2 flex items-center gap-2">
+                    <p class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0 mt-2 flex items-center gap-2">
                         <span class="w-1.5 h-1.5 rounded-full bg-blue-500 shadow-[0_0_8px_rgba(59,130,246,0.8)] animate-pulse shrink-0"></span>
                         {{ products.total }} productos · Gestión de inventario y artículos
                     </p>
@@ -515,9 +515,9 @@ const drawerPt = {
                                     <div class="min-w-0 w-full">
                                         <p class="text-sm font-medium text-gray-900 dark:text-white truncate m-0">{{ product.name }}</p>
                                         <div class="flex items-center gap-1.5 mt-1 min-w-0">
-                                            <span class="font-mono text-[11px] text-gray-500 dark:text-gray-400 truncate">{{ product.sku || 'Sin código' }}</span>
+                                            <span class="font-mono text-xs text-gray-500 dark:text-gray-400 truncate">{{ product.sku || 'Sin código' }}</span>
                                             <span class="w-1 h-1 rounded-full bg-gray-300 dark:bg-[#3a3a3a] shrink-0"></span>
-                                            <span class="flex items-center gap-1 text-[10px] uppercase tracking-widest font-bold text-gray-500 shrink-0">
+                                            <span class="flex items-center gap-1 text-2xs uppercase tracking-widest font-bold text-gray-500 shrink-0">
                                                 <span class="w-1.5 h-1.5 rounded-full animate-pulse" :class="stockDotClass(product)"></span>
                                                 Stock
                                             </span>
@@ -540,7 +540,7 @@ const drawerPt = {
 
                         <div class="mt-3 flex items-end justify-between gap-3">
                             <div class="flex flex-col shrink-0">
-                                <span class="text-[10px] uppercase tracking-widest font-bold text-gray-500">Precio</span>
+                                <span class="text-2xs uppercase tracking-widest font-bold text-gray-500">Precio</span>
                                 <span class="text-2xl font-light tracking-tight text-gray-900 dark:text-white">{{ formatCurrency(product.selling_price) }}</span>
                             </div>
                             <div class="flex flex-wrap items-center justify-end gap-1.5 min-w-0">
@@ -584,7 +584,7 @@ const drawerPt = {
                     <div v-if="!products.data.length"
                         class="flex flex-col items-center justify-center text-center py-12 bg-white dark:bg-[#232323] rounded-3xl border border-gray-100 dark:border-[#3a3a3a]">
                         <i class="pi pi-box !text-3xl text-gray-400 mb-3"></i>
-                        <p class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Sin resultados</p>
+                        <p class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Sin resultados</p>
                         <p class="text-xs text-gray-400 mt-1">No hay productos que coincidan con la búsqueda actual.</p>
                     </div>
 
@@ -719,7 +719,7 @@ const drawerPt = {
                     <template #empty>
                         <div class="flex flex-col items-center justify-center text-center py-10">
                             <i class="pi pi-box !text-3xl text-gray-400 mb-3"></i>
-                            <p class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Sin resultados</p>
+                            <p class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Sin resultados</p>
                             <p class="text-xs text-gray-400 mt-1">No hay productos que coincidan con la búsqueda actual.</p>
                         </div>
                     </template>

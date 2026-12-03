@@ -132,7 +132,7 @@ const menuPt = {
 const dataTablePt = {
     root: { class: 'border border-gray-100 dark:border-[#3a3a3a] rounded-2xl overflow-hidden' },
     headerRow: { class: 'bg-gray-50 dark:bg-[#1a1a1a]' },
-    headerCell: { class: 'bg-transparent text-[10px] uppercase tracking-widest text-gray-500 font-bold py-4 px-4 border-b border-gray-100 dark:border-[#3a3a3a]' },
+    headerCell: { class: 'bg-transparent text-2xs uppercase tracking-widest text-gray-500 font-bold py-4 px-4 border-b border-gray-100 dark:border-[#3a3a3a]' },
     bodyRow: { class: 'dark:bg-[#232323] hover:bg-gray-50 dark:hover:bg-[#1a1a1a] transition-colors text-sm text-gray-700 dark:text-gray-300 group' },
     bodyCell: { class: 'py-4 px-4 border-b border-gray-50 dark:border-[#2a2a2a]' },
     paginator: { root: { class: 'dark:bg-[#1a1a1a] border-t border-gray-100 dark:border-[#3a3a3a] p-3' } }
@@ -147,8 +147,8 @@ const selectPt = {
 };
 
 const tagPt = {
-    root: { class: '!rounded-full !px-3 !py-1 !text-[10px] !uppercase !tracking-widest !font-bold' },
-    icon: { class: '!text-[10px] !mr-1.5' }
+    root: { class: '!rounded-full !px-3 !py-1 !text-2xs !uppercase !tracking-widest !font-bold' },
+    icon: { class: '!text-2xs !mr-1.5' }
 };
 </script>
 <template>
@@ -168,7 +168,7 @@ const tagPt = {
                 </div>
                 <Link :href="route('subscription.manage')" class="w-full sm:w-auto">
                     <Button label="Mejorar plan" size="small" severity="warning"
-                        class="w-full sm:w-auto !rounded-xl !uppercase !tracking-widest !text-[10px] !font-bold" />
+                        class="w-full sm:w-auto !rounded-xl !uppercase !tracking-widest !text-2xs !font-bold" />
                 </Link>
             </div>
 
@@ -178,7 +178,7 @@ const tagPt = {
                 <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
                     <div>
                         <h1 class="text-2xl md:text-4xl font-light tracking-tight text-gray-900 dark:text-white m-0">Usuarios</h1>
-                        <p class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0 mt-2 flex items-center gap-2">
+                        <p class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0 mt-2 flex items-center gap-2">
                             <span class="w-1.5 h-1.5 rounded-full bg-blue-500 shadow-[0_0_8px_rgba(59,130,246,0.8)] animate-pulse shrink-0"></span>
                             {{ users.total }} cuentas · Límite del plan: {{ userLimit === -1 ? 'ilimitado' : userLimit }}
                         </p>
@@ -216,7 +216,7 @@ const tagPt = {
                                 </div>
                                 <div class="min-w-0">
                                     <p class="text-sm font-medium text-gray-900 dark:text-white m-0 truncate">{{ user.name }}</p>
-                                    <p class="text-[11px] font-mono text-gray-500 dark:text-gray-400 m-0 truncate">{{ user.email }}</p>
+                                    <p class="text-xs font-mono text-gray-500 dark:text-gray-400 m-0 truncate">{{ user.email }}</p>
                                 </div>
                             </div>
                             <Tag :value="user.is_active ? 'Activo' : 'Inactivo'"
@@ -227,7 +227,7 @@ const tagPt = {
                             <Tag :value="roleLabel(user)" :severity="isProtectedUser(user) ? 'success' : 'info'"
                                 :icon="isProtectedUser(user) ? 'pi pi-shield' : undefined" :pt="tagPt" />
                             <span class="flex items-center gap-1.5 text-xs text-gray-500 dark:text-gray-400">
-                                <i class="pi pi-calendar !text-[10px]"></i>Registro: {{ formatDate(user.created_at) }}
+                                <i class="pi pi-calendar !text-2xs"></i>Registro: {{ formatDate(user.created_at) }}
                             </span>
                         </div>
 
@@ -248,7 +248,7 @@ const tagPt = {
                     <div v-if="users.data.length === 0"
                         class="rounded-2xl border border-dashed border-gray-200 dark:border-[#2a2a2a] bg-white dark:bg-[#1a1a1a] py-12 text-center">
                         <i class="pi pi-users !text-2xl text-gray-300 dark:text-gray-600"></i>
-                        <p class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0 mt-3">Sin resultados</p>
+                        <p class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0 mt-3">Sin resultados</p>
                         <p class="text-xs text-gray-400 mt-1 px-6">{{ searchTerm ? 'Ningún usuario coincide con la búsqueda.' : 'No hay usuarios registrados en esta sucursal.' }}</p>
                     </div>
 
@@ -296,7 +296,7 @@ const tagPt = {
                                 <div class="flex items-center gap-2">
                                     <span class="w-2 h-2 rounded-full"
                                         :class="data.is_active ? 'bg-green-500 shadow-[0_0_5px_rgba(34,197,94,0.5)]' : 'bg-gray-400 dark:bg-gray-600'"></span>
-                                    <span class="text-[10px] uppercase tracking-widest font-bold"
+                                    <span class="text-2xs uppercase tracking-widest font-bold"
                                         :class="data.is_active ? 'text-green-600 dark:text-green-400' : 'text-gray-500'">
                                         {{ data.is_active ? 'Activo' : 'Inactivo' }}
                                     </span>
@@ -320,7 +320,7 @@ const tagPt = {
                         <template #empty>
                             <div class="flex flex-col items-center justify-center text-center py-10">
                                 <i class="pi pi-users !text-3xl text-gray-400 mb-3"></i>
-                                <p class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Sin resultados</p>
+                                <p class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Sin resultados</p>
                                 <p class="text-xs text-gray-400 mt-1">No hay usuarios que coincidan con tu búsqueda.</p>
                             </div>
                         </template>

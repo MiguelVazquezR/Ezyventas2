@@ -74,7 +74,7 @@ const togglePt = {
                 @click="$inertia.visit(route('admin.subscriptions.index'))"
                 class="flex items-center gap-2 text-xs uppercase tracking-widest font-bold text-gray-500 hover:text-gray-800 dark:hover:text-white transition-colors bg-transparent border-none cursor-pointer p-0"
             >
-                <i class="pi pi-arrow-left !text-[10px]"></i> Volver al directorio
+                <i class="pi pi-arrow-left !text-2xs"></i> Volver al directorio
             </button>
 
             <!-- Main card -->
@@ -85,7 +85,7 @@ const togglePt = {
                     <h1 class="text-3xl md:text-4xl font-light tracking-tight text-gray-900 dark:text-white m-0">
                         Nueva suscripción
                     </h1>
-                    <p class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0 mt-2 flex items-center gap-2">
+                    <p class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0 mt-2 flex items-center gap-2">
                         <span class="w-1.5 h-1.5 rounded-full bg-green-500 shadow-[0_0_8px_rgba(34,197,94,0.8)] animate-pulse"></span>
                         Registro manual de suscriptor y administrador
                     </p>
@@ -101,7 +101,7 @@ const togglePt = {
 
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                             <div class="flex flex-col gap-1.5">
-                                <label class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0" for="business_name">
+                                <label class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0" for="business_name">
                                     Razón social *
                                 </label>
                                 <InputText id="business_name" v-model="form.business_name" :pt="inputPt" required />
@@ -111,7 +111,7 @@ const togglePt = {
                             </div>
 
                             <div class="flex flex-col gap-1.5">
-                                <label class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0" for="commercial_name">
+                                <label class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0" for="commercial_name">
                                     Nombre comercial *
                                 </label>
                                 <InputText id="commercial_name" v-model="form.commercial_name" :pt="inputPt" required />
@@ -121,7 +121,7 @@ const togglePt = {
                             </div>
 
                             <div class="flex flex-col gap-1.5">
-                                <label class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0" for="contact_email">
+                                <label class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0" for="contact_email">
                                     Correo de contacto
                                 </label>
                                 <InputText id="contact_email" v-model="form.contact_email" :pt="inputPt" />
@@ -131,7 +131,7 @@ const togglePt = {
                             </div>
 
                             <div class="flex flex-col gap-1.5">
-                                <label class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0" for="contact_phone">
+                                <label class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0" for="contact_phone">
                                     Teléfono de contacto
                                 </label>
                                 <InputText id="contact_phone" v-model="form.contact_phone" :pt="inputPt" />
@@ -141,7 +141,7 @@ const togglePt = {
                             </div>
 
                             <div class="flex flex-col gap-1.5">
-                                <label class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0" for="tax_id">
+                                <label class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0" for="tax_id">
                                     RFC
                                 </label>
                                 <InputText id="tax_id" v-model="form.tax_id" :pt="inputPt" />
@@ -151,7 +151,7 @@ const togglePt = {
                             </div>
 
                             <div class="flex flex-col gap-1.5 md:col-span-2">
-                                <label class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0" for="address">
+                                <label class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0" for="address">
                                     Dirección
                                 </label>
                                 <InputText id="address" v-model="form.address" :pt="inputPt" />
@@ -170,7 +170,7 @@ const togglePt = {
 
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                             <div class="flex flex-col gap-1.5">
-                                <label class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0" for="admin_name">
+                                <label class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0" for="admin_name">
                                     Nombre completo *
                                 </label>
                                 <InputText id="admin_name" v-model="form.admin_name" :pt="inputPt" required />
@@ -180,7 +180,7 @@ const togglePt = {
                             </div>
 
                             <div class="flex flex-col gap-1.5">
-                                <label class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0" for="admin_email">
+                                <label class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0" for="admin_email">
                                     Correo electrónico *
                                 </label>
                                 <InputText id="admin_email" v-model="form.admin_email" type="email" :pt="inputPt" required />
@@ -190,7 +190,7 @@ const togglePt = {
                             </div>
 
                             <div class="flex flex-col gap-1.5">
-                                <label class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0" for="admin_password">
+                                <label class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0" for="admin_password">
                                     Contraseña *
                                 </label>
                                 <InputText id="admin_password" v-model="form.admin_password" type="password" :pt="inputPt" required />
@@ -253,13 +253,13 @@ const togglePt = {
                                 class="flex flex-col gap-1.5"
                             >
                                 <label
-                                    class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0 truncate"
+                                    class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0 truncate"
                                     :title="limItem.name"
                                 >
                                     {{ limItem.name }}
                                 </label>
                                 <InputNumber v-model="form.limits[limItem.key]" fluid :pt="inputNumberPt" />
-                                <small class="text-[9px] text-gray-400">(-1 = Ilimitado)</small>
+                                <small class="text-3xs text-gray-400">(-1 = Ilimitado)</small>
                             </div>
                         </div>
                     </div>

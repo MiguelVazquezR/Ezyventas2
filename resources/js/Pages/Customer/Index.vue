@@ -204,7 +204,7 @@ const menuPt = {
 const dataTablePt = {
     root: { class: 'border border-gray-100 dark:border-[#3a3a3a] rounded-2xl overflow-hidden' },
     headerRow: { class: 'bg-gray-50 dark:bg-[#1a1a1a]' },
-    headerCell: { class: 'bg-transparent text-[10px] uppercase tracking-widest text-gray-500 font-bold py-4 px-4 border-b border-gray-100 dark:border-[#3a3a3a]' },
+    headerCell: { class: 'bg-transparent text-2xs uppercase tracking-widest text-gray-500 font-bold py-4 px-4 border-b border-gray-100 dark:border-[#3a3a3a]' },
     bodyRow: { class: 'dark:bg-[#232323] hover:bg-gray-50 dark:hover:bg-[#1a1a1a] transition-colors text-sm text-gray-700 dark:text-gray-300 group' },
     bodyCell: { class: 'py-4 px-4 border-b border-gray-50 dark:border-[#2a2a2a]' },
     paginator: { root: { class: 'dark:bg-[#1a1a1a] border-t border-gray-100 dark:border-[#3a3a3a] p-3' } }
@@ -223,7 +223,7 @@ const selectPt = {
 };
 
 const tagPt = {
-    root: { class: '!text-[10px] !uppercase !tracking-widest !font-bold !px-2 !py-1 !rounded-lg' }
+    root: { class: '!text-2xs !uppercase !tracking-widest !font-bold !px-2 !py-1 !rounded-lg' }
 };
 
 const drawerPt = {
@@ -247,7 +247,7 @@ const drawerPt = {
                 <!-- Header con Título -->
                 <div class="mb-4 md:mb-8">
                     <h1 class="text-2xl md:text-4xl font-light tracking-tight text-gray-900 dark:text-white m-0">Directorio de clientes</h1>
-                    <p class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0 mt-2 flex items-center gap-2">
+                    <p class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0 mt-2 flex items-center gap-2">
                         <span class="w-1.5 h-1.5 rounded-full bg-blue-500 shadow-[0_0_8px_rgba(59,130,246,0.8)] animate-pulse shrink-0"></span>
                         {{ customers.total }} clientes · Gestión de cuentas y créditos
                     </p>
@@ -302,8 +302,8 @@ const drawerPt = {
                                     <span class="w-1.5 h-1.5 rounded-full animate-pulse shrink-0" :class="balanceDotClass(customer.balance)"></span>
                                     <span class="text-sm font-medium text-gray-900 dark:text-white truncate">{{ customer.name }}</span>
                                 </div>
-                                <p v-if="customer.company_name" class="text-[10px] text-gray-500 uppercase tracking-widest m-0 mt-1 flex items-center gap-1 min-w-0">
-                                    <i class="pi pi-building !text-[8px] shrink-0"></i>
+                                <p v-if="customer.company_name" class="text-2xs text-gray-500 uppercase tracking-widest m-0 mt-1 flex items-center gap-1 min-w-0">
+                                    <i class="pi pi-building !text-3xs shrink-0"></i>
                                     <span class="truncate">{{ customer.company_name }}</span>
                                 </p>
                             </div>
@@ -312,21 +312,21 @@ const drawerPt = {
 
                         <div class="mt-3 flex flex-col gap-1 text-xs text-gray-600 dark:text-gray-400">
                             <span v-if="customer.phone" class="flex items-center gap-1.5 min-w-0">
-                                <i class="pi pi-phone !text-[10px] shrink-0"></i>
+                                <i class="pi pi-phone !text-2xs shrink-0"></i>
                                 <span class="truncate">{{ customer.phone }}</span>
                             </span>
                             <span v-if="customer.email" class="flex items-center gap-1.5 min-w-0">
-                                <i class="pi pi-envelope !text-[10px] shrink-0"></i>
+                                <i class="pi pi-envelope !text-2xs shrink-0"></i>
                                 <span class="truncate">{{ customer.email }}</span>
                             </span>
                             <span v-if="!customer.phone && !customer.email" class="text-gray-500 italic flex items-center gap-1.5">
-                                <i class="pi pi-minus !text-[10px] shrink-0"></i>Sin contacto registrado
+                                <i class="pi pi-minus !text-2xs shrink-0"></i>Sin contacto registrado
                             </span>
                         </div>
 
                         <div class="mt-3 pt-3 border-t border-gray-100 dark:border-[#2a2a2a] flex items-end justify-between gap-3">
                             <div v-if="hasPermission('customers.see_financial_info')" class="flex flex-col shrink-0">
-                                <span class="text-[10px] uppercase tracking-widest font-bold text-gray-500">Saldo</span>
+                                <span class="text-2xs uppercase tracking-widest font-bold text-gray-500">Saldo</span>
                                 <span class="text-2xl font-light tracking-tight" :class="getBalanceClass(customer.balance)">
                                     {{ formatCurrency(customer.balance) }}
                                 </span>
@@ -334,7 +334,7 @@ const drawerPt = {
                             <div v-if="hasPermission('customers.see_financial_info')" class="flex flex-col items-end gap-1 min-w-0">
                                 <Tag v-if="customer.layaway_items_quantity_sum > 0"
                                     :value="`${customer.layaway_items_quantity_sum} apartados`" severity="contrast" :pt="tagPt" />
-                                <span class="font-mono text-[11px] text-gray-500 dark:text-gray-400 whitespace-nowrap">
+                                <span class="font-mono text-xs text-gray-500 dark:text-gray-400 whitespace-nowrap">
                                     Límite {{ formatCurrency(customer.credit_limit) }}
                                 </span>
                             </div>
@@ -358,7 +358,7 @@ const drawerPt = {
                     <div v-if="!customers.data.length"
                         class="flex flex-col items-center justify-center text-center py-12 bg-white dark:bg-[#232323] rounded-3xl border border-gray-100 dark:border-[#3a3a3a]">
                         <i class="pi pi-users !text-3xl text-gray-400 mb-3"></i>
-                        <p class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Sin resultados</p>
+                        <p class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Sin resultados</p>
                         <p class="text-xs text-gray-400 mt-1">No hay clientes registrados o que coincidan con la búsqueda.</p>
                     </div>
 
@@ -385,8 +385,8 @@ const drawerPt = {
                         <template #body="{ data }">
                             <div class="flex flex-col gap-0.5 items-start justify-center">
                                 <span class="font-medium text-gray-900 dark:text-gray-100">{{ data.name }}</span>
-                                <span v-if="data.company_name" class="text-[10px] text-gray-500 uppercase tracking-widest flex items-center gap-1">
-                                    <i class="pi pi-building !text-[8px]"></i> {{ data.company_name }}
+                                <span v-if="data.company_name" class="text-2xs text-gray-500 uppercase tracking-widest flex items-center gap-1">
+                                    <i class="pi pi-building !text-3xs"></i> {{ data.company_name }}
                                 </span>
                             </div>
                         </template>
@@ -395,8 +395,8 @@ const drawerPt = {
                     <Column field="phone" header="Contacto" sortable>
                         <template #body="{ data }">
                             <div class="flex flex-col gap-1">
-                                <span v-if="data.phone" class="text-xs text-gray-600 dark:text-gray-400 flex items-center gap-1.5"><i class="pi pi-phone !text-[10px]"></i>{{ data.phone }}</span>
-                                <span v-if="data.email" class="text-xs text-gray-600 dark:text-gray-400 flex items-center gap-1.5"><i class="pi pi-envelope !text-[10px]"></i>{{ data.email }}</span>
+                                <span v-if="data.phone" class="text-xs text-gray-600 dark:text-gray-400 flex items-center gap-1.5"><i class="pi pi-phone !text-2xs"></i>{{ data.phone }}</span>
+                                <span v-if="data.email" class="text-xs text-gray-600 dark:text-gray-400 flex items-center gap-1.5"><i class="pi pi-envelope !text-2xs"></i>{{ data.email }}</span>
                                 <span v-if="!data.phone && !data.email" class="text-xs text-gray-500 italic">No registrado</span>
                             </div>
                         </template>
@@ -414,7 +414,7 @@ const drawerPt = {
                         <template #body="{ data }">
                             <div class="flex items-center gap-1">
                                 <span v-if="data.layaway_items_quantity_sum > 0" class="font-medium text-purple-600 dark:text-purple-400 flex items-center gap-1">
-                                    {{ data.layaway_items_quantity_sum }} <span class="text-[10px] uppercase tracking-widest">unid.</span>
+                                    {{ data.layaway_items_quantity_sum }} <span class="text-2xs uppercase tracking-widest">unid.</span>
                                 </span>
                                 <span v-else class="text-gray-400 dark:text-gray-500 font-mono">0</span>
                             </div>
@@ -439,7 +439,7 @@ const drawerPt = {
                     <template #empty>
                         <div class="flex flex-col items-center justify-center text-center py-10">
                             <i class="pi pi-users !text-3xl text-gray-400 mb-3"></i>
-                            <p class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Sin resultados</p>
+                            <p class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Sin resultados</p>
                             <p class="text-xs text-gray-400 mt-1">No hay clientes registrados o que coincidan con la búsqueda.</p>
                         </div>
                     </template>

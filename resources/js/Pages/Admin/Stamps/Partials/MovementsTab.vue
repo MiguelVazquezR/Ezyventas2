@@ -235,7 +235,7 @@ const dataTablePt = {
                     <Tag v-if="data.adjustment_type"
                         :value="adjLabel(data.adjustment_type)"
                         :severity="data.adjustment_type === 'remove' ? 'danger' : 'info'"
-                        class="!rounded-full !text-[9px]" />
+                        class="!rounded-full !text-3xs" />
                     <span v-else class="text-xs text-gray-400">Compra</span>
                 </template>
             </Column>
@@ -243,7 +243,7 @@ const dataTablePt = {
             <Column header="Estado" style="width: 7rem">
                 <template #body="{ data }">
                     <Tag :value="statusLabel(data.status)" :severity="statusSeverity(data.status)"
-                        class="!rounded-full !text-[9px]" />
+                        class="!rounded-full !text-3xs" />
                 </template>
             </Column>
 

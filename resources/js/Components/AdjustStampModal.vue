@@ -152,7 +152,7 @@ const dpt = {
                 </div>
                 <div>
                     <h2 class="text-lg font-light tracking-tight text-gray-900 dark:text-white m-0">{{ modeLabel(opMode) }}</h2>
-                    <p class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0 mt-1">{{ selectedProfile ? selectedProfile.razon_social : 'Gesti&oacute;n de timbres' }}</p>
+                    <p class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0 mt-1">{{ selectedProfile ? selectedProfile.razon_social : 'Gesti&oacute;n de timbres' }}</p>
                 </div>
             </div>
         </template>
@@ -161,7 +161,7 @@ const dpt = {
 
             <!-- ── Mode Toggle (hidden in single-profile mode) ── -->
             <div v-if="showModeToggle && !isSingleProfile" class="flex flex-col gap-1.5">
-                <label class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Modo de operaci&oacute;n</label>
+                <label class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Modo de operaci&oacute;n</label>
                 <div class="flex p-1 rounded-2xl bg-gray-100 dark:bg-[#1a1a1a] border border-gray-100 dark:border-[#3a3a3a]">
                     <button type="button" @click="opMode = 'manual'"
                         class="flex-1 px-4 py-2 text-xs font-semibold uppercase tracking-widest rounded-xl transition-all cursor-pointer"
@@ -178,7 +178,7 @@ const dpt = {
 
             <!-- ── Mode Toggle (single-profile: simpler) ── -->
             <div v-if="showModeToggle && isSingleProfile" class="flex flex-col gap-1.5">
-                <label class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Modo de operaci&oacute;n</label>
+                <label class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Modo de operaci&oacute;n</label>
                 <div class="flex p-1 rounded-2xl bg-gray-100 dark:bg-[#1a1a1a] border border-gray-100 dark:border-[#3a3a3a]">
                     <button type="button" @click="opMode = 'manual'"
                         class="flex-1 px-4 py-2 text-xs font-semibold uppercase tracking-widest rounded-xl transition-all cursor-pointer"
@@ -195,21 +195,21 @@ const dpt = {
 
             <!-- ── Fiscal Profile Select (hidden in single-profile mode) ── -->
             <div v-if="!isSingleProfile" class="flex flex-col gap-1.5">
-                <label class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Perfil fiscal *</label>
+                <label class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Perfil fiscal *</label>
                 <Select v-model="form.fiscal_profile_id" :options="fiscalProfiles" optionLabel="razon_social" optionValue="id"
                     placeholder="Selecciona un perfil fiscal" class="w-full" :disabled="!!preselectedProfileId"
                     :pt="{ root: { class: '!rounded-2xl !bg-gray-50 dark:!bg-[#1a1a1a] !border-gray-100 dark:!border-[#3a3a3a] focus:dark:!border-primary-500 transition-colors' } }">
                     <template #value>
                         <div v-if="selectedProfile" class="flex flex-col">
                             <span class="text-sm font-medium text-gray-900 dark:text-white">{{ selectedProfile.razon_social }}</span>
-                            <span class="text-[11px] text-gray-400">{{ selectedProfile.rfc }} &middot; {{ selectedProfile.subscription_name }}</span>
+                            <span class="text-xs text-gray-400">{{ selectedProfile.rfc }} &middot; {{ selectedProfile.subscription_name }}</span>
                         </div>
                         <span v-else class="text-gray-400">Selecciona un perfil fiscal</span>
                     </template>
                     <template #option="{ option }">
                         <div class="flex flex-col py-0.5">
                             <span class="text-sm font-medium text-gray-900 dark:text-white">{{ option.razon_social }}</span>
-                            <span class="text-[11px] text-gray-400">{{ option.rfc }} &middot; {{ option.subscription_name }}</span>
+                            <span class="text-xs text-gray-400">{{ option.rfc }} &middot; {{ option.subscription_name }}</span>
                         </div>
                     </template>
                 </Select>
@@ -219,13 +219,13 @@ const dpt = {
             <!-- ── Subscriber Info Card ─────────────────── -->
             <div v-if="selectedProfile" class="rounded-2xl bg-gray-50 dark:bg-[#1a1a1a] border border-gray-100 dark:border-[#3a3a3a] p-4 space-y-2.5">
                 <div class="flex items-center justify-between">
-                    <p class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Informaci&oacute;n del suscriptor</p>
+                    <p class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Informaci&oacute;n del suscriptor</p>
                     <i v-if="balanceLoading" class="pi pi-spin pi-spinner !text-xs text-gray-400" />
                     <span v-else-if="stampBalance !== null"
-                        class="inline-flex items-center gap-1 rounded-full bg-emerald-50 dark:bg-emerald-900/20 px-2.5 py-0.5 text-[10px] font-semibold text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
-                        <i class="pi pi-ticket !text-[10px]" />{{ fmtNum(stampBalance) }} disponibles{{ isSharedProfile ? ' (local)' : '' }}
+                        class="inline-flex items-center gap-1 rounded-full bg-emerald-50 dark:bg-emerald-900/20 px-2.5 py-0.5 text-2xs font-semibold text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
+                        <i class="pi pi-ticket !text-2xs" />{{ fmtNum(stampBalance) }} disponibles{{ isSharedProfile ? ' (local)' : '' }}
                     </span>
-                    <span v-else-if="balanceError" class="text-[10px] text-red-500">{{ balanceError }}</span>
+                    <span v-else-if="balanceError" class="text-2xs text-red-500">{{ balanceError }}</span>
                 </div>
                 <div class="grid grid-cols-2 gap-x-4 gap-y-2 text-xs">
                     <div><span class="text-gray-400">Suscriptor</span><p class="text-gray-900 dark:text-white font-medium m-0">{{ selectedProfile.subscription_name || '&mdash;' }}</p></div>
@@ -237,7 +237,7 @@ const dpt = {
 
             <!-- ── Quantity ─────────────────────────────── -->
             <div class="flex flex-col gap-1.5">
-                <label class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Cantidad de timbres *</label>
+                <label class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Cantidad de timbres *</label>
                 <InputNumber v-model="form.stamp_quantity" :min="1" :max="999999" class="w-full"
                     :pt="{ input: { root: { class: 'w-full min-w-0 !rounded-2xl !bg-gray-50 dark:!bg-[#1a1a1a] !border-gray-100 dark:!border-[#3a3a3a] focus:dark:!border-primary-500 transition-colors !py-3 !text-2xl !font-light !text-gray-900 dark:!text-white' } } }" />
                 <Message v-if="form.errors.stamp_quantity" severity="error" variant="simple" size="small">{{ form.errors.stamp_quantity }}</Message>
@@ -245,7 +245,7 @@ const dpt = {
 
             <!-- ── Pricing Breakdown (purchase) ─────────── -->
             <div v-if="opMode === 'purchase'" class="rounded-2xl bg-gray-50 dark:bg-[#1a1a1a] border border-gray-100 dark:border-[#3a3a3a] p-4 space-y-3">
-                <p class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Desglose de precios</p>
+                <p class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Desglose de precios</p>
                 <div class="space-y-1.5 text-sm">
                     <div class="flex justify-between">
                         <span class="text-gray-400">Tramo aplicado</span>
@@ -273,7 +273,7 @@ const dpt = {
 
             <!-- ── Manual: adjustment type ──────────────── -->
             <div v-if="opMode === 'manual'" class="flex flex-col gap-1.5">
-                <label class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Tipo de ajuste *</label>
+                <label class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Tipo de ajuste *</label>
                 <div class="flex gap-4">
                     <div class="flex items-center gap-2">
                         <RadioButton v-model="form.adjustment_type" value="add" inputId="adj_add" />
@@ -289,7 +289,7 @@ const dpt = {
 
             <!-- ── Manual: note ─────────────────────────── -->
             <div v-if="opMode === 'manual'" class="flex flex-col gap-1.5">
-                <label class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Nota del ajuste *</label>
+                <label class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Nota del ajuste *</label>
                 <Textarea v-model="form.admin_note" placeholder="Raz&oacute;n del ajuste..." rows="3" class="w-full"
                     :pt="{ root: { class: '!rounded-2xl !bg-gray-50 dark:!bg-[#1a1a1a] !border-gray-100 dark:!border-[#3a3a3a] focus:dark:!border-primary-500 transition-colors !py-3' } }" />
                 <Message v-if="form.errors.admin_note" severity="error" variant="simple" size="small">{{ form.errors.admin_note }}</Message>
@@ -297,20 +297,20 @@ const dpt = {
 
             <!-- ── Purchase: file upload ────────────────── -->
             <div v-if="opMode === 'purchase'" class="flex flex-col gap-1.5">
-                <label class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Comprobante de pago *</label>
+                <label class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Comprobante de pago *</label>
                 <div @click="$refs.fileInput.click()" @dragover.prevent @drop.prevent="onFileSelect($event.dataTransfer)"
                     class="relative flex flex-col items-center justify-center gap-2 p-6 rounded-2xl border-2 border-dashed border-gray-200 dark:border-[#3a3a3a] bg-gray-50 dark:bg-[#1a1a1a] transition-colors cursor-pointer hover:border-primary-400 dark:hover:border-primary-500">
                     <template v-if="!form.proof_file">
                         <i class="pi pi-cloud-upload !text-2xl text-gray-300 dark:text-gray-500" />
                         <p class="text-sm text-gray-400 m-0">Arrastra el comprobante aqu&iacute; o <span class="text-primary-500 font-medium">selecciona un archivo</span></p>
-                        <p class="text-[10px] text-gray-400 m-0">PDF, JPG o PNG &middot; M&aacute;x. 5 MB</p>
+                        <p class="text-2xs text-gray-400 m-0">PDF, JPG o PNG &middot; M&aacute;x. 5 MB</p>
                     </template>
                     <template v-else>
                         <div class="flex items-center gap-3 w-full">
                             <i class="pi pi-file !text-xl text-primary-500 shrink-0" />
                             <div class="flex-1 min-w-0">
                                 <p class="text-sm font-medium text-gray-900 dark:text-white m-0 truncate">{{ fileName }}</p>
-                                <p class="text-[10px] text-gray-400 m-0">Archivo listo para enviar</p>
+                                <p class="text-2xs text-gray-400 m-0">Archivo listo para enviar</p>
                             </div>
                             <Button icon="pi pi-times" severity="secondary" size="small" class="!rounded-full shrink-0" @click.stop="removeFile" />
                         </div>

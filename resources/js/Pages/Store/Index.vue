@@ -203,7 +203,7 @@ const getStockInfo = (item) => {
             <!-- Store intro -->
             <section class="mb-6 flex flex-col gap-5 lg:mb-8 lg:flex-row lg:items-end lg:justify-between">
                 <div class="min-w-0">
-                    <p class="m-0 mb-1.5 text-[10px] font-bold uppercase tracking-[0.22em]"
+                    <p class="m-0 mb-1.5 text-2xs font-bold uppercase tracking-[0.22em]"
                         :class="isDarkTheme ? 'text-gray-600' : 'text-gray-400'">
                         Catálogo en línea
                     </p>
@@ -256,7 +256,7 @@ const getStockInfo = (item) => {
                                 :pt="{
                                     root: {
                                         class: [
-                                            '!text-[11px] !font-semibold !shadow-none',
+                                            '!text-xs !font-semibold !shadow-none',
                                             isDarkTheme
                                                 ? '!bg-[#232323] !border-[#2f2f2f] !text-gray-300'
                                                 : '!bg-white !border-[#efeae2] !text-gray-600'
@@ -266,13 +266,13 @@ const getStockInfo = (item) => {
                                 <i class="pi pi-sliders-h !text-xs mr-2" />
                                 Filtros
                                 <span v-if="activeFilterCount > 0"
-                                    class="ml-1.5 flex h-4 min-w-[16px] items-center justify-center rounded-full px-1 text-[9px] font-bold text-white"
+                                    class="ml-1.5 flex h-4 min-w-[16px] items-center justify-center rounded-full px-1 text-3xs font-bold text-white"
                                     :style="{ background: 'var(--store-primary)' }">
                                     {{ activeFilterCount }}
                                 </span>
                             </Button>
 
-                            <p class="m-0 text-[11px] font-medium tracking-wide"
+                            <p class="m-0 text-xs font-medium tracking-wide"
                                 :class="isDarkTheme ? 'text-gray-500' : 'text-gray-400'">
                                 {{ products.total }} {{ products.total === 1 ? 'producto' : 'productos' }}
                             </p>
@@ -298,23 +298,23 @@ const getStockInfo = (item) => {
                     <!-- Active filters -->
                     <div v-if="activeCategoryName || priceChipLabel" class="mb-4 flex flex-wrap items-center gap-2">
                         <button v-if="activeCategoryName" type="button"
-                            class="group flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-[10px] font-semibold uppercase tracking-widest transition-colors"
+                            class="group flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-2xs font-semibold uppercase tracking-widest transition-colors"
                             :class="isDarkTheme
                                 ? 'border-[#2f2f2f] bg-[#232323] text-gray-400 hover:border-gray-600 hover:text-gray-200'
                                 : 'border-[#efeae2] bg-white text-gray-500 hover:border-[#ddd5c9] hover:text-gray-700'"
                             @click="selectCategory('')">
                             {{ activeCategoryName }}
-                            <i class="pi pi-times !text-[8px]" />
+                            <i class="pi pi-times !text-3xs" />
                         </button>
 
                         <button v-if="priceChipLabel" type="button"
-                            class="group flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-[10px] font-semibold uppercase tracking-widest transition-colors"
+                            class="group flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-2xs font-semibold uppercase tracking-widest transition-colors"
                             :class="isDarkTheme
                                 ? 'border-[#2f2f2f] bg-[#232323] text-gray-400 hover:border-gray-600 hover:text-gray-200'
                                 : 'border-[#efeae2] bg-white text-gray-500 hover:border-[#ddd5c9] hover:text-gray-700'"
                             @click="minPrice = ''; maxPrice = ''; onPriceApply()">
                             {{ priceChipLabel }}
-                            <i class="pi pi-times !text-[8px]" />
+                            <i class="pi pi-times !text-3xs" />
                         </button>
                     </div>
 
@@ -378,7 +378,7 @@ const getStockInfo = (item) => {
                 content: { class: isDarkTheme ? '!bg-[#232323] !px-5 !py-4' : '!bg-white !px-5 !py-4' },
             }">
             <template #header>
-                <span class="text-[10px] font-bold uppercase tracking-[0.2em]"
+                <span class="text-2xs font-bold uppercase tracking-[0.2em]"
                     :class="isDarkTheme ? 'text-gray-400' : 'text-gray-500'">
                     Filtros
                 </span>

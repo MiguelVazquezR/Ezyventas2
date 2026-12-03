@@ -224,7 +224,7 @@ const isButtonDisabled = computed(() => {
                     <h2 class="text-lg font-light tracking-tight text-gray-900 dark:text-white m-0">
                         Comprar timbres fiscales
                     </h2>
-                    <p class="text-[10px] uppercase tracking-widest font-bold text-gray-400 m-0 mt-0.5">
+                    <p class="text-2xs uppercase tracking-widest font-bold text-gray-400 m-0 mt-0.5">
                         Se aplica al emisor fiscal seleccionado.
                     </p>
                 </div>
@@ -243,7 +243,7 @@ const isButtonDisabled = computed(() => {
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <!-- Columna izquierda: Ingreso de cantidad -->
                 <div>
-                    <label class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0 mb-2.5 block">
+                    <label class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0 mb-2.5 block">
                         Cantidad
                     </label>
                     <InputNumber
@@ -264,14 +264,14 @@ const isButtonDisabled = computed(() => {
 
                 <!-- Columna derecha: Montos por volumen -->
                 <div v-if="pricingRows.length" class="rounded-2xl bg-gray-50 dark:bg-[#0d0d0d] border border-gray-100 dark:border-[#2e2e2e] p-3.5">
-                    <p class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0 mb-2.5">
+                    <p class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0 mb-2.5">
                         Montos por volumen
                     </p>
                     <div class="space-y-1.5">
                         <div
                             v-for="row in pricingRows"
                             :key="row.id"
-                            class="flex items-center justify-between text-[11px] rounded-xl px-2 py-1.5 transition-colors"
+                            class="flex items-center justify-between text-xs rounded-xl px-2 py-1.5 transition-colors"
                             :class="activeTier?.id === row.id
                                 ? 'bg-primary-50 dark:bg-primary-900/20 text-primary-700 dark:text-primary-300 font-semibold'
                                 : 'text-gray-600 dark:text-gray-400'"
@@ -289,14 +289,14 @@ const isButtonDisabled = computed(() => {
                 class="flex items-center gap-2 px-3 py-2.5 rounded-2xl bg-emerald-50/70 dark:bg-emerald-900/15 border border-emerald-100 dark:border-emerald-900/20"
             >
                 <i class="pi pi-tags !text-xs text-emerald-500 shrink-0"></i>
-                <p class="text-[11px] text-emerald-700 dark:text-emerald-300 m-0 leading-snug">
+                <p class="text-xs text-emerald-700 dark:text-emerald-300 m-0 leading-snug">
                     ¡Agrega <strong>{{ formatNumber(stampsToNextTier) }}</strong> timbres más para pagar menos por cada uno!
                 </p>
             </div>
 
             <!-- ── Sección 4: Método de pago ──────────────── -->
             <div>
-                <label class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0 mb-2.5 block">
+                <label class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0 mb-2.5 block">
                     Método de pago
                 </label>
                 <div class="flex rounded-2xl bg-gray-50 dark:bg-[#0d0d0d] border border-gray-100 dark:border-[#2e2e2e] p-1 gap-1">
@@ -320,7 +320,7 @@ const isButtonDisabled = computed(() => {
                         >
                             <img src="/images/Mercado_Pago_logo.webp" alt="MP" class="w-4 h-4 object-contain grayscale opacity-99" />
                             Mercado Pago
-                            <span class="text-[8px] uppercase tracking-widest font-bold bg-gray-200 dark:bg-[#2e2e2e] text-gray-700 dark:text-gray-400 px-1.5 py-0.5 rounded-full">Próximamente</span>
+                            <span class="text-3xs uppercase tracking-widest font-bold bg-gray-200 dark:bg-[#2e2e2e] text-gray-700 dark:text-gray-400 px-1.5 py-0.5 rounded-full">Próximamente</span>
                         </button>
                     </span>
                 </div>
@@ -329,7 +329,7 @@ const isButtonDisabled = computed(() => {
             <!-- ── Sección 5a: Transferencia bancaria ─────── -->
             <div v-if="paymentMethod === 'bank_transfer'" class="space-y-4">
                 <div>
-                    <label class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0 mb-2.5 block">
+                    <label class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0 mb-2.5 block">
                         Cuentas bancarias
                     </label>
                     <div class="space-y-2">
@@ -346,14 +346,14 @@ const isButtonDisabled = computed(() => {
                                     v-if="account.clabe"
                                     type="button"
                                     @click="copyClabe(account.clabe)"
-                                    class="flex items-center gap-1 text-[10px] uppercase tracking-widest font-bold text-gray-400 hover:text-primary-500 dark:hover:text-primary-400 transition-colors"
+                                    class="flex items-center gap-1 text-2xs uppercase tracking-widest font-bold text-gray-400 hover:text-primary-500 dark:hover:text-primary-400 transition-colors"
                                     v-tooltip.left="'Copiar CLABE'"
                                 >
-                                    <i class="pi pi-copy !text-[10px]" />
+                                    <i class="pi pi-copy !text-2xs" />
                                     Copiar
                                 </button>
                             </div>
-                            <div class="space-y-0.5 text-[11px] text-gray-500 dark:text-gray-400">
+                            <div class="space-y-0.5 text-xs text-gray-500 dark:text-gray-400">
                                 <p class="m-0">
                                     Titular:
                                     <span class="text-gray-700 dark:text-gray-300">{{ account.owner_name }}</span>
@@ -372,7 +372,7 @@ const isButtonDisabled = computed(() => {
                 </div>
 
                 <div>
-                    <label class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0 mb-2.5 block">
+                    <label class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0 mb-2.5 block">
                         Comprobante de pago *
                     </label>
 
@@ -395,7 +395,7 @@ const isButtonDisabled = computed(() => {
                                 <div class="flex flex-col items-center gap-1.5 pointer-events-none">
                                     <i class="pi pi-cloud-upload !text-lg text-gray-300 dark:text-gray-600" />
                                     <span class="text-xs text-gray-400 dark:text-gray-500">Arrastra tu comprobante o haz clic aquí</span>
-                                    <span class="text-[10px] text-gray-300 dark:text-gray-600">PDF, JPG o PNG — máx. 10 MB</span>
+                                    <span class="text-2xs text-gray-300 dark:text-gray-600">PDF, JPG o PNG — máx. 10 MB</span>
                                 </div>
                             </template>
                         </FileUpload>
@@ -419,7 +419,7 @@ const isButtonDisabled = computed(() => {
                             class="w-7 h-7 rounded-full flex items-center justify-center text-gray-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors shrink-0"
                             v-tooltip.top="'Quitar archivo'"
                         >
-                            <i class="pi pi-times !text-[11px]" />
+                            <i class="pi pi-times !text-xs" />
                         </button>
                     </div>
 
@@ -435,8 +435,8 @@ const isButtonDisabled = computed(() => {
                 </div>
 
                 <div class="flex items-start gap-2 px-3 py-2.5 rounded-2xl bg-amber-50/70 dark:bg-amber-900/15 border border-amber-100 dark:border-amber-900/20">
-                    <i class="pi pi-clock !text-[11px] text-amber-500 mt-px" />
-                    <p class="text-[12px] text-amber-600 dark:text-amber-400 m-0 leading-snug">
+                    <i class="pi pi-clock !text-xs text-amber-500 mt-px" />
+                    <p class="text-xs text-amber-600 dark:text-amber-400 m-0 leading-snug">
                         Tu pedido quedará pendiente hasta que el administrador apruebe tu comprobante.
                     </p>
                 </div>
@@ -453,10 +453,10 @@ const isButtonDisabled = computed(() => {
                     </div>
                     <div>
                         <p class="text-sm font-semibold text-blue-800 dark:text-blue-200 m-0">Mercado Pago</p>
-                        <p class="text-[11px] text-blue-600 dark:text-blue-400 m-0">Acreditación instantánea</p>
+                        <p class="text-xs text-blue-600 dark:text-blue-400 m-0">Acreditación instantánea</p>
                     </div>
                 </div>
-                <p class="text-[11px] text-blue-700 dark:text-blue-300 m-0 leading-relaxed">
+                <p class="text-xs text-blue-700 dark:text-blue-300 m-0 leading-relaxed">
                     Serás redirigido a Mercado Pago para completar tu pago de forma segura. Los timbres se acreditarán automáticamente al confirmarse el pago.
                 </p>
             </div>
@@ -474,7 +474,7 @@ const isButtonDisabled = computed(() => {
             <div class="rounded-2xl bg-gray-50 dark:bg-[#0d0d0d] border border-gray-100 dark:border-[#2e2e2e] overflow-hidden">
                 <!-- Header row always visible -->
                 <div class="px-4 py-2.5 border-b border-gray-100 dark:border-[#2e2e2e]">
-                    <span class="text-[10px] uppercase tracking-widest font-bold text-gray-400">Resumen de pago</span>
+                    <span class="text-2xs uppercase tracking-widest font-bold text-gray-400">Resumen de pago</span>
                 </div>
 
                 <!-- Loading -->
@@ -502,11 +502,11 @@ const isButtonDisabled = computed(() => {
                         class="flex justify-between items-center px-4 py-2.5 bg-emerald-50/50 dark:bg-emerald-900/10"
                     >
                         <div class="flex items-center gap-1.5">
-                            <i class="pi pi-arrow-down !text-[10px] text-emerald-500" />
+                            <i class="pi pi-arrow-down !text-2xs text-emerald-500" />
                             <span class="text-xs text-emerald-700 dark:text-emerald-300 font-medium">
                                 Ahorro por volumen
                             </span>
-                            <span class="text-[10px] uppercase tracking-widest font-bold text-emerald-500 dark:text-emerald-400 bg-emerald-100 dark:bg-emerald-900/30 px-1.5 py-0.5 rounded-full">
+                            <span class="text-2xs uppercase tracking-widest font-bold text-emerald-500 dark:text-emerald-400 bg-emerald-100 dark:bg-emerald-900/30 px-1.5 py-0.5 rounded-full">
                                 −{{ volumeSavings.pct }}%
                             </span>
                         </div>
@@ -536,7 +536,7 @@ const isButtonDisabled = computed(() => {
                 class="flex items-center justify-between gap-4 bg-white dark:bg-[#121212] border-t border-gray-100 dark:border-[#2e2e2e] px-6 py-4"
             >
                 <div class="flex flex-col min-w-0">
-                    <span class="text-[10px] uppercase tracking-widest font-bold text-gray-400 m-0">Total a pagar</span>
+                    <span class="text-2xs uppercase tracking-widest font-bold text-gray-400 m-0">Total a pagar</span>
                     <span class="text-2xl font-light tracking-tight text-gray-900 dark:text-white truncate">
                         {{ quotedPrice ? formatCurrency(quotedPrice.amount_total) : '—' }}
                     </span>

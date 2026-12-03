@@ -84,7 +84,7 @@ const dialogPt = {
                         <i class="pi pi-envelope text-blue-500 !text-lg"></i>
                     </div>
                     <div class="flex flex-col min-w-0">
-                        <span class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Correo electrónico</span>
+                        <span class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Correo electrónico</span>
                         <span class="text-sm text-blue-600 dark:text-blue-400 font-medium truncate">{{ emailAddress }}</span>
                     </div>
                     <i class="pi pi-arrow-up-right !text-xs text-gray-400 ml-auto flex-shrink-0"></i>
@@ -101,7 +101,7 @@ const dialogPt = {
                         <i class="pi pi-whatsapp text-green-500 !text-lg"></i>
                     </div>
                     <div class="flex flex-col min-w-0">
-                        <span class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">WhatsApp</span>
+                        <span class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">WhatsApp</span>
                         <span class="text-sm text-green-600 dark:text-green-400 font-medium">{{ whatsappLabel }}</span>
                     </div>
                     <i class="pi pi-arrow-up-right !text-xs text-gray-400 ml-auto flex-shrink-0"></i>
@@ -117,7 +117,7 @@ const dialogPt = {
                         <i class="pi pi-book text-primary-500 !text-lg"></i>
                     </div>
                     <div class="flex flex-col min-w-0">
-                        <span class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Centro de ayuda</span>
+                        <span class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Centro de ayuda</span>
                         <span class="text-sm text-primary-600 dark:text-primary-400 font-medium">Guías y videotutoriales</span>
                     </div>
                     <i class="pi pi-arrow-right !text-xs text-gray-400 ml-auto flex-shrink-0"></i>

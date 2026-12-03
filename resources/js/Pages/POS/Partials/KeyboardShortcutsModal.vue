@@ -12,11 +12,13 @@ const closeModal = () => emit('update:visible', false);
 
 const groupTitles = {
     sale: 'Ventas',
+    toolbar: 'Barra superior',
     system: 'Navegador',
 };
 
 const groupHints = {
     sale: 'Operan en todo el punto de venta',
+    toolbar: 'Se activan con Alt + letra',
     system: 'Los controla el navegador',
 };
 
@@ -57,15 +59,15 @@ const groups = computed(() =>
                 class="bg-gray-50 dark:bg-[#1a1a1a] border border-gray-100 dark:border-[#3a3a3a] rounded-2xl p-5">
                 <div class="flex items-baseline justify-between gap-3 mb-4">
                     <h3 class="text-sm font-light tracking-tight text-gray-900 dark:text-white m-0">{{ group.title }}</h3>
-                    <span class="text-[10px] uppercase tracking-widest font-bold text-gray-500">{{ group.hint }}</span>
+                    <span class="text-2xs uppercase tracking-widest font-bold text-gray-500">{{ group.hint }}</span>
                 </div>
 
                 <ul class="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-3 m-0 p-0 list-none">
-                    <li v-for="shortcut in group.shortcuts" :key="shortcut.key"
+                    <li v-for="shortcut in group.shortcuts" :key="`${shortcut.alt ? 'alt+' : ''}${shortcut.key}`"
                         class="flex items-center justify-between gap-3 border-b border-dashed border-gray-200 dark:border-[#2f2f2f] pb-2 last:border-0">
                         <span class="text-xs text-gray-600 dark:text-gray-400 leading-snug">{{ shortcut.label }}</span>
                         <kbd
-                            class="flex-shrink-0 bg-white dark:bg-[#232323] text-[11px] font-mono font-bold px-2.5 py-1 rounded-lg border border-gray-200 dark:border-[#3a3a3a] text-gray-900 dark:text-gray-100 shadow-sm">
+                            class="flex-shrink-0 bg-white dark:bg-[#232323] text-xs font-mono font-bold px-2.5 py-1 rounded-lg border border-gray-200 dark:border-[#3a3a3a] text-gray-900 dark:text-gray-100 shadow-sm">
                             {{ shortcut.display }}
                         </kbd>
                     </li>

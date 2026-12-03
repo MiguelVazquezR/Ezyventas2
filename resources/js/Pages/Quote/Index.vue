@@ -300,7 +300,7 @@ const menuPt = {
 const dataTablePt = {
     root: { class: 'border border-gray-100 dark:border-[#3a3a3a] rounded-2xl overflow-hidden' },
     headerRow: { class: 'bg-gray-50 dark:bg-[#1a1a1a]' },
-    headerCell: { class: 'bg-transparent text-[10px] uppercase tracking-widest text-gray-500 font-bold py-4 px-4 border-b border-gray-100 dark:border-[#3a3a3a]' },
+    headerCell: { class: 'bg-transparent text-2xs uppercase tracking-widest text-gray-500 font-bold py-4 px-4 border-b border-gray-100 dark:border-[#3a3a3a]' },
     bodyRow: { class: 'dark:bg-[#232323] hover:bg-gray-50 dark:hover:bg-[#1a1a1a] transition-colors text-sm text-gray-700 dark:text-gray-300 group' },
     bodyCell: { class: 'py-4 px-4 border-b border-gray-50 dark:border-[#2a2a2a]' },
     paginator: { root: { class: 'dark:bg-[#1a1a1a] border-t border-gray-100 dark:border-[#3a3a3a] p-3' } }
@@ -309,7 +309,7 @@ const dataTablePt = {
 const subDataTablePt = {
     root: { class: 'border border-gray-100 dark:border-[#3a3a3a] rounded-2xl overflow-hidden' },
     headerRow: { class: 'bg-gray-100 dark:bg-[#111111]' },
-    headerCell: { class: 'bg-transparent text-[9px] uppercase tracking-widest text-gray-500 font-bold py-3 px-3 border-b border-gray-200 dark:border-[#3a3a3a]' },
+    headerCell: { class: 'bg-transparent text-3xs uppercase tracking-widest text-gray-500 font-bold py-3 px-3 border-b border-gray-200 dark:border-[#3a3a3a]' },
     bodyRow: { class: 'dark:bg-[#1a1a1a] hover:bg-gray-100 dark:hover:bg-[#232323] transition-colors text-xs text-gray-600 dark:text-gray-400 group' },
     bodyCell: { class: 'py-3 px-3 border-b border-gray-100 dark:border-[#2a2a2a]' },
 };
@@ -319,7 +319,7 @@ const inputPt = {
 };
 
 const tagPt = {
-    root: { class: '!rounded-full !px-3 !py-1 !text-[10px] !uppercase !tracking-widest !font-bold' }
+    root: { class: '!rounded-full !px-3 !py-1 !text-2xs !uppercase !tracking-widest !font-bold' }
 };
 
 const selectPt = {
@@ -351,7 +351,7 @@ const drawerPt = {
                 <!-- Header con Título -->
                 <div class="mb-4 md:mb-8">
                     <h1 class="text-2xl md:text-4xl font-light tracking-tight text-gray-900 dark:text-white m-0">Catálogo de cotizaciones</h1>
-                    <p class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0 mt-2 flex items-center gap-2">
+                    <p class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0 mt-2 flex items-center gap-2">
                         <span class="w-1.5 h-1.5 rounded-full bg-blue-500 shadow-[0_0_8px_rgba(59,130,246,0.8)] animate-pulse shrink-0"></span>
                         {{ quotes.total }} cotizaciones · Gestión de propuestas comerciales
                     </p>
@@ -413,8 +413,8 @@ const drawerPt = {
                                     {{ quote.customer?.name || quote.recipient_name || 'N/A' }}
                                 </p>
                                 <p v-if="quote.recipient_name && quote.recipient_name !== quote.customer?.name"
-                                    class="text-[10px] uppercase tracking-widest text-gray-500 truncate m-0 mt-0.5">
-                                    <i class="pi pi-user !text-[9px] mr-1"></i>{{ quote.recipient_name }}
+                                    class="text-2xs uppercase tracking-widest text-gray-500 truncate m-0 mt-0.5">
+                                    <i class="pi pi-user !text-3xs mr-1"></i>{{ quote.recipient_name }}
                                 </p>
                             </div>
                             <Checkbox v-model="selectedQuotes" :value="quote" @click.stop class="shrink-0 mt-0.5" />
@@ -422,18 +422,18 @@ const drawerPt = {
 
                         <div class="mt-3 flex items-end justify-between gap-3">
                             <div class="flex flex-col shrink-0">
-                                <span class="text-[10px] uppercase tracking-widest font-bold text-gray-500">Total</span>
+                                <span class="text-2xs uppercase tracking-widest font-bold text-gray-500">Total</span>
                                 <span class="text-2xl font-light tracking-tight text-gray-900 dark:text-white">{{ formatCurrency(quote.total_amount) }}</span>
                             </div>
                             <Tag :value="(quote.status || '').replace('_', ' ')" :severity="getStatusSeverity(quote.status)" class="capitalize" :pt="tagPt" />
                         </div>
 
-                        <div class="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-gray-500 dark:text-gray-400">
+                        <div class="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-gray-500 dark:text-gray-400">
                             <span class="flex items-center gap-1" v-tooltip.top="'Fecha de vencimiento'">
-                                <i class="pi pi-calendar-clock !text-[10px]"></i>Vence {{ formatDate(quote.expiry_date) }}
+                                <i class="pi pi-calendar-clock !text-2xs"></i>Vence {{ formatDate(quote.expiry_date) }}
                             </span>
                             <span v-if="quote.transaction_id" class="flex items-center gap-1 min-w-0">
-                                <i class="pi pi-shopping-cart !text-[10px]"></i>
+                                <i class="pi pi-shopping-cart !text-2xs"></i>
                                 <span class="truncate">Venta vinculada</span>
                             </span>
                         </div>
@@ -457,7 +457,7 @@ const drawerPt = {
                     <div v-if="!quotes.data.length"
                         class="flex flex-col items-center justify-center text-center py-12 bg-white dark:bg-[#232323] rounded-3xl border border-gray-100 dark:border-[#3a3a3a]">
                         <i class="pi pi-file !text-3xl text-gray-400 mb-3"></i>
-                        <p class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Sin resultados</p>
+                        <p class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Sin resultados</p>
                         <p class="text-xs text-gray-400 mt-1">No hay cotizaciones que coincidan con la búsqueda actual.</p>
                     </div>
 
@@ -500,8 +500,8 @@ const drawerPt = {
                                     {{ data.customer.name }}
                                 </Link>
                                 <div v-if="data.recipient_name && data.recipient_name !== data.customer.name"
-                                    class="text-[10px] text-gray-500 uppercase tracking-widest mt-0.5">
-                                    <i class="pi pi-user !text-[9px]"></i> {{ data.recipient_name }}
+                                    class="text-2xs text-gray-500 uppercase tracking-widest mt-0.5">
+                                    <i class="pi pi-user !text-3xs"></i> {{ data.recipient_name }}
                                 </div>
                             </div>
                             <div v-else>
@@ -537,7 +537,7 @@ const drawerPt = {
                     <template #empty>
                         <div class="flex flex-col items-center justify-center text-center py-10">
                             <i class="pi pi-file !text-3xl text-gray-400 mb-3"></i>
-                            <p class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Sin resultados</p>
+                            <p class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Sin resultados</p>
                             <p class="text-gray-400 mt-1">No hay cotizaciones que coincidan con la búsqueda actual.</p>
                         </div>
                     </template>
@@ -545,7 +545,7 @@ const drawerPt = {
                     <!-- Template de expansión (la sub-tabla) -->
                     <template #expansion="{ data }">
                         <div v-if="data.versions && data.versions.length > 0" class="p-4 mx-4 my-2 bg-gray-50 dark:bg-[#1a1a1a] rounded-2xl border border-gray-100 dark:border-[#2a2a2a]">
-                            <h4 class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0 mb-3">Historial de versiones: {{ data.folio }}</h4>
+                            <h4 class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0 mb-3">Historial de versiones: {{ data.folio }}</h4>
                             <DataTable :value="data.versions" @row-click.stop :pt="subDataTablePt">
                                 <Column field="folio" header="Folio" style="width: 10rem">
                                     <template #body="{ data: version }">
@@ -571,7 +571,7 @@ const drawerPt = {
                         </div>
                         <!-- Mensaje si se expande una fila sin versiones -->
                         <div v-else class="p-4 mx-4 my-2 bg-gray-50 dark:bg-[#1a1a1a] rounded-2xl border border-gray-100 dark:border-[#2a2a2a] text-center">
-                            <p class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Única versión</p>
+                            <p class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Única versión</p>
                             <p class="text-xs text-gray-400 mt-1">Esta cotización no tiene variaciones registradas.</p>
                         </div>
                     </template>

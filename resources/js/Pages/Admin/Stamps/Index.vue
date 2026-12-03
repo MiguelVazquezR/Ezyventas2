@@ -313,7 +313,7 @@ const dialogPt = {
                 <!-- Master balance (live) -->
                 <div class="bg-white dark:bg-[#232323] p-5 rounded-3xl border border-gray-100 dark:border-[#3a3a3a]">
                     <div class="flex items-center justify-between mb-2">
-                        <p class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Cuenta maestra PAC</p>
+                        <p class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Cuenta maestra PAC</p>
                         <button @click="refreshMasterBalance" class="bg-transparent border-none cursor-pointer p-0 text-gray-400 hover:text-primary-500 transition-colors" :disabled="masterBalanceRefreshing">
                             <i class="pi pi-refresh" :class="{ 'animate-spin': masterBalanceRefreshing }" :style="{ fontSize: '12px' }"></i>
                         </button>
@@ -334,7 +334,7 @@ const dialogPt = {
                 <!-- Timbres Distribuidos (sum of all subaccounts — legacy) -->
                 <div class="bg-white dark:bg-[#232323] p-5 rounded-3xl border border-gray-100 dark:border-[#3a3a3a]">
                     <div class="flex items-center justify-between mb-2">
-                        <p class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Timbres distribuidos <span class="text-gray-400">(legacy)</span></p>
+                        <p class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Timbres distribuidos <span class="text-gray-400">(legacy)</span></p>
                         <button @click="refreshMasterBalance" class="bg-transparent border-none cursor-pointer p-0 text-gray-400 hover:text-primary-500 transition-colors" :disabled="masterBalanceRefreshing">
                             <i class="pi pi-refresh" :class="{ 'animate-spin': masterBalanceRefreshing }" :style="{ fontSize: '12px' }"></i>
                         </button>
@@ -353,7 +353,7 @@ const dialogPt = {
 
                 <!-- Subcuentas (live count from DB — legacy) -->
                 <div class="bg-white dark:bg-[#232323] p-5 rounded-3xl border border-gray-100 dark:border-[#3a3a3a]">
-                    <p class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0 mb-2">Subcuentas <span class="text-gray-400">(legacy)</span></p>
+                    <p class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0 mb-2">Subcuentas <span class="text-gray-400">(legacy)</span></p>
                     <p class="text-3xl font-light tracking-tight text-gray-900 dark:text-white m-0">
                         {{ formatNumber(totalSubaccounts) }}
                     </p>
@@ -369,8 +369,8 @@ const dialogPt = {
                     class="bg-white dark:bg-[#232323] p-5 rounded-3xl border border-gray-100 dark:border-[#3a3a3a]"
                 >
                     <div class="flex items-center justify-between mb-2">
-                        <p class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Cuenta compartida</p>
-                        <span class="text-[9px] uppercase tracking-widest text-gray-400">{{ shared.rfc_count }} RFCs compartidos</span>
+                        <p class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Cuenta compartida</p>
+                        <span class="text-3xs uppercase tracking-widest text-gray-400">{{ shared.rfc_count }} RFCs compartidos</span>
                     </div>
                     <p v-if="shared.balance_error" class="text-xs text-red-500 m-0">No se pudo consultar el saldo del PAC</p>
                     <p v-else class="text-3xl font-light tracking-tight text-gray-900 dark:text-white m-0">
@@ -393,7 +393,7 @@ const dialogPt = {
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                 <!-- Total revenue -->
                 <div class="bg-white dark:bg-[#232323] p-5 rounded-3xl border border-gray-100 dark:border-[#3a3a3a]">
-                    <p class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0 mb-2">Monto total vendido</p>
+                    <p class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0 mb-2">Monto total vendido</p>
                     <p class="text-3xl font-light tracking-tight text-emerald-600 dark:text-emerald-400 m-0">
                         {{ formatCurrency(totalRevenue) }}
                     </p>
@@ -402,7 +402,7 @@ const dialogPt = {
 
                 <!-- Total stamps sold -->
                 <div class="bg-white dark:bg-[#232323] p-5 rounded-3xl border border-gray-100 dark:border-[#3a3a3a]">
-                    <p class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0 mb-2">Total de timbres vendidos</p>
+                    <p class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0 mb-2">Total de timbres vendidos</p>
                     <p class="text-3xl font-light tracking-tight text-primary-600 dark:text-primary-400 m-0">
                         {{ formatNumber(totalStampsSold) }}
                     </p>
@@ -412,13 +412,13 @@ const dialogPt = {
                 <!-- Pending review -->
                 <div class="bg-white dark:bg-[#232323] p-5 rounded-3xl border border-gray-100 dark:border-[#3a3a3a]">
                     <div class="flex items-center justify-between mb-2">
-                        <p class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Pendientes de revisión</p>
+                        <p class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Pendientes de revisión</p>
                         <Link
                             :href="route('admin.stamps.review-queue')"
-                            class="text-[10px] uppercase tracking-widest font-bold text-amber-500 hover:text-amber-400 transition-colors"
+                            class="text-2xs uppercase tracking-widest font-bold text-amber-500 hover:text-amber-400 transition-colors"
                         >
                             Ver bandeja
-                            <i class="pi pi-arrow-up-right !text-[8px] ml-1" />
+                            <i class="pi pi-arrow-up-right !text-3xs ml-1" />
                         </Link>
                     </div>
                     <p class="text-3xl font-light tracking-tight m-0"
@@ -482,10 +482,10 @@ const dialogPt = {
                         <Column header="Cuenta PAC">
                             <template #body="{ data }">
                                 <div class="flex flex-col gap-1">
-                                    <span class="text-[9px] uppercase tracking-widest font-bold text-gray-500">
+                                    <span class="text-3xs uppercase tracking-widest font-bold text-gray-500">
                                         {{ accountTypeLabel(data.account_type) }}
                                     </span>
-                                    <span class="text-[9px] uppercase tracking-widest text-gray-400">
+                                    <span class="text-3xs uppercase tracking-widest text-gray-400">
                                         {{ accountStatusLabel(data.account_status) }}
                                     </span>
                                 </div>
@@ -553,11 +553,11 @@ const dialogPt = {
                 <div v-if="activeTab === 2" class="p-6 space-y-6">
                     <!-- Preview -->
                     <div>
-                        <h2 class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0 mb-4">Vista previa de precios</h2>
+                        <h2 class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0 mb-4">Vista previa de precios</h2>
                         <div class="overflow-x-auto">
                             <table class="w-full text-sm">
                                 <thead>
-                                    <tr class="text-left text-[10px] uppercase tracking-widest font-bold text-gray-500">
+                                    <tr class="text-left text-2xs uppercase tracking-widest font-bold text-gray-500">
                                         <th class="pb-3 pr-4">Cantidad</th>
                                         <th class="pb-3 pr-4">Precio unitario</th>
                                         <th class="pb-3 pr-4">Total</th>
@@ -579,7 +579,7 @@ const dialogPt = {
                     <!-- Tiers list -->
                     <div>
                         <div class="flex items-center justify-between mb-4">
-                            <h2 class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Tramos configurados</h2>
+                            <h2 class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Tramos configurados</h2>
                             <Button icon="pi pi-plus" label="Nuevo tramo" size="small" class="!rounded-full" @click="openCreateTier" />
                         </div>
 
@@ -626,13 +626,13 @@ const dialogPt = {
                 <div v-if="activeTab === 3" class="p-6 space-y-6">
                     <!-- Threshold -->
                     <div>
-                        <h2 class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0 mb-4">Umbral de revisión de compras grandes</h2>
+                        <h2 class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0 mb-4">Umbral de revisión de compras grandes</h2>
                         <p class="text-xs text-gray-400 mb-4 m-0">
                             Las compras por Mercado Pago con esta cantidad de timbres o superior requieren revisión manual del superadmin antes de aplicarse al PAC.
                         </p>
                         <div class="flex items-end gap-3">
                             <div class="flex flex-col gap-1.5">
-                                <label class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Timbres (mínimo)</label>
+                                <label class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Timbres (mínimo)</label>
                                 <InputNumber
                                     v-model="thresholdValue"
                                     :min="1"
@@ -672,35 +672,35 @@ const dialogPt = {
                         <h2 class="text-lg font-light tracking-tight text-gray-900 dark:text-white m-0">
                             {{ isEditingTier ? 'Editar tramo' : 'Nuevo tramo' }}
                         </h2>
-                        <p class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0 mt-1">Precio por volumen</p>
+                        <p class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0 mt-1">Precio por volumen</p>
                     </div>
                 </div>
             </template>
 
             <form @submit.prevent="submitTier" class="flex flex-col gap-4 pt-2">
                 <div class="flex flex-col gap-1.5">
-                    <label class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Cantidad mínima *</label>
+                    <label class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Cantidad mínima *</label>
                     <InputNumber v-model="tierForm.min_quantity" :min="1" class="w-full"
                         :pt="{ input: { root: { class: 'w-full min-w-0 !rounded-2xl !bg-gray-50 dark:!bg-[#1a1a1a] !border-gray-100 dark:!border-[#3a3a3a] focus:dark:!border-primary-500 transition-colors !py-3' } } }" />
                     <Message v-if="tierForm.errors.min_quantity" severity="error" variant="simple" size="small">{{ tierForm.errors.min_quantity }}</Message>
                 </div>
 
                 <div class="flex flex-col gap-1.5">
-                    <label class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Cantidad máxima (vacío = sin límite)</label>
+                    <label class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Cantidad máxima (vacío = sin límite)</label>
                     <InputNumber v-model="tierForm.max_quantity" :min="1" class="w-full"
                         :pt="{ input: { root: { class: 'w-full min-w-0 !rounded-2xl !bg-gray-50 dark:!bg-[#1a1a1a] !border-gray-100 dark:!border-[#3a3a3a] focus:dark:!border-primary-500 transition-colors !py-3' } } }" />
                     <Message v-if="tierForm.errors.max_quantity" severity="error" variant="simple" size="small">{{ tierForm.errors.max_quantity }}</Message>
                 </div>
 
                 <div class="flex flex-col gap-1.5">
-                    <label class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Precio unitario (MXN) *</label>
+                    <label class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Precio unitario (MXN) *</label>
                     <InputNumber v-model="tierForm.unit_price" :minFractionDigits="2" :maxFractionDigits="4" mode="decimal" class="w-full"
                         :pt="{ input: { root: { class: 'w-full min-w-0 !rounded-2xl !bg-gray-50 dark:!bg-[#1a1a1a] !border-gray-100 dark:!border-[#3a3a3a] focus:dark:!border-primary-500 transition-colors !py-3 !text-2xl !font-light !text-gray-900 dark:!text-white' } } }" />
                     <Message v-if="tierForm.errors.unit_price" severity="error" variant="simple" size="small">{{ tierForm.errors.unit_price }}</Message>
                 </div>
 
                 <div class="flex flex-col gap-1.5">
-                    <label class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Etiqueta</label>
+                    <label class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Etiqueta</label>
                     <InputText v-model="tierForm.label" placeholder="Ej: Volumen medio" class="w-full"
                         :pt="{ root: { class: '!rounded-2xl !bg-gray-50 dark:!bg-[#1a1a1a] !border-gray-100 dark:!border-[#3a3a3a] focus:dark:!border-primary-500 transition-colors !py-3' } }" />
                 </div>

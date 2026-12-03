@@ -102,7 +102,7 @@ const textareaPt = {
                 </div>
                 <div>
                     <h2 class="text-xl font-light tracking-tight text-gray-900 dark:text-white m-0 leading-tight">{{ modalTitle }}</h2>
-                    <p class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0 mt-1">
+                    <p class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0 mt-1">
                         Operación manual de caja
                     </p>
                 </div>
@@ -112,7 +112,7 @@ const textareaPt = {
         <form @submit.prevent="submit" class="space-y-5">
             <!-- Tipo de Movimiento -->
             <div>
-                <span class="text-[10px] uppercase tracking-widest font-bold text-gray-400 dark:text-gray-500 block mb-2">
+                <span class="text-2xs uppercase tracking-widest font-bold text-gray-400 dark:text-gray-500 block mb-2">
                     Tipo de Movimiento *
                 </span>
                 <Select id="type" v-model="form.type" :options="typeOptions" optionLabel="label" optionValue="value" :pt="selectPt" />
@@ -120,7 +120,7 @@ const textareaPt = {
             
             <!-- Monto -->
             <div>
-                <span class="text-[10px] uppercase tracking-widest font-bold text-gray-400 dark:text-gray-500 block mb-2">
+                <span class="text-2xs uppercase tracking-widest font-bold text-gray-400 dark:text-gray-500 block mb-2">
                     Monto *
                 </span>
                 <InputNumber id="amount" v-model="form.amount" mode="currency" currency="MXN" locale="es-MX" :min="0.01" :pt="{ input: inputPt }" />
@@ -129,7 +129,7 @@ const textareaPt = {
             
             <!-- Descripción -->
             <div>
-                <span class="text-[10px] uppercase tracking-widest font-bold text-gray-400 dark:text-gray-500 block mb-2">
+                <span class="text-2xs uppercase tracking-widest font-bold text-gray-400 dark:text-gray-500 block mb-2">
                     Descripción / Razón *
                 </span>
                 <Textarea id="description" v-model="form.description" rows="3" placeholder="Ej: Pago a proveedor, cambio, etc." :pt="textareaPt" />

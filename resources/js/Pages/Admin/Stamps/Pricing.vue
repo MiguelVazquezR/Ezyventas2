@@ -120,11 +120,11 @@ const dialogPt = {
 
             <!-- ── Preview Table ────────────────────────── -->
             <div class="rounded-3xl bg-white dark:bg-[#232323] border border-gray-100 dark:border-[#3a3a3a] p-6">
-                <h2 class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0 mb-4">Vista previa de precios</h2>
+                <h2 class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0 mb-4">Vista previa de precios</h2>
                 <div class="overflow-x-auto">
                     <table class="w-full text-sm">
                         <thead>
-                            <tr class="text-left text-[10px] uppercase tracking-widest font-bold text-gray-500">
+                            <tr class="text-left text-2xs uppercase tracking-widest font-bold text-gray-500">
                                 <th class="pb-3 pr-4">Cantidad</th>
                                 <th class="pb-3 pr-4">Precio unitario</th>
                                 <th class="pb-3 pr-4">Total</th>
@@ -145,7 +145,7 @@ const dialogPt = {
 
             <!-- ── Tiers List ────────────────────────────── -->
             <div class="rounded-3xl bg-white dark:bg-[#232323] border border-gray-100 dark:border-[#3a3a3a] p-6">
-                <h2 class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0 mb-4">Tramos configurados</h2>
+                <h2 class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0 mb-4">Tramos configurados</h2>
 
                 <div v-if="tiers.length === 0" class="text-center py-8 text-sm text-gray-400">
                     No hay tramos de precio configurados. Crea el primero.
@@ -203,35 +203,35 @@ const dialogPt = {
                         <h2 class="text-lg font-light tracking-tight text-gray-900 dark:text-white m-0">
                             {{ isEditing ? 'Editar tramo' : 'Nuevo tramo' }}
                         </h2>
-                        <p class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0 mt-1">Precio por volumen</p>
+                        <p class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0 mt-1">Precio por volumen</p>
                     </div>
                 </div>
             </template>
 
             <form @submit.prevent="submit" class="flex flex-col gap-4 pt-2">
                 <div class="flex flex-col gap-1.5">
-                    <label class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Cantidad mínima *</label>
+                    <label class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Cantidad mínima *</label>
                     <InputNumber v-model="form.min_quantity" :min="1" class="w-full"
                         :pt="{ input: { root: { class: 'w-full min-w-0 !rounded-2xl !bg-gray-50 dark:!bg-[#1a1a1a] !border-gray-100 dark:!border-[#3a3a3a] focus:dark:!border-primary-500 transition-colors !py-3' } } }" />
                     <Message v-if="form.errors.min_quantity" severity="error" variant="simple" size="small">{{ form.errors.min_quantity }}</Message>
                 </div>
 
                 <div class="flex flex-col gap-1.5">
-                    <label class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Cantidad máxima (vacío = sin límite)</label>
+                    <label class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Cantidad máxima (vacío = sin límite)</label>
                     <InputNumber v-model="form.max_quantity" :min="1" class="w-full"
                         :pt="{ input: { root: { class: 'w-full min-w-0 !rounded-2xl !bg-gray-50 dark:!bg-[#1a1a1a] !border-gray-100 dark:!border-[#3a3a3a] focus:dark:!border-primary-500 transition-colors !py-3' } } }" />
                     <Message v-if="form.errors.max_quantity" severity="error" variant="simple" size="small">{{ form.errors.max_quantity }}</Message>
                 </div>
 
                 <div class="flex flex-col gap-1.5">
-                    <label class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Precio unitario (MXN) *</label>
+                    <label class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Precio unitario (MXN) *</label>
                     <InputNumber v-model="form.unit_price" :minFractionDigits="2" :maxFractionDigits="4" mode="decimal" class="w-full"
                         :pt="{ input: { root: { class: 'w-full min-w-0 !rounded-2xl !bg-gray-50 dark:!bg-[#1a1a1a] !border-gray-100 dark:!border-[#3a3a3a] focus:dark:!border-primary-500 transition-colors !py-3 !text-2xl !font-light !text-gray-900 dark:!text-white' } } }" />
                     <Message v-if="form.errors.unit_price" severity="error" variant="simple" size="small">{{ form.errors.unit_price }}</Message>
                 </div>
 
                 <div class="flex flex-col gap-1.5">
-                    <label class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Etiqueta</label>
+                    <label class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Etiqueta</label>
                     <InputText v-model="form.label" placeholder="Ej: Volumen medio" class="w-full"
                         :pt="{ root: { class: '!rounded-2xl !bg-gray-50 dark:!bg-[#1a1a1a] !border-gray-100 dark:!border-[#3a3a3a] focus:dark:!border-primary-500 transition-colors !py-3' } }" />
                 </div>

@@ -133,7 +133,7 @@ const menuPt = {
     content: { class: 'dark:hover:!bg-[#1a1a1a] !rounded-2xl !transition-colors' },
     label: { class: 'text-sm font-medium text-gray-900 dark:!text-gray-200' },
     icon: { class: 'dark:!text-gray-400 !text-sm mr-3' },
-    submenuHeader: { class: 'text-[10px] uppercase tracking-widest font-bold text-gray-500 bg-transparent m-0 px-3 py-2' }
+    submenuHeader: { class: 'text-2xs uppercase tracking-widest font-bold text-gray-500 bg-transparent m-0 px-3 py-2' }
 };
 
 const drawerPt = {
@@ -170,9 +170,9 @@ const drawerPt = {
                     </div>
                     <div class="text-left hidden xl:block">
                         <p class="text-xs font-medium text-gray-900 dark:text-white m-0 tracking-tight leading-tight">{{ subscription.commercial_name }}</p>
-                        <p class="text-[9px] uppercase tracking-widest font-bold text-gray-500 m-0">{{ currentBranch.name }}</p>
+                        <p class="text-3xs uppercase tracking-widest font-bold text-gray-500 m-0">{{ currentBranch.name }}</p>
                     </div>
-                    <i class="pi pi-chevron-down !text-[10px] text-gray-400 ml-2 hidden xl:block"></i>
+                    <i class="pi pi-chevron-down !text-2xs text-gray-400 ml-2 hidden xl:block"></i>
                 </button>
                 <Menu ref="branchMenu" :model="branchMenuItems" :popup="true" class="max-h-96 overflow-y-auto custom-scrollbar" :pt="menuPt" />
             </div>
@@ -183,7 +183,7 @@ const drawerPt = {
                 </div>
                 <div class="text-left hidden xl:block">
                     <p class="text-xs font-medium text-gray-900 dark:text-white m-0 tracking-tight leading-tight">{{ subscription.commercial_name }}</p>
-                    <p class="text-[9px] uppercase tracking-widest font-bold text-gray-500 m-0">{{ currentBranch.name }}</p>
+                    <p class="text-3xs uppercase tracking-widest font-bold text-gray-500 m-0">{{ currentBranch.name }}</p>
                 </div>
             </div>
 
@@ -212,7 +212,7 @@ const drawerPt = {
                         <div class="flex items-center gap-3 px-3 py-3 mb-1 border-b border-gray-100 dark:border-[#3a3a3a]">
                             <div class="min-w-0">
                                 <p class="text-sm font-medium text-gray-900 dark:text-white m-0 tracking-tight truncate">{{ user.name }}</p>
-                                <p class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0 truncate">{{ user.email }}</p>
+                                <p class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0 truncate">{{ user.email }}</p>
                             </div>
                         </div>
                     </template>
@@ -231,7 +231,7 @@ const drawerPt = {
                 </div>
                 <div>
                     <h2 class="text-lg font-medium text-gray-900 dark:text-white tracking-tight m-0">Cuenta</h2>
-                    <p class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Perfil y preferencias</p>
+                    <p class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Perfil y preferencias</p>
                 </div>
             </div>
         </template>
@@ -239,8 +239,8 @@ const drawerPt = {
         <!-- 1. Perfil del usuario -->
         <section class="px-4 py-5 border-b border-gray-100 dark:border-[#3a3a3a]">
             <div class="flex items-center justify-between gap-2 mb-3">
-                <h3 class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Perfil</h3>
-                <span class="text-[10px] text-gray-400 dark:text-gray-500">Toca el lápiz para editar</span>
+                <h3 class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Perfil</h3>
+                <span class="text-2xs text-gray-400 dark:text-gray-500">Toca el lápiz para editar</span>
             </div>
 
             <div class="flex items-center gap-3 p-3.5 rounded-2xl border border-gray-100 dark:border-[#3a3a3a] bg-gray-50/50 dark:bg-[#1a1a1a]/50">
@@ -250,9 +250,9 @@ const drawerPt = {
                 <div class="flex-1 min-w-0">
                     <div class="flex items-center gap-2 flex-wrap">
                         <p class="text-sm font-medium text-gray-900 dark:text-white tracking-tight m-0 leading-tight break-words">{{ user.name }}</p>
-                        <span v-if="user.id === 1" class="bg-blue-50 dark:bg-blue-900/20 px-2 py-0.5 rounded-full border border-blue-100 dark:border-blue-900/30 text-[9px] font-bold text-blue-500 uppercase tracking-widest">Super admin</span>
+                        <span v-if="user.id === 1" class="bg-blue-50 dark:bg-blue-900/20 px-2 py-0.5 rounded-full border border-blue-100 dark:border-blue-900/30 text-3xs font-bold text-blue-500 uppercase tracking-widest">Super admin</span>
                     </div>
-                    <p class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0 mt-1 break-all leading-snug">{{ user.email }}</p>
+                    <p class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0 mt-1 break-all leading-snug">{{ user.email }}</p>
                 </div>
 
                 <Button icon="pi pi-pencil" rounded text severity="secondary" size="small"
@@ -264,7 +264,7 @@ const drawerPt = {
 
         <!-- 2. Mi cuenta: accesos rápidos siempre a la vista -->
         <section class="px-4 py-5 border-b border-gray-100 dark:border-[#3a3a3a]">
-            <h3 class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Mi cuenta</h3>
+            <h3 class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Mi cuenta</h3>
             <p class="text-xs text-gray-500 dark:text-gray-400 m-0 mt-1 mb-3">Administra tu plan, recibe ayuda y gestiona tu sesión.</p>
 
             <div class="flex flex-col gap-1">
@@ -287,9 +287,9 @@ const drawerPt = {
                         <div class="flex-1 min-w-0">
                             <p class="text-sm font-medium m-0 truncate"
                                 :class="item.danger ? 'text-red-500' : 'text-gray-700 dark:text-gray-300 group-hover:text-gray-900 dark:group-hover:text-white'">{{ item.label }}</p>
-                            <p v-if="item.description" class="text-[11px] text-gray-500 dark:text-gray-400 m-0 mt-0.5 leading-snug">{{ item.description }}</p>
+                            <p v-if="item.description" class="text-xs text-gray-500 dark:text-gray-400 m-0 mt-0.5 leading-snug">{{ item.description }}</p>
                         </div>
-                        <i class="pi pi-chevron-right !text-[10px] flex-shrink-0"
+                        <i class="pi pi-chevron-right !text-2xs flex-shrink-0"
                             :class="item.danger ? 'text-red-300' : 'text-gray-300 dark:text-gray-600'"></i>
                     </button>
                 </template>
@@ -298,7 +298,7 @@ const drawerPt = {
 
         <!-- 3. Sucursal: contexto de operación (plegado por defecto) -->
         <section class="px-4 py-5">
-            <h3 class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Sucursal</h3>
+            <h3 class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Sucursal</h3>
             <p class="text-xs text-gray-500 dark:text-gray-400 m-0 mt-1 mb-3">Estás operando desde esta sucursal.</p>
 
             <div class="p-3.5 rounded-2xl border border-gray-100 dark:border-[#3a3a3a] bg-gray-50 dark:bg-[#1a1a1a]">
@@ -308,13 +308,13 @@ const drawerPt = {
                     </div>
                     <div class="flex-1 min-w-0">
                         <p class="text-sm font-medium text-gray-900 dark:text-white m-0 tracking-tight leading-tight break-words">{{ currentBranch.name }}</p>
-                        <p class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0 mt-0.5 leading-snug break-words">{{ subscription.commercial_name }}</p>
+                        <p class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0 mt-0.5 leading-snug break-words">{{ subscription.commercial_name }}</p>
                     </div>
                     <Button v-if="canSwitchBranch"
                         :label="showBranchSelector ? 'Ocultar' : 'Cambiar'"
                         :icon="showBranchSelector ? 'pi pi-chevron-up' : 'pi pi-arrow-right-arrow-left'"
                         text severity="secondary" size="small"
-                        class="!rounded-full !text-[10px] !uppercase !tracking-widest !font-bold !px-2.5 !py-1.5 !flex-shrink-0"
+                        class="!rounded-full !text-2xs !uppercase !tracking-widest !font-bold !px-2.5 !py-1.5 !flex-shrink-0"
                         @click="showBranchSelector = !showBranchSelector" />
                 </div>
 
@@ -322,7 +322,7 @@ const drawerPt = {
                     class="mt-3 pt-3 border-t border-gray-200 dark:border-[#3a3a3a] flex flex-col gap-1 max-h-[45vh] overflow-y-auto custom-scrollbar">
                     <template v-for="(item, index) in branchMenuItems" :key="index">
                         <div v-if="item.items">
-                            <p class="text-[9px] uppercase tracking-widest font-bold text-gray-400 dark:text-gray-600 m-0 mb-1 px-2">{{ item.label }}</p>
+                            <p class="text-3xs uppercase tracking-widest font-bold text-gray-400 dark:text-gray-600 m-0 mb-1 px-2">{{ item.label }}</p>
                             <button v-for="subItem in item.items" :key="subItem.label"
                                 type="button" @click="handleMobileBranch(subItem)"
                                 class="w-full flex items-center gap-2 p-2.5 rounded-xl transition-colors text-left"
@@ -334,7 +334,7 @@ const drawerPt = {
                                 <span class="flex-1 min-w-0 text-sm font-medium leading-snug break-words"
                                     :class="subItem.label === currentBranch.name ? 'text-blue-700 dark:text-blue-400' : 'text-gray-700 dark:text-gray-300'">{{ subItem.label }}</span>
                                 <span v-if="subItem.label === currentBranch.name"
-                                    class="text-[9px] uppercase tracking-widest font-bold text-blue-500 ml-auto flex-shrink-0">Actual</span>
+                                    class="text-3xs uppercase tracking-widest font-bold text-blue-500 ml-auto flex-shrink-0">Actual</span>
                             </button>
                         </div>
                         <button v-else type="button" @click="handleMobileBranch(item)"

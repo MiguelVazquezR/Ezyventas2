@@ -512,7 +512,7 @@ const dpiOptions = [203, 300, 600];
                         <div class="flex items-center justify-between pt-4 mt-2 border-t dark:border-gray-700">
                             <div class="flex flex-col">
                                 <span class="font-bold text-sm text-gray-700 dark:text-gray-300">Selección automática</span>
-                                <span class="text-[10px] text-gray-500">Se seleccionará sola al imprimir.</span>
+                                <span class="text-2xs text-gray-500">Se seleccionará sola al imprimir.</span>
                             </div>
                             <InputSwitch v-model="form.is_default" />
                         </div>
@@ -609,7 +609,7 @@ const dpiOptions = [203, 300, 600];
                                     transform: `translate(50%, -50%) scale(${1 / (element.data.x_scale || 1)}, ${1 / (element.data.y_scale || 1)})`
                                 }"
                                 title="Eliminar">
-                                <i class="pi pi-times !text-[9px]"></i>
+                                <i class="pi pi-times !text-3xs"></i>
                             </button>
 
                         </div>

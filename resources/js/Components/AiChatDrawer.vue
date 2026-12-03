@@ -286,7 +286,7 @@ const drawerStyle = computed(() => {
                     <h3 class="m-0 text-sm font-semibold text-gray-900 dark:text-white">
                         Asistente IA
                     </h3>
-                    <p class="m-0 text-[10px] uppercase tracking-widest font-bold text-gray-500">
+                    <p class="m-0 text-2xs uppercase tracking-widest font-bold text-gray-500">
                         EzyVentas AI
                     </p>
                 </div>
@@ -319,7 +319,7 @@ const drawerStyle = computed(() => {
                 <Menu ref="menuRef" id="ai-chat-menu" :model="menuItems" :popup="true" :pt="{ root: { class: '!rounded-2xl' }, menuitem: { class: '!text-sm' } }" />
                 <Popover ref="usagePanel" :pt="{ content: { class: '!rounded-2xl' } }">
                     <div class="p-3 w-48">
-                        <p class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0 mb-2">
+                        <p class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0 mb-2">
                             Uso este mes
                         </p>
                         <template v-if="loadingUsage">
@@ -401,7 +401,7 @@ const drawerStyle = computed(() => {
                                     <p class="text-sm text-gray-700 dark:text-gray-200 m-0 truncate">
                                         {{ conv.title || 'Sin título' }}
                                     </p>
-                                    <p class="text-[10px] text-gray-400 m-0 mt-0.5">
+                                    <p class="text-2xs text-gray-400 m-0 mt-0.5">
                                         {{ formatRelativeDate(conv.created_at) }}
                                     </p>
                                 </div>
@@ -460,7 +460,7 @@ const drawerStyle = computed(() => {
                         <p class="m-0 mb-1">Puedo ayudarte a:</p>
                         <ul class="list-none p-0 m-0 space-y-0.5">
                             <li>• Consultar información de tu negocio</li>
-                            <li>• Crear y modificar clientes, productos y más <span class="text-[10px] text-amber-500">(modo escritura)</span></li>
+                            <li>• Crear y modificar clientes, productos y más <span class="text-2xs text-amber-500">(modo escritura)</span></li>
                             <li>• Enviar sugerencias y reportar problemas</li>
                         </ul>
                     </div>
@@ -624,7 +624,7 @@ const drawerStyle = computed(() => {
                         @click="handleSend"
                     />
                 </div>
-                <p class="text-[10px] text-gray-400 m-0 mt-1.5 text-center">
+                <p class="text-2xs text-gray-400 m-0 mt-1.5 text-center">
                     El asistente puede cometer errores. Verifica la información importante.
                 </p>
             </div>

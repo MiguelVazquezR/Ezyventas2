@@ -329,7 +329,7 @@ const lugarFechaEmision = computed(() => {
         <!-- ════════════════════════════════════════
              Printable sheet — CFDI 4.0 Modern High-Density
              ════════════════════════════════════════ -->
-        <div class="max-w-[21cm] mx-auto bg-white shadow-md print:shadow-none my-6 print:my-0 p-6 print:p-4 text-[10px] text-gray-900 leading-tight tracking-tight">
+        <div class="max-w-[21cm] mx-auto bg-white shadow-md print:shadow-none my-6 print:my-0 p-6 print:p-4 text-2xs text-gray-900 leading-tight tracking-tight">
 
             <!-- ════════════════════════════════════════
                  BLOCK 1 — Header: 3-column grid
@@ -338,55 +338,55 @@ const lugarFechaEmision = computed(() => {
                 <!-- Col 1: Logo + Emitter -->
                 <div class="space-y-1">
                     <img v-if="logoUrl" :src="logoUrl" alt="Logo" class="max-h-12 max-w-full object-contain mb-1" />
-                    <div class="text-[10px] uppercase tracking-widest font-bold text-gray-400 mb-0.5">Emisor</div>
+                    <div class="text-2xs uppercase tracking-widest font-bold text-gray-400 mb-0.5">Emisor</div>
                     <div class="space-y-0.5">
                         <p class="m-0 font-semibold text-gray-900">{{ invoice.fiscal_profile?.razon_social || '—' }}</p>
-                        <p class="text-[11px] m-0 text-gray-700">
-                            <span class="text-[11px] font-medium text-gray-900">RFC:</span> {{ invoice.fiscal_profile?.rfc || '—' }}
+                        <p class="text-xs m-0 text-gray-700">
+                            <span class="text-xs font-medium text-gray-900">RFC:</span> {{ invoice.fiscal_profile?.rfc || '—' }}
                         </p>
-                        <p class="text-[11px] m-0 text-gray-700">
-                            <span class="text-[11px] font-medium text-gray-900">Régimen fiscal:</span> {{ taxRegimeLabel(invoice.fiscal_profile?.regimen_fiscal) }}
+                        <p class="text-xs m-0 text-gray-700">
+                            <span class="text-xs font-medium text-gray-900">Régimen fiscal:</span> {{ taxRegimeLabel(invoice.fiscal_profile?.regimen_fiscal) }}
                         </p>
                     </div>
                 </div>
 
                 <!-- Col 2: Receiver -->
                 <div class="space-y-1">
-                    <div class="text-[10px] uppercase tracking-widest font-bold text-gray-400 mb-0.5">Receptor</div>
+                    <div class="text-2xs uppercase tracking-widest font-bold text-gray-400 mb-0.5">Receptor</div>
                     <div class="space-y-0.5">
                         <p class="m-0 font-semibold text-gray-900 uppercase">{{ invoice.receiver_legal_name }}</p>
-                        <p class="text-[11px] m-0 text-gray-700">
-                            <span class="text-[11px] font-medium text-gray-900">RFC:</span> {{ invoice.receiver_rfc }}
+                        <p class="text-xs m-0 text-gray-700">
+                            <span class="text-xs font-medium text-gray-900">RFC:</span> {{ invoice.receiver_rfc }}
                         </p>
-                        <p class="text-[11px] m-0 text-gray-700">
-                            <span class="text-[11px] font-medium text-gray-900">Régimen fiscal:</span> {{ taxRegimeLabel(invoice.receiver_tax_regime) }}
+                        <p class="text-xs m-0 text-gray-700">
+                            <span class="text-xs font-medium text-gray-900">Régimen fiscal:</span> {{ taxRegimeLabel(invoice.receiver_tax_regime) }}
                         </p>
-                        <p class="text-[11px] m-0 text-gray-700">
-                            <span class="text-[11px] font-medium text-gray-900">CP:</span> {{ invoice.receiver_postal_code || '-' }}
+                        <p class="text-xs m-0 text-gray-700">
+                            <span class="text-xs font-medium text-gray-900">CP:</span> {{ invoice.receiver_postal_code || '-' }}
                         </p>
-                        <p class="text-[11px] m-0 text-gray-700">
-                            <span class="text-[11px] font-medium text-gray-900">Uso CFDI:</span> {{ invoice.cfdi_use }} - {{ cfdiUseLabel(invoice.cfdi_use) }}
+                        <p class="text-xs m-0 text-gray-700">
+                            <span class="text-xs font-medium text-gray-900">Uso CFDI:</span> {{ invoice.cfdi_use }} - {{ cfdiUseLabel(invoice.cfdi_use) }}
                         </p>
                     </div>
                 </div>
 
                 <!-- Col 3: Comprobante metadata -->
                 <div class="bg-gray-50 rounded-lg p-2.5 space-y-1">
-                    <div class="text-[10px] uppercase tracking-widest font-bold text-gray-400 mb-0.5">Comprobante</div>
-                    <p class="text-[11px] m-0 text-gray-700 break-all leading-tight">
-                        <span class="text-[11px] font-medium text-gray-900">Folio fiscal:</span> <span class="uppercase">{{ timbre.uuid }}</span>
+                    <div class="text-2xs uppercase tracking-widest font-bold text-gray-400 mb-0.5">Comprobante</div>
+                    <p class="text-xs m-0 text-gray-700 break-all leading-tight">
+                        <span class="text-xs font-medium text-gray-900">Folio fiscal:</span> <span class="uppercase">{{ timbre.uuid }}</span>
                     </p>
-                    <p class="text-[11px] m-0 text-gray-700">
-                        <span class="text-[11px] font-medium text-gray-900">Serie CSD:</span> {{ comprobante.no_certificado }}
+                    <p class="text-xs m-0 text-gray-700">
+                        <span class="text-xs font-medium text-gray-900">Serie CSD:</span> {{ comprobante.no_certificado }}
                     </p>
-                    <p class="text-[11px] m-0 text-gray-700">
-                        <span class="text-[11px] font-medium text-gray-900">Emisión:</span> {{ lugarFechaEmision }}
+                    <p class="text-xs m-0 text-gray-700">
+                        <span class="text-xs font-medium text-gray-900">Emisión:</span> {{ lugarFechaEmision }}
                     </p>
-                    <p class="text-[11px] m-0 text-gray-700">
-                        <span class="text-[11px] font-medium text-gray-900">Efecto de comprobante:</span> {{ tipoComprobanteLabel(comprobante.tipo_de_comprobante) }}
+                    <p class="text-xs m-0 text-gray-700">
+                        <span class="text-xs font-medium text-gray-900">Efecto de comprobante:</span> {{ tipoComprobanteLabel(comprobante.tipo_de_comprobante) }}
                     </p>
-                    <p class="text-[11px] m-0 text-gray-700">
-                        <span class="text-[11px] font-medium text-gray-900">Exportación:</span> {{ exportacionLabel(invoice.exportacion) }}
+                    <p class="text-xs m-0 text-gray-700">
+                        <span class="text-xs font-medium text-gray-900">Exportación:</span> {{ exportacionLabel(invoice.exportacion) }}
                     </p>
                 </div>
             </div>
@@ -398,13 +398,13 @@ const lugarFechaEmision = computed(() => {
                  ════════════════════════════════════════ -->
             <div class="mb-4">
                 <div class="flex items-center justify-between gap-2 mb-2">
-                    <span class="text-[10px] uppercase tracking-widest font-bold text-gray-400">Conceptos</span>
-                    <span v-if="invoice.transaction?.folio" class="text-[10px] uppercase tracking-widest font-bold text-gray-500">
+                    <span class="text-2xs uppercase tracking-widest font-bold text-gray-400">Conceptos</span>
+                    <span v-if="invoice.transaction?.folio" class="text-2xs uppercase tracking-widest font-bold text-gray-500">
                         Folio Venta: {{ invoice.transaction.folio }}
                     </span>
                 </div>
 
-                <table class="w-full border-collapse text-[10px]">
+                <table class="w-full border-collapse text-2xs">
                     <thead>
                         <tr class="bg-gray-50 border-y border-gray-200">
                             <th class="p-1.5 text-left font-semibold text-gray-500">Clave Prod/Serv</th>
@@ -421,8 +421,8 @@ const lugarFechaEmision = computed(() => {
                         <template v-for="(item, idx) in invoice.items" :key="idx">
                             <!-- Main data row -->
                             <tr class="border-b border-gray-100">
-                                <td class="p-1.5 text-gray-900 text-[9px]">{{ item.sat_product_code || '-' }}</td>
-                                <td class="p-1.5 text-gray-500 text-[9px]">{{ item.no_identificacion || '-' }}</td>
+                                <td class="p-1.5 text-gray-900 text-3xs">{{ item.sat_product_code || '-' }}</td>
+                                <td class="p-1.5 text-gray-500 text-3xs">{{ item.no_identificacion || '-' }}</td>
                                 <td class="p-1.5 text-right text-gray-900">{{ parseFloat(item.quantity) }}</td>
                                 <td class="p-1.5 text-gray-700">
                                     {{ item.sat_unit_code || '' }}{{ item.unit_name ? ' - ' + item.unit_name : '' }}{{ unidadLabel(item.sat_unit_code) && !item.unit_name ? ' - ' + unidadLabel(item.sat_unit_code) : '' }}
@@ -430,7 +430,7 @@ const lugarFechaEmision = computed(() => {
                                 <td class="p-1.5 text-right text-gray-900">{{ formatCurrency(item.unit_price) }}</td>
                                 <td class="p-1.5 text-right text-gray-500">{{ parseFloat(item.discount_amount) > 0 ? formatCurrency(item.discount_amount) : '-' }}</td>
                                 <td class="p-1.5 text-right text-gray-900 font-medium">{{ formatCurrency(parseFloat(item.subtotal || item.quantity * item.unit_price)) }}</td>
-                                <td class="p-1.5 text-[9px] text-gray-500">{{ objetoImpLabel(item.objeto_imp) }}</td>
+                                <td class="p-1.5 text-3xs text-gray-500">{{ objetoImpLabel(item.objeto_imp) }}</td>
                             </tr>
 
                             <!-- Metadata sub-row: Description + Taxes inline -->
@@ -442,17 +442,17 @@ const lugarFechaEmision = computed(() => {
 
                                         <!-- Tax badges inline -->
                                         <span v-for="t in itemTransfers(item)" :key="t.impuesto + 'T'"
-                                            class="inline-flex items-center gap-0.5 bg-gray-50 border border-gray-200 px-1.5 py-0.5 rounded text-[8px] text-gray-700 font-medium">
+                                            class="inline-flex items-center gap-0.5 bg-gray-50 border border-gray-200 px-1.5 py-0.5 rounded text-3xs text-gray-700 font-medium">
                                             {{ t.impuesto === '002' ? 'IVA' : t.impuesto }} {{ (t.tasaOCuota * 100).toFixed(0) }}%: {{ formatCurrency(t.importe) }}
                                         </span>
                                         <span v-for="r in itemRetentions(item)" :key="r.impuesto + 'R'"
-                                            class="inline-flex items-center gap-0.5 bg-gray-50 border border-gray-200 px-1.5 py-0.5 rounded text-[8px] text-gray-700 font-medium">
+                                            class="inline-flex items-center gap-0.5 bg-gray-50 border border-gray-200 px-1.5 py-0.5 rounded text-3xs text-gray-700 font-medium">
                                             {{ retentionLabel(r) }} {{ (r.tasaOCuota * 100).toFixed(2) }}%: −{{ formatCurrency(r.importe) }}
                                         </span>
 
                                         <!-- Pedimento / Cuenta predial (tiny, at the end) -->
-                                        <span v-if="item.numero_pedimento" class="text-[8px] text-gray-400 ml-auto">Pedimento: {{ item.numero_pedimento }}</span>
-                                        <span v-if="item.cuenta_predial" class="text-[8px] text-gray-400 ml-auto">Cta. Predial: {{ item.cuenta_predial }}</span>
+                                        <span v-if="item.numero_pedimento" class="text-3xs text-gray-400 ml-auto">Pedimento: {{ item.numero_pedimento }}</span>
+                                        <span v-if="item.cuenta_predial" class="text-3xs text-gray-400 ml-auto">Cta. Predial: {{ item.cuenta_predial }}</span>
                                     </div>
                                 </td>
                             </tr>
@@ -469,7 +469,7 @@ const lugarFechaEmision = computed(() => {
             <div class="flex justify-between items-start gap-8 mb-5">
                 <!-- Left: Payment info -->
                 <div class="space-y-0.5">
-                    <div class="text-[10px] uppercase tracking-widest font-bold text-gray-400 mb-1">Condiciones de pago</div>
+                    <div class="text-2xs uppercase tracking-widest font-bold text-gray-400 mb-1">Condiciones de pago</div>
                     <template v-if="!isPago">
                         <div class="flex gap-1 text-gray-900">
                             <span class="font-medium text-gray-600">Moneda:</span> {{ currencyLabel(invoice.currency) }}
@@ -505,14 +505,14 @@ const lugarFechaEmision = computed(() => {
                         </div>
                         <div class="flex flex-col gap-0.5 mt-1">
                             <span class="font-medium text-gray-600">UUID relacionados:</span>
-                            <span v-for="(uuid, i) in (invoice.cfdi_relacionados || [])" :key="i" class="text-[9px] text-gray-700 break-all">{{ uuid }}</span>
+                            <span v-for="(uuid, i) in (invoice.cfdi_relacionados || [])" :key="i" class="text-3xs text-gray-700 break-all">{{ uuid }}</span>
                         </div>
                     </template>
                 </div>
 
                 <!-- Right: Totals -->
                 <div class="min-w-[220px]">
-                    <table class="w-full text-[10px]">
+                    <table class="w-full text-2xs">
                         <tbody>
                             <tr class="border-b border-gray-100">
                                 <td class="py-0.5 pr-6 text-right text-gray-600 font-medium">Subtotal</td>
@@ -543,8 +543,8 @@ const lugarFechaEmision = computed(() => {
                  BLOCK 3b — Documentos del pago (Complemento de pago 2.0)
                  ════════════════════════════════════════ -->
             <div v-if="isPago && (invoice.pago_documentos || []).length" class="mb-4">
-                <div class="text-[9px] uppercase tracking-widest font-bold text-gray-400 mb-1">Documentos relacionados del pago</div>
-                <table class="w-full border-collapse text-[10px]">
+                <div class="text-3xs uppercase tracking-widest font-bold text-gray-400 mb-1">Documentos relacionados del pago</div>
+                <table class="w-full border-collapse text-2xs">
                     <thead>
                         <tr class="bg-gray-50 border-y border-gray-200">
                             <th class="p-1.5 text-left font-semibold text-gray-500">Folio</th>
@@ -558,7 +558,7 @@ const lugarFechaEmision = computed(() => {
                     <tbody>
                         <tr v-for="(doc, i) in (invoice.pago_documentos || [])" :key="i" class="border-b border-gray-100">
                             <td class="p-1.5 text-gray-900">{{ doc.folio || '—' }}</td>
-                            <td class="p-1.5 text-gray-500 text-[9px] break-all uppercase">{{ doc.uuid || '—' }}</td>
+                            <td class="p-1.5 text-gray-500 text-3xs break-all uppercase">{{ doc.uuid || '—' }}</td>
                             <td class="p-1.5 text-right text-gray-900">{{ doc.num_parcialidad ?? '—' }}</td>
                             <td class="p-1.5 text-right text-gray-700">{{ formatCurrency(doc.imp_saldo_ant, invoice.pago_moneda) }}</td>
                             <td class="p-1.5 text-right text-gray-900 font-medium">{{ formatCurrency(doc.imp_pagado, invoice.pago_moneda) }}</td>
@@ -577,18 +577,18 @@ const lugarFechaEmision = computed(() => {
                 <!-- QR + Certifier -->
                 <div class="shrink-0 flex flex-col items-center gap-0">
                     <img v-if="qrCodeSrc" :src="qrCodeSrc" alt="QR verificación SAT" class="w-[90px] h-[90px]" />
-                    <span class="text-[8px] text-gray-400 text-center leading-tight">Sello digital del SAT</span>
+                    <span class="text-3xs text-gray-400 text-center leading-tight">Sello digital del SAT</span>
                 </div>
 
                 <!-- Certifier data -->
-                <div class="flex-1 space-y-0.5 text-[10px]">
-                    <div class="text-[10px] uppercase tracking-widest font-bold text-gray-400 mb-1">Certificación</div>
+                <div class="flex-1 space-y-0.5 text-2xs">
+                    <div class="text-2xs uppercase tracking-widest font-bold text-gray-400 mb-1">Certificación</div>
                     <p class=" m-0 font-semibold text-gray-800">
                         <span class="font-medium text-gray-500">RFC Proveedor de certificación:</span> {{ timbre.rfc_prov_certif }} <span class="font-medium text-gray-400">|</span> <span class="font-medium text-gray-500">No. serie del certificado SAT:</span> {{ timbre.no_certificado_sat }} <span class="font-medium text-gray-400">|</span>  <span class="font-medium text-gray-500">Fecha y hora:</span> {{ formatDateMexico(timbre.fecha_timbrado) }}
                     </p>
                     <div>
-                        <p class="mt-3 m-0 text-[8px] font-semibold text-gray-500 uppercase tracking-wider">Sello digital del CFDI</p>
-                        <p class="text-[8px] break-all m-0 text-gray-500 leading-tight">{{ timbre.sello_cfd }}</p>
+                        <p class="mt-3 m-0 text-3xs font-semibold text-gray-500 uppercase tracking-wider">Sello digital del CFDI</p>
+                        <p class="text-3xs break-all m-0 text-gray-500 leading-tight">{{ timbre.sello_cfd }}</p>
                     </div>
                 </div>
             </div>
@@ -599,12 +599,12 @@ const lugarFechaEmision = computed(() => {
             <div class="space-y-1.5 mb-4">
                 
                 <div>
-                    <p class="m-0 text-[8px] font-semibold text-gray-500 uppercase tracking-wider">Sello digital del SAT</p>
-                    <p class="text-[8px] break-all m-0 text-gray-500 leading-tight">{{ timbre.sello_sat }}</p>
+                    <p class="m-0 text-3xs font-semibold text-gray-500 uppercase tracking-wider">Sello digital del SAT</p>
+                    <p class="text-3xs break-all m-0 text-gray-500 leading-tight">{{ timbre.sello_sat }}</p>
                 </div>
                 <div>
-                    <p class="m-0 text-[8px] font-semibold text-gray-500 uppercase tracking-wider">Cadena original del complemento de certificación digital del SAT</p>
-                    <p class="text-[8px] break-all m-0 text-gray-500 leading-tight">{{ timbre.cadena_original }}</p>
+                    <p class="m-0 text-3xs font-semibold text-gray-500 uppercase tracking-wider">Cadena original del complemento de certificación digital del SAT</p>
+                    <p class="text-3xs break-all m-0 text-gray-500 leading-tight">{{ timbre.cadena_original }}</p>
                 </div>
             </div>
 
@@ -612,7 +612,7 @@ const lugarFechaEmision = computed(() => {
                  BLOCK 6 — Footer
                  ════════════════════════════════════════ -->
             <div class="border-t border-gray-200 pt-3 mt-4">
-                <div class="flex justify-between text-[8px] text-gray-400 mb-2">
+                <div class="flex justify-between text-3xs text-gray-400 mb-2">
                     <span>RFC emisor: {{ invoice.fiscal_profile?.rfc || '—' }}</span>
                     <span class="uppercase">Folio fiscal: {{ timbre.uuid }}</span>
                 </div>
@@ -625,7 +625,7 @@ const lugarFechaEmision = computed(() => {
                     </p>
                 </div>
 
-                <div class="text-right text-[8px] text-gray-400 mt-2">
+                <div class="text-right text-3xs text-gray-400 mt-2">
                     Página 1 de 1
                 </div>
             </div>

@@ -317,7 +317,7 @@ const textareaPt = {
 };
 
 const tagPt = {
-    root: { class: '!rounded-full !px-3 !py-1 !text-[10px] !uppercase !tracking-widest !font-bold' }
+    root: { class: '!rounded-full !px-3 !py-1 !text-2xs !uppercase !tracking-widest !font-bold' }
 };
 </script>
 
@@ -326,8 +326,8 @@ const tagPt = {
         <div class="p-4 md:p-6 lg:p-8 max-w-[1600px] mx-auto space-y-6">
             <!-- Breadcrumb / Botón de regreso -->
             <div class="flex items-center">
-                <Link :href="route('service-orders.index')" class="inline-flex items-center gap-2 text-[10px] uppercase tracking-widest font-bold text-gray-500 hover:text-gray-900 dark:hover:text-white transition-colors">
-                    <i class="pi pi-arrow-left !text-[10px]"></i> Volver al historial de órdenes
+                <Link :href="route('service-orders.index')" class="inline-flex items-center gap-2 text-2xs uppercase tracking-widest font-bold text-gray-500 hover:text-gray-900 dark:hover:text-white transition-colors">
+                    <i class="pi pi-arrow-left !text-2xs"></i> Volver al historial de órdenes
                 </Link>
             </div>
 
@@ -343,9 +343,9 @@ const tagPt = {
                         <span class="text-gray-300 dark:text-gray-700 hidden sm:block">|</span>
                         
                         <div class="flex items-center gap-2">
-                            <span class="text-[10px] uppercase tracking-widest font-bold text-gray-400 m-0">Recepción:</span>
+                            <span class="text-2xs uppercase tracking-widest font-bold text-gray-400 m-0">Recepción:</span>
                             <span class="text-xs font-medium text-gray-900 dark:text-gray-100 flex items-center gap-1.5">
-                                <i class="pi pi-calendar-plus !text-[10px] text-gray-400"></i>
+                                <i class="pi pi-calendar-plus !text-2xs text-gray-400"></i>
                                 {{ formatDate(serviceOrder.received_at) }}
                             </span>
                         </div>
@@ -385,13 +385,13 @@ const tagPt = {
                             </div>
                             <div>
                                 <h2 class="text-xs font-bold text-gray-400 dark:text-gray-500 tracking-widest uppercase m-0">Detalles adicionales</h2>
-                                <p class="text-[10px] text-gray-500 uppercase tracking-widest mt-1 m-0">Información personalizada del servicio</p>
+                                <p class="text-2xs text-gray-500 uppercase tracking-widest mt-1 m-0">Información personalizada del servicio</p>
                             </div>
                         </div>
 
                         <ul class="m-0 p-0 list-none space-y-4">
                             <li v-for="(value, key) in serviceOrder.custom_fields" :key="key" class="border-b border-gray-100 dark:border-[#2a2a2a] pb-4 last:border-0 last:pb-0">
-                                <span class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0 block mb-2">{{ key.replace(/_/g, ' ') }}</span>
+                                <span class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0 block mb-2">{{ key.replace(/_/g, ' ') }}</span>
                                 
                                 <div v-if="getCustomFieldDefinition(key)?.type === 'pattern'" class="mt-2 bg-gray-50 dark:bg-[#1a1a1a] p-4 rounded-xl border border-gray-200 dark:border-[#3a3a3a] inline-block">
                                     <PatternLock :modelValue="value" :edit="false" />
@@ -424,23 +424,23 @@ const tagPt = {
                             </div>
                             <div>
                                 <h2 class="text-xs font-bold text-gray-400 dark:text-gray-500 tracking-widest uppercase m-0">Detalles del equipo y falla</h2>
-                                <p class="text-[10px] text-gray-500 uppercase tracking-widest mt-1 m-0">Reporte inicial y diagnóstico</p>
+                                <p class="text-2xs text-gray-500 uppercase tracking-widest mt-1 m-0">Reporte inicial y diagnóstico</p>
                             </div>
                         </div>
 
                         <div class="bg-gray-50 dark:bg-[#1a1a1a] rounded-2xl border border-gray-100 dark:border-[#3a3a3a] overflow-hidden">
                             <div class="p-5 border-b border-gray-200 dark:border-[#2a2a2a]">
-                                <span class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0 block mb-2">Descripción del equipo</span>
+                                <span class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0 block mb-2">Descripción del equipo</span>
                                 <p class="text-sm font-medium text-gray-900 dark:text-white m-0">{{ serviceOrder.item_description }}</p>
                             </div>
                             
                             <div class="p-5 border-b border-gray-200 dark:border-[#2a2a2a] bg-orange-50/50 dark:bg-orange-900/5">
-                                <span class="text-[10px] uppercase tracking-widest font-bold text-orange-600 dark:text-orange-500 m-0 block mb-2 flex items-center gap-1.5"><i class="pi pi-exclamation-triangle !text-[9px]"></i> Problemas reportados por el cliente</span>
+                                <span class="text-2xs uppercase tracking-widest font-bold text-orange-600 dark:text-orange-500 m-0 block mb-2 flex items-center gap-1.5"><i class="pi pi-exclamation-triangle !text-3xs"></i> Problemas reportados por el cliente</span>
                                 <p class="text-sm text-gray-800 dark:text-gray-200 m-0 leading-relaxed italic">{{ serviceOrder.reported_problems }}</p>
                             </div>
                             
                             <div v-if="serviceOrder.technician_diagnosis" class="p-5 bg-blue-50/50 dark:bg-blue-900/5">
-                                <span class="text-[10px] uppercase tracking-widest font-bold text-blue-600 dark:text-blue-500 m-0 block mb-2 flex items-center gap-1.5"><i class="pi pi-file-edit !text-[9px]"></i> Diagnóstico del técnico</span>
+                                <span class="text-2xs uppercase tracking-widest font-bold text-blue-600 dark:text-blue-500 m-0 block mb-2 flex items-center gap-1.5"><i class="pi pi-file-edit !text-3xs"></i> Diagnóstico del técnico</span>
                                 <p class="text-sm text-gray-800 dark:text-gray-200 m-0 leading-relaxed">{{ serviceOrder.technician_diagnosis }}</p>
                             </div>
                         </div>
@@ -454,7 +454,7 @@ const tagPt = {
                             </div>
                             <div>
                                 <h2 class="text-xs font-bold text-gray-400 dark:text-gray-500 tracking-widest uppercase m-0">Historial de movimientos</h2>
-                                <p class="text-[10px] text-gray-500 uppercase tracking-widest mt-1 m-0">Auditoría y registro de cambios</p>
+                                <p class="text-2xs text-gray-500 uppercase tracking-widest mt-1 m-0">Auditoría y registro de cambios</p>
                             </div>
                         </div>
                         
@@ -499,7 +499,7 @@ const tagPt = {
                     </div>
                     <div>
                         <h2 class="text-xl font-light tracking-tight text-gray-900 dark:text-white m-0 leading-tight">Registrar diagnóstico</h2>
-                        <p class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0 mt-1">
+                        <p class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0 mt-1">
                             Notas del técnico y evidencia
                         </p>
                     </div>
@@ -508,13 +508,13 @@ const tagPt = {
             
             <div class="flex flex-col gap-5 pt-2">
                 <div class="flex flex-col">
-                    <label class="text-[10px] uppercase tracking-widest font-bold text-gray-400 dark:text-gray-500 mb-2">Diagnóstico del técnico</label>
+                    <label class="text-2xs uppercase tracking-widest font-bold text-gray-400 dark:text-gray-500 mb-2">Diagnóstico del técnico</label>
                     <Textarea v-model="diagnosisForm.technician_diagnosis" rows="5" placeholder="Detalla el problema encontrado y las acciones a tomar..." :pt="textareaPt" :class="{ '!border-red-500': diagnosisForm.errors.technician_diagnosis }" />
                     <span class="text-xs text-red-500 font-medium mt-1.5" v-if="diagnosisForm.errors.technician_diagnosis">{{ diagnosisForm.errors.technician_diagnosis }}</span>
                 </div>
 
                 <div class="flex flex-col">
-                    <label class="text-[10px] uppercase tracking-widest font-bold text-gray-400 dark:text-gray-500 mb-2">Evidencia de cierre (Máx. 5 imágenes)</label>
+                    <label class="text-2xs uppercase tracking-widest font-bold text-gray-400 dark:text-gray-500 mb-2">Evidencia de cierre (Máx. 5 imágenes)</label>
                     <div class="bg-gray-50 dark:bg-[#1a1a1a] rounded-xl border border-gray-200 dark:border-[#3a3a3a] p-2">
                         <FileUpload name="closing_evidence_images[]" @select="onSelectClosingImages"
                             @remove="onRemoveClosingImage" :multiple="true" :show-upload-button="false" accept="image/*"
@@ -556,7 +556,7 @@ const tagPt = {
                     </div>
                     <div>
                         <h2 class="text-xl font-light tracking-tight text-gray-900 dark:text-white m-0 leading-tight">Formato de impresión</h2>
-                        <p class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0 mt-1">Selecciona la plantilla PDF</p>
+                        <p class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0 mt-1">Selecciona la plantilla PDF</p>
                     </div>
                 </div>
             </template>
@@ -591,8 +591,8 @@ const tagPt = {
 
             <template #footer>
                 <div class="flex flex-col sm:flex-row justify-between items-center gap-4 w-full mt-4 pt-6 border-t border-gray-100 dark:border-[#3a3a3a]">
-                    <Link :href="route('print-templates.create', { type: 'recibo_servicio' })" class="text-[10px] text-primary-500 uppercase tracking-widest font-bold flex items-center gap-1 hover:underline order-2 sm:order-1">
-                        <i class="pi pi-plus !text-[9px]"></i> Crear diseño nuevo
+                    <Link :href="route('print-templates.create', { type: 'recibo_servicio' })" class="text-2xs text-primary-500 uppercase tracking-widest font-bold flex items-center gap-1 hover:underline order-2 sm:order-1">
+                        <i class="pi pi-plus !text-3xs"></i> Crear diseño nuevo
                     </Link>
                     <div class="flex justify-end gap-3 order-1 sm:order-2 w-full sm:w-auto">
                         <Button label="Cancelar" text @click="showTemplateDialog = false" class="!rounded-xl !uppercase !tracking-widest !text-xs !font-bold" />

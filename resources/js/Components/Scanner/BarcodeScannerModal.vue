@@ -71,7 +71,7 @@ const close = () => emit('update:visible', false);
                 <div v-if="!isScanning && !error"
                     class="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-[#1a1a1a]">
                     <i class="pi pi-spin pi-spinner !text-3xl text-primary-500"></i>
-                    <p class="m-0 text-[10px] font-bold uppercase tracking-widest text-gray-400">Iniciando cámara</p>
+                    <p class="m-0 text-2xs font-bold uppercase tracking-widest text-gray-400">Iniciando cámara</p>
                 </div>
 
                 <!-- Sin cámara o permiso denegado -->
@@ -82,7 +82,7 @@ const close = () => emit('update:visible', false);
                     </div>
                     <p class="m-0 text-sm leading-relaxed text-gray-300">{{ error }}</p>
                     <Button label="Reintentar" icon="pi pi-refresh" size="small" @click="openCamera"
-                        class="!rounded-full !text-[10px] !font-bold !uppercase !tracking-widest" />
+                        class="!rounded-full !text-2xs !font-bold !uppercase !tracking-widest" />
                 </div>
 
                 <button type="button" @click="close" aria-label="Cerrar escáner"
@@ -93,11 +93,11 @@ const close = () => emit('update:visible', false);
 
             <!-- Indicaciones y salida -->
             <div class="flex items-center justify-between gap-3 border-t border-gray-100 px-5 py-4 dark:border-[#3a3a3a]">
-                <p class="m-0 text-[10px] font-bold uppercase tracking-widest text-gray-500">
+                <p class="m-0 text-2xs font-bold uppercase tracking-widest text-gray-500">
                     Apunta al código de barras o QR
                 </p>
                 <Button label="Cancelar" size="small" text severity="secondary" @click="close"
-                    class="!rounded-full !text-[10px] !font-bold !uppercase !tracking-widest" />
+                    class="!rounded-full !text-2xs !font-bold !uppercase !tracking-widest" />
             </div>
         </div>
     </Dialog>

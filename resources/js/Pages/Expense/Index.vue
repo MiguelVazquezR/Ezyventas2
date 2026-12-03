@@ -187,7 +187,7 @@ const menuPt = {
 const dataTablePt = {
     root: { class: 'border border-gray-100 dark:border-[#3a3a3a] rounded-2xl overflow-hidden' },
     headerRow: { class: 'bg-gray-50 dark:bg-[#1a1a1a]' },
-    headerCell: { class: 'bg-transparent text-[10px] uppercase tracking-widest text-gray-500 font-bold py-4 px-4 border-b border-gray-100 dark:border-[#3a3a3a]' },
+    headerCell: { class: 'bg-transparent text-2xs uppercase tracking-widest text-gray-500 font-bold py-4 px-4 border-b border-gray-100 dark:border-[#3a3a3a]' },
     bodyRow: { class: 'dark:bg-[#232323] hover:bg-gray-50 dark:hover:bg-[#1a1a1a] transition-colors text-sm text-gray-700 dark:text-gray-300 group' },
     bodyCell: { class: 'py-4 px-4 border-b border-gray-50 dark:border-[#2a2a2a]' },
     paginator: { root: { class: 'dark:bg-[#1a1a1a] border-t border-gray-100 dark:border-[#3a3a3a] p-3' } }
@@ -198,8 +198,8 @@ const inputPt = {
 };
 
 const tagPt = {
-    root: { class: '!rounded-full !px-3 !py-1 !text-[10px] !uppercase !tracking-widest !font-bold' },
-    icon: { class: '!text-[10px] !mr-1.5' }
+    root: { class: '!rounded-full !px-3 !py-1 !text-2xs !uppercase !tracking-widest !font-bold' },
+    icon: { class: '!text-2xs !mr-1.5' }
 };
 
 const selectPt = {
@@ -221,7 +221,7 @@ const selectPt = {
                 <!-- Header con Título -->
                 <div class="mb-4 md:mb-8">
                     <h1 class="text-2xl md:text-4xl font-light tracking-tight text-gray-900 dark:text-white m-0">Historial de gastos</h1>
-                    <p class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0 mt-2 flex items-center gap-2">
+                    <p class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0 mt-2 flex items-center gap-2">
                         <span class="w-1.5 h-1.5 rounded-full bg-red-500 shadow-[0_0_8px_rgba(239,68,68,0.8)] animate-pulse shrink-0"></span>
                         {{ expenses.total }} gastos · Egresos operativos y administrativos
                     </p>
@@ -288,7 +288,7 @@ const selectPt = {
 
                         <div class="mt-3 flex items-end justify-between gap-3">
                             <div class="flex flex-col shrink-0">
-                                <span class="text-[10px] uppercase tracking-widest font-bold text-gray-500">Monto</span>
+                                <span class="text-2xs uppercase tracking-widest font-bold text-gray-500">Monto</span>
                                 <span class="text-2xl font-light tracking-tight text-gray-900 dark:text-white">{{ formatCurrency(expense.amount) }}</span>
                             </div>
                             <div class="flex flex-wrap items-center justify-end gap-1.5 min-w-0">
@@ -300,20 +300,20 @@ const selectPt = {
                             </div>
                         </div>
 
-                        <div class="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-gray-500 dark:text-gray-400">
+                        <div class="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-gray-500 dark:text-gray-400">
                             <span class="flex items-center gap-1">
-                                <i class="pi pi-calendar !text-[10px]"></i>{{ formatDate(expense.expense_date) }}
+                                <i class="pi pi-calendar !text-2xs"></i>{{ formatDate(expense.expense_date) }}
                             </span>
                             <span class="flex items-center gap-1 capitalize">
-                                <i :class="getPaymentMethodIcon(expense.payment_method)" class="!text-[10px]"></i>{{ expense.payment_method }}
+                                <i :class="getPaymentMethodIcon(expense.payment_method)" class="!text-2xs"></i>{{ expense.payment_method }}
                             </span>
                             <span v-if="expense.bank_account" class="flex items-center gap-1 min-w-0"
                                 v-tooltip.top="expense.bank_account.bank_name">
-                                <i class="pi pi-building !text-[10px]"></i>
+                                <i class="pi pi-building !text-2xs"></i>
                                 <span class="truncate max-w-[9rem]">{{ expense.bank_account.account_name }}</span>
                             </span>
                             <span class="flex items-center gap-1 min-w-0">
-                                <i class="pi pi-user !text-[10px]"></i>
+                                <i class="pi pi-user !text-2xs"></i>
                                 <span class="truncate max-w-[9rem]">{{ expense.user?.name || 'N/A' }}</span>
                             </span>
                         </div>
@@ -336,7 +336,7 @@ const selectPt = {
                     <div v-if="!expenses.data.length"
                         class="flex flex-col items-center justify-center text-center py-12 bg-white dark:bg-[#232323] rounded-3xl border border-gray-100 dark:border-[#3a3a3a]">
                         <i class="pi pi-arrow-up-right !text-3xl text-gray-400 mb-3"></i>
-                        <p class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Sin resultados</p>
+                        <p class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Sin resultados</p>
                         <p class="text-xs text-gray-400 mt-1">No hay gastos que coincidan con la búsqueda actual.</p>
                     </div>
 
@@ -403,11 +403,11 @@ const selectPt = {
                         <template #body="{ data }">
                             <div class="flex flex-col gap-0.5">
                                 <div class="flex items-center gap-2">
-                                    <i :class="getPaymentMethodIcon(data.payment_method)" class="!text-[10px] text-gray-400"></i>
+                                    <i :class="getPaymentMethodIcon(data.payment_method)" class="!text-2xs text-gray-400"></i>
                                     <span class="capitalize font-medium text-gray-700 dark:text-gray-300">{{ data.payment_method }}</span>
                                 </div>
-                                <span v-if="data.bank_account" class="text-[9px] uppercase tracking-widest text-gray-500 dark:text-gray-500 flex items-center gap-1 pl-4" v-tooltip.bottom="data.bank_account.bank_name">
-                                    <i class="pi pi-building !text-[8px]"></i> {{ data.bank_account.account_name }}
+                                <span v-if="data.bank_account" class="text-3xs uppercase tracking-widest text-gray-500 dark:text-gray-500 flex items-center gap-1 pl-4" v-tooltip.bottom="data.bank_account.bank_name">
+                                    <i class="pi pi-building !text-3xs"></i> {{ data.bank_account.account_name }}
                                 </span>
                             </div>
                         </template>
@@ -435,7 +435,7 @@ const selectPt = {
                     <template #empty>
                         <div class="flex flex-col items-center justify-center text-center py-10">
                             <i class="pi pi-arrow-up-right !text-3xl text-gray-400 mb-3"></i>
-                            <p class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Sin resultados</p>
+                            <p class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Sin resultados</p>
                             <p class="text-xs text-gray-400 mt-1">No hay gastos que coincidan con la búsqueda actual.</p>
                         </div>
                     </template>

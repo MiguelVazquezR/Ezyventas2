@@ -202,14 +202,14 @@ const menuPt = {
 const dataTablePt = {
     root: { class: 'border border-gray-100 dark:border-[#3a3a3a] rounded-2xl overflow-hidden' },
     headerRow: { class: 'bg-gray-50 dark:bg-[#1a1a1a]' },
-    headerCell: { class: 'bg-transparent text-[10px] uppercase tracking-widest text-gray-500 font-bold py-4 px-4 border-b border-gray-100 dark:border-[#3a3a3a]' },
+    headerCell: { class: 'bg-transparent text-2xs uppercase tracking-widest text-gray-500 font-bold py-4 px-4 border-b border-gray-100 dark:border-[#3a3a3a]' },
     bodyRow: { class: 'dark:bg-[#232323] hover:bg-gray-50 dark:hover:bg-[#1a1a1a] transition-colors text-sm text-gray-700 dark:text-gray-300 group' },
     bodyCell: { class: 'py-4 px-4 border-b border-gray-50 dark:border-[#2a2a2a]' },
 };
 
 const tagPt = {
-    root: { class: '!rounded-full !px-3 !py-1 !text-[10px] !uppercase !tracking-widest !font-bold' },
-    icon: { class: '!text-[10px] !mr-1.5' }
+    root: { class: '!rounded-full !px-3 !py-1 !text-2xs !uppercase !tracking-widest !font-bold' },
+    icon: { class: '!text-2xs !mr-1.5' }
 };
 
 const selectPt = {
@@ -237,7 +237,7 @@ const inputPt = {
                 </div>
                 <Link :href="route('subscription.manage')" class="w-full sm:w-auto">
                     <Button label="Mejorar plan" size="small" severity="warning"
-                        class="w-full sm:w-auto !rounded-xl !uppercase !tracking-widest !text-[10px] !font-bold" />
+                        class="w-full sm:w-auto !rounded-xl !uppercase !tracking-widest !text-2xs !font-bold" />
                 </Link>
             </div>
 
@@ -247,7 +247,7 @@ const inputPt = {
                 <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
                     <div>
                         <h1 class="text-2xl md:text-4xl font-light tracking-tight text-gray-900 dark:text-white m-0">Plantillas personalizadas</h1>
-                        <p class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0 mt-2 flex items-center gap-2">
+                        <p class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0 mt-2 flex items-center gap-2">
                             <span class="w-1.5 h-1.5 rounded-full bg-purple-500 shadow-[0_0_8px_rgba(168,85,247,0.8)] animate-pulse shrink-0"></span>
                             {{ templates.length }} plantillas · {{ defaultCount }} con autoselección
                         </p>
@@ -284,7 +284,7 @@ const inputPt = {
                                     <i :class="getTypeConfig(item.type).icon" class="text-purple-500 !text-xs"></i>
                                 </div>
                                 <div class="min-w-0">
-                                    <p class="text-[10px] uppercase tracking-widest font-bold text-gray-400 m-0 mb-0.5">Plantilla</p>
+                                    <p class="text-2xs uppercase tracking-widest font-bold text-gray-400 m-0 mb-0.5">Plantilla</p>
                                     <p class="text-sm font-medium text-gray-900 dark:text-white m-0 truncate">{{ item.name }}</p>
                                 </div>
                             </div>
@@ -294,20 +294,20 @@ const inputPt = {
 
                         <div class="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2">
                             <span class="flex items-center gap-1.5 text-xs text-gray-500 dark:text-gray-400">
-                                <i class="pi pi-box !text-[10px]"></i>{{ getContextLabel(item.context_type) }}
+                                <i class="pi pi-box !text-2xs"></i>{{ getContextLabel(item.context_type) }}
                             </span>
                             <span class="flex items-center gap-1.5"
                                 :class="item.is_default ? 'text-green-600 dark:text-green-400' : 'text-gray-400 dark:text-gray-500'">
                                 <span class="w-2 h-2 rounded-full"
                                     :class="item.is_default ? 'bg-green-500 animate-pulse' : 'bg-gray-300 dark:bg-gray-600'"></span>
-                                <span class="text-[10px] font-bold uppercase tracking-widest">{{ item.is_default ? 'Autoselección' : 'Selección manual' }}</span>
+                                <span class="text-2xs font-bold uppercase tracking-widest">{{ item.is_default ? 'Autoselección' : 'Selección manual' }}</span>
                             </span>
                         </div>
 
                         <div class="mt-2 flex flex-wrap gap-1.5">
                             <Tag v-for="branch in item.branches" :key="branch.id" :value="branch.name" severity="secondary" :pt="tagPt" />
                             <span v-if="!item.branches || item.branches.length === 0"
-                                class="text-[10px] uppercase tracking-widest font-bold text-gray-400 dark:text-gray-500">Sin sucursales</span>
+                                class="text-2xs uppercase tracking-widest font-bold text-gray-400 dark:text-gray-500">Sin sucursales</span>
                         </div>
 
                         <div class="mt-3 pt-3 border-t border-gray-100 dark:border-[#2a2a2a] flex items-center justify-end gap-1">
@@ -323,7 +323,7 @@ const inputPt = {
                     <div v-if="filteredTemplates.length === 0"
                         class="rounded-2xl border border-dashed border-gray-200 dark:border-[#2a2a2a] bg-white dark:bg-[#1a1a1a] py-12 text-center">
                         <i class="pi pi-palette !text-2xl text-gray-300 dark:text-gray-600"></i>
-                        <p class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0 mt-3">Sin resultados</p>
+                        <p class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0 mt-3">Sin resultados</p>
                         <p class="text-xs text-gray-400 mt-1 px-6">{{ searchTerm ? 'Ninguna plantilla coincide con la búsqueda.' : 'Aún no has creado plantillas de impresión.' }}</p>
                     </div>
                 </div>
@@ -345,7 +345,7 @@ const inputPt = {
                         <Column header="Contexto (módulo)">
                             <template #body="{ data }">
                                 <div class="flex items-center gap-2 text-gray-700 dark:text-gray-300">
-                                    <i class="pi pi-box !text-[10px] text-gray-400"></i>
+                                    <i class="pi pi-box !text-2xs text-gray-400"></i>
                                     <span class="font-medium">{{ getContextLabel(data.context_type) }}</span>
                                 </div>
                             </template>
@@ -376,7 +376,7 @@ const inputPt = {
                         <template #empty>
                             <div class="flex flex-col items-center justify-center text-center py-10">
                                 <i class="pi pi-palette !text-3xl text-gray-400 mb-3"></i>
-                                <p class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Sin resultados</p>
+                                <p class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Sin resultados</p>
                                 <p class="text-xs text-gray-400 mt-1">No hay plantillas que coincidan con la búsqueda.</p>
                             </div>
                         </template>

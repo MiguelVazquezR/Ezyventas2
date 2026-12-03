@@ -205,21 +205,21 @@ const formatStock = (stock, isBulkProduct) => {
             
             <!-- BADGE: Cantidad en Carrito -->
             <div v-if="quantityInCart > 0" 
-                 class="absolute bottom-2 left-2 bg-primary-500 text-white text-[10px] uppercase tracking-widest font-bold px-3 py-1 rounded-full shadow-[0_0_10px_rgba(246,140,15,0.4)] flex items-center gap-1.5 animate-in fade-in zoom-in duration-300">
-                <i class="pi pi-shopping-cart !text-[10px]"></i>
+                 class="absolute bottom-2 left-2 bg-primary-500 text-white text-2xs uppercase tracking-widest font-bold px-3 py-1 rounded-full shadow-[0_0_10px_rgba(246,140,15,0.4)] flex items-center gap-1.5 animate-in fade-in zoom-in duration-300">
+                <i class="pi pi-shopping-cart !text-2xs"></i>
                 <span>{{ formatStock(quantityInCart, product.is_bulk) }} en carrito</span>
             </div>
 
             <!-- BADGE: Dinámico / Combo -->
             <div v-if="isComposite" class="absolute bottom-2 right-2 z-10">
-                <span class="bg-purple-500 text-white text-[9px] uppercase tracking-widest font-bold px-2 py-1 rounded-full flex items-center gap-1 shadow-sm">
-                    <i class="pi pi-link !text-[9px]"></i> Combo
+                <span class="bg-purple-500 text-white text-3xs uppercase tracking-widest font-bold px-2 py-1 rounded-full flex items-center gap-1 shadow-sm">
+                    <i class="pi pi-link !text-3xs"></i> Combo
                 </span>
             </div>
 
             <!-- BADGE: Stock (Más Notorio y de Alto Contraste) -->
             <div class="absolute top-2 left-2 z-10">
-                <span class="text-[10px] uppercase tracking-widest font-bold px-3 py-1.5 rounded-full flex items-center gap-1.5 shadow-sm border"
+                <span class="text-2xs uppercase tracking-widest font-bold px-3 py-1.5 rounded-full flex items-center gap-1.5 shadow-sm border"
                     :class="displayStock > 0 
                         ? 'bg-green-100 border-green-200 text-green-700 dark:bg-green-900/40 dark:border-green-800 dark:text-green-400' 
                         : 'bg-red-100 border-red-200 text-red-700 dark:bg-red-900/40 dark:border-red-800 dark:text-red-400'">
@@ -234,7 +234,7 @@ const formatStock = (stock, isBulkProduct) => {
             <!-- BOTÓN: Expandir Detalles -->
             <button class="absolute top-2 right-2 bg-white/80 dark:bg-[#232323]/80 backdrop-blur-md text-gray-700 dark:text-gray-300 rounded-full w-7 h-7 border border-gray-200 dark:border-[#3a3a3a] flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all duration-300 hover:bg-white dark:hover:bg-gray-800 hover:scale-110 shadow-sm"
                 @click="emit('showDetails', product)" v-tooltip.bottom="'Ver detalles'">
-                <i class="pi pi-expand !text-[10px]"></i>
+                <i class="pi pi-expand !text-2xs"></i>
             </button>
         </div>
         
@@ -243,9 +243,9 @@ const formatStock = (stock, isBulkProduct) => {
             
             <!-- Título y Categoría -->
             <div class="mb-3">
-                <h3 class="font-medium text-gray-900 dark:text-white text-[15px] leading-tight m-0 mb-1 line-clamp-2">{{ product.name }}</h3>
-                <p class="text-[9px] text-gray-500 uppercase tracking-widest m-0 flex items-center gap-1.5 truncate">
-                    <span v-if="product.sku" class="flex items-center gap-1"><i class="pi pi-barcode !text-[9px]"></i> {{ product.sku }}</span>
+                <h3 class="font-medium text-gray-900 dark:text-white text-base leading-tight m-0 mb-1 line-clamp-2">{{ product.name }}</h3>
+                <p class="text-3xs text-gray-500 uppercase tracking-widest m-0 flex items-center gap-1.5 truncate">
+                    <span v-if="product.sku" class="flex items-center gap-1"><i class="pi pi-barcode !text-3xs"></i> {{ product.sku }}</span>
                     <span v-if="product.sku && product.category?.name" class="opacity-50">•</span>
                     <span>{{ product.category?.name || product.category || 'General' }}</span>
                 </p>
@@ -255,12 +255,12 @@ const formatStock = (stock, isBulkProduct) => {
             <div class="space-y-2 mb-3 mt-auto">
                 <div v-if="hasVariants" class="space-y-2">
                     <div v-for="(options, variantName) in product.variants" :key="variantName">
-                        <p class="text-[9px] font-bold text-gray-400 dark:text-gray-500 tracking-widest uppercase m-0 mb-1.5">{{ variantName }}</p>
+                        <p class="text-3xs font-bold text-gray-400 dark:text-gray-500 tracking-widest uppercase m-0 mb-1.5">{{ variantName }}</p>
                         <div class="flex flex-wrap gap-1.5">
                             <button v-for="option in options" :key="option.value || option"
                                 @click="selectCardOption(variantName, option.value || option)"
                                 :disabled="isCardOptionDisabled(variantName, option.value || option)"
-                                class="text-[9px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full border transition-all duration-300 select-none"
+                                class="text-3xs font-bold uppercase tracking-wider px-2.5 py-1 rounded-full border transition-all duration-300 select-none"
                                 :class="[
                                     isCardOptionSelected(variantName, option.value || option)
                                         ? 'bg-gray-900 dark:bg-white border-gray-900 dark:border-white text-white dark:text-gray-900 scale-105 shadow-sm'
@@ -279,7 +279,7 @@ const formatStock = (stock, isBulkProduct) => {
                 <div class="flex items-center justify-between">
                     <div class="flex items-center gap-2">
                         <div v-if="displayPrice < product.original_price" class="flex flex-col">
-                            <del class="text-[10px] text-gray-400 m-0 leading-none mb-0.5">{{ formatCurrency(product.original_price) }}</del>
+                            <del class="text-2xs text-gray-400 m-0 leading-none mb-0.5">{{ formatCurrency(product.original_price) }}</del>
                             <p class="text-xl font-light tracking-tight text-green-500 m-0 leading-none">{{ formatCurrency(displayPrice) }}</p>
                         </div>
                         <p v-else class="text-xl font-light tracking-tight text-gray-900 dark:text-white m-0 leading-none">
@@ -308,7 +308,7 @@ const formatStock = (stock, isBulkProduct) => {
                 <Button :label="hasVariants && !cardSelectedCombination ? 'Elegir opciones' : 'Añadir'"
                     :icon="hasVariants && !cardSelectedCombination ? 'pi pi-sliders-h' : 'pi pi-plus'" 
                     :severity="hasVariants && !cardSelectedCombination ? 'secondary' : 'primary'"
-                    class="w-full !rounded-xl !text-[11px] !uppercase !tracking-widest !font-bold !py-2.5" 
+                    class="w-full !rounded-xl !text-xs !uppercase !tracking-widest !font-bold !py-2.5" 
                     @click="handlePrimaryAction" />
             </div>
 

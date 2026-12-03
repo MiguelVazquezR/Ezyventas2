@@ -197,11 +197,11 @@ const getExpenseCategoryIcon = (categoryName) => {
                         <h1 class="text-4xl md:text-5xl font-light tracking-tight text-gray-900 dark:text-white m-0">Control financiero</h1>
                         <Button icon="pi pi-question-circle" text rounded aria-label="Ayuda" @click="isHelpModalVisible = true" class="!w-10 !h-10 !text-gray-400 hover:!text-gray-600 dark:hover:!text-gray-200" v-tooltip.top="'¿Qué significan estas métricas?'" />
                     </div>
-                    <p class="text-[10px] uppercase tracking-widest font-bold text-gray-500 mt-2 m-0 flex items-center gap-2">
+                    <p class="text-2xs uppercase tracking-widest font-bold text-gray-500 mt-2 m-0 flex items-center gap-2">
                         <span class="w-1.5 h-1.5 rounded-full bg-green-500 shadow-[0_0_8px_rgba(34,197,94,0.8)] animate-pulse"></span>
                         Métricas operativas y flujos
                     </p>
-                    <p class="text-[10px] uppercase tracking-widest text-gray-400 mt-1 m-0">
+                    <p class="text-2xs uppercase tracking-widest text-gray-400 mt-1 m-0">
                         Periodo: {{ formatHumanDate(filters.startDate) }} – {{ formatHumanDate(filters.endDate) }}
                         · Comparación: {{ comparison.label }} ({{ formatHumanDate(comparison.start_date) }} – {{ formatHumanDate(comparison.end_date) }})
                     </p>
@@ -241,7 +241,7 @@ const getExpenseCategoryIcon = (categoryName) => {
                 <div class="mb-6 flex justify-between items-center">
                     <div>
                         <h2 class="text-xs font-bold text-gray-400 dark:text-gray-500 tracking-widest uppercase m-0">Resumen comparativo de operaciones</h2>
-                        <p class="text-[10px] text-gray-500 uppercase tracking-widest mt-1 m-0">Ventas, cobros y gastos del negocio. Los gastos externos no se incluyen.</p>
+                        <p class="text-2xs text-gray-500 uppercase tracking-widest mt-1 m-0">Ventas, cobros y gastos del negocio. Los gastos externos no se incluyen.</p>
                     </div>
                     <i class="pi pi-chart-bar text-gray-400 !text-sm"></i>
                 </div>
@@ -258,7 +258,7 @@ const getExpenseCategoryIcon = (categoryName) => {
                     <div class="bg-white dark:bg-[#232323] p-6 lg:p-8 rounded-3xl border border-gray-100 dark:border-[#3a3a3a]">
                         <div class="mb-6">
                             <h2 class="text-xs font-bold text-gray-400 dark:text-gray-500 tracking-widest uppercase m-0">Métodos de pago</h2>
-                            <p class="text-[10px] text-gray-500 uppercase tracking-widest mt-1 m-0">Distribución de ingresos por tipo. Incluye saldo a favor e intercambio.</p>
+                            <p class="text-2xs text-gray-500 uppercase tracking-widest mt-1 m-0">Distribución de ingresos por tipo. Incluye saldo a favor e intercambio.</p>
                         </div>
                         
                         <div v-if="paymentMethods.length > 0" class="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -278,7 +278,7 @@ const getExpenseCategoryIcon = (categoryName) => {
                         </div>
                         <div v-else class="text-center py-10 bg-gray-50 dark:bg-[#1a1a1a] rounded-2xl border border-gray-100 dark:border-[#3a3a3a]">
                             <i class="pi pi-wallet !text-2xl text-gray-400 mb-2"></i>
-                            <p class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Sin ingresos registrados</p>
+                            <p class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Sin ingresos registrados</p>
                         </div>
                     </div>
 
@@ -286,7 +286,7 @@ const getExpenseCategoryIcon = (categoryName) => {
                     <div class="bg-white dark:bg-[#232323] p-6 lg:p-8 rounded-3xl border border-gray-100 dark:border-[#3a3a3a]">
                         <div class="mb-6">
                             <h2 class="text-xs font-bold text-gray-400 dark:text-gray-500 tracking-widest uppercase m-0">Gastos por categoría</h2>
-                            <p class="text-[10px] text-gray-500 uppercase tracking-widest mt-1 m-0">Análisis de egresos operativos</p>
+                            <p class="text-2xs text-gray-500 uppercase tracking-widest mt-1 m-0">Análisis de egresos operativos</p>
                         </div>
 
                         <div v-if="expensesByCategory.length > 0" class="grid grid-cols-2 lg:grid-cols-3 gap-4">
@@ -296,14 +296,14 @@ const getExpenseCategoryIcon = (categoryName) => {
                                     <i :class="getExpenseCategoryIcon(cat.category_name)" class="!text-xs text-gray-600 dark:text-gray-400"></i>
                                 </div>
                                 <div>
-                                    <p class="text-[9px] uppercase tracking-widest font-bold text-gray-500 m-0 mb-1 line-clamp-1" :title="cat.category_name">{{ cat.category_name }}</p>
+                                    <p class="text-3xs uppercase tracking-widest font-bold text-gray-500 m-0 mb-1 line-clamp-1" :title="cat.category_name">{{ cat.category_name }}</p>
                                     <p class="text-2xl font-light tracking-tight text-gray-900 dark:text-white m-0">{{ formatCurrency(cat.total) }}</p>
                                 </div>
                             </div>
                         </div>
                         <div v-else class="text-center py-10 bg-gray-50 dark:bg-[#1a1a1a] rounded-2xl border border-gray-100 dark:border-[#3a3a3a]">
                             <i class="pi pi-receipt !text-2xl text-gray-400 mb-2"></i>
-                            <p class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Sin egresos registrados</p>
+                            <p class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Sin egresos registrados</p>
                         </div>
                     </div>
 
@@ -318,7 +318,7 @@ const getExpenseCategoryIcon = (categoryName) => {
                 <div class="lg:row-span-2 bg-white dark:bg-[#232323] p-6 lg:p-8 rounded-3xl border border-gray-100 dark:border-[#3a3a3a] flex flex-col">
                     <div class="mb-6">
                         <h2 class="text-xs font-bold text-gray-400 dark:text-gray-500 tracking-widest uppercase m-0">Ventas por módulo</h2>
-                        <p class="text-[10px] text-gray-500 uppercase tracking-widest mt-1 m-0">Desglose de canales de origen</p>
+                        <p class="text-2xs text-gray-500 uppercase tracking-widest mt-1 m-0">Desglose de canales de origen</p>
                     </div>
                     
                     <div v-if="salesByChannel.length > 0" class="space-y-4 flex-grow">
@@ -328,19 +328,19 @@ const getExpenseCategoryIcon = (categoryName) => {
                                     <i :class="getChannelDetails(sc.channel).icon" class="!text-lg text-primary-500"></i> 
                                 </div>
                                 <div class="flex-grow">
-                                    <p class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0 mb-0.5">{{ getChannelDetails(sc.channel).name }}</p>
+                                    <p class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0 mb-0.5">{{ getChannelDetails(sc.channel).name }}</p>
                                     <p class="text-3xl font-light tracking-tight text-gray-900 dark:text-white m-0">{{ formatCurrency(sc.total) }}</p>
                                 </div>
                             </div>
                             <div class="mt-4 pt-4 border-t border-gray-200 dark:border-[#3a3a3a] flex items-center justify-between">
-                                <p class="text-[10px] font-bold uppercase tracking-widest text-gray-400 m-0">{{ getChannelDetails(sc.channel).verb }}</p>
+                                <p class="text-2xs font-bold uppercase tracking-widest text-gray-400 m-0">{{ getChannelDetails(sc.channel).verb }}</p>
                                 <span class="bg-gray-200 dark:bg-[#2a2a2a] text-gray-700 dark:text-gray-300 px-3 py-1 rounded-full text-xs font-bold">{{ sc.count }}</span>
                             </div>
                         </div>
                     </div>
                     <div v-else class="flex flex-col items-center justify-center flex-grow text-center py-10 bg-gray-50 dark:bg-[#1a1a1a] rounded-2xl border border-gray-100 dark:border-[#3a3a3a]">
                         <i class="pi pi-inbox !text-3xl text-gray-400 mb-3"></i>
-                        <p class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Sin operaciones de venta</p>
+                        <p class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Sin operaciones de venta</p>
                     </div>
                 </div>
             </div>

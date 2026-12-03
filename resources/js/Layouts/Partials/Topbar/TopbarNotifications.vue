@@ -33,7 +33,7 @@ const popoverPt = {
         <div class="w-72">
             <div class="mb-4 flex items-center gap-2">
                 <span class="w-1.5 h-1.5 rounded-full bg-amber-500 shadow-[0_0_8px_rgba(245,158,11,0.8)] animate-pulse"></span>
-                <h4 class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Pendientes de atención</h4>
+                <h4 class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Pendientes de atención</h4>
             </div>
             
             <div class="flex flex-col gap-3">

@@ -167,7 +167,7 @@ const datePickerPt = {
                 <div class="mb-8 flex flex-col xl:flex-row xl:items-end justify-between gap-6 border-b border-gray-100 dark:border-[#3a3a3a] pb-6">
                     <div>
                         <h1 class="text-3xl md:text-4xl font-light tracking-tight text-gray-900 dark:text-white m-0">Métricas del sistema</h1>
-                        <p class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0 mt-2 flex items-center gap-2">
+                        <p class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0 mt-2 flex items-center gap-2">
                             <span class="w-1.5 h-1.5 rounded-full bg-blue-500 shadow-[0_0_8px_rgba(59,130,246,0.8)] animate-pulse"></span>
                             Rendimiento analítico y telemetría financiera
                         </p>
@@ -176,11 +176,11 @@ const datePickerPt = {
                     <!-- Controles de Filtro con DatePicker -->
                     <div class="flex flex-col sm:flex-row items-end gap-3 shrink-0">
                         <div class="flex flex-col gap-1.5 w-full sm:w-48">
-                            <label class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Fecha Inicial</label>
+                            <label class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Fecha Inicial</label>
                             <DatePicker v-model="startDate" dateFormat="dd/mm/yy" :pt="datePickerPt" showIcon iconDisplay="input" @date-select="applyFilters" />
                         </div>
                         <div class="flex flex-col gap-1.5 w-full sm:w-48">
-                            <label class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Fecha Final</label>
+                            <label class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Fecha Final</label>
                             <DatePicker v-model="endDate" dateFormat="dd/mm/yy" :pt="datePickerPt" showIcon iconDisplay="input" @date-select="applyFilters" />
                         </div>
                         <Button :icon="isLoading ? 'pi pi-spin pi-spinner' : 'pi pi-refresh'" @click="applyFilters" 
@@ -196,13 +196,13 @@ const datePickerPt = {
                         <div class="absolute top-0 right-0 p-6 opacity-10 group-hover:opacity-20 transition-opacity">
                             <i class="pi pi-wallet !text-6xl text-primary-500"></i>
                         </div>
-                        <h2 class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0 flex items-center gap-2">
+                        <h2 class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0 flex items-center gap-2">
                             Ingreso histórico (Acumulado)
                         </h2>
                         <span class="text-4xl font-light tracking-tight text-gray-900 dark:text-white mt-4 mb-1">
                             {{ formatCurrency(metrics.totalRevenue) }}
                         </span>
-                        <p class="text-[9px] text-gray-400 uppercase tracking-widest m-0">Monto total de pagos aprobados</p>
+                        <p class="text-3xs text-gray-400 uppercase tracking-widest m-0">Monto total de pagos aprobados</p>
                     </div>
 
                     <!-- KPI 2: Ingresos del Periodo -->
@@ -210,13 +210,13 @@ const datePickerPt = {
                         <div class="absolute top-0 right-0 p-6 opacity-10 group-hover:opacity-20 transition-opacity">
                             <i class="pi pi-chart-line !text-6xl text-green-500"></i>
                         </div>
-                        <h2 class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0 flex items-center gap-2 truncate" :title="displayPeriod">
+                        <h2 class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0 flex items-center gap-2 truncate" :title="displayPeriod">
                             Ingresos del periodo
                         </h2>
                         <span class="text-4xl font-light tracking-tight text-gray-900 dark:text-white mt-4 mb-1 text-green-600 dark:text-green-400 truncate">
                             {{ formatCurrency(metrics.periodRevenue) }}
                         </span>
-                        <p class="text-[9px] text-gray-400 uppercase tracking-widest m-0 truncate">{{ displayPeriod }}</p>
+                        <p class="text-3xs text-gray-400 uppercase tracking-widest m-0 truncate">{{ displayPeriod }}</p>
                     </div>
 
                     <!-- KPI 3: Suscripciones Activas -->
@@ -224,13 +224,13 @@ const datePickerPt = {
                         <div class="absolute top-0 right-0 p-6 opacity-10 group-hover:opacity-20 transition-opacity">
                             <i class="pi pi-check-circle !text-6xl text-blue-500"></i>
                         </div>
-                        <h2 class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0 flex items-center gap-2">
+                        <h2 class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0 flex items-center gap-2">
                             Clientes activos
                         </h2>
                         <span class="text-4xl font-light tracking-tight text-gray-900 dark:text-white mt-4 mb-1">
                             {{ metrics.activeSubscriptions }}
                         </span>
-                        <p class="text-[9px] text-gray-400 uppercase tracking-widest m-0">Con plan vigente al día de hoy</p>
+                        <p class="text-3xs text-gray-400 uppercase tracking-widest m-0">Con plan vigente al día de hoy</p>
                     </div>
 
                     <!-- KPI 4: Nuevas Altas del periodo -->
@@ -238,13 +238,13 @@ const datePickerPt = {
                         <div class="absolute top-0 right-0 p-6 opacity-10 group-hover:opacity-20 transition-opacity">
                             <i class="pi pi-users !text-6xl text-orange-500"></i>
                         </div>
-                        <h2 class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0 flex items-center gap-2">
+                        <h2 class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0 flex items-center gap-2">
                             Nuevas suscripciones
                         </h2>
                         <span class="text-4xl font-light tracking-tight mt-4 mb-1 text-orange-600 dark:text-orange-400">
                             +{{ metrics.newSubscriptions }}
                         </span>
-                        <p class="text-[9px] text-gray-400 uppercase tracking-widest m-0 truncate">Creadas en: {{ displayPeriod }}</p>
+                        <p class="text-3xs text-gray-400 uppercase tracking-widest m-0 truncate">Creadas en: {{ displayPeriod }}</p>
                     </div>
 
                     <!-- KPI 5: ARPU (Nuevo) -->
@@ -252,13 +252,13 @@ const datePickerPt = {
                         <div class="absolute top-0 right-0 p-6 opacity-10 group-hover:opacity-20 transition-opacity">
                             <i class="pi pi-star !text-6xl text-teal-500"></i>
                         </div>
-                        <h2 class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0 flex items-center gap-2">
+                        <h2 class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0 flex items-center gap-2">
                             ARPU (Promedio por Usuario)
                         </h2>
                         <span class="text-4xl font-light tracking-tight mt-4 mb-1 text-teal-600 dark:text-teal-400">
                             {{ formatCurrency(arpu) }}
                         </span>
-                        <p class="text-[9px] text-gray-400 uppercase tracking-widest m-0 truncate">Ingreso promedio aportado por cliente</p>
+                        <p class="text-3xs text-gray-400 uppercase tracking-widest m-0 truncate">Ingreso promedio aportado por cliente</p>
                     </div>
 
                     <!-- KPI 6: Ticket Promedio (Nuevo) -->
@@ -266,13 +266,13 @@ const datePickerPt = {
                         <div class="absolute top-0 right-0 p-6 opacity-10 group-hover:opacity-20 transition-opacity">
                             <i class="pi pi-ticket !text-6xl text-purple-500"></i>
                         </div>
-                        <h2 class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0 flex items-center gap-2">
+                        <h2 class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0 flex items-center gap-2">
                             Ticket Promedio (Altas)
                         </h2>
                         <span class="text-4xl font-light tracking-tight mt-4 mb-1 text-purple-600 dark:text-purple-400">
                             {{ formatCurrency(averageTicket) }}
                         </span>
-                        <p class="text-[9px] text-gray-400 uppercase tracking-widest m-0 truncate">Valor medio de las nuevas suscripciones</p>
+                        <p class="text-3xs text-gray-400 uppercase tracking-widest m-0 truncate">Valor medio de las nuevas suscripciones</p>
                     </div>
 
                     <!-- KPI 7: Descuentos por referidos -->
@@ -280,21 +280,21 @@ const datePickerPt = {
                         <div class="absolute top-0 right-0 p-6 opacity-10 group-hover:opacity-20 transition-opacity">
                             <i class="pi pi-gift !text-6xl text-green-500"></i>
                         </div>
-                        <h2 class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0 flex items-center gap-2">
+                        <h2 class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0 flex items-center gap-2">
                             Descuentos por referidos
                         </h2>
                         <div class="flex items-baseline gap-2 mt-4 mb-1">
                             <span class="text-3xl font-light tracking-tight text-green-600 dark:text-green-400">
                                 {{ formatCurrency(metrics.referralDiscountsGiven) }}
                             </span>
-                            <span class="text-[9px] text-gray-400 uppercase tracking-widest">descontado</span>
+                            <span class="text-3xs text-gray-400 uppercase tracking-widest">descontado</span>
                         </div>
                         <div class="flex items-center gap-2 mt-1">
                             <span class="text-xs text-gray-500">Bruto: {{ formatCurrency(metrics.periodGrossRevenue) }}</span>
-                            <i class="pi pi-arrow-right !text-[10px] text-gray-400"></i>
+                            <i class="pi pi-arrow-right !text-2xs text-gray-400"></i>
                             <span class="text-xs font-medium text-gray-900 dark:text-white">Neto: {{ formatCurrency(metrics.periodRevenue) }}</span>
                         </div>
-                        <p class="text-[9px] text-gray-400 uppercase tracking-widest m-0 mt-1">Ingreso bruto vs neto del periodo</p>
+                        <p class="text-3xs text-gray-400 uppercase tracking-widest m-0 mt-1">Ingreso bruto vs neto del periodo</p>
                     </div>
 
                     <!-- KPI 8: Premios por referidores -->
@@ -302,20 +302,20 @@ const datePickerPt = {
                         <div class="absolute top-0 right-0 p-6 opacity-10 group-hover:opacity-20 transition-opacity">
                             <i class="pi pi-dollar !text-6xl text-amber-500"></i>
                         </div>
-                        <h2 class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0 flex items-center gap-2">
+                        <h2 class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0 flex items-center gap-2">
                             Premios a referidores
                         </h2>
                         <div class="grid grid-cols-2 gap-4 mt-4">
                             <div>
                                 <span class="text-2xl font-light tracking-tight text-amber-600 dark:text-amber-400">{{ formatCurrency(metrics.pendingReferralRewards) }}</span>
-                                <p class="text-[9px] text-gray-400 uppercase tracking-widest m-0">Pendientes</p>
+                                <p class="text-3xs text-gray-400 uppercase tracking-widest m-0">Pendientes</p>
                             </div>
                             <div>
                                 <span class="text-2xl font-light tracking-tight text-green-600 dark:text-green-400">{{ formatCurrency(metrics.totalReferralRewards) }}</span>
-                                <p class="text-[9px] text-gray-400 uppercase tracking-widest m-0">Pagados</p>
+                                <p class="text-3xs text-gray-400 uppercase tracking-widest m-0">Pagados</p>
                             </div>
                         </div>
-                        <p class="text-[9px] text-gray-400 uppercase tracking-widest m-0 mt-2">{{ metrics.activeReferrals }} referidos activos</p>
+                        <p class="text-3xs text-gray-400 uppercase tracking-widest m-0 mt-2">{{ metrics.activeReferrals }} referidos activos</p>
                     </div>
 
                 </div>

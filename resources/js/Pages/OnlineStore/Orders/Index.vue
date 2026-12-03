@@ -145,7 +145,7 @@ const inputPt = {
 };
 
 const tagPt = {
-    root: { class: '!rounded-full !px-3 !py-1 !text-[10px] !uppercase !tracking-widest !font-bold' }
+    root: { class: '!rounded-full !px-3 !py-1 !text-2xs !uppercase !tracking-widest !font-bold' }
 };
 
 const selectPt = {
@@ -159,7 +159,7 @@ const selectPt = {
 const dataTablePt = {
     root: { class: 'border border-gray-100 dark:border-[#3a3a3a] rounded-2xl overflow-hidden' },
     headerRow: { class: 'bg-gray-50 dark:bg-[#1a1a1a]' },
-    headerCell: { class: 'bg-transparent text-[10px] uppercase tracking-widest text-gray-500 font-bold py-4 px-4 border-b border-gray-100 dark:border-[#3a3a3a]' },
+    headerCell: { class: 'bg-transparent text-2xs uppercase tracking-widest text-gray-500 font-bold py-4 px-4 border-b border-gray-100 dark:border-[#3a3a3a]' },
     bodyRow: { class: 'dark:bg-[#232323] hover:bg-gray-50 dark:hover:bg-[#1a1a1a] transition-colors text-sm text-gray-700 dark:text-gray-300' },
     bodyCell: { class: 'py-4 px-4 border-b border-gray-50 dark:border-[#2a2a2a]' },
     paginator: { root: { class: 'dark:bg-[#1a1a1a] border-t border-gray-100 dark:border-[#3a3a3a] p-3' } }
@@ -176,7 +176,7 @@ const dataTablePt = {
                 <!-- Header con Título -->
                 <div class="mb-4 md:mb-8">
                     <h1 class="text-2xl md:text-4xl font-light tracking-tight text-gray-900 dark:text-white m-0">Pedidos</h1>
-                    <p class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0 mt-2 flex items-center gap-2">
+                    <p class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0 mt-2 flex items-center gap-2">
                         <span v-if="totalPending > 0" class="w-1.5 h-1.5 rounded-full bg-orange-500 shadow-[0_0_8px_rgba(249,115,22,0.8)] animate-pulse shrink-0"></span>
                         {{ orders.total }} pedidos · {{ totalPending > 0 ? `${totalPending} pendiente(s) por atender` : 'Gestiona los pedidos de tu tienda' }}
                     </p>
@@ -185,12 +185,12 @@ const dataTablePt = {
                 <!-- Estatus -->
                 <div class="flex gap-2 mb-4 md:mb-6 overflow-x-auto pb-1 md:flex-wrap md:overflow-visible md:pb-0">
                     <Button label="Todas" :severity="!activeStatus ? 'primary' : 'secondary'" :outlined="!!activeStatus"
-                        size="small" class="!rounded-full !text-[10px] !uppercase !tracking-widest !font-bold shrink-0"
+                        size="small" class="!rounded-full !text-2xs !uppercase !tracking-widest !font-bold shrink-0"
                         @click="filterByStatus('')" />
                     <Button v-for="status in statuses" :key="status"
                         :label="`${statusLabelMap[status]} (${counts?.[status] || 0})`"
                         :severity="activeStatus === status ? 'primary' : 'secondary'" :outlined="activeStatus !== status"
-                        size="small" class="!rounded-full !text-[10px] !uppercase !tracking-widest !font-bold shrink-0"
+                        size="small" class="!rounded-full !text-2xs !uppercase !tracking-widest !font-bold shrink-0"
                         @click="filterByStatus(status)" />
                 </div>
 
@@ -225,26 +225,26 @@ const dataTablePt = {
                                 <p class="text-sm font-medium text-gray-900 dark:text-white truncate m-0 mt-1">
                                     {{ order.customer_name }}
                                 </p>
-                                <p class="text-[10px] uppercase tracking-widest text-gray-500 truncate m-0 mt-0.5">
-                                    <i class="pi pi-phone !text-[9px] mr-1"></i>{{ order.customer_phone || 'Sin teléfono' }}
+                                <p class="text-2xs uppercase tracking-widest text-gray-500 truncate m-0 mt-0.5">
+                                    <i class="pi pi-phone !text-3xs mr-1"></i>{{ order.customer_phone || 'Sin teléfono' }}
                                 </p>
                             </div>
                         </div>
 
                         <div class="mt-3 flex items-end justify-between gap-3">
                             <div class="flex flex-col shrink-0">
-                                <span class="text-[10px] uppercase tracking-widest font-bold text-gray-500">Total</span>
+                                <span class="text-2xs uppercase tracking-widest font-bold text-gray-500">Total</span>
                                 <span class="text-2xl font-light tracking-tight text-gray-900 dark:text-white">{{ formatCurrency(order.total) }}</span>
                             </div>
                             <Tag :value="statusLabelMap[order.status]" :severity="statusSeverityMap[order.status]" :pt="tagPt" />
                         </div>
 
-                        <div class="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-gray-500 dark:text-gray-400">
+                        <div class="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-gray-500 dark:text-gray-400">
                             <span class="flex items-center gap-1">
-                                <i class="pi pi-calendar !text-[10px]"></i>{{ formatDateTime(order.created_at) }}
+                                <i class="pi pi-calendar !text-2xs"></i>{{ formatDateTime(order.created_at) }}
                             </span>
                             <span class="flex items-center gap-1">
-                                <i class="pi pi-box !text-[10px]"></i>{{ order.items?.length || 0 }} artículo(s)
+                                <i class="pi pi-box !text-2xs"></i>{{ order.items?.length || 0 }} artículo(s)
                             </span>
                         </div>
 
@@ -261,7 +261,7 @@ const dataTablePt = {
                     <div v-if="!orders.data.length"
                         class="flex flex-col items-center justify-center text-center py-12 bg-white dark:bg-[#232323] rounded-3xl border border-gray-100 dark:border-[#3a3a3a]">
                         <i class="pi pi-shopping-bag !text-3xl text-gray-400 mb-3"></i>
-                        <p class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Sin resultados</p>
+                        <p class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Sin resultados</p>
                         <p class="text-xs text-gray-400 mt-1">No hay pedidos que coincidan con la búsqueda actual.</p>
                     </div>
 
@@ -333,7 +333,7 @@ const dataTablePt = {
                         <template #empty>
                             <div class="text-center py-10">
                                 <i class="pi pi-shopping-bag !text-3xl text-gray-400 mb-3 block"></i>
-                                <p class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Sin resultados</p>
+                                <p class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Sin resultados</p>
                                 <p class="text-xs text-gray-400 mt-1">No se ha encontrado ningún pedido.</p>
                             </div>
                         </template>

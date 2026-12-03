@@ -162,7 +162,7 @@ const dialogPt = {
 const dataTablePt = {
     root: { class: 'border border-gray-100 dark:border-[#3a3a3a] rounded-2xl overflow-hidden' },
     headerRow: { class: 'bg-gray-50 dark:bg-[#1a1a1a]' },
-    headerCell: { class: 'bg-transparent text-[10px] uppercase tracking-widest text-gray-500 font-bold py-4 px-4 border-b border-gray-100 dark:border-[#3a3a3a]' },
+    headerCell: { class: 'bg-transparent text-2xs uppercase tracking-widest text-gray-500 font-bold py-4 px-4 border-b border-gray-100 dark:border-[#3a3a3a]' },
     bodyRow: { class: 'dark:bg-[#232323] hover:bg-gray-50 dark:hover:bg-[#1a1a1a] transition-colors text-sm text-gray-700 dark:text-gray-300' },
     bodyCell: { class: 'py-4 px-4 border-b border-gray-50 dark:border-[#2a2a2a]' },
     paginator: { root: { class: 'dark:bg-[#1a1a1a] border-t border-gray-100 dark:border-[#3a3a3a] p-3' } }
@@ -177,7 +177,7 @@ const accordionPt = {
 };
 
 const tagPt = {
-    root: { class: '!rounded-full !px-3 !py-1 !text-[10px] !uppercase !tracking-widest !font-bold' }
+    root: { class: '!rounded-full !px-3 !py-1 !text-2xs !uppercase !tracking-widest !font-bold' }
 };
 </script>
 
@@ -201,7 +201,7 @@ const tagPt = {
             <Column field="channel" header="Canal" sortable> 
                 <template #body="{ data }">
                     <div class="flex items-center gap-2">
-                        <i :class="getChannelDetails(data.channel).icon" class="!text-[10px] text-gray-400"></i>
+                        <i :class="getChannelDetails(data.channel).icon" class="!text-2xs text-gray-400"></i>
                         <span class="text-base">{{ getChannelDetails(data.channel).name }}</span>
                     </div>
                 </template> 
@@ -215,7 +215,7 @@ const tagPt = {
             <template #empty>
                 <div class="py-10 flex flex-col items-center justify-center text-center">
                     <i class="pi pi-inbox !text-3xl text-gray-400 mb-3"></i>
-                    <p class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Sin registros</p>
+                    <p class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Sin registros</p>
                     <p class="text-xs text-gray-400 mt-1">No hay ventas registradas en este periodo.</p>
                 </div>
             </template>
@@ -234,7 +234,7 @@ const tagPt = {
                 :class="item.cardClass">
                 <div class="flex items-center gap-2">
                     <i :class="`${item.icon} ${item.textColor} !text-sm`"></i>
-                    <span class="text-[10px] uppercase tracking-widest font-bold m-0" :class="item.textColor">{{ item.name }}</span>
+                    <span class="text-2xs uppercase tracking-widest font-bold m-0" :class="item.textColor">{{ item.name }}</span>
                 </div>
                 <p class="text-3xl font-light tracking-tight m-0" :class="item.textColor">{{ formatCurrency(item.total) }}</p>
             </div>
@@ -259,8 +259,8 @@ const tagPt = {
                             <span class="text-base">{{ getPaymentMethodDetails(data.payment_method).name }}</span> 
                         </div>
                         <div v-if="(data.payment_method === 'tarjeta' || data.payment_method === 'transferencia') && data.bank_account"
-                            class="text-[10px] text-gray-500 dark:text-gray-500 uppercase tracking-widest flex items-center gap-1" v-tooltip.bottom="`${data.bank_account.bank_name}`"> 
-                            <i class="pi pi-building !text-[9px]"></i> {{ data.bank_account.account_name }} 
+                            class="text-2xs text-gray-500 dark:text-gray-500 uppercase tracking-widest flex items-center gap-1" v-tooltip.bottom="`${data.bank_account.bank_name}`"> 
+                            <i class="pi pi-building !text-3xs"></i> {{ data.bank_account.account_name }} 
                         </div>
                     </div>
                 </template>
@@ -271,7 +271,7 @@ const tagPt = {
             <template #empty>
                 <div class="py-10 flex flex-col items-center justify-center text-center">
                     <i class="pi pi-wallet !text-3xl text-gray-400 mb-3"></i>
-                    <p class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Sin ingresos</p>
+                    <p class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Sin ingresos</p>
                     <p class="text-xs text-gray-400 mt-1">No hay pagos registrados en este periodo.</p>
                 </div>
             </template>
@@ -285,14 +285,14 @@ const tagPt = {
             <div class="bg-green-50 dark:bg-green-900/10 border border-green-100 dark:border-green-900/30 rounded-2xl p-5">
                 <div class="flex items-center gap-2 mb-2">
                     <i class="pi pi-building !text-sm text-green-600 dark:text-green-400"></i>
-                    <span class="text-[10px] uppercase tracking-widest font-bold text-green-700 dark:text-green-400 m-0">Gastos de dinero del negocio</span>
+                    <span class="text-2xs uppercase tracking-widest font-bold text-green-700 dark:text-green-400 m-0">Gastos de dinero del negocio</span>
                 </div>
                 <p class="text-3xl font-light tracking-tight text-green-700 dark:text-green-300 m-0 mb-3">{{ formatCurrency(internalExpensesTotal) }}</p>
                 <div v-if="expensesByMethod.internal.length > 0" class="border-t border-green-200 dark:border-green-900/30 pt-3 space-y-2">
                     <div v-for="item in expensesByMethod.internal" :key="item.method" class="flex items-center justify-between gap-2">
                         <div class="flex items-center gap-2 min-w-0">
                             <i :class="`${item.icon} ${item.textColor} !text-xs`"></i>
-                            <span class="text-[10px] uppercase tracking-widest font-bold text-gray-600 dark:text-gray-400 m-0">{{ item.name }}</span>
+                            <span class="text-2xs uppercase tracking-widest font-bold text-gray-600 dark:text-gray-400 m-0">{{ item.name }}</span>
                         </div>
                         <span class="text-sm font-medium tracking-tight text-gray-900 dark:text-white whitespace-nowrap">{{ formatCurrency(item.total) }}</span>
                     </div>
@@ -301,14 +301,14 @@ const tagPt = {
             <div class="bg-blue-50 dark:bg-blue-900/10 border border-blue-100 dark:border-blue-900/30 rounded-2xl p-5">
                 <div class="flex items-center gap-2 mb-2">
                     <i class="pi pi-wallet !text-sm text-blue-600 dark:text-blue-400"></i>
-                    <span class="text-[10px] uppercase tracking-widest font-bold text-blue-700 dark:text-blue-400 m-0">Gastos de dinero externo</span>
+                    <span class="text-2xs uppercase tracking-widest font-bold text-blue-700 dark:text-blue-400 m-0">Gastos de dinero externo</span>
                 </div>
                 <p class="text-3xl font-light tracking-tight text-blue-700 dark:text-blue-300 m-0 mb-3">{{ formatCurrency(externalExpensesTotal) }}</p>
                 <div v-if="expensesByMethod.external.length > 0" class="border-t border-blue-200 dark:border-blue-900/30 pt-3 space-y-2">
                     <div v-for="item in expensesByMethod.external" :key="item.method" class="flex items-center justify-between gap-2">
                         <div class="flex items-center gap-2 min-w-0">
                             <i :class="`${item.icon} ${item.textColor} !text-xs`"></i>
-                            <span class="text-[10px] uppercase tracking-widest font-bold text-gray-600 dark:text-gray-400 m-0">{{ item.name }}</span>
+                            <span class="text-2xs uppercase tracking-widest font-bold text-gray-600 dark:text-gray-400 m-0">{{ item.name }}</span>
                         </div>
                         <span class="text-sm font-medium tracking-tight text-gray-900 dark:text-white whitespace-nowrap">{{ formatCurrency(item.total) }}</span>
                     </div>
@@ -328,7 +328,7 @@ const tagPt = {
                 <template #body="{ data }"> <span class="text-base">{{ formatDate(data.expense_date) }}</span> </template> 
             </Column>
             <Column field="category.name" header="Categoría" sortable>
-                <template #body="{ data }"> <span class="text-[10px] uppercase tracking-widest font-bold text-gray-500">{{ data.category?.name }}</span> </template>
+                <template #body="{ data }"> <span class="text-2xs uppercase tracking-widest font-bold text-gray-500">{{ data.category?.name }}</span> </template>
             </Column>
             <Column field="description" header="Descripción" style="max-width: 120px">
                 <template #body="{ data }"> <span class="text-base dark:text-gray-300 truncate block max-w-[120px]" :title="data.description">{{ data.description }}</span> </template>
@@ -341,8 +341,8 @@ const tagPt = {
                             <span class="text-base">{{ getPaymentMethodDetails(data.payment_method).name }}</span> 
                         </div>
                         <div v-if="(data.payment_method === 'tarjeta' || data.payment_method === 'transferencia') && data.bank_account"
-                            class="text-[10px] text-gray-500 dark:text-gray-500 uppercase tracking-widest flex items-center gap-1" v-tooltip.bottom="`${data.bank_account.bank_name}`"> 
-                            <i class="pi pi-building !text-[9px]"></i> {{ data.bank_account.account_name }} 
+                            class="text-2xs text-gray-500 dark:text-gray-500 uppercase tracking-widest flex items-center gap-1" v-tooltip.bottom="`${data.bank_account.bank_name}`"> 
+                            <i class="pi pi-building !text-3xs"></i> {{ data.bank_account.account_name }} 
                         </div>
                     </div>
                 </template>
@@ -360,7 +360,7 @@ const tagPt = {
             <template #empty>
                 <div class="py-10 flex flex-col items-center justify-center text-center">
                     <i class="pi pi-receipt !text-3xl text-gray-400 mb-3"></i>
-                    <p class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Sin egresos</p>
+                    <p class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Sin egresos</p>
                     <p class="text-xs text-gray-400 mt-1">No hay gastos registrados en este periodo.</p>
                 </div>
             </template>
@@ -382,11 +382,11 @@ const tagPt = {
                             </p>
                         </div>
                         <div>
-                            <p class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0 mb-2">Utilidad para el negocio</p>
+                            <p class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0 mb-2">Utilidad para el negocio</p>
                             <p class="m-0 mb-2">Responde a la pregunta: <span class="font-medium text-gray-900 dark:text-white">"¿Mi negocio es rentable?"</span>.</p>
                             <ul class="list-disc pl-5 m-0 space-y-1 dark:text-gray-400">
                                 <li> Te dice si tus precios de venta son suficientes para cubrir tus costos operativos y aún dejar un margen de ganancia. </li>
-                                <li> <span class="font-bold text-gray-900 dark:text-white">Importante:</span> Se basa en las <span class="text-[10px] font-bold uppercase tracking-widest text-purple-500">Ventas</span>, no en los pagos. Una venta a crédito cuenta aquí, aunque no hayas recibido el dinero. </li>
+                                <li> <span class="font-bold text-gray-900 dark:text-white">Importante:</span> Se basa en las <span class="text-2xs font-bold uppercase tracking-widest text-purple-500">Ventas</span>, no en los pagos. Una venta a crédito cuenta aquí, aunque no hayas recibido el dinero. </li>
                                 <li> La línea <span class="font-bold text-gray-900 dark:text-white">total</span> resta también los gastos pagados con dinero externo. Úsala para conocer la rentabilidad completa del propietario. </li>
                             </ul>
                         </div>
@@ -405,7 +405,7 @@ const tagPt = {
                             </p>
                         </div>
                         <div>
-                            <p class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0 mb-2">Ejemplo</p>
+                            <p class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0 mb-2">Ejemplo</p>
                             <p class="m-0 mb-2"> Si vendes $1,000 y gastas $800 con dinero del negocio, tu ganancia es $200. Tu margen es del <span class="font-bold text-gray-900 dark:text-white">20%</span>. Significa que de cada peso que vendes, te quedas con 20 centavos de ganancia. </p>
                             <p class="m-0"> Si además pagaste $100 con dinero externo, la ganancia total es $100 y el margen total es del <span class="font-bold text-gray-900 dark:text-white">10%</span>. La tarjeta muestra el margen del negocio como número principal y el margen total debajo. </p>
                         </div>
@@ -424,7 +424,7 @@ const tagPt = {
                             </p>
                         </div>
                         <div>
-                            <p class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0 mb-2">Utilidad para el negocio</p>
+                            <p class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0 mb-2">Utilidad para el negocio</p>
                             <p class="m-0 mb-2">Responde a la pregunta: <span class="font-medium text-gray-900 dark:text-white">"¿Tengo dinero para operar y pagar mis cuentas?"</span>.</p>
                             <ul class="list-disc pl-5 m-0 space-y-1 dark:text-gray-400">
                                 <li> Un negocio puede ser "rentable" (Ganancia neta positiva) pero quebrar por falta de liquidez (Flujo de dinero negativo) si los clientes no pagan a tiempo. </li>
@@ -448,7 +448,7 @@ const tagPt = {
                             </p>
                         </div>
                         <div>
-                            <p class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0 mb-2">Utilidad para el negocio</p>
+                            <p class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0 mb-2">Utilidad para el negocio</p>
                             <p class="m-0 mb-2">Responde a la pregunta: <span class="font-medium text-gray-900 dark:text-white">"¿Cuánto gastan mis clientes en promedio por compra?"</span>.</p>
                             <ul class="list-disc pl-5 m-0 space-y-1 dark:text-gray-400">
                                 <li> Es un indicador clave para el crecimiento. Aumentar el ticket promedio (con estrategias de upselling o paquetes) puede ser más fácil que conseguir nuevos clientes. </li>

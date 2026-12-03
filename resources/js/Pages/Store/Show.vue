@@ -131,7 +131,7 @@ const restockTimeLabel = computed(() => {
                     'flex items-center gap-1.5 text-xs font-medium transition-colors mb-6',
                     isDarkTheme ? 'text-gray-500 hover:text-gray-300' : 'text-gray-400 hover:text-gray-600'
                 ]">
-                <i class="pi pi-arrow-left !text-[10px]" />
+                <i class="pi pi-arrow-left !text-2xs" />
                 Volver a la tienda
             </button>
 
@@ -174,7 +174,7 @@ const restockTimeLabel = computed(() => {
                     <!-- Info -->
                     <div class="flex flex-col min-w-0">
                         <div class="flex-1">
-                            <p class="text-[10px] uppercase tracking-widest font-bold m-0"
+                            <p class="text-2xs uppercase tracking-widest font-bold m-0"
                                 :class="isDarkTheme ? 'text-gray-500' : 'text-gray-400'">
                                 {{ product.category || 'Producto' }}
                             </p>
@@ -186,12 +186,12 @@ const restockTimeLabel = computed(() => {
                             <!-- Bulk indicator -->
                             <div v-if="product.is_bulk" class="flex items-center gap-1.5 mb-3">
                                 <span :class="[
-                                    'text-[10px] uppercase tracking-widest font-bold px-2 py-0.5 rounded-full',
+                                    'text-2xs uppercase tracking-widest font-bold px-2 py-0.5 rounded-full',
                                     isDarkTheme ? 'text-amber-400 bg-amber-900/20' : 'text-amber-600 bg-amber-50'
                                 ]">
                                     Venta a granel
                                 </span>
-                                <span v-if="product.measure_unit" class="text-[10px] uppercase tracking-widest font-bold m-0"
+                                <span v-if="product.measure_unit" class="text-2xs uppercase tracking-widest font-bold m-0"
                                     :class="isDarkTheme ? 'text-gray-500' : 'text-gray-400'">
                                     por {{ product.measure_unit }}
                                 </span>
@@ -208,7 +208,7 @@ const restockTimeLabel = computed(() => {
                                 <div>
                                     <p class="text-xs font-medium m-0"
                                         :class="isDarkTheme ? 'text-amber-300' : 'text-amber-700'">Producto agotado — disponible bajo pedido</p>
-                                    <p class="text-[11px] m-0 mt-0.5 leading-relaxed"
+                                    <p class="text-xs m-0 mt-0.5 leading-relaxed"
                                         :class="isDarkTheme ? 'text-amber-400' : 'text-amber-600'">
                                         Tiempo estimado de resurtimiento: {{ restockTimeLabel }}.
                                     </p>
@@ -255,7 +255,7 @@ const restockTimeLabel = computed(() => {
 
                             <!-- Quantity -->
                             <div class="flex flex-col gap-1.5 mb-5">
-                                <label class="text-[10px] uppercase tracking-widest font-bold m-0"
+                                <label class="text-2xs uppercase tracking-widest font-bold m-0"
                                     :class="isDarkTheme ? 'text-gray-500' : 'text-gray-400'">
                                     Cantidad
                                     <span v-if="product.is_bulk" class="font-normal text-gray-400">(decimales permitidos)</span>

@@ -119,8 +119,8 @@ const selectPt = {
 };
 
 const tagPt = {
-    root: { class: '!rounded-full !px-3 !py-1 !text-[10px] !uppercase !tracking-widest !font-bold' },
-    icon: { class: '!text-[10px] !mr-1.5' },
+    root: { class: '!rounded-full !px-3 !py-1 !text-2xs !uppercase !tracking-widest !font-bold' },
+    icon: { class: '!text-2xs !mr-1.5' },
 };
 </script>
 <template>
@@ -137,7 +137,7 @@ const tagPt = {
                         <h1 class="text-3xl md:text-4xl font-light tracking-tight text-gray-900 dark:text-white m-0">
                             Centro de ayuda
                         </h1>
-                        <p class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0 mt-2 flex items-center gap-2">
+                        <p class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0 mt-2 flex items-center gap-2">
                             <span class="w-1.5 h-1.5 rounded-full bg-primary-500 shadow-[0_0_8px_rgba(99,102,241,0.8)] animate-pulse"></span>
                             {{ totalArticles }} guía{{ totalArticles === 1 ? '' : 's' }} · {{ totalPublished }} publicada{{ totalPublished === 1 ? '' : 's' }} · todos los módulos
                         </p>
@@ -204,7 +204,7 @@ const tagPt = {
                                 </div>
                                 <div class="flex flex-col min-w-0">
                                     <span class="text-sm font-medium text-gray-900 dark:text-gray-100 truncate">{{ group.label }}</span>
-                                    <span class="text-[9px] uppercase tracking-widest font-bold text-gray-400 dark:text-gray-500 mt-0.5">
+                                    <span class="text-3xs uppercase tracking-widest font-bold text-gray-400 dark:text-gray-500 mt-0.5">
                                         {{ group.articles.length }} guía{{ group.articles.length === 1 ? '' : 's' }} · {{ group.videos }} video{{ group.videos === 1 ? '' : 's' }}
                                     </span>
                                 </div>
@@ -215,7 +215,7 @@ const tagPt = {
                                 icon="pi pi-plus"
                                 text
                                 size="small"
-                                class="!rounded-xl !text-[10px] !uppercase !tracking-widest !font-bold shrink-0"
+                                class="!rounded-xl !text-2xs !uppercase !tracking-widest !font-bold shrink-0"
                                 @click="openCreate(group.key)"
                             />
                         </div>
@@ -241,7 +241,7 @@ const tagPt = {
                                             v-tooltip.top="'Subir'"
                                             @click="move(article, 'up')"
                                         />
-                                        <span class="text-[10px] font-mono text-gray-400 text-center leading-5">{{ index + 1 }}</span>
+                                        <span class="text-2xs font-mono text-gray-400 text-center leading-5">{{ index + 1 }}</span>
                                         <Button
                                             icon="pi pi-angle-down"
                                             text
@@ -268,7 +268,7 @@ const tagPt = {
                                     />
 
                                     <!-- Updated -->
-                                    <span class="text-[10px] font-mono text-gray-400 shrink-0 hidden lg:block mt-1.5 w-24 text-right">
+                                    <span class="text-2xs font-mono text-gray-400 shrink-0 hidden lg:block mt-1.5 w-24 text-right">
                                         {{ formatDate(article.updated_at) }}
                                     </span>
 

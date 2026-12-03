@@ -2,11 +2,14 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\Printing\BuildPrintPreviewRequest;
 use App\Models\PrintTemplate;
 use App\Models\Transaction;
 use App\Services\PrintEncoderService;
 use App\Services\Printing\PrintDataSourceResolver;
+use App\Services\Printing\PrintPreviewService;
 use App\Services\WhatsAppTicketService;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -15,7 +18,21 @@ class PrintController extends Controller
     public function __construct(
         protected WhatsAppTicketService $whatsAppTicketService,
         protected PrintDataSourceResolver $printDataSources,
+        protected PrintPreviewService $printPreview,
     ) {}
+
+    /**
+     * Resume los datos del documento (folio, importes y pagos) para dibujar el
+     * ticket dentro del modal de impresión.
+     */
+    public function preview(BuildPrintPreviewRequest $request): JsonResponse
+    {
+        return response()->json($this->printPreview->build(
+            $request->validated('data_source_type'),
+            (int) $request->validated('data_source_id'),
+            Auth::user(),
+        ));
+    }
 
     public function generatePayload(Request $request)
     {

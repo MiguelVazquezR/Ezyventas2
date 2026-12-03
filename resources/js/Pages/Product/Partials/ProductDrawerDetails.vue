@@ -86,8 +86,8 @@ const getComponentSku = (component) => {
 
 // --- TESLA UI PASS-THROUGH (PT) ---
 const tagPt = {
-    root: { class: '!rounded-full !px-2 !py-0.5 !text-[9px] !uppercase !tracking-widest !font-bold' },
-    icon: { class: '!text-[9px] !mr-1' }
+    root: { class: '!rounded-full !px-2 !py-0.5 !text-3xs !uppercase !tracking-widest !font-bold' },
+    icon: { class: '!text-3xs !mr-1' }
 };
 </script>
 
@@ -127,11 +127,11 @@ const tagPt = {
 
                         <div class="grid grid-cols-2 gap-2 mt-3 pt-3 border-t border-gray-200 dark:border-[#2a2a2a]">
                             <div>
-                                <span class="text-[9px] uppercase tracking-widest font-bold text-gray-400 block m-0">Código / SKU</span>
+                                <span class="text-3xs uppercase tracking-widest font-bold text-gray-400 block m-0">Código / SKU</span>
                                 <span class="font-mono text-xs text-gray-800 dark:text-gray-200 block truncate">{{ product.sku || 'N/A' }}</span>
                             </div>
                             <div>
-                                <span class="text-[9px] uppercase tracking-widest font-bold text-gray-400 block m-0">Categoría</span>
+                                <span class="text-3xs uppercase tracking-widest font-bold text-gray-400 block m-0">Categoría</span>
                                 <span class="text-xs text-gray-800 dark:text-gray-200 block truncate" :title="product.category?.name">{{ product.category?.name || 'N/A' }}</span>
                             </div>
                         </div>
@@ -140,7 +140,7 @@ const tagPt = {
 
                 <div class="mt-4 pt-4 border-t border-gray-200 dark:border-[#2a2a2a] flex justify-between items-end">
                     <div>
-                        <span class="text-[9px] uppercase tracking-widest font-bold text-gray-400 block mb-1">Precio general</span>
+                        <span class="text-3xs uppercase tracking-widest font-bold text-gray-400 block mb-1">Precio general</span>
                         <div class="flex flex-wrap gap-1">
                             <Tag v-for="branch in product.branches" :key="branch.id" :value="branch.name" severity="info" :pt="tagPt" />
                         </div>
@@ -154,9 +154,9 @@ const tagPt = {
                 <div v-if="hasOnlineStore && product.show_online && product.online_price && Number(product.online_price) !== Number(product.selling_price)"
                     class="mt-3 pt-3 border-t border-dashed border-gray-200 dark:border-[#2a2a2a] flex justify-between items-end">
                     <div>
-                        <span class="text-[9px] uppercase tracking-widest font-bold text-gray-400 block mb-1">Precio en línea</span>
-                        <span class="text-[10px] text-emerald-600 dark:text-emerald-400 font-medium flex items-center gap-1">
-                            <i class="pi pi-globe !text-[10px]" /> Tienda en línea
+                        <span class="text-3xs uppercase tracking-widest font-bold text-gray-400 block mb-1">Precio en línea</span>
+                        <span class="text-2xs text-emerald-600 dark:text-emerald-400 font-medium flex items-center gap-1">
+                            <i class="pi pi-globe !text-2xs" /> Tienda en línea
                         </span>
                     </div>
                     <span class="font-light tracking-tight text-2xl leading-none m-0 text-emerald-600 dark:text-emerald-400">
@@ -168,8 +168,8 @@ const tagPt = {
             <!-- SI ES PRODUCTO COMPUESTO: Mostrar Componentes -->
             <div v-if="isComposite(product)" class="bg-gray-50 dark:bg-[#1a1a1a] rounded-2xl p-5 border border-gray-100 dark:border-[#3a3a3a]">
                 <div class="mb-4">
-                    <h4 class="text-[10px] font-bold text-gray-400 dark:text-gray-500 uppercase tracking-widest m-0 mb-1 flex items-center gap-1.5">
-                        <i class="pi pi-list !text-[10px]"></i> Componentes del Kit/Combo
+                    <h4 class="text-2xs font-bold text-gray-400 dark:text-gray-500 uppercase tracking-widest m-0 mb-1 flex items-center gap-1.5">
+                        <i class="pi pi-list !text-2xs"></i> Componentes del Kit/Combo
                     </h4>
                     <p class="text-xs text-gray-500 dark:text-gray-400 m-0 leading-relaxed">
                         Este producto es dinámico. Al venderse, se descontará el stock de los siguientes artículos:
@@ -180,10 +180,10 @@ const tagPt = {
                     <div v-for="component in product.components" :key="component.id" class="bg-white dark:bg-[#232323] p-3 rounded-xl border border-gray-100 dark:border-[#3a3a3a] flex justify-between items-center gap-3">
                         <div class="flex-1 min-w-0">
                             <div class="font-medium text-sm text-gray-900 dark:text-gray-100 leading-tight truncate m-0">{{ getComponentName(component) }}</div>
-                            <div class="text-[10px] text-gray-500 dark:text-gray-400 mt-1 font-mono m-0">SKU: {{ getComponentSku(component) }}</div>
+                            <div class="text-2xs text-gray-500 dark:text-gray-400 mt-1 font-mono m-0">SKU: {{ getComponentSku(component) }}</div>
                         </div>
                         <div class="text-right flex-shrink-0">
-                            <span class="text-[9px] text-gray-400 uppercase tracking-widest block m-0 mb-0.5">Descuenta</span>
+                            <span class="text-3xs text-gray-400 uppercase tracking-widest block m-0 mb-0.5">Descuenta</span>
                             <span class="font-bold text-lg text-primary-500 dark:text-primary-400 leading-none m-0">x{{ component.quantity }}</span>
                         </div>
                     </div>
@@ -194,8 +194,8 @@ const tagPt = {
             <template v-else>
                 <!-- Resumen de Inventario General -->
                 <div class="bg-gray-50 dark:bg-[#1a1a1a] rounded-2xl p-5 border border-gray-100 dark:border-[#3a3a3a]">
-                    <h4 class="text-[10px] font-bold text-gray-400 dark:text-gray-500 uppercase tracking-widest m-0 mb-4 flex items-center gap-1.5">
-                        <i class="pi pi-warehouse !text-[10px]"></i> Inventario local
+                    <h4 class="text-2xs font-bold text-gray-400 dark:text-gray-500 uppercase tracking-widest m-0 mb-4 flex items-center gap-1.5">
+                        <i class="pi pi-warehouse !text-2xs"></i> Inventario local
                         <span v-if="hasVariants(product)" class="bg-gray-200 dark:bg-[#2a2a2a] text-gray-600 dark:text-gray-400 px-1.5 py-0.5 rounded-md lowercase tracking-normal font-medium" v-tooltip.top="'Cálculo sumando todas las variantes'">
                             (Total variables)
                         </span>
@@ -203,19 +203,19 @@ const tagPt = {
 
                     <div class="grid grid-cols-2 gap-4">
                         <div class="border-b border-gray-200 dark:border-[#2a2a2a] pb-2">
-                            <span class="text-[9px] uppercase tracking-widest font-bold text-gray-400 block m-0 mb-1">Stock físico</span>
+                            <span class="text-3xs uppercase tracking-widest font-bold text-gray-400 block m-0 mb-1">Stock físico</span>
                             <span class="font-light tracking-tight text-2xl text-gray-900 dark:text-white m-0">{{ getCalculatedStock(product) }}</span>
                         </div>
                         <div class="border-b border-gray-200 dark:border-[#2a2a2a] pb-2">
-                            <span class="text-[9px] uppercase tracking-widest font-bold text-gray-400 block m-0 mb-1">Disponible</span>
+                            <span class="text-3xs uppercase tracking-widest font-bold text-gray-400 block m-0 mb-1">Disponible</span>
                             <span class="font-light tracking-tight text-2xl text-green-500 m-0">{{ getAvailableStock(product) }}</span>
                         </div>
                         <div>
-                            <span class="text-[9px] uppercase tracking-widest font-bold text-gray-400 block m-0 mb-1">Apartados / Reservas</span>
+                            <span class="text-3xs uppercase tracking-widest font-bold text-gray-400 block m-0 mb-1">Apartados / Reservas</span>
                             <span class="font-light tracking-tight text-xl text-purple-500 m-0">{{ getCalculatedReserved(product) }}</span>
                         </div>
                         <div>
-                            <span class="text-[9px] uppercase tracking-widest font-bold text-gray-400 block m-0 mb-1">Ubicación (Pasillo)</span>
+                            <span class="text-3xs uppercase tracking-widest font-bold text-gray-400 block m-0 mb-1">Ubicación (Pasillo)</span>
                             <span class="font-medium text-sm text-gray-900 dark:text-white m-0 flex items-center h-full pb-1">
                                 {{ hasVariants(product) ? 'Múltiples' : (product.location || 'No asignada') }}
                             </span>
@@ -225,8 +225,8 @@ const tagPt = {
 
                 <!-- SECCIÓN DINÁMICA DE VARIANTES EN EL DRAWER -->
                 <div v-if="hasVariants(product)" class="bg-gray-50 dark:bg-[#1a1a1a] rounded-2xl p-5 border border-gray-100 dark:border-[#3a3a3a]">
-                    <h4 class="text-[10px] font-bold text-gray-400 dark:text-gray-500 uppercase tracking-widest m-0 mb-4 flex items-center justify-between">
-                        <span class="flex items-center gap-1.5"><i class="pi pi-sitemap !text-[10px]"></i> Variantes registradas</span>
+                    <h4 class="text-2xs font-bold text-gray-400 dark:text-gray-500 uppercase tracking-widest m-0 mb-4 flex items-center justify-between">
+                        <span class="flex items-center gap-1.5"><i class="pi pi-sitemap !text-2xs"></i> Variantes registradas</span>
                         <span class="bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 px-2 py-0.5 rounded-full">{{ getVariants(product).length }}</span>
                     </h4>
                     
@@ -244,23 +244,23 @@ const tagPt = {
                                 </div>
                                 
                                 <div class="flex flex-col gap-0.5">
-                                    <span class="text-[10px] text-gray-500 font-mono m-0">SKU: {{ variant.sku || variant.sku_suffix || 'N/A' }}</span>
-                                    <span v-if="variant.location" class="text-[10px] text-gray-500 m-0"><i class="pi pi-map-marker !text-[9px] mr-1"></i>{{ variant.location }}</span>
+                                    <span class="text-2xs text-gray-500 font-mono m-0">SKU: {{ variant.sku || variant.sku_suffix || 'N/A' }}</span>
+                                    <span v-if="variant.location" class="text-2xs text-gray-500 m-0"><i class="pi pi-map-marker !text-3xs mr-1"></i>{{ variant.location }}</span>
                                 </div>
                             </div>
                             
                             <div class="text-left sm:text-right border-t sm:border-t-0 border-gray-100 dark:border-[#3a3a3a] pt-3 sm:pt-0 sm:pl-3 flex flex-col justify-center shrink-0">
                                 <div class="flex justify-between sm:justify-end items-center gap-3 sm:gap-2 mb-1">
-                                    <span class="text-[10px] uppercase tracking-widest text-gray-500 m-0">Físico</span>
+                                    <span class="text-2xs uppercase tracking-widest text-gray-500 m-0">Físico</span>
                                     <span class="font-mono text-sm text-gray-900 dark:text-white m-0">{{ variant.current_stock || 0 }}</span>
                                 </div>
                                 <div class="flex justify-between sm:justify-end items-center gap-3 sm:gap-2 mb-1">
-                                    <span class="text-[10px] uppercase tracking-widest text-gray-500 m-0">Disp.</span>
+                                    <span class="text-2xs uppercase tracking-widest text-gray-500 m-0">Disp.</span>
                                     <span class="font-mono text-sm font-bold text-green-500 m-0">{{ (variant.current_stock || 0) - (variant.reserved_stock || 0) }}</span>
                                 </div>
                                 <div v-if="variant.reserved_stock > 0" class="flex justify-between sm:justify-end items-center gap-3 sm:gap-2">
-                                    <span class="text-[9px] uppercase tracking-widest text-purple-400/80 m-0">Reser.</span>
-                                    <span class="font-mono text-[11px] text-purple-500 m-0">{{ variant.reserved_stock }}</span>
+                                    <span class="text-3xs uppercase tracking-widest text-purple-400/80 m-0">Reser.</span>
+                                    <span class="font-mono text-xs text-purple-500 m-0">{{ variant.reserved_stock }}</span>
                                 </div>
                             </div>
                         </div>

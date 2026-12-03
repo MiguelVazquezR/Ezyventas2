@@ -63,11 +63,11 @@ const progressBarPt = {
                 </div>
                 <div>
                     <h2 class="text-xs font-bold text-gray-400 dark:text-gray-500 tracking-widest uppercase m-0">Plan actual y módulos</h2>
-                    <p v-if="!pendingPayment" class="text-[10px] text-gray-500 uppercase tracking-widest mt-1 m-0">
+                    <p v-if="!pendingPayment" class="text-2xs text-gray-500 uppercase tracking-widest mt-1 m-0">
                         Vigencia: {{ formatDate(currentVersion.start_date) }} - {{ formatDate(currentVersion.end_date) }}
                     </p>
-                    <p v-else class="text-[10px] text-yellow-600 dark:text-yellow-500 uppercase tracking-widest mt-1 m-0 flex items-center gap-1.5">
-                        <i class="pi pi-spin pi-spinner !text-[9px]"></i> Esperando aprobación de pago
+                    <p v-else class="text-2xs text-yellow-600 dark:text-yellow-500 uppercase tracking-widest mt-1 m-0 flex items-center gap-1.5">
+                        <i class="pi pi-spin pi-spinner !text-3xs"></i> Esperando aprobación de pago
                     </p>
                 </div>
             </div>
@@ -92,7 +92,7 @@ const progressBarPt = {
 
         <!-- Módulos Contratados -->
         <div class="mb-8">
-            <h3 class="text-[10px] uppercase tracking-widest font-bold text-gray-400 dark:text-gray-500 m-0 mb-4">Módulos del sistema</h3>
+            <h3 class="text-2xs uppercase tracking-widest font-bold text-gray-400 dark:text-gray-500 m-0 mb-4">Módulos del sistema</h3>
             <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
                 <div v-for="module in activeModules" :key="module.key"
                     class="p-4 rounded-2xl text-center flex flex-col items-center justify-center transition-all border"
@@ -114,13 +114,13 @@ const progressBarPt = {
 
         <!-- Límites del Plan -->
         <div class="pt-6 border-t border-gray-100 dark:border-[#3a3a3a]">
-            <h3 class="text-[10px] uppercase tracking-widest font-bold text-gray-400 dark:text-gray-500 m-0 mb-4">Límites de uso</h3>
+            <h3 class="text-2xs uppercase tracking-widest font-bold text-gray-400 dark:text-gray-500 m-0 mb-4">Límites de uso</h3>
             <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
                 <div v-for="limit in activeLimits" :key="limit.item_key"
                     class="bg-gray-50 dark:bg-[#1a1a1a] p-5 rounded-2xl border border-gray-100 dark:border-[#3a3a3a] flex flex-col justify-between">
                     
                     <div class="flex justify-between items-start mb-2">
-                        <span class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">{{ limit.name }}</span>
+                        <span class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">{{ limit.name }}</span>
                     </div>
                     
                     <div class="flex items-baseline gap-1 mt-1">

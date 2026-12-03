@@ -5,13 +5,15 @@ import axios from 'axios';
 import debounce from 'lodash/debounce';
 import { useConfirm } from "primevue/useconfirm";
 import { useVirtualNumpad } from '@/Composables/useVirtualNumpad';
+import { shortcutDisplay } from '@/Composables/posShortcuts';
 import ProductCard from './ProductCard.vue';
+import ProductListRow from './ProductListRow.vue';
 import CategoryFilters from './CategoryFilters.vue';
 import PendingCartsPopover from './PendingCartsPopover.vue';
 import ProductDetailModal from './ProductDetailModal.vue';
 import CreateProductModal from '@/Components/CreateProductModal.vue';
 import CashMovementModal from '@/Components/CashMovementModal.vue';
-import OnlineOrdersModal from './OnlineOrdersModal.vue';
+import OrdersModal from './OrdersModal.vue';
 import TutorialHelp from '@/Components/Tutorial/TutorialHelp.vue';
 import KeyboardShortcutsModal from './KeyboardShortcutsModal.vue';
 import BarcodeScannerModal from '@/Components/Scanner/BarcodeScannerModal.vue';
@@ -25,15 +27,13 @@ const props = defineProps({
     cartItems: { type: Array, default: () => [] },
     posMode: { type: String, default: 'retail' },
     hasOnlineStore: { type: Boolean, default: false },
-    // "Modo Caja Inteligente": { active }.
-    smartCheckout: { type: Object, default: () => ({ active: false }) },
     // Browser fullscreen state of the terminal, owned by the POS page. The toggle
     // is only rendered when the hosting page supports it (desktop terminal).
     isFullscreen: { type: Boolean, default: false },
     isFullscreenSupported: { type: Boolean, default: false },
 });
 
-const emit = defineEmits(['addToCart', 'resumeCart', 'deleteCart', 'productCreatedAndAddToCart', 'refreshSessionData', 'openCloseSessionModal', 'openHistoryModal', 'update:posMode', 'openScale', 'toggleSmartCheckout', 'toggleFullscreen']);
+const emit = defineEmits(['addToCart', 'resumeCart', 'deleteCart', 'productCreatedAndAddToCart', 'refreshSessionData', 'openCloseSessionModal', 'openHistoryModal', 'update:posMode', 'openScale', 'toggleFullscreen']);
 const confirm = useConfirm();
 const { isEnabled: numpadEnabled, toggle: toggleNumpad } = useVirtualNumpad();
 
@@ -195,6 +195,11 @@ const handleGlobalKeyDown = async (event) => {
         return;
     }
 
+    // Alt / Ctrl / Meta combos are commands (toolbar shortcuts), never barcode input.
+    if (event.altKey || event.ctrlKey || event.metaKey) {
+        return;
+    }
+
     if (event.key === 'Enter') {
         if (barcodeBuffer.length > 2) {
             event.preventDefault();
@@ -266,9 +271,7 @@ const handleScannedCode = async (code) => {
 
 // --- Lógica del Menú de Sesión y Modales ---
 const menu = ref();
-const toggleMenu = (event) => {
-    menu.value.toggle(event);
-};
+const sessionTrigger = ref(null);
 
 const cashBalance = computed(() => {
     if (!props.activeSession) return 0;
@@ -289,16 +292,20 @@ const cashBalance = computed(() => {
 const cardTotal = computed(() => props.activeSession?.totals?.card || 0);
 const transferTotal = computed(() => props.activeSession?.totals?.transfer || 0);
 
+/**
+ * The summary popup keeps a single cash action: ingreso and retiro share the
+ * same dialog, so the cashier picks the direction inside instead of choosing
+ * between two buttons.
+ */
 const menuItems = ref([
-    { label: 'Ingresar efectivo', icon: 'pi pi-arrow-down-left', command: () => openCashMovementModal('ingreso') },
-    { label: 'Retirar efectivo', icon: 'pi pi-arrow-up-right', command: () => openCashMovementModal('egreso') },
-    { separator: true },
+    { label: 'Movimiento de caja', icon: 'pi pi-arrow-right-arrow-left', command: () => openCashMovementModal() },
 ]);
 
 const isCashMovementModalVisible = ref(false);
 const movementType = ref('ingreso');
 
-const openCashMovementModal = (type) => {
+/** Opens the cash movement dialog. `type` only preselects ingreso or retiro. */
+const openCashMovementModal = (type = 'ingreso') => {
     movementType.value = type;
     isCashMovementModalVisible.value = true;
 };
@@ -328,16 +335,71 @@ const showProductDetails = (product) => {
     isDetailModalVisible.value = true;
 };
 const isCreateProductModalVisible = ref(false);
-const isOnlineOrdersModalVisible = ref(false);
+const isOrdersModalVisible = ref(false);
 const isKeyboardShortcutsModalVisible = ref(false);
 const handleProductCreated = (newProduct) => {
     emit('productCreatedAndAddToCart', newProduct);
 };
 
+// --- Product view: grid or list (remembered between shifts) ---
+const PRODUCT_VIEW_STORAGE_KEY = 'pos.productView';
+
+const readStoredProductView = () => {
+    if (typeof window === 'undefined') return 'grid';
+
+    return window.localStorage.getItem(PRODUCT_VIEW_STORAGE_KEY) === 'list' ? 'list' : 'grid';
+};
+
+const productView = ref(readStoredProductView());
+
+watch(productView, (view) => {
+    window.localStorage.setItem(PRODUCT_VIEW_STORAGE_KEY, view);
+});
+
+const toggleProductView = () => {
+    productView.value = productView.value === 'grid' ? 'list' : 'grid';
+};
+
+// --- Toolbar actions ---
+// Each one has a named entry point: the toolbar buttons and the keyboard
+// shortcuts (Alt + letter, see Composables/posShortcuts.js) run the same code.
+const openOrders = () => {
+    isOrdersModalVisible.value = true;
+};
+
+const openCreateProduct = () => {
+    isCreateProductModalVisible.value = true;
+};
+
+/** Opens the session summary anchored to its toolbar button, like F4 does. */
+const openSessionSummary = () => {
+    if (!sessionTrigger.value) return;
+    menu.value.toggle({ currentTarget: sessionTrigger.value });
+};
+
+/**
+ * Close register action: the modal lives in the POS page (it needs the active
+ * session), so the panel only asks for it. The button and Alt + X share it.
+ */
+const openCloseSessionModal = () => {
+    emit('openCloseSessionModal');
+};
+
+const togglePosMode = () => {
+    emit('update:posMode', props.posMode === 'retail' ? 'food' : 'retail');
+};
+
+const openBulkProducts = () => {
+    emit('openScale');
+};
+
 /**
  * Toolbar overflow: the actions a cashier changes once per shift (POS mode,
- * on-screen keyboard, smart checkout, bulk products and shortcuts) live here so
- * the bar keeps only seven large touch targets.
+ * catalogue view, on-screen keyboard, bulk products and shortcuts) live here so
+ * the bar keeps only the large touch targets.
+ *
+ * Every row carries the `shortcut` of its action so the `#item` slot can print
+ * the key on the right, exactly like the help modal does.
  */
 const moreOptionsMenu = ref();
 const toggleMoreOptions = (event) => {
@@ -348,22 +410,26 @@ const moreOptionsItems = computed(() => [
     {
         label: props.posMode === 'retail' ? 'Cambiar a comandas' : 'Cambiar a retail',
         icon: props.posMode === 'retail' ? 'pi pi-receipt' : 'pi pi-shop',
-        command: () => emit('update:posMode', props.posMode === 'retail' ? 'food' : 'retail'),
+        shortcut: shortcutDisplay('togglePosMode'),
+        command: togglePosMode,
+    },
+    {
+        label: productView.value === 'grid' ? 'Vista de lista' : 'Vista de cuadrícula',
+        icon: productView.value === 'grid' ? 'pi pi-list' : 'pi pi-th-large',
+        shortcut: shortcutDisplay('toggleProductView'),
+        command: toggleProductView,
     },
     {
         label: numpadEnabled.value ? 'Desactivar teclado virtual' : 'Activar teclado virtual',
         icon: 'pi pi-mobile',
+        shortcut: shortcutDisplay('toggleNumpad'),
         command: () => toggleNumpad(),
-    },
-    {
-        label: props.smartCheckout?.active ? 'Apagar caja inteligente' : 'Activar caja inteligente',
-        icon: 'pi pi-microchip-ai',
-        command: () => emit('toggleSmartCheckout'),
     },
     {
         label: 'Productos a granel',
         icon: 'pi pi-box',
-        command: () => emit('openScale'),
+        shortcut: shortcutDisplay('openScale'),
+        command: openBulkProducts,
     },
     { separator: true },
     {
@@ -373,6 +439,17 @@ const moreOptionsItems = computed(() => [
     },
 ]);
 
+/**
+ * Tooltip text with the key of the action appended: "Resumen de sesión (Alt + C)".
+ * The key comes from the catalogue, so a tooltip can never advertise a combo
+ * the terminal does not listen to.
+ */
+const withShortcut = (label, action) => {
+    const shortcut = shortcutDisplay(action);
+
+    return shortcut ? `${label} (${shortcut})` : label;
+};
+
 /** Session menu row: closes the popup and lets the POS page open the history. */
 const openHistoryFromMenu = () => {
     menu.value?.hide();
@@ -380,7 +457,18 @@ const openHistoryFromMenu = () => {
 };
 
 // The POS page orchestrates the keyboard shortcuts, so it drives these through a ref.
-defineExpose({ focusSearch, openPendingCarts });
+defineExpose({
+    focusSearch,
+    openPendingCarts,
+    openOrders,
+    openCreateProduct,
+    openSessionSummary,
+    togglePosMode,
+    toggleVirtualNumpad: toggleNumpad,
+    openBulkProducts,
+    toggleProductView,
+    openCloseSessionModal,
+});
 </script>
 
 <template>
@@ -399,7 +487,7 @@ defineExpose({ focusSearch, openPendingCarts });
                     <!-- Badge Caja Activa (Estilo Telemetría) -->
                     <div v-if="activeSession" class="flex items-center gap-2 bg-gray-50 dark:bg-[#1a1a1a] px-3 py-1.5 rounded-full border border-gray-200 dark:border-[#3a3a3a] shadow-inner">
                         <span class="w-2 h-2 rounded-full bg-green-500 shadow-[0_0_8px_rgba(34,197,94,0.8)] animate-pulse"></span>
-                        <span class="text-[10px] font-bold text-gray-600 dark:text-gray-300 tracking-widest uppercase m-0">
+                        <span class="text-2xs font-bold text-gray-600 dark:text-gray-300 tracking-widest uppercase m-0">
                             Caja: {{ activeSession.cash_register.name }}
                         </span>
                     </div>
@@ -407,27 +495,30 @@ defineExpose({ focusSearch, openPendingCarts });
 
                 <!-- Botones de Acción Superiores -->
                 <div class="flex flex-wrap items-center gap-2">
-                     <Button v-if="hasOnlineStore" @click="isOnlineOrdersModalVisible = true" icon="pi pi-globe" rounded 
-                        v-tooltip.bottom="'Pedidos de tienda en línea'"
+                     <Button @click="openOrders" icon="pi pi-truck" rounded 
+                        v-tooltip.bottom="withShortcut('Pedidos', 'orders')"
                         class="!w-10 !h-10 !bg-gray-50 dark:!bg-[#1a1a1a] !border-gray-200 dark:!border-[#3a3a3a] !text-blue-500 hover:!border-blue-500 transition-colors" />
 
-                    <Button @click="isCreateProductModalVisible = true" icon="pi pi-plus" rounded 
-                        v-tooltip.bottom="'Agregar producto'"
+                    <Button @click="openCreateProduct" icon="pi pi-plus" rounded 
+                        v-tooltip.bottom="withShortcut('Agregar producto', 'createProduct')"
                         class="!w-10 !h-10 !bg-gray-50 dark:!bg-[#1a1a1a] !border-gray-200 dark:!border-[#3a3a3a] !text-gray-600 dark:!text-gray-300 hover:!border-primary-500 transition-colors" />
 
-                    <Button @click="toggleMenu" icon="pi pi-wallet" rounded 
-                        v-tooltip.bottom="'Resumen de sesión'"
-                        class="!w-10 !h-10 !bg-gray-50 dark:!bg-[#1a1a1a] !border-gray-200 dark:!border-[#3a3a3a] !text-gray-600 dark:!text-gray-300 hover:!border-primary-500 transition-colors" />
+                    <!-- The summary popup is anchored to this wrapper, so Alt + C opens it in place -->
+                    <div ref="sessionTrigger" class="inline-flex">
+                        <Button @click="openSessionSummary" icon="pi pi-wallet" rounded 
+                            v-tooltip.bottom="withShortcut('Resumen de caja', 'sessionSummary')"
+                            class="!w-10 !h-10 !bg-gray-50 dark:!bg-[#1a1a1a] !border-gray-200 dark:!border-[#3a3a3a] !text-gray-600 dark:!text-gray-300 hover:!border-primary-500 transition-colors" />
+                    </div>
                     
                     <Menu ref="menu" :model="menuItems" :popup="true" :pt="{ root: { class: 'dark:!bg-[#232323] !border-gray-200 dark:!border-[#3a3a3a] !rounded-2xl' } }">
                         <template #end>
                             <div class="px-4 py-3 text-sm text-gray-700 dark:text-gray-200 space-y-3 bg-gray-50 dark:bg-[#1a1a1a] m-2 rounded-xl">
                                 <div>
-                                    <span class="text-[10px] uppercase tracking-widest text-gray-500">Efectivo en caja</span>
+                                    <span class="text-2xs uppercase tracking-widest text-gray-500">Efectivo en caja</span>
                                     <p class="text-2xl font-light tracking-tight text-gray-900 dark:text-white m-0">${{ cashBalance.toFixed(2) }}</p>
                                 </div>
                                 <div class="border-t border-gray-200 dark:border-[#3a3a3a] pt-3">
-                                    <span class="text-[10px] uppercase tracking-widest text-gray-500">Ventas (sesión)</span>
+                                    <span class="text-2xs uppercase tracking-widest text-gray-500">Ventas (sesión)</span>
                                     <div class="flex justify-between items-center text-xs mt-2">
                                         <span class="text-gray-600 dark:text-gray-400">Tarjeta</span>
                                         <span class="font-mono font-medium">${{ cardTotal.toFixed(2) }}</span>
@@ -443,34 +534,50 @@ defineExpose({ focusSearch, openPendingCarts });
                             <button type="button" @click="openHistoryFromMenu"
                                 class="w-[calc(100%-1rem)] mx-2 mb-2 flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-[#2a2a2a] transition-colors">
                                 <i class="pi pi-replay !text-xs"></i>
-                                <span>Ver historial</span>
+                                <span>Ver resumen</span>
                             </button>
                         </template>
                     </Menu>
 
                     <button ref="pendingCartsTrigger" @click="toggleOverlay" class="relative group">
-                        <Button icon="pi pi-shopping-cart" rounded aria-label="Carritos en espera" v-tooltip.bottom="'Carritos en espera'"
+                        <Button icon="pi pi-shopping-cart" rounded aria-label="Carritos en espera" v-tooltip.bottom="withShortcut('Carritos en espera', 'pendingCarts')"
                             class="!w-10 !h-10 !bg-gray-50 dark:!bg-[#1a1a1a] !border-gray-200 dark:!border-[#3a3a3a] !text-gray-600 dark:!text-gray-300 group-hover:!border-primary-500 transition-colors" />
                         <Badge v-if="pendingCarts.length" :value="pendingCarts.length" severity="contrast"
-                            class="absolute top-0 right-0 transform translate-x-1/4 -translate-y-1/4 !text-[10px]" size="small">
+                            class="absolute top-0 right-0 transform translate-x-1/4 -translate-y-1/4 !text-2xs" size="small">
                         </Badge>
                     </button>
 
                     <Button v-if="isFullscreenSupported" @click="$emit('toggleFullscreen')"
                         :icon="isFullscreen ? 'pi pi-window-minimize' : 'pi pi-expand'" rounded
-                        v-tooltip.bottom="isFullscreen ? 'Salir de pantalla completa' : 'Pantalla completa'"
+                        v-tooltip.bottom="isFullscreen ? 'Salir de pantalla completa (F11)' : 'Pantalla completa (F11)'"
                         class="!w-10 !h-10 !bg-gray-50 dark:!bg-[#1a1a1a] !border-gray-200 dark:!border-[#3a3a3a] !text-gray-600 dark:!text-gray-300 hover:!border-primary-500 transition-colors" />
 
-                    <!-- Más opciones: modo de venta, teclado virtual, caja inteligente, granel y atajos -->
+                    <!-- More options: sales mode, virtual keypad, bulk scale and shortcuts -->
                     <Button @click="toggleMoreOptions" icon="pi pi-ellipsis-v" rounded aria-haspopup="true"
                         v-tooltip.bottom="'Más opciones'"
                         class="!w-10 !h-10 !bg-gray-50 dark:!bg-[#1a1a1a] !border-gray-200 dark:!border-[#3a3a3a] !text-gray-600 dark:!text-gray-300 hover:!border-primary-500 transition-colors" />
 
+                    <!-- The `#item` slot prints the shortcut on the right: PrimeVue 4 no longer renders `item.shortcut` on its own -->
                     <Menu ref="moreOptionsMenu" :model="moreOptionsItems" :popup="true"
-                        :pt="{ root: { class: 'dark:!bg-[#232323] !border-gray-200 dark:!border-[#3a3a3a] !rounded-2xl' } }" />
+                        :pt="{ root: { class: 'dark:!bg-[#232323] !border-gray-200 dark:!border-[#3a3a3a] !rounded-2xl' } }">
+                        <template #item="{ item, label, props }">
+                            <div v-bind="props.action">
+                                <div class="flex w-full items-center justify-between gap-4">
+                                    <span class="flex min-w-0 items-center gap-2">
+                                        <span v-bind="props.icon" />
+                                        <span v-bind="props.label" class="truncate">{{ label }}</span>
+                                    </span>
+                                    <kbd v-if="item.shortcut"
+                                        class="shrink-0 rounded-lg border border-gray-200 bg-gray-50 px-1.5 py-1 font-mono text-2xs leading-none text-gray-500 dark:border-[#3a3a3a] dark:bg-[#1a1a1a] dark:text-gray-400">
+                                        {{ item.shortcut }}
+                                    </kbd>
+                                </div>
+                            </div>
+                        </template>
+                    </Menu>
 
-                    <Button @click="$emit('openCloseSessionModal')" icon="pi pi-power-off" rounded 
-                        v-tooltip.bottom="'Cerrar caja'"
+                    <Button @click="openCloseSessionModal" icon="pi pi-power-off" rounded 
+                        v-tooltip.bottom="withShortcut('Cerrar caja', 'closeSession')"
                         class="!w-10 !h-10 !bg-red-50 dark:!bg-red-900/20 !border-red-200 dark:!border-red-900/50 !text-red-500 hover:!bg-red-500 hover:!text-white transition-all ml-2" />
                     
                     <Popover ref="op" :pt="{ root: { class: 'dark:!bg-[#232323] !border-gray-200 dark:!border-[#3a3a3a] !rounded-3xl !rounded-tl-none' } }">
@@ -507,7 +614,7 @@ defineExpose({ focusSearch, openPendingCarts });
 
                 <Button label="Búsqueda inteligente" icon="pi pi-sparkles" 
                     @click="isSmartSearchHelpVisible = true"
-                    class="!rounded-2xl !bg-white dark:!bg-[#232323] !border-gray-200 dark:!border-[#3a3a3a] !text-gray-700 dark:!text-gray-300 hover:!border-primary-500 !text-[11px] !uppercase !tracking-widest !font-bold transition-all md:w-auto w-full" />
+                    class="!rounded-2xl !bg-white dark:!bg-[#232323] !border-gray-200 dark:!border-[#3a3a3a] !text-gray-700 dark:!text-gray-300 hover:!border-primary-500 !text-xs !uppercase !tracking-widest !font-bold transition-all md:w-auto w-full" />
             </div>
 
             <!-- FILTROS DE CATEGORÍA -->
@@ -518,8 +625,16 @@ defineExpose({ focusSearch, openPendingCarts });
         <!-- CONTENEDOR DE PRODUCTOS -->
         <div class="flex-grow overflow-y-auto custom-scrollbar -mx-2 px-2" ref="productsContainer">
             <template v-if="loadedProducts.length > 0">
-                <div class="grid grid-cols-2 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 lg:gap-4 pb-6">
+                <div v-if="productView === 'grid'"
+                    class="grid grid-cols-2 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 lg:gap-4 pb-6">
                     <ProductCard v-for="product in loadedProducts" :key="`${product.id}-${product.sku}`"
+                        :product="product" :cart-items="cartItems" @showDetails="showProductDetails"
+                        @addToCart="$emit('addToCart', $event)" />
+                </div>
+
+                <!-- List view: one row per product, separated only by a hairline border -->
+                <div v-else class="flex flex-col divide-y divide-gray-100 dark:divide-[#3a3a3a] pb-6">
+                    <ProductListRow v-for="product in loadedProducts" :key="`${product.id}-${product.sku}`"
                         :product="product" :cart-items="cartItems" @showDetails="showProductDetails"
                         @addToCart="$emit('addToCart', $event)" />
                 </div>
@@ -545,7 +660,7 @@ defineExpose({ focusSearch, openPendingCarts });
         <CashMovementModal v-if="activeSession" v-model:visible="isCashMovementModalVisible" :type="movementType"
             :session-id="activeSession.id" @submitted="handleMovementSubmitted" />
 
-        <OnlineOrdersModal v-model:visible="isOnlineOrdersModalVisible" />
+        <OrdersModal v-model:visible="isOrdersModalVisible" :has-online-store="hasOnlineStore" />
 
         <KeyboardShortcutsModal v-model:visible="isKeyboardShortcutsModalVisible" />
 
@@ -591,7 +706,7 @@ defineExpose({ focusSearch, openPendingCarts });
                         <p class="text-xs text-gray-500 dark:text-gray-400 mb-4 m-0 leading-relaxed">
                             Escanea un ticket o escribe el folio (ej: <span class="font-mono bg-white dark:bg-[#232323] px-1.5 py-0.5 rounded border border-gray-200 dark:border-gray-700">V-001</span>).
                         </p>
-                        <ul class="text-[11px] uppercase tracking-wide space-y-3 text-gray-600 dark:text-gray-400 m-0 p-0 list-none">
+                        <ul class="text-xs uppercase tracking-wide space-y-3 text-gray-600 dark:text-gray-400 m-0 p-0 list-none">
                             <li class="flex items-center gap-2"><i class="pi pi-check-circle text-green-500"></i> Cancelaciones rápidas</li>
                             <li class="flex items-center gap-2"><i class="pi pi-check-circle text-green-500"></i> Devoluciones y cambios</li>
                             <li class="flex items-center gap-2"><i class="pi pi-check-circle text-green-500"></i> Pagos a créditos</li>
@@ -609,7 +724,7 @@ defineExpose({ focusSearch, openPendingCarts });
                         <p class="text-xs text-gray-500 dark:text-gray-400 mb-4 m-0 leading-relaxed">
                             Escribe el teléfono a 10 dígitos o busca por nombre exacto.
                         </p>
-                        <ul class="text-[11px] uppercase tracking-wide space-y-3 text-gray-600 dark:text-gray-400 m-0 p-0 list-none">
+                        <ul class="text-xs uppercase tracking-wide space-y-3 text-gray-600 dark:text-gray-400 m-0 p-0 list-none">
                             <li class="flex items-center gap-2"><i class="pi pi-check-circle text-purple-500"></i> Abonar saldo pendiente</li>
                             <li class="flex items-center gap-2"><i class="pi pi-check-circle text-purple-500"></i> Historial de apartados</li>
                             <li class="flex items-center gap-2"><i class="pi pi-check-circle text-purple-500"></i> Imprimir estado de cuenta</li>

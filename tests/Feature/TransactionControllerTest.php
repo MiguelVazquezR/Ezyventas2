@@ -372,15 +372,199 @@ class TransactionControllerTest extends TestCase
     }
 
     #[Test]
+    public function it_saves_the_delivery_address_in_the_customer_profile_when_asked(): void
+    {
+        // Arrange: the customer already has a key the address form does not edit.
+        $this->customer->update([
+            'address' => ['street' => 'Calle vieja', 'cross_streets' => 'Juárez y Allende'],
+        ]);
+
+        $payload = [
+            'customerId' => $this->customer->id,
+            'contact_info' => [
+                'name' => 'Cliente con dirección',
+                'phone' => '3312345678',
+            ],
+            'delivery_date' => now()->addDays(2)->format('Y-m-d'),
+            'shipping_address' => 'Av. Hidalgo, #120, Col. Centro, León, Guanajuato',
+            'shipping_cost' => 50.00,
+            'subtotal' => 100.00,
+            'total_discount' => 0,
+            'customer_address' => [
+                'street' => 'Av. Hidalgo',
+                'exterior_number' => '120',
+                'interior_number' => '',
+                'neighborhood' => 'Centro',
+                'city' => 'León',
+                'state' => 'Guanajuato',
+                'zip_code' => '37000',
+                'notes' => 'Portón negro',
+            ],
+            'save_customer_address' => true,
+            'cartItems' => [
+                [
+                    'id' => $this->product->id,
+                    'quantity' => 1,
+                    'unit_price' => 100.00,
+                    'description' => 'Producto con dirección',
+                    'discount' => 0,
+                ],
+            ],
+            'cash_register_session_id' => $this->session->id,
+        ];
+
+        // Act
+        $response = $this->postJson(route('pos.store-order'), $payload);
+
+        // Assert
+        $response->assertSessionHasNoErrors();
+
+        $address = $this->customer->fresh()->address;
+
+        $this->assertSame('Av. Hidalgo', $address['street']);
+        $this->assertSame('120', $address['exterior_number']);
+        $this->assertSame('Centro', $address['neighborhood']);
+        $this->assertSame('León', $address['city']);
+        $this->assertSame('Guanajuato', $address['state']);
+        $this->assertSame('37000', $address['zip_code']);
+        $this->assertSame('Portón negro', $address['notes']);
+        $this->assertSame('Juárez y Allende', $address['cross_streets']);
+    }
+
+    #[Test]
+    public function it_keeps_the_customer_address_when_the_order_does_not_ask_to_save_it(): void
+    {
+        // Arrange
+        $this->customer->update(['address' => ['street' => 'Calle vieja']]);
+
+        $payload = [
+            'customerId' => $this->customer->id,
+            'contact_info' => ['name' => 'Cliente sin guardar dirección'],
+            'delivery_date' => now()->addDays(2)->format('Y-m-d'),
+            'shipping_address' => 'Av. Hidalgo 120, León',
+            'shipping_cost' => 0,
+            'subtotal' => 100.00,
+            'total_discount' => 0,
+            'customer_address' => ['street' => 'Av. Hidalgo', 'city' => 'León'],
+            'save_customer_address' => false,
+            'cartItems' => [
+                [
+                    'id' => $this->product->id,
+                    'quantity' => 1,
+                    'unit_price' => 100.00,
+                    'description' => 'Producto sin guardar dirección',
+                    'discount' => 0,
+                ],
+            ],
+            'cash_register_session_id' => $this->session->id,
+        ];
+
+        // Act
+        $response = $this->postJson(route('pos.store-order'), $payload);
+
+        // Assert
+        $response->assertSessionHasNoErrors();
+        $this->assertSame(['street' => 'Calle vieja'], $this->customer->fresh()->address);
+    }
+
+    /**
+     * A contra entrega order sends no payments: the POS celebrates it with its
+     * success modal, so the response must not queue the toast nor the ticket.
+     */
+    #[Test]
+    public function it_flashes_the_created_order_for_the_success_modal_when_it_is_paid_on_delivery(): void
+    {
+        // Act
+        $response = $this->postJson(route('pos.store-order'), $this->orderPayload());
+
+        // Assert
+        $response->assertSessionHasNoErrors();
+        $response->assertSessionMissing('success');
+        $response->assertSessionMissing('print_data');
+
+        $transaction = Transaction::latest()->first();
+
+        $response->assertSessionHas('order_created', [
+            'id' => $transaction->id,
+            'folio' => $transaction->folio,
+            'total' => (float) $transaction->total,
+        ]);
+    }
+
+    /**
+     * A "pago inmediato" order keeps the current behaviour: success toast plus the
+     * ticket preview, and no celebratory modal.
+     */
+    #[Test]
+    public function it_flashes_the_success_toast_and_the_ticket_when_the_order_is_paid_upfront(): void
+    {
+        // Arrange
+        $payload = $this->orderPayload([
+            'payments' => [
+                ['amount' => 150.00, 'method' => 'efectivo'],
+            ],
+        ]);
+
+        // Act
+        $response = $this->postJson(route('pos.store-order'), $payload);
+
+        // Assert
+        $response->assertSessionHasNoErrors();
+        $response->assertSessionMissing('order_created');
+
+        $transaction = Transaction::latest()->first();
+
+        $response->assertSessionHas('success', "Pedido #{$transaction->folio} creado correctamente.");
+        $response->assertSessionHas('print_data', ['type' => 'order', 'id' => $transaction->id]);
+    }
+
+    /**
+     * Base payload of a POS order; every key of `$overrides` replaces the default.
+     *
+     * @param  array<string, mixed>  $overrides
+     * @return array<string, mixed>
+     */
+    private function orderPayload(array $overrides = []): array
+    {
+        return array_merge([
+            'customerId' => $this->customer->id,
+            'contact_info' => ['name' => 'Cliente del POS', 'phone' => '3312345678'],
+            'fulfillment' => 'delivery',
+            'delivery_date' => now()->addDays(2)->format('Y-m-d'),
+            'shipping_address' => 'Av. Hidalgo 120, León',
+            'shipping_cost' => 50.00,
+            'subtotal' => 100.00,
+            'total_discount' => 0,
+            'total' => 150.00,
+            'cartItems' => [
+                [
+                    'id' => $this->product->id,
+                    'quantity' => 1,
+                    'unit_price' => 100.00,
+                    'description' => 'Producto del POS',
+                    'discount' => 0,
+                ],
+            ],
+            'payments' => [],
+            'cash_register_session_id' => $this->session->id,
+        ], $overrides);
+    }
+
+
+    #[Test]
     public function it_denies_access_without_permissions(): void
     {
-        // Eliminar permisos
-        $this->user->roles()->detach();
+        // The fixture user is the superadmin (id 1) and Gate::before grants it every
+        // ability, so the denied case needs its own user: one with a role that does
+        // not hold the permission (a user without roles is treated as the owner).
+        $userWithoutPermission = User::factory()->create(['branch_id' => $this->branch->id]);
+        $roleWithoutPermission = Role::create(['name' => 'Sin permisos', 'branch_id' => $this->branch->id]);
+        $userWithoutPermission->assignRole($roleWithoutPermission);
 
-        // El middleware debe bloquear
-        $response = $this->get(route('transactions.index'));
-        
-        $response->assertForbidden(); 
+        // The permission middleware must block the request
+        $response = $this->actingAs($userWithoutPermission)->get(route('transactions.index'));
+
+        $response->assertForbidden();
     }
 
     #[Test]

@@ -26,7 +26,7 @@ const slug = computed(() => {
                     'inline-flex items-center gap-1.5 text-xs font-medium transition-colors mb-6',
                     isDarkTheme ? 'text-gray-500 hover:text-gray-400' : 'text-gray-400 hover:text-gray-600'
                 ]">
-                <i class="pi pi-arrow-left !text-[10px]" />
+                <i class="pi pi-arrow-left !text-2xs" />
                 Volver a la tienda
             </Link>
 

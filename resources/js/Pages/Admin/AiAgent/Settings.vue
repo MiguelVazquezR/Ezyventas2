@@ -39,7 +39,7 @@ function submit() {
                 <h1 class="text-3xl font-light tracking-tight text-gray-900 dark:text-white m-0">
                     Asistente IA
                 </h1>
-                <p class="text-[10px] uppercase tracking-widest font-bold text-gray-500 mt-1">
+                <p class="text-2xs uppercase tracking-widest font-bold text-gray-500 mt-1">
                     Configuración global de la plataforma
                 </p>
             </div>
@@ -51,14 +51,14 @@ function submit() {
                 <template #content>
                     <div class="space-y-4">
                         <div class="flex flex-col gap-1.5">
-                            <label class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Proveedor *</label>
+                            <label class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Proveedor *</label>
                             <Select v-model="form.ai_provider" :options="providerOptions" optionLabel="label" optionValue="value"
                                 class="w-full"
                                 :pt="{ root: { class: '!rounded-2xl !bg-gray-50 dark:!bg-[#1a1a1a] !border-gray-100 dark:!border-[#3a3a3a]' } }" />
                         </div>
 
                         <div class="flex flex-col gap-1.5">
-                            <label class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Modelo *</label>
+                            <label class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Modelo *</label>
                             <InputText v-model="form.ai_model"
                                 class="w-full"
                                 :pt="{ root: { class: '!rounded-2xl !bg-gray-50 dark:!bg-[#1a1a1a] !border-gray-100 dark:!border-[#3a3a3a]' } }" />
@@ -73,12 +73,12 @@ function submit() {
                 </template>
                 <template #content>
                     <div class="flex flex-col gap-1.5">
-                        <label class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Clave de API del proveedor</label>
+                        <label class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Clave de API del proveedor</label>
                         <InputText v-model="form.ai_api_key" type="password"
                             placeholder="Dejar vacío para no modificar"
                             class="w-full"
                             :pt="{ root: { class: '!rounded-2xl !bg-gray-50 dark:!bg-[#1a1a1a] !border-gray-100 dark:!border-[#3a3a3a]' } }" />
-                        <p class="text-[10px] text-gray-400 m-0">La clave se almacena en el archivo .env del servidor.</p>
+                        <p class="text-2xs text-gray-400 m-0">La clave se almacena en el archivo .env del servidor.</p>
                     </div>
                 </template>
             </Card>
@@ -89,7 +89,7 @@ function submit() {
                 </template>
                 <template #content>
                     <div class="flex flex-col gap-1.5">
-                        <label class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Tokens por mes (global)</label>
+                        <label class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Tokens por mes (global)</label>
                         <InputNumber
                             :modelValue="form.ai_token_limit"
                             @update:modelValue="(val) => form.ai_token_limit = val"
@@ -98,7 +98,7 @@ function submit() {
                             :pt="{
                                 input: { root: { class: '!rounded-2xl !bg-gray-50 dark:!bg-[#1a1a1a] !border-gray-100 dark:!border-[#3a3a3a] !py-2.5 !text-lg !font-light' } }
                             }" />
-                        <p class="text-[10px] text-gray-400 m-0">Aplica a todas las suscripciones con el módulo activo. Por defecto: 2,000,000.</p>
+                        <p class="text-2xs text-gray-400 m-0">Aplica a todas las suscripciones con el módulo activo. Por defecto: 2,000,000.</p>
                     </div>
                 </template>
             </Card>

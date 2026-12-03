@@ -46,7 +46,7 @@ const closeModal = () => {
                 </div>
                 <div>
                     <h2 class="font-medium text-lg text-gray-900 dark:text-gray-100 tracking-tight m-0">Sesiones activas</h2>
-                    <p class="text-[10px] text-gray-500 uppercase tracking-widest mt-1">Selecciona una caja para operar</p>
+                    <p class="text-2xs text-gray-500 uppercase tracking-widest mt-1">Selecciona una caja para operar</p>
                 </div>
             </div>
 
@@ -59,7 +59,7 @@ const closeModal = () => {
                         </div>
                         <div>
                             <p class="font-medium text-sm text-gray-900 dark:text-white m-0">{{ session.cash_register.name }}</p>
-                            <p class="text-[10px] text-gray-500 uppercase tracking-widest mt-0.5">Operador: {{ session.opener.name }}</p>
+                            <p class="text-2xs text-gray-500 uppercase tracking-widest mt-0.5">Operador: {{ session.opener.name }}</p>
                         </div>
                     </div>
                     <Button 
@@ -68,7 +68,7 @@ const closeModal = () => {
                         @click="joinSession(session.id)"
                         :loading="loadingSessionId === session.id"
                         severity="secondary"
-                        class="!rounded-xl !uppercase !tracking-widest !text-[10px] !font-bold"
+                        class="!rounded-xl !uppercase !tracking-widest !text-2xs !font-bold"
                     />
                 </div>
             </div>

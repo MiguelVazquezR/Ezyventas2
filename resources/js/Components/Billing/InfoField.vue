@@ -19,11 +19,11 @@ defineProps({
     <div class="flex flex-col gap-1.5 min-w-0 h-full">
         <div class="flex flex-col gap-1 w-full flex-1 min-h-[52px] px-3.5 py-2.5 rounded-xl bg-violet-50 dark:bg-violet-500/10 border border-violet-100 dark:border-violet-500/20 select-none">
             <div class="flex items-center gap-1.5 min-w-0">
-                <i v-if="icon" :class="['pi', icon, '!text-[10px] text-violet-500 dark:text-violet-400 shrink-0']"></i>
-                <span class="text-[9px] uppercase tracking-widest font-bold text-violet-500/80 dark:text-violet-400/80 m-0 truncate">{{ label }}</span>
+                <i v-if="icon" :class="['pi', icon, '!text-2xs text-violet-500 dark:text-violet-400 shrink-0']"></i>
+                <span class="text-3xs uppercase tracking-widest font-bold text-violet-500/80 dark:text-violet-400/80 m-0 truncate">{{ label }}</span>
             </div>
             <span class="text-sm font-medium leading-snug text-violet-700 dark:text-violet-300 break-words">{{ value || '—' }}</span>
         </div>
-        <p v-if="hint" class="text-[10px] text-slate-400 dark:text-neutral-500 m-0">{{ hint }}</p>
+        <p v-if="hint" class="text-2xs text-slate-400 dark:text-neutral-500 m-0">{{ hint }}</p>
     </div>
 </template>

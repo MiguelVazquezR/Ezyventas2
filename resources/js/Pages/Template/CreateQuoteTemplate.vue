@@ -629,7 +629,7 @@ const alignOptions = [
                                 <div v-if="element.type === 'separator'" :style="{ borderTop: `${element.data.height}px ${element.data.style} ${element.data.color}`, margin: `${element.data.margin} 0` }"></div>
 
                                 <div v-if="element.type === 'spacer'" :style="{ height: element.data.height + 'px' }" class="bg-blue-50/30 border border-dashed border-blue-200 rounded flex items-center justify-center">
-                                    <span class="text-[9px] text-blue-400 uppercase tracking-widest font-bold">{{ element.data.height }}px</span>
+                                    <span class="text-3xs text-blue-400 uppercase tracking-widest font-bold">{{ element.data.height }}px</span>
                                 </div>
                                 
                                 <div v-if="element.type === 'signature'" 
@@ -650,7 +650,7 @@ const alignOptions = [
                                 :style="{ left: element.data.x + 'px', top: element.data.y + 'px', zIndex: selectedElement?.id === element.id ? 50 : 10 }"
                             >
                                 <div class="absolute -inset-2 border-2 border-transparent rounded pointer-events-none" :class="{ '!border-blue-500': selectedElement?.id === element.id, 'group-hover:border-blue-300 dashed': selectedElement?.id !== element.id }"></div>
-                                <button v-if="selectedElement?.id === element.id" @click.stop="removeElement(element.id)" @touchstart.stop.prevent="removeElement(element.id)" class="absolute -top-4 -right-4 bg-red-500 text-white rounded-full w-5 h-5 flex items-center justify-center shadow z-50"><i class="pi pi-times text-[10px]"></i></button>
+                                <button v-if="selectedElement?.id === element.id" @click.stop="removeElement(element.id)" @touchstart.stop.prevent="removeElement(element.id)" class="absolute -top-4 -right-4 bg-red-500 text-white rounded-full w-5 h-5 flex items-center justify-center shadow z-50"><i class="pi pi-times text-2xs"></i></button>
 
                                 <div v-if="element.type === 'image'" :style="{ width: element.data.width + 'px' }">
                                     <div class="relative w-full">
@@ -731,7 +731,7 @@ const alignOptions = [
                              <div class="grid grid-cols-3 gap-2 max-h-32 overflow-y-auto mb-2">
                                 <div v-for="img in localTemplateImages" :key="img.id" class="relative group">
                                     <img :src="img.url" @click="selectedElement.data.url = img.url" class="h-12 w-full object-cover border-2 cursor-pointer rounded hover:border-blue-500" :class="selectedElement.data.url === img.url ? 'border-blue-500' : 'border-transparent'" />
-                                    <button @click.stop="deleteImage(img.id)" class="absolute top-0 right-0 bg-red-500 text-white p-0.5 rounded-bl opacity-0 group-hover:opacity-100 transition-opacity"><i class="pi pi-trash text-[10px]"></i></button>
+                                    <button @click.stop="deleteImage(img.id)" class="absolute top-0 right-0 bg-red-500 text-white p-0.5 rounded-bl opacity-0 group-hover:opacity-100 transition-opacity"><i class="pi pi-trash text-2xs"></i></button>
                                 </div>
                             </div>
                             <div class="relative">
@@ -782,7 +782,7 @@ const alignOptions = [
                     <div v-if="selectedElement.type === 'spacer'">
                         <InputLabel value="Altura (px)" />
                         <InputNumber v-model="selectedElement.data.height" class="w-full" :min="1" :max="500" />
-                        <small class="text-[9px] text-gray-400 mt-1 block">Espacio vertical entre elementos.</small>
+                        <small class="text-3xs text-gray-400 mt-1 block">Espacio vertical entre elementos.</small>
                     </div>
 
                     <div v-if="selectedElement.type === 'signature'">

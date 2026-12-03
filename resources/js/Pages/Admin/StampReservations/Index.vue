@@ -13,7 +13,7 @@ const props = defineProps({
 const dataTablePt = {
     root: { class: 'border border-gray-100 dark:border-[#3a3a3a] rounded-2xl overflow-hidden' },
     headerRow: { class: 'bg-gray-50 dark:bg-[#1a1a1a]' },
-    headerCell: { class: 'bg-transparent !text-[10px] !uppercase !tracking-widest !font-bold !text-gray-400 py-4 px-4 border-b border-gray-100 dark:border-[#3a3a3a]' },
+    headerCell: { class: 'bg-transparent !text-2xs !uppercase !tracking-widest !font-bold !text-gray-400 py-4 px-4 border-b border-gray-100 dark:border-[#3a3a3a]' },
     bodyRow: { class: 'dark:bg-[#232323] hover:bg-gray-50 dark:hover:bg-[#1a1a1a] transition-colors text-sm text-gray-700 dark:text-gray-300' },
     bodyCell: { class: 'py-4 px-4 border-b border-gray-50 dark:border-[#2a2a2a] align-top' },
     paginator: { root: { class: 'dark:bg-[#1a1a1a] border-t border-gray-100 dark:border-[#3a3a3a] p-3' } },
@@ -197,7 +197,7 @@ function submitRelease() {
                                         ? `${invoiceOf(data).series}-${invoiceOf(data).folio}`
                                         : `#${invoiceOf(data)?.id ?? '—'}` }}
                                 </span>
-                                <span class="text-[9px] uppercase tracking-widest text-gray-400 dark:text-gray-500">
+                                <span class="text-3xs uppercase tracking-widest text-gray-400 dark:text-gray-500">
                                     RFC: {{ invoiceOf(data)?.fiscal_profile?.rfc ?? '—' }}
                                 </span>
                             </div>
@@ -237,12 +237,12 @@ function submitRelease() {
                                     :label="expandedRows[data.id] ? 'Ocultar detalle' : 'Ver detalle'"
                                     severity="secondary"
                                     size="small"
-                                    class="!rounded-full !text-[10px] !uppercase !tracking-wider !self-start"
+                                    class="!rounded-full !text-2xs !uppercase !tracking-wider !self-start"
                                     @click="toggleRow(data.id)"
                                 />
                                 <pre
                                     v-if="expandedRows[data.id]"
-                                    class="text-[10px] leading-relaxed text-gray-500 dark:text-gray-400 bg-gray-50 dark:bg-[#1a1a1a] border border-gray-100 dark:border-[#3a3a3a] rounded-xl p-3 m-0 max-h-48 overflow-auto whitespace-pre-wrap"
+                                    class="text-2xs leading-relaxed text-gray-500 dark:text-gray-400 bg-gray-50 dark:bg-[#1a1a1a] border border-gray-100 dark:border-[#3a3a3a] rounded-xl p-3 m-0 max-h-48 overflow-auto whitespace-pre-wrap"
                                 >{{ prettyJson(lastResponseOf(data)) }}</pre>
                             </div>
                         </template>
@@ -260,7 +260,7 @@ function submitRelease() {
                                     label="Confirmar timbrado"
                                     severity="success"
                                     size="small"
-                                    class="!rounded-full !text-[10px] !uppercase !tracking-wider"
+                                    class="!rounded-full !text-2xs !uppercase !tracking-wider"
                                     v-tooltip.top="'El admin verificó por fuera que SÍ se timbró'"
                                     @click="openConfirm(data)"
                                 />
@@ -269,7 +269,7 @@ function submitRelease() {
                                     label="Liberar y descartar"
                                     severity="danger"
                                     size="small"
-                                    class="!rounded-full !text-[10px] !uppercase !tracking-wider"
+                                    class="!rounded-full !text-2xs !uppercase !tracking-wider"
                                     v-tooltip.top="'El admin confirmó que NUNCA se timbró — regresa a borrador'"
                                     @click="openRelease(data)"
                                 />
@@ -295,7 +295,7 @@ function submitRelease() {
                     </p>
 
                     <div class="flex flex-col gap-1.5">
-                        <label class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">UUID del timbre</label>
+                        <label class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">UUID del timbre</label>
                         <InputText
                             v-model="confirmForm.uuid"
                             class="w-full"
@@ -304,7 +304,7 @@ function submitRelease() {
                     </div>
 
                     <div class="flex flex-col gap-1.5">
-                        <label class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">XML del CFDI (opcional)</label>
+                        <label class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">XML del CFDI (opcional)</label>
                         <Textarea
                             v-model="confirmForm.cfdi_xml"
                             rows="4"

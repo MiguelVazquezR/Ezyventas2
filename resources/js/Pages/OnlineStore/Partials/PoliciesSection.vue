@@ -12,10 +12,10 @@ defineProps({
         <h2 class="text-sm font-semibold text-gray-700 dark:text-gray-300 m-0 pb-2 border-b border-gray-100 dark:border-[#3a3a3a]">Políticas de la tienda</h2>
         <div class="flex flex-col gap-1.5">
             <div class="flex items-center justify-between">
-                <label class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Políticas, devoluciones y términos</label>
+                <label class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Políticas, devoluciones y términos</label>
                 <Button type="button" @click="loadPolicyTemplate" severity="secondary" outlined size="small" label="Cargar plantilla" icon="pi pi-file-edit" class="!rounded-xl !text-xs" :disabled="hasRealContent(form.terms_policy)" />
             </div>
-            <p v-if="!hasRealContent(form.terms_policy)" class="text-[11px] text-gray-400 dark:text-gray-500 m-0 leading-relaxed">
+            <p v-if="!hasRealContent(form.terms_policy)" class="text-xs text-gray-400 dark:text-gray-500 m-0 leading-relaxed">
                 <i class="pi pi-lightbulb !text-xs mr-1" />
                 Usa el botón "Cargar plantilla" para comenzar con una plantilla prediseñada que puedes personalizar.
             </p>
@@ -41,7 +41,7 @@ defineProps({
                     </span>
                 </template>
             </Editor>
-            <p class="text-[11px] text-gray-400 dark:text-gray-500 m-0 leading-relaxed">
+            <p class="text-xs text-gray-400 dark:text-gray-500 m-0 leading-relaxed">
                 <i class="pi pi-info-circle !text-xs mr-1" />
                 Estas políticas se mostrarán en una página accesible desde el pie de tu tienda.
             </p>

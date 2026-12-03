@@ -98,6 +98,9 @@ class HandleInertiaRequests extends Middleware
                 'info' => $request->session()->get('info'),
                 'print_data' => $request->session()->get('print_data'),
                 'show_payment_modal' => $request->session()->get('show_payment_modal'),
+                // Contra entrega orders: the POS opens its success modal with this
+                // folio instead of showing a toast plus the ticket preview.
+                'order_created' => $request->session()->get('order_created'),
             ],
             // Videotutoriales activos agrupados por módulo → sección (panel "Tutoriales").
             // Cada página consume solo los videos de su propio módulo.

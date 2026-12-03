@@ -177,7 +177,7 @@ const summaryLabels = {
                         </div>
                         <div class="min-w-0">
                             <p class="text-xs font-semibold text-gray-900 dark:text-white m-0">{{ rt.label }}</p>
-                            <p class="text-[10px] text-gray-500 dark:text-gray-400 mt-0.5 leading-relaxed">{{ rt.description }}</p>
+                            <p class="text-2xs text-gray-500 dark:text-gray-400 mt-0.5 leading-relaxed">{{ rt.description }}</p>
                         </div>
                     </div>
                 </div>
@@ -188,31 +188,31 @@ const summaryLabels = {
                 <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
                     <template v-if="selectedReport.needsDateRange">
                         <div class="flex flex-col gap-1.5">
-                            <label class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Fecha inicio</label>
+                            <label class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Fecha inicio</label>
                             <DatePicker v-model="startDate" dateFormat="dd/mm/yy" showIcon class="w-full" />
                         </div>
                         <div class="flex flex-col gap-1.5">
-                            <label class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Fecha fin</label>
+                            <label class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Fecha fin</label>
                             <DatePicker v-model="endDate" dateFormat="dd/mm/yy" showIcon class="w-full" />
                         </div>
                     </template>
                     <div class="flex flex-col gap-1.5">
-                        <label class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Categoría</label>
+                        <label class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Categoría</label>
                         <Select v-model="categoryId" :options="categories" optionLabel="name" optionValue="id"
                             placeholder="Todas" showClear class="w-full" :pt="{ root: { class: '!rounded-2xl' } }" />
                     </div>
                     <div v-if="selectedReport.needsOrderBy" class="flex flex-col gap-1.5">
-                        <label class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Ordenar por</label>
+                        <label class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Ordenar por</label>
                         <Select v-model="orderBy" :options="orderByOptions" optionLabel="label" optionValue="value"
                             class="w-full" :pt="{ root: { class: '!rounded-2xl' } }" />
                     </div>
                     <div v-if="selectedReport.needsGroupBy" class="flex flex-col gap-1.5">
-                        <label class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Agrupar por</label>
+                        <label class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Agrupar por</label>
                         <Select v-model="groupBy" :options="groupByOptions" optionLabel="label" optionValue="value"
                             class="w-full" :pt="{ root: { class: '!rounded-2xl' } }" />
                     </div>
                     <div v-if="selectedReport.needsMinStock" class="flex flex-col gap-1.5">
-                        <label class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Stock mínimo</label>
+                        <label class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Stock mínimo</label>
                         <InputNumber v-model="minStock" :min="0" class="w-full"
                             :pt="{ input: { root: { class: 'w-full !rounded-2xl' } } }" />
                     </div>
@@ -241,7 +241,7 @@ const summaryLabels = {
             <div v-if="generatedReport.summary" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
                 <div v-for="(value, key) in generatedReport.summary" :key="key"
                     class="bg-gray-50 dark:bg-[#1a1a1a] rounded-2xl p-3.5 border border-gray-100 dark:border-[#3a3a3a]">
-                    <p class="text-[9px] uppercase tracking-widest font-bold text-gray-500 m-0">{{ summaryLabels[key] || key.replace(/_/g, ' ') }}</p>
+                    <p class="text-3xs uppercase tracking-widest font-bold text-gray-500 m-0">{{ summaryLabels[key] || key.replace(/_/g, ' ') }}</p>
                     <p class="text-base font-light tracking-tight text-gray-900 dark:text-white m-0 mt-1">
                         {{ typeof value === 'number' && (key.includes('value') || key.includes('revenue') || key.includes('cost') || key.includes('margin') || key.includes('potential')) ? formatCurrency(value) : formatNumber(value) }}
                         <span v-if="key === 'avg_margin_pct'">%</span>
@@ -255,7 +255,7 @@ const summaryLabels = {
                     <thead>
                         <tr class="border-b border-gray-100 dark:border-[#3a3a3a] sticky top-0 bg-white dark:bg-[#232323] z-10">
                             <th v-for="h in generatedReport.headers" :key="h"
-                                class="text-left py-2.5 px-2.5 text-[9px] uppercase tracking-widest font-bold text-gray-500 whitespace-nowrap">{{ h }}</th>
+                                class="text-left py-2.5 px-2.5 text-3xs uppercase tracking-widest font-bold text-gray-500 whitespace-nowrap">{{ h }}</th>
                         </tr>
                     </thead>
                     <tbody>

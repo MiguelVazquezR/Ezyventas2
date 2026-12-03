@@ -154,7 +154,7 @@ const accordionPt = {
 };
 
 const tagPt = {
-    root: { class: '!rounded-full !px-3 !py-1 !text-[10px] !uppercase !tracking-widest !font-bold' },
+    root: { class: '!rounded-full !px-3 !py-1 !text-2xs !uppercase !tracking-widest !font-bold' },
 };
 </script>
 
@@ -180,7 +180,7 @@ const tagPt = {
         class="!w-[96vw] !max-w-6xl 2xl:!max-w-7xl"
         :pt="dialogPt"
     >
-        <p v-if="modalSubtitle" class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0 mb-3 sm:mb-4 flex items-center gap-2">
+        <p v-if="modalSubtitle" class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0 mb-3 sm:mb-4 flex items-center gap-2">
             <span class="w-1.5 h-1.5 rounded-full bg-primary-500 shadow-[0_0_8px_rgba(99,102,241,0.8)] animate-pulse"></span>
             {{ modalSubtitle }}
         </p>
@@ -202,7 +202,7 @@ const tagPt = {
                         </div>
                         <div class="flex flex-col min-w-0">
                             <span class="text-sm font-medium text-gray-900 dark:text-gray-100 truncate">{{ section.title }}</span>
-                            <span class="text-[9px] uppercase tracking-widest font-bold text-gray-400 dark:text-gray-500 mt-0.5">{{ videoCountLabel(section) }}</span>
+                            <span class="text-3xs uppercase tracking-widest font-bold text-gray-400 dark:text-gray-500 mt-0.5">{{ videoCountLabel(section) }}</span>
                         </div>
                     </div>
                 </AccordionHeader>

@@ -83,7 +83,7 @@ const inputPt = {
                 </div>
                 <div>
                     <h2 class="text-xl font-light tracking-tight text-gray-900 dark:text-white m-0 leading-tight">Solicitar cancelación de factura</h2>
-                    <p class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0 mt-1">
+                    <p class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0 mt-1">
                         Motivo de cancelación fiscal SAT
                     </p>
                 </div>
@@ -109,7 +109,7 @@ const inputPt = {
 
             <!-- Cancellation reason -->
             <div class="flex flex-col gap-1.5">
-                <label class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">
+                <label class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">
                     Motivo de cancelación *
                 </label>
                 <Select
@@ -133,7 +133,7 @@ const inputPt = {
 
             <!-- Substitution UUID -->
             <div v-if="needsSubstitutionUuid" class="flex flex-col gap-1.5">
-                <label class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">
+                <label class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">
                     UUID de sustitución *
                 </label>
                 <InputText

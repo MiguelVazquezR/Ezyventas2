@@ -309,7 +309,7 @@ const menuPt = {
 const dataTablePt = {
     root: { class: 'border border-gray-100 dark:border-[#3a3a3a] rounded-2xl overflow-hidden' },
     headerRow: { class: 'bg-gray-50 dark:bg-[#1a1a1a]' },
-    headerCell: { class: 'bg-transparent text-[10px] uppercase tracking-widest text-gray-500 font-bold py-4 px-4 border-b border-gray-100 dark:border-[#3a3a3a]' },
+    headerCell: { class: 'bg-transparent text-2xs uppercase tracking-widest text-gray-500 font-bold py-4 px-4 border-b border-gray-100 dark:border-[#3a3a3a]' },
     bodyRow: { class: 'dark:bg-[#232323] hover:bg-gray-50 dark:hover:bg-[#1a1a1a] transition-colors text-sm text-gray-700 dark:text-gray-300 group' },
     bodyCell: { class: 'py-4 px-4 border-b border-gray-50 dark:border-[#2a2a2a]' },
     paginator: { root: { class: 'dark:bg-[#1a1a1a] border-t border-gray-100 dark:border-[#3a3a3a] p-3' } }
@@ -320,7 +320,7 @@ const inputPt = {
 };
 
 const tagPt = {
-    root: { class: '!rounded-full !px-3 !py-1 !text-[10px] !uppercase !tracking-widest !font-bold' }
+    root: { class: '!rounded-full !px-3 !py-1 !text-2xs !uppercase !tracking-widest !font-bold' }
 };
 
 const selectPt = {
@@ -352,7 +352,7 @@ const drawerPt = {
                 <!-- Header con Título -->
                 <div class="mb-4 md:mb-8">
                     <h1 class="text-2xl md:text-4xl font-light tracking-tight text-gray-900 dark:text-white m-0">Órdenes de servicio</h1>
-                    <p class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0 mt-2 flex items-center gap-2">
+                    <p class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0 mt-2 flex items-center gap-2">
                         <span class="w-1.5 h-1.5 rounded-full bg-blue-500 shadow-[0_0_8px_rgba(59,130,246,0.8)] animate-pulse shrink-0"></span>
                         {{ serviceOrders.total }} órdenes · Gestión de reparaciones y mantenimientos
                     </p>
@@ -426,21 +426,21 @@ const drawerPt = {
 
                         <div class="mt-3 flex items-end justify-between gap-3">
                             <div class="flex flex-col shrink-0">
-                                <span class="text-[10px] uppercase tracking-widest font-bold text-gray-500">Total</span>
+                                <span class="text-2xs uppercase tracking-widest font-bold text-gray-500">Total</span>
                                 <span class="text-2xl font-light tracking-tight text-gray-900 dark:text-white">{{ formatCurrency(serviceOrder.final_total) }}</span>
                             </div>
                             <Tag :value="(serviceOrder.status || '').replace('_', ' ')" :severity="getStatusSeverity(serviceOrder.status)" class="capitalize" :pt="tagPt" />
                         </div>
 
-                        <div class="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-gray-500 dark:text-gray-400">
+                        <div class="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-gray-500 dark:text-gray-400">
                             <span class="flex items-center gap-1" v-tooltip.top="'Fecha de recepción'">
-                                <i class="pi pi-inbox !text-[10px]"></i>{{ formatDate(serviceOrder.received_at) }}
+                                <i class="pi pi-inbox !text-2xs"></i>{{ formatDate(serviceOrder.received_at) }}
                             </span>
                             <span class="flex items-center gap-1" v-tooltip.top="'Fecha promesa'">
-                                <i class="pi pi-calendar-clock !text-[10px]"></i>{{ formatDate(serviceOrder.promised_at) }}
+                                <i class="pi pi-calendar-clock !text-2xs"></i>{{ formatDate(serviceOrder.promised_at) }}
                             </span>
                             <span v-if="serviceOrder.transaction?.invoice" class="flex items-center gap-1 min-w-0">
-                                <i class="pi pi-file-check !text-[10px]"></i>
+                                <i class="pi pi-file-check !text-2xs"></i>
                                 <span class="truncate">{{ invoiceStatusLabel(serviceOrder.transaction.invoice) }}</span>
                             </span>
                         </div>
@@ -466,7 +466,7 @@ const drawerPt = {
                     <div v-if="!serviceOrders.data.length"
                         class="flex flex-col items-center justify-center text-center py-12 bg-white dark:bg-[#232323] rounded-3xl border border-gray-100 dark:border-[#3a3a3a]">
                         <i class="pi pi-clipboard !text-3xl text-gray-400 mb-3"></i>
-                        <p class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Sin resultados</p>
+                        <p class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Sin resultados</p>
                         <p class="text-xs text-gray-400 mt-1">No hay órdenes de servicio que coincidan con la búsqueda actual.</p>
                     </div>
 
@@ -543,7 +543,7 @@ const drawerPt = {
                     <template #empty>
                         <div class="flex flex-col items-center justify-center text-center py-10">
                             <i class="pi pi-clipboard !text-3xl text-gray-400 mb-3"></i>
-                            <p class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Sin resultados</p>
+                            <p class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Sin resultados</p>
                             <p class="text-xs text-gray-400 mt-1">No hay órdenes de servicio que coincidan con la búsqueda actual.</p>
                         </div>
                     </template>

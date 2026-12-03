@@ -111,7 +111,7 @@ const menuPt = {
 };
 
 const tagPt = {
-    root: { class: '!rounded-full !px-3 !py-1 !text-[10px] !uppercase !tracking-widest !font-bold' },
+    root: { class: '!rounded-full !px-3 !py-1 !text-2xs !uppercase !tracking-widest !font-bold' },
 };
 </script>
 
@@ -122,8 +122,8 @@ const tagPt = {
             <!-- Breadcrumb -->
             <div class="flex items-center">
                 <Link :href="route('online-store.orders.index')"
-                    class="inline-flex items-center gap-2 text-[10px] uppercase tracking-widest font-bold text-gray-500 hover:text-gray-900 dark:hover:text-white transition-colors">
-                    <i class="pi pi-arrow-left !text-[10px]" />
+                    class="inline-flex items-center gap-2 text-2xs uppercase tracking-widest font-bold text-gray-500 hover:text-gray-900 dark:hover:text-white transition-colors">
+                    <i class="pi pi-arrow-left !text-2xs" />
                     Volver a pedidos
                 </Link>
             </div>
@@ -136,21 +136,21 @@ const tagPt = {
                         <Tag :value="statusLabelMap[order.status]" :severity="statusSeverityMap[order.status]" :pt="tagPt" />
                     </h1>
                     <div class="flex items-center gap-4 mt-3 flex-wrap">
-                        <p class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0 flex items-center gap-2">
+                        <p class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0 flex items-center gap-2">
                             <span class="w-1.5 h-1.5 rounded-full"
                                 :class="order.status === 'pending' ? 'bg-orange-500 shadow-[0_0_8px_rgba(249,115,22,0.8)] animate-pulse' : order.status === 'delivered' ? 'bg-green-500' : order.status === 'cancelled' ? 'bg-red-500' : 'bg-blue-500'" />
                             {{ formatDate(order.created_at) }}
                         </p>
                         <span class="text-gray-300 dark:text-gray-700 hidden sm:block">|</span>
                         <div class="flex items-center gap-2">
-                            <span class="text-[10px] uppercase tracking-widest font-bold text-gray-400 m-0">Cliente:</span>
+                            <span class="text-2xs uppercase tracking-widest font-bold text-gray-400 m-0">Cliente:</span>
                             <span class="text-xs font-medium text-gray-900 dark:text-gray-100">
                                 {{ order.customer_name }}
                             </span>
                         </div>
                         <span class="text-gray-300 dark:text-gray-700 hidden sm:block">|</span>
                         <div class="flex items-center gap-2">
-                            <span class="text-[10px] uppercase tracking-widest font-bold text-gray-400 m-0">Total:</span>
+                            <span class="text-2xs uppercase tracking-widest font-bold text-gray-400 m-0">Total:</span>
                             <span class="text-sm font-bold text-gray-900 dark:text-white font-mono">{{ formatCurrency(order.total) }}</span>
                         </div>
                     </div>
@@ -159,11 +159,11 @@ const tagPt = {
                 <div class="w-full md:w-auto shrink-0 flex gap-2">
                     <a :href="order.whats_app_link" target="_blank">
                         <Button icon="pi pi-whatsapp" label="WhatsApp" size="small" severity="success"
-                            class="!rounded-xl !uppercase !tracking-widest !text-[10px] !font-bold" />
+                            class="!rounded-xl !uppercase !tracking-widest !text-2xs !font-bold" />
                     </a>
                     <a :href="`tel:${order.customer_phone}`">
                         <Button icon="pi pi-phone" label="Llamar" size="small" severity="secondary" outlined
-                            class="!rounded-xl !uppercase !tracking-widest !text-[10px] !font-bold" />
+                            class="!rounded-xl !uppercase !tracking-widest !text-2xs !font-bold" />
                     </a>
                     <Button @click="toggleMenu" icon="pi pi-ellipsis-h" severity="secondary" outlined
                         class="!rounded-xl !w-10" />
@@ -182,19 +182,19 @@ const tagPt = {
                         </h2>
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             <div class="space-y-1">
-                                <p class="text-[10px] uppercase tracking-widest font-bold text-gray-400 m-0">Nombre</p>
+                                <p class="text-2xs uppercase tracking-widest font-bold text-gray-400 m-0">Nombre</p>
                                 <p class="text-sm font-medium text-gray-900 dark:text-white m-0">{{ order.customer_name }}</p>
                             </div>
                             <div class="space-y-1">
-                                <p class="text-[10px] uppercase tracking-widest font-bold text-gray-400 m-0">Teléfono</p>
+                                <p class="text-2xs uppercase tracking-widest font-bold text-gray-400 m-0">Teléfono</p>
                                 <p class="text-sm text-gray-600 dark:text-gray-400 m-0">{{ order.customer_phone }}</p>
                             </div>
                             <div v-if="order.customer_email" class="space-y-1">
-                                <p class="text-[10px] uppercase tracking-widest font-bold text-gray-400 m-0">Correo</p>
+                                <p class="text-2xs uppercase tracking-widest font-bold text-gray-400 m-0">Correo</p>
                                 <p class="text-sm text-gray-600 dark:text-gray-400 m-0">{{ order.customer_email }}</p>
                             </div>
                             <div class="space-y-1">
-                                <p class="text-[10px] uppercase tracking-widest font-bold text-gray-400 m-0">Tipo de entrega</p>
+                                <p class="text-2xs uppercase tracking-widest font-bold text-gray-400 m-0">Tipo de entrega</p>
                                 <div class="flex items-center gap-2">
                                     <i class="pi text-xs"
                                         :class="order.delivery_type === 'pickup' ? 'pi-building !text-blue-500' : 'pi-truck !text-orange-500'" />
@@ -204,7 +204,7 @@ const tagPt = {
                                 </div>
                             </div>
                             <div class="space-y-1">
-                                <p class="text-[10px] uppercase tracking-widest font-bold text-gray-400 m-0">Método de pago</p>
+                                <p class="text-2xs uppercase tracking-widest font-bold text-gray-400 m-0">Método de pago</p>
                                 <div class="flex items-center gap-2">
                                     <img v-if="order.payment_method === 'mercadopago'" src="/images/Mercado_Pago_logo.png" alt="Mercado Pago" class="h-7 object-contain dark:hidden" />
                                     <img v-if="order.payment_method === 'mercadopago'" src="/images/Mercado_Pago_logo_claro.png" alt="Mercado Pago" class="h-7 object-contain hidden dark:block" />
@@ -215,13 +215,13 @@ const tagPt = {
                                 </div>
                             </div>
                             <div v-if="order.delivery_address" class="sm:col-span-2 space-y-1">
-                                <p class="text-[10px] uppercase tracking-widest font-bold text-gray-400 m-0">Dirección de entrega</p>
+                                <p class="text-2xs uppercase tracking-widest font-bold text-gray-400 m-0">Dirección de entrega</p>
                                 <p class="text-sm text-gray-600 dark:text-gray-400 m-0">{{ order.delivery_address }}</p>
                             </div>
                         </div>
                         <div v-if="order.customer_notes"
                             class="mt-4 p-4 bg-yellow-50 dark:bg-yellow-900/10 rounded-2xl border border-yellow-100 dark:border-yellow-900/30">
-                            <p class="text-[10px] uppercase tracking-widest font-bold text-yellow-600 dark:text-yellow-500 m-0 mb-1">
+                            <p class="text-2xs uppercase tracking-widest font-bold text-yellow-600 dark:text-yellow-500 m-0 mb-1">
                                 Notas del cliente
                             </p>
                             <p class="text-sm text-yellow-800 dark:text-yellow-300 m-0">{{ order.customer_notes }}</p>
@@ -237,10 +237,10 @@ const tagPt = {
                             <table class="w-full text-sm">
                                 <thead>
                                     <tr class="bg-gray-50 dark:bg-[#1a1a1a] border-b border-gray-100 dark:border-[#3a3a3a]">
-                                        <th class="text-left p-4 text-[10px] uppercase tracking-widest text-gray-500 font-bold">Producto</th>
-                                        <th class="text-center p-4 text-[10px] uppercase tracking-widest text-gray-500 font-bold">Cant.</th>
-                                        <th class="text-right p-4 text-[10px] uppercase tracking-widest text-gray-500 font-bold">Precio</th>
-                                        <th class="text-right p-4 text-[10px] uppercase tracking-widest text-gray-500 font-bold">Subtotal</th>
+                                        <th class="text-left p-4 text-2xs uppercase tracking-widest text-gray-500 font-bold">Producto</th>
+                                        <th class="text-center p-4 text-2xs uppercase tracking-widest text-gray-500 font-bold">Cant.</th>
+                                        <th class="text-right p-4 text-2xs uppercase tracking-widest text-gray-500 font-bold">Precio</th>
+                                        <th class="text-right p-4 text-2xs uppercase tracking-widest text-gray-500 font-bold">Subtotal</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -254,11 +254,11 @@ const tagPt = {
                                 </tbody>
                                 <tfoot>
                                     <tr class="border-t-2 border-gray-200 dark:border-[#4a4a4a] bg-gray-50/50 dark:bg-[#1a1a1a]/50">
-                                        <td colspan="3" class="p-4 text-right text-[10px] uppercase tracking-widest text-gray-500 font-bold">Subtotal</td>
+                                        <td colspan="3" class="p-4 text-right text-2xs uppercase tracking-widest text-gray-500 font-bold">Subtotal</td>
                                         <td class="p-4 text-right font-mono text-gray-900 dark:text-white">{{ formatCurrency(order.subtotal) }}</td>
                                     </tr>
                                     <tr v-if="order.delivery_fee > 0">
-                                        <td colspan="3" class="p-4 text-right text-[10px] uppercase tracking-widest text-gray-500 font-bold">Costo de envío</td>
+                                        <td colspan="3" class="p-4 text-right text-2xs uppercase tracking-widest text-gray-500 font-bold">Costo de envío</td>
                                         <td class="p-4 text-right font-mono text-gray-900 dark:text-white">{{ formatCurrency(order.delivery_fee) }}</td>
                                     </tr>
                                     <tr>
@@ -281,12 +281,12 @@ const tagPt = {
                                     <p class="text-xs font-medium text-blue-800 dark:text-blue-300 m-0 mb-1">
                                         Venta registrada en el historial
                                     </p>
-                                    <p class="text-[11px] text-blue-600 dark:text-blue-400 m-0 mb-2">
+                                    <p class="text-xs text-blue-600 dark:text-blue-400 m-0 mb-2">
                                         Para gestionar pagos, imprimir ticket, cancelar o devolver, ve a los detalles de la venta.
                                     </p>
                                     <Link :href="route('transactions.show', order.sale_transaction.id)"
-                                        class="inline-flex items-center gap-1.5 text-[10px] uppercase tracking-widest font-bold text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-200 transition-colors">
-                                        <i class="pi pi-arrow-right !text-[10px]" />
+                                        class="inline-flex items-center gap-1.5 text-2xs uppercase tracking-widest font-bold text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-200 transition-colors">
+                                        <i class="pi pi-arrow-right !text-2xs" />
                                         Ver detalles de la venta
                                     </Link>
                                 </div>
@@ -304,7 +304,7 @@ const tagPt = {
                         </h2>
                         <SelectButton v-model="selectedStatus" :options="transitionOptions"
                             optionLabel="label" optionValue="value" class="w-full mb-4"
-                            :pt="{ button: { class: '!text-[10px] !uppercase !tracking-widest !font-bold !rounded-xl flex-1' } }" />
+                            :pt="{ button: { class: '!text-2xs !uppercase !tracking-widest !font-bold !rounded-xl flex-1' } }" />
                         <Textarea v-model="note" placeholder="Nota opcional..." rows="2"
                             class="w-full mb-4 !rounded-xl !bg-gray-50 dark:!bg-[#1a1a1a] !border-gray-200 dark:!border-[#3a3a3a] !text-xs"
                             autoResize />
@@ -312,7 +312,7 @@ const tagPt = {
                             :label="selectedStatus ? `Marcar como ${statusLabelMap[selectedStatus]}` : 'Selecciona un estado'"
                             icon="pi pi-check" :loading="loading" :disabled="!selectedStatus"
                             @click="updateStatus"
-                            class="w-full !rounded-xl !text-[10px] !uppercase !tracking-widest !font-bold"
+                            class="w-full !rounded-xl !text-2xs !uppercase !tracking-widest !font-bold"
                             :pt="{ root: { class: '!py-3' } }" />
                     </div>
 
@@ -324,7 +324,7 @@ const tagPt = {
                             <div v-if="!order.status_logs || order.status_logs.length === 0"
                                 class="flex flex-col items-center justify-center py-8 opacity-50">
                                 <i class="pi pi-clock !text-2xl text-gray-400 mb-2" />
-                                <p class="text-[9px] uppercase tracking-widest font-bold text-gray-500 m-0">Sin historial</p>
+                                <p class="text-3xs uppercase tracking-widest font-bold text-gray-500 m-0">Sin historial</p>
                             </div>
                             <div v-for="log in order.status_logs" :key="log.id"
                                 class="flex gap-3 p-3 bg-gray-50 dark:bg-[#1a1a1a] rounded-xl border border-gray-100 dark:border-[#3a3a3a]">
@@ -341,12 +341,12 @@ const tagPt = {
                                             {{ statusLabelMap[log.to_status] }}
                                         </span>
                                         <span v-if="log.from_status && log.from_status !== log.to_status"
-                                            class="text-[10px] text-gray-400">
+                                            class="text-2xs text-gray-400">
                                             de {{ statusLabelMap[log.from_status] }}
                                         </span>
                                     </div>
                                     <p v-if="log.note" class="text-xs text-gray-500 dark:text-gray-400 m-0 mt-1">{{ log.note }}</p>
-                                    <p class="text-[10px] text-gray-400 m-0 mt-1">{{ formatDate(log.created_at) }}</p>
+                                    <p class="text-2xs text-gray-400 m-0 mt-1">{{ formatDate(log.created_at) }}</p>
                                 </div>
                             </div>
                         </div>

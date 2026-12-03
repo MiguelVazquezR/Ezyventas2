@@ -140,7 +140,7 @@ const paginatorPt = {
                 <!-- Header con Título -->
                 <div class="mb-8">
                     <h1 class="text-3xl md:text-4xl font-light tracking-tight text-gray-900 dark:text-white m-0">Catálogo base</h1>
-                    <p class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0 mt-2 flex items-center gap-2">
+                    <p class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0 mt-2 flex items-center gap-2">
                         <span class="w-1.5 h-1.5 rounded-full bg-teal-500 shadow-[0_0_8px_rgba(20,184,166,0.8)] animate-pulse"></span>
                         Explora e importa productos a tu inventario
                     </p>
@@ -161,7 +161,7 @@ const paginatorPt = {
                                     <i class="pi pi-shop !text-lg"></i>
                                 </div>
                                 <div>
-                                    <p class="text-[10px] text-blue-600 dark:text-blue-400 uppercase font-bold tracking-widest m-0">Tu inventario</p>
+                                    <p class="text-2xs text-blue-600 dark:text-blue-400 uppercase font-bold tracking-widest m-0">Tu inventario</p>
                                     <p class="text-2xl font-light tracking-tight text-blue-900 dark:text-white m-0 leading-none">
                                         {{ formatNumber(totalImportedCount) }}
                                     </p>
@@ -174,7 +174,7 @@ const paginatorPt = {
 
                         <!-- Buscador -->
                         <div class="bg-gray-50 dark:bg-[#1a1a1a] p-5 rounded-2xl border border-gray-100 dark:border-[#3a3a3a]">
-                            <span class="text-[10px] uppercase tracking-widest font-bold text-gray-500 block mb-3 m-0">Búsqueda global</span>
+                            <span class="text-2xs uppercase tracking-widest font-bold text-gray-500 block mb-3 m-0">Búsqueda global</span>
                             <IconField iconPosition="left">
                                 <InputIcon class="pi pi-search !text-sm text-gray-400"></InputIcon>
                                 <InputText v-model="search" @input="onSearch" placeholder="Nombre o SKU..." :pt="inputPt" class="!pl-10" />
@@ -184,8 +184,8 @@ const paginatorPt = {
                         <!-- Categorías -->
                         <div class="bg-gray-50 dark:bg-[#1a1a1a] p-5 rounded-2xl border border-gray-100 dark:border-[#3a3a3a] flex-grow flex flex-col max-h-[500px]">
                             <div class="flex justify-between items-center mb-4">
-                                <span class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Categorías</span>
-                                <button v-if="selectedCategories.length > 0" @click="selectedCategories = []" class="text-[10px] font-bold uppercase tracking-widest text-primary-500 hover:text-primary-400 transition-colors bg-transparent border-none p-0 cursor-pointer">
+                                <span class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Categorías</span>
+                                <button v-if="selectedCategories.length > 0" @click="selectedCategories = []" class="text-2xs font-bold uppercase tracking-widest text-primary-500 hover:text-primary-400 transition-colors bg-transparent border-none p-0 cursor-pointer">
                                     Limpiar
                                 </button>
                             </div>
@@ -210,7 +210,7 @@ const paginatorPt = {
                             <div class="text-sm text-gray-600 dark:text-gray-400">
                                 Explorando <span class="font-bold text-gray-900 dark:text-white font-mono">{{ formatNumber(products.total) }}</span> productos base
                             </div>
-                            <Button label="Seleccionar todos (página)" icon="pi pi-check-square" size="small" severity="secondary" outlined class="!rounded-xl !uppercase !tracking-widest !text-[10px] !font-bold w-full sm:w-auto" @click="toggleSelectAllPage" />
+                            <Button label="Seleccionar todos (página)" icon="pi pi-check-square" size="small" severity="secondary" outlined class="!rounded-xl !uppercase !tracking-widest !text-2xs !font-bold w-full sm:w-auto" @click="toggleSelectAllPage" />
                         </div>
 
                         <!-- DataView Grid -->
@@ -230,8 +230,8 @@ const paginatorPt = {
                                     >
                                         
                                         <!-- Etiqueta Importado -->
-                                        <div v-if="item.is_imported" class="absolute top-0 inset-x-0 bg-green-500 text-white text-[9px] font-bold text-center py-1 z-20 shadow-sm tracking-widest uppercase">
-                                            <i class="pi pi-check-circle !text-[9px] mr-1"></i> Ya en tu tienda
+                                        <div v-if="item.is_imported" class="absolute top-0 inset-x-0 bg-green-500 text-white text-3xs font-bold text-center py-1 z-20 shadow-sm tracking-widest uppercase">
+                                            <i class="pi pi-check-circle !text-3xs mr-1"></i> Ya en tu tienda
                                         </div>
 
                                         <!-- Checkbox visual superior derecho -->
@@ -247,7 +247,7 @@ const paginatorPt = {
                                             <img v-if="item.image_url" :src="item.image_url" class="max-h-full max-w-full object-contain mix-blend-multiply dark:mix-blend-normal" :class="item.is_imported ? 'grayscale-[0.5]' : ''" />
                                             <i v-else class="pi pi-image !text-4xl text-gray-300 dark:text-gray-600"></i>
                                             
-                                            <span class="absolute bottom-2 left-2 text-[9px] uppercase tracking-widest font-bold bg-gray-100 dark:bg-[#1a1a1a] text-gray-600 dark:text-gray-400 px-2 py-1 rounded-full border border-gray-200 dark:border-[#3a3a3a] max-w-[80%] truncate">
+                                            <span class="absolute bottom-2 left-2 text-3xs uppercase tracking-widest font-bold bg-gray-100 dark:bg-[#1a1a1a] text-gray-600 dark:text-gray-400 px-2 py-1 rounded-full border border-gray-200 dark:border-[#3a3a3a] max-w-[80%] truncate">
                                                 {{ item.category }}
                                             </span>
                                         </div>
@@ -260,7 +260,7 @@ const paginatorPt = {
                                             
                                             <div class="mt-auto flex items-end justify-between pt-2">
                                                 <div class="flex flex-col">
-                                                    <span class="text-[10px] text-gray-500 font-mono m-0 mb-0.5">SKU: {{ item.sku }}</span>
+                                                    <span class="text-2xs text-gray-500 font-mono m-0 mb-0.5">SKU: {{ item.sku }}</span>
                                                     <span class="text-base font-bold text-primary-600 dark:text-primary-400 m-0 leading-none">{{ formatCurrency(item.suggested_price) }}</span>
                                                 </div>
                                             </div>
@@ -291,7 +291,7 @@ const paginatorPt = {
                         <div class="w-8 h-8 rounded-full bg-primary-500 text-white flex items-center justify-center font-bold text-sm shadow-[0_0_10px_rgba(59,130,246,0.5)]">
                             {{ selectedProducts.length }}
                         </div>
-                        <span class="text-[10px] uppercase tracking-widest font-bold text-gray-500 dark:text-gray-400 hidden sm:inline m-0">productos seleccionados</span>
+                        <span class="text-2xs uppercase tracking-widest font-bold text-gray-500 dark:text-gray-400 hidden sm:inline m-0">productos seleccionados</span>
                     </div>
                     
                     <div class="h-8 w-px bg-gray-200 dark:bg-[#3a3a3a]"></div>

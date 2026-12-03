@@ -100,7 +100,7 @@ const getTransactionPending = (txn) => {
 
 // --- TESLA UI PASS-THROUGH (PT) ---
 const tagPt = {
-    root: { class: '!rounded-full !px-3 !py-1 !text-[10px] !uppercase !tracking-widest !font-bold' }
+    root: { class: '!rounded-full !px-3 !py-1 !text-2xs !uppercase !tracking-widest !font-bold' }
 };
 
 const drawerPt = {
@@ -134,12 +134,12 @@ const drawerPt = {
             <!-- Información General -->
             <div class="space-y-4 bg-gray-50 dark:bg-[#1a1a1a] p-5 rounded-2xl border border-gray-100 dark:border-[#3a3a3a]">
                 <div class="flex justify-between items-center mb-2">
-                    <h3 class="text-[10px] font-bold text-gray-400 dark:text-gray-500 uppercase tracking-widest m-0">Estatus</h3>
+                    <h3 class="text-2xs font-bold text-gray-400 dark:text-gray-500 uppercase tracking-widest m-0">Estatus</h3>
                     <Tag :value="formatStatusLabel(transaction.status)" :severity="getStatusSeverity(transaction.status)" :pt="tagPt" />
                 </div>
                 
                 <div class="flex justify-between items-center border-b border-gray-200 dark:border-[#2a2a2a] pb-3 pt-2">
-                    <span class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Fecha y Hora</span>
+                    <span class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Fecha y Hora</span>
                     <span class="font-medium text-sm text-gray-900 dark:text-white flex items-center gap-1">
                         <i class="pi pi-calendar !text-xs text-gray-400"></i>
                         {{ formatFriendlyDate(transaction.created_at) }}
@@ -147,13 +147,13 @@ const drawerPt = {
                 </div>
 
                 <div class="flex justify-between items-center pt-1 border-b border-gray-200 dark:border-[#2a2a2a] pb-3">
-                    <span class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Cliente</span>
+                    <span class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Cliente</span>
                     <div class="flex flex-col items-end">
                         <span v-if="transaction.customer" class="font-medium text-sm text-gray-900 dark:text-white truncate max-w-[180px]" :title="transaction.customer.name">
-                            {{ transaction.customer.name }} <Tag v-if="isOrderLike(transaction)" severity="info" :value="orderLabel(transaction)" class="!text-[9px] !px-1.5 !py-0.5 ml-1" />
+                            {{ transaction.customer.name }} <Tag v-if="isOrderLike(transaction)" severity="info" :value="orderLabel(transaction)" class="!text-3xs !px-1.5 !py-0.5 ml-1" />
                         </span>
                         <span v-else-if="transaction.contact_info && transaction.contact_info.name" class="font-medium text-sm text-gray-900 dark:text-white truncate max-w-[180px]" :title="transaction.contact_info.name">
-                            {{ transaction.contact_info.name }} <Tag v-if="transaction.channel !== 'tienda_en_linea'" severity="info" :value="orderLabel(transaction)" class="!text-[9px] !px-1.5 !py-0.5 ml-1" />
+                            {{ transaction.contact_info.name }} <Tag v-if="transaction.channel !== 'tienda_en_linea'" severity="info" :value="orderLabel(transaction)" class="!text-3xs !px-1.5 !py-0.5 ml-1" />
                         </span>
                         <span v-else class="text-gray-500 italic text-sm truncate max-w-[180px]" title="Público en general">
                             Público general
@@ -162,7 +162,7 @@ const drawerPt = {
                 </div>
 
                 <div class="flex justify-between items-center pt-1">
-                    <span class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Cajero</span>
+                    <span class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Cajero</span>
                     <span class="font-medium text-sm text-gray-900 dark:text-white truncate max-w-[180px]">
                         {{ transaction.user?.name || 'N/A' }}
                     </span>
@@ -171,7 +171,7 @@ const drawerPt = {
 
             <!-- Lista de Artículos -->
             <div class="space-y-3 bg-gray-50 dark:bg-[#1a1a1a] p-5 rounded-2xl border border-gray-100 dark:border-[#3a3a3a]">
-                <h3 class="text-[10px] font-bold text-gray-400 dark:text-gray-500 uppercase tracking-widest m-0 mb-3">Artículos registrados</h3>
+                <h3 class="text-2xs font-bold text-gray-400 dark:text-gray-500 uppercase tracking-widest m-0 mb-3">Artículos registrados</h3>
                 
                 <ul v-if="transaction.items && transaction.items.length" class="flex flex-col gap-3 m-0 p-0 list-none">
                     <li v-for="item in transaction.items" :key="item.id" class="flex justify-between items-center text-sm border-b border-gray-200 dark:border-[#2a2a2a] pb-2 last:border-0 last:pb-0">
@@ -191,7 +191,7 @@ const drawerPt = {
 
             <!-- Historial de Pagos -->
             <div class="space-y-3 bg-gray-50 dark:bg-[#1a1a1a] p-5 rounded-2xl border border-gray-100 dark:border-[#3a3a3a]">
-                <h3 class="text-[10px] font-bold text-gray-400 dark:text-gray-500 uppercase tracking-widest m-0 mb-3">Historial de pagos</h3>
+                <h3 class="text-2xs font-bold text-gray-400 dark:text-gray-500 uppercase tracking-widest m-0 mb-3">Historial de pagos</h3>
                 
                 <ul v-if="transaction.payments && transaction.payments.length" class="flex flex-col gap-4 m-0 p-0 list-none relative border-l border-gray-200 dark:border-[#3a3a3a] ml-2 pl-4 py-1">
                     <li v-for="payment in transaction.payments" :key="payment.id" class="flex flex-col text-sm relative">
@@ -210,15 +210,15 @@ const drawerPt = {
                         </div>
                         
                         <!-- Información bancaria (si aplica) -->
-                        <div v-if="payment.bank_account" class="text-[10px] text-gray-500 uppercase tracking-widest mt-1 flex items-center gap-1">
-                            <i class="pi pi-building !text-[9px]"></i>
+                        <div v-if="payment.bank_account" class="text-2xs text-gray-500 uppercase tracking-widest mt-1 flex items-center gap-1">
+                            <i class="pi pi-building !text-3xs"></i>
                             <span class="truncate max-w-[180px]">{{ payment.bank_account.bank_name }} - {{ payment.bank_account.account_name }}</span>
                             <span v-if="payment.bank_account.account_number || payment.bank_account.card_number" class="italic flex-shrink-0">
                                 (***{{ (payment.bank_account.account_number || payment.bank_account.card_number).slice(-4) }})
                             </span>
                         </div>
 
-                        <span class="text-[10px] uppercase tracking-widest text-gray-500 mt-1">{{ formatFriendlyDate(payment.created_at) }}</span>
+                        <span class="text-2xs uppercase tracking-widest text-gray-500 mt-1">{{ formatFriendlyDate(payment.created_at) }}</span>
                     </li>
                 </ul>
                 <div v-else class="text-xs text-gray-400 italic text-center py-2">No se han registrado pagos en esta venta.</div>
@@ -233,15 +233,15 @@ const drawerPt = {
                 <!-- Resumen Financiero Tesla UI -->
                 <div class="flex flex-col gap-2 bg-gray-50 dark:bg-[#1a1a1a] p-4 rounded-2xl border border-gray-100 dark:border-[#3a3a3a]">
                     <div class="flex justify-between items-center text-sm text-gray-600 dark:text-gray-400">
-                        <span class="text-[10px] uppercase tracking-widest font-bold m-0">Total de venta</span>
+                        <span class="text-2xs uppercase tracking-widest font-bold m-0">Total de venta</span>
                         <span class="font-mono">{{ formatCurrency(transaction.total) }}</span>
                     </div>
                     <div class="flex justify-between items-center text-sm text-gray-600 dark:text-gray-400 border-b border-gray-200 dark:border-[#2a2a2a] pb-3">
-                        <span class="text-[10px] uppercase tracking-widest font-bold m-0">Abonado</span>
+                        <span class="text-2xs uppercase tracking-widest font-bold m-0">Abonado</span>
                         <span class="font-mono text-green-600 dark:text-green-500">{{ formatCurrency(getTransactionTotalPaid(transaction)) }}</span>
                     </div>
                     <div class="flex justify-between items-center pt-2">
-                        <span class="text-[10px] uppercase tracking-widest font-bold m-0">Resta por cobrar</span>
+                        <span class="text-2xs uppercase tracking-widest font-bold m-0">Resta por cobrar</span>
                         <span class="font-light tracking-tight text-3xl leading-none m-0" :class="getTransactionPending(transaction) > 0 ? 'text-red-500' : 'text-green-500'">
                             {{ formatCurrency(getTransactionPending(transaction)) }}
                         </span>

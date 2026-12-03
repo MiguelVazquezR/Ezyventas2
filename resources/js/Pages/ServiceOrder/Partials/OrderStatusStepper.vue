@@ -99,7 +99,7 @@ const stepPt = {
             </div>
             <div>
                 <h2 class="text-xs font-bold text-gray-400 dark:text-gray-500 tracking-widest uppercase m-0">Flujo de estatus</h2>
-                <p class="text-[10px] text-gray-500 uppercase tracking-widest mt-1 m-0">Seguimiento de la reparación</p>
+                <p class="text-2xs text-gray-500 uppercase tracking-widest mt-1 m-0">Seguimiento de la reparación</p>
             </div>
         </div>
         
@@ -135,7 +135,7 @@ const stepPt = {
                                 </span>
                                 
                                 <span :class="[
-                                    'text-[10px] uppercase tracking-widest text-center leading-tight m-0', 
+                                    'text-2xs uppercase tracking-widest text-center leading-tight m-0', 
                                     { 
                                         'text-blue-600 dark:text-blue-400 font-bold': value <= activeIndex, 
                                         'text-gray-500 font-medium': value > activeIndex 

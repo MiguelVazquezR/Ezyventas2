@@ -15,7 +15,7 @@ const formatCurrency = (value) => new Intl.NumberFormat('es-MX', { style: 'curre
 const dataTablePt = {
     root: { class: 'border border-gray-100 dark:border-[#3a3a3a] rounded-2xl overflow-hidden' },
     headerRow: { class: 'bg-gray-50 dark:bg-[#1a1a1a]' },
-    headerCell: { class: 'bg-transparent text-[10px] uppercase tracking-widest text-gray-500 font-bold py-4 px-4 border-b border-gray-100 dark:border-[#3a3a3a]' },
+    headerCell: { class: 'bg-transparent text-2xs uppercase tracking-widest text-gray-500 font-bold py-4 px-4 border-b border-gray-100 dark:border-[#3a3a3a]' },
     bodyRow: { class: 'dark:bg-[#232323] hover:bg-gray-50 dark:hover:bg-[#1a1a1a] transition-colors text-sm text-gray-700 dark:text-gray-300 group' },
     bodyCell: { class: 'py-4 px-4 border-b border-gray-50 dark:border-[#2a2a2a]' },
 };
@@ -27,7 +27,7 @@ const dataTablePt = {
         <!-- Header -->
         <div class="mb-6">
             <h2 class="text-xs font-bold text-gray-400 dark:text-gray-500 tracking-widest uppercase m-0">Resumen de cuentas bancarias</h2>
-            <p class="text-[10px] text-gray-500 uppercase tracking-widest mt-1 m-0">Variación de saldos durante la sesión</p>
+            <p class="text-2xs text-gray-500 uppercase tracking-widest mt-1 m-0">Variación de saldos durante la sesión</p>
         </div>
 
         <DataTable :value="summary" :pt="dataTablePt" responsiveLayout="scroll">
@@ -40,7 +40,7 @@ const dataTablePt = {
                         </div>
                         <div class="flex flex-col gap-0.5">
                             <span class="font-medium text-gray-900 dark:text-gray-100 m-0">{{ data.account_name }}</span>
-                            <span class="text-[10px] text-gray-500 uppercase tracking-widest m-0">{{ data.bank_name }}</span>
+                            <span class="text-2xs text-gray-500 uppercase tracking-widest m-0">{{ data.bank_name }}</span>
                         </div>
                     </div>
                 </template>
@@ -72,7 +72,7 @@ const dataTablePt = {
             <template #empty>
                 <div class="flex flex-col items-center justify-center text-center py-8 opacity-60">
                     <i class="pi pi-wallet !text-3xl text-gray-400 mb-3"></i>
-                    <p class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Sin cuentas</p>
+                    <p class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Sin cuentas</p>
                     <p class="text-xs text-gray-400 mt-1">No se detectaron cuentas bancarias en esta sucursal.</p>
                 </div>
             </template>

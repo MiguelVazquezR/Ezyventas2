@@ -160,42 +160,42 @@ const formatUuid = (value, doc) => {
         <div class="rounded-2xl border border-slate-100 dark:border-neutral-800 bg-slate-50/50 dark:bg-neutral-900/50 p-4">
             <div class="flex items-center gap-2 mb-3">
                 <i class="pi pi-info-circle !text-sm text-cyan-500"></i>
-                <span class="text-[10px] uppercase tracking-widest font-bold text-slate-500 dark:text-neutral-400">Concepto automatizado</span>
+                <span class="text-2xs uppercase tracking-widest font-bold text-slate-500 dark:text-neutral-400">Concepto automatizado</span>
             </div>
             <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
-                <div class="flex flex-col gap-1"><label class="text-[10px] uppercase tracking-widest font-bold text-slate-500 dark:text-neutral-500 m-0">ClaveProdServ</label><InputText modelValue="84111506" readonly class="w-full" :pt="readonlyPt" /></div>
-                <div class="flex flex-col gap-1"><label class="text-[10px] uppercase tracking-widest font-bold text-slate-500 dark:text-neutral-500 m-0">ClaveUnidad</label><InputText modelValue="ACT" readonly class="w-full" :pt="readonlyPt" /></div>
-                <div class="flex flex-col gap-1"><label class="text-[10px] uppercase tracking-widest font-bold text-slate-500 dark:text-neutral-500 m-0">Descripción</label><InputText modelValue="Pago" readonly class="w-full" :pt="readonlyPt" /></div>
-                <div class="flex flex-col gap-1"><label class="text-[10px] uppercase tracking-widest font-bold text-slate-500 dark:text-neutral-500 m-0">Objeto imp.</label><InputText modelValue="01 - No objeto de impuesto" readonly class="w-full" :pt="readonlyPt" /></div>
+                <div class="flex flex-col gap-1"><label class="text-2xs uppercase tracking-widest font-bold text-slate-500 dark:text-neutral-500 m-0">ClaveProdServ</label><InputText modelValue="84111506" readonly class="w-full" :pt="readonlyPt" /></div>
+                <div class="flex flex-col gap-1"><label class="text-2xs uppercase tracking-widest font-bold text-slate-500 dark:text-neutral-500 m-0">ClaveUnidad</label><InputText modelValue="ACT" readonly class="w-full" :pt="readonlyPt" /></div>
+                <div class="flex flex-col gap-1"><label class="text-2xs uppercase tracking-widest font-bold text-slate-500 dark:text-neutral-500 m-0">Descripción</label><InputText modelValue="Pago" readonly class="w-full" :pt="readonlyPt" /></div>
+                <div class="flex flex-col gap-1"><label class="text-2xs uppercase tracking-widest font-bold text-slate-500 dark:text-neutral-500 m-0">Objeto imp.</label><InputText modelValue="01 - No objeto de impuesto" readonly class="w-full" :pt="readonlyPt" /></div>
             </div>
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div class="flex flex-col gap-1.5">
-                <label class="text-[10px] uppercase tracking-widest font-bold text-slate-500 dark:text-neutral-500 m-0">Fecha y hora de recepción del pago *</label>
+                <label class="text-2xs uppercase tracking-widest font-bold text-slate-500 dark:text-neutral-500 m-0">Fecha y hora de recepción del pago *</label>
                 <DatePicker v-model="form.pago_fecha" showTime hourFormat="24" dateFormat="dd/mm/yy" placeholder="Selecciona fecha y hora" class="w-full" :pt="datePickerPt" />
                 <Message v-if="form.errors.pago_fecha" severity="error" variant="simple" size="small">{{ form.errors.pago_fecha }}</Message>
             </div>
             <div class="flex flex-col gap-1.5">
-                <label class="text-[10px] uppercase tracking-widest font-bold text-slate-500 dark:text-neutral-500 m-0">Forma de pago real *</label>
+                <label class="text-2xs uppercase tracking-widest font-bold text-slate-500 dark:text-neutral-500 m-0">Forma de pago real *</label>
                 <Select v-model="form.pago_forma" :options="paymentFormOptions" optionLabel="label" optionValue="value" placeholder="Selecciona la forma de pago" class="w-full" :pt="selectPt" />
                 <Message v-if="form.errors.pago_forma" severity="error" variant="simple" size="small">{{ form.errors.pago_forma }}</Message>
             </div>
             <div class="flex flex-col gap-1.5">
-                <label class="text-[10px] uppercase tracking-widest font-bold text-slate-500 dark:text-neutral-500 m-0">Moneda del pago *</label>
+                <label class="text-2xs uppercase tracking-widest font-bold text-slate-500 dark:text-neutral-500 m-0">Moneda del pago *</label>
                 <Select v-model="form.pago_moneda" :options="pagoMonedaOptions" optionLabel="label" optionValue="value" class="w-full" :pt="selectPt" />
                 <Message v-if="form.errors.pago_moneda" severity="error" variant="simple" size="small">{{ form.errors.pago_moneda }}</Message>
             </div>
             <div class="flex flex-col gap-1.5">
-                <label class="text-[10px] uppercase tracking-widest font-bold text-slate-500 dark:text-neutral-500 m-0">Monto total del pago *</label>
+                <label class="text-2xs uppercase tracking-widest font-bold text-slate-500 dark:text-neutral-500 m-0">Monto total del pago *</label>
                 <InputNumber v-model="form.pago_monto" placeholder="$0.00" mode="currency" currency="MXN" locale="es-MX" :minFractionDigits="2" :min="0" class="w-full" :pt="inputNumberPt" />
                 <Message v-if="form.errors.pago_monto" severity="error" variant="simple" size="small">{{ form.errors.pago_monto }}</Message>
             </div>
             <div v-if="form.pago_moneda !== 'MXN'" class="flex flex-col gap-1.5">
-                <label class="text-[10px] uppercase tracking-widest font-bold text-slate-500 dark:text-neutral-500 m-0">Tipo de cambio del pago *</label>
+                <label class="text-2xs uppercase tracking-widest font-bold text-slate-500 dark:text-neutral-500 m-0">Tipo de cambio del pago *</label>
                 <InputNumber v-model="form.pago_tipo_cambio" placeholder="17.33" :minFractionDigits="2" :maxFractionDigits="6" :min="0.000001" locale="es-MX" class="w-full" :pt="inputNumberPt" />
                 <Message v-if="form.errors.pago_tipo_cambio" severity="error" variant="simple" size="small">{{ form.errors.pago_tipo_cambio }}</Message>
-                <p class="text-[10px] text-slate-400 dark:text-neutral-500 m-0">Requerido por el SAT cuando el pago es en moneda extranjera.</p>
+                <p class="text-2xs text-slate-400 dark:text-neutral-500 m-0">Requerido por el SAT cuando el pago es en moneda extranjera.</p>
             </div>
         </div>
 
@@ -221,13 +221,13 @@ const formatUuid = (value, doc) => {
                     <div class="flex items-center justify-between">
                         <span class="text-xs font-bold text-slate-500 dark:text-neutral-400 tracking-widest uppercase flex items-center gap-2">
                             Documento {{ index + 1 }}
-                            <Tag v-if="doc.is_default" value="Obligatoria" severity="info" class="!text-[9px] !px-2 !py-0.5" />
+                            <Tag v-if="doc.is_default" value="Obligatoria" severity="info" class="!text-3xs !px-2 !py-0.5" />
                         </span>
                         <Button v-if="!doc.is_default" type="button" icon="pi pi-trash" severity="danger" text rounded size="small" @click="removePagoDocument(index)" v-tooltip.top="'Eliminar documento'" />
                     </div>
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
                         <div class="flex flex-col gap-1.5">
-                            <label class="text-[10px] uppercase tracking-widest font-bold text-slate-500 dark:text-neutral-500 m-0">Folio de Factura timbrada PPD *</label>
+                            <label class="text-2xs uppercase tracking-widest font-bold text-slate-500 dark:text-neutral-500 m-0">Folio de Factura timbrada PPD *</label>
                             <AutoComplete
                                 v-model="doc.folio"
                                 :suggestions="pagoInvoiceSuggestions[index] || []"
@@ -251,12 +251,12 @@ const formatUuid = (value, doc) => {
                                             <span class="text-xs font-semibold text-slate-700 dark:text-neutral-300">{{ formatCurrency(parseFloat(slotProps.option.total) || 0) }}</span>
                                         </div>
                                         <div class="flex items-center justify-between gap-3">
-                                            <span class="text-[10px] text-slate-500 dark:text-neutral-400 truncate">{{ slotProps.option.receiver_legal_name }}</span>
-                                            <span class="text-[10px] text-slate-400 dark:text-neutral-500 shrink-0">{{ formatDateShort(slotProps.option.issued_at) }}</span>
+                                            <span class="text-2xs text-slate-500 dark:text-neutral-400 truncate">{{ slotProps.option.receiver_legal_name }}</span>
+                                            <span class="text-2xs text-slate-400 dark:text-neutral-500 shrink-0">{{ formatDateShort(slotProps.option.issued_at) }}</span>
                                         </div>
                                         <div class="flex items-center justify-between gap-3">
-                                            <span class="text-[10px] text-slate-400 dark:text-neutral-500 truncate">{{ slotProps.option.sale_folio ? `Venta ${slotProps.option.sale_folio}` : '' }}</span>
-                                            <span class="text-[10px] font-semibold text-amber-600 dark:text-amber-400 shrink-0">Resta: {{ formatCurrency(parseFloat(slotProps.option.remaining) || 0) }} · Parcialidad #{{ slotProps.option.num_parcialidad ?? 1 }}</span>
+                                            <span class="text-2xs text-slate-400 dark:text-neutral-500 truncate">{{ slotProps.option.sale_folio ? `Venta ${slotProps.option.sale_folio}` : '' }}</span>
+                                            <span class="text-2xs font-semibold text-amber-600 dark:text-amber-400 shrink-0">Resta: {{ formatCurrency(parseFloat(slotProps.option.remaining) || 0) }} · Parcialidad #{{ slotProps.option.num_parcialidad ?? 1 }}</span>
                                         </div>
                                     </div>
                                 </template>
@@ -264,10 +264,10 @@ const formatUuid = (value, doc) => {
                             <Message v-if="form.errors[`pago_documentos.${index}.folio`]" severity="error" variant="simple" size="small">{{ form.errors[`pago_documentos.${index}.folio`] }}</Message>
                             <Message v-if="needsEmitter" severity="info" variant="simple" size="small">Primero selecciona el emisor para cargar sus facturas.</Message>
                             <Message v-if="!needsEmitter && hasPpdInvoices && availablePpdInvoices.length === 0" severity="info" variant="simple" size="small">No hay facturas PPD timbradas para este emisor y cliente. Puedes escribir el folio manualmente.</Message>
-                            <p class="text-[10px] text-slate-400 dark:text-neutral-500 m-0">Selecciona una factura del sistema o escribe el folio si la factura se timbró fuera de la plataforma.</p>
+                            <p class="text-2xs text-slate-400 dark:text-neutral-500 m-0">Selecciona una factura del sistema o escribe el folio si la factura se timbró fuera de la plataforma.</p>
                         </div>
                         <div class="flex flex-col gap-1.5">
-                            <label class="text-[10px] uppercase tracking-widest font-bold text-slate-500 dark:text-neutral-500 m-0">UUID de la factura *</label>
+                            <label class="text-2xs uppercase tracking-widest font-bold text-slate-500 dark:text-neutral-500 m-0">UUID de la factura *</label>
                             <InputText
                                 :modelValue="doc.uuid"
                                 @update:modelValue="(val) => formatUuid(val, doc)"
@@ -279,31 +279,31 @@ const formatUuid = (value, doc) => {
                             <Message v-if="form.errors[`pago_documentos.${index}.uuid`]" severity="error" variant="simple" size="small">{{ form.errors[`pago_documentos.${index}.uuid`] }}</Message>
                             <Message v-if="hasInvalidUuid(doc.uuid)" severity="error" variant="simple" size="small">El UUID no tiene un formato válido. Debe verse así: 12345678-1234-1234-1234-123456789012.</Message>
                             <Message v-if="invalidUuidChar" severity="warn" variant="simple" size="small">Solo se permiten números (0-9) y letras de la A a la F. El carácter "{{ invalidUuidChar }}" no es válido y se omitió.</Message>
-                            <p class="text-[10px] text-slate-400 dark:text-neutral-500 m-0">Identificador único del SAT. Escribe o pega los 32 caracteres: los guiones se agregan automáticamente.</p>
+                            <p class="text-2xs text-slate-400 dark:text-neutral-500 m-0">Identificador único del SAT. Escribe o pega los 32 caracteres: los guiones se agregan automáticamente.</p>
                         </div>
                         <div class="flex flex-col gap-1.5">
-                            <label class="text-[10px] uppercase tracking-widest font-bold text-slate-500 dark:text-neutral-500 m-0">Núm. parcialidad *</label>
+                            <label class="text-2xs uppercase tracking-widest font-bold text-slate-500 dark:text-neutral-500 m-0">Núm. parcialidad *</label>
                             <InputNumber v-model="doc.num_parcialidad" placeholder="Ej. 1" :min="1" :maxFractionDigits="0" locale="es-MX" class="w-full" :pt="inputNumberPt" />
                             <Message v-if="form.errors[`pago_documentos.${index}.num_parcialidad`]" severity="error" variant="simple" size="small">{{ form.errors[`pago_documentos.${index}.num_parcialidad`] }}</Message>
-                            <p class="text-[10px] text-slate-400 dark:text-neutral-500 m-0">Número consecutivo de abono que se le está haciendo a la factura.</p>
+                            <p class="text-2xs text-slate-400 dark:text-neutral-500 m-0">Número consecutivo de abono que se le está haciendo a la factura.</p>
                         </div>
                         <div class="flex flex-col gap-1.5">
-                            <label class="text-[10px] uppercase tracking-widest font-bold text-slate-500 dark:text-neutral-500 m-0">Saldo anterior *</label>
+                            <label class="text-2xs uppercase tracking-widest font-bold text-slate-500 dark:text-neutral-500 m-0">Saldo anterior *</label>
                             <InputNumber v-model="doc.imp_saldo_ant" placeholder="$0.00" mode="currency" currency="MXN" locale="es-MX" :minFractionDigits="2" :min="0" class="w-full" :pt="inputNumberPt" />
                             <Message v-if="form.errors[`pago_documentos.${index}.imp_saldo_ant`]" severity="error" variant="simple" size="small">{{ form.errors[`pago_documentos.${index}.imp_saldo_ant`] }}</Message>
-                            <p class="text-[10px] text-slate-400 dark:text-neutral-500 m-0">Es el monto pendiente que tenía la factura justo antes de aplicar este pago.</p>
+                            <p class="text-2xs text-slate-400 dark:text-neutral-500 m-0">Es el monto pendiente que tenía la factura justo antes de aplicar este pago.</p>
                         </div>
                         <div class="flex flex-col gap-1.5">
-                            <label class="text-[10px] uppercase tracking-widest font-bold text-slate-500 dark:text-neutral-500 m-0">Importe pagado *</label>
+                            <label class="text-2xs uppercase tracking-widest font-bold text-slate-500 dark:text-neutral-500 m-0">Importe pagado *</label>
                             <InputNumber v-model="doc.imp_pagado" placeholder="$0.00" mode="currency" currency="MXN" locale="es-MX" :minFractionDigits="2" :min="0" class="w-full" :pt="inputNumberPt" />
                             <Message v-if="form.errors[`pago_documentos.${index}.imp_pagado`]" severity="error" variant="simple" size="small">{{ form.errors[`pago_documentos.${index}.imp_pagado`] }}</Message>
-                            <p class="text-[10px] text-slate-400 dark:text-neutral-500 m-0">Cantidad exacta de dinero que pagó el cliente.</p>
+                            <p class="text-2xs text-slate-400 dark:text-neutral-500 m-0">Cantidad exacta de dinero que pagó el cliente.</p>
                         </div>
                         <div class="flex flex-col gap-1.5">
-                            <label class="text-[10px] uppercase tracking-widest font-bold text-slate-500 dark:text-neutral-500 m-0">Saldo insoluto *</label>
+                            <label class="text-2xs uppercase tracking-widest font-bold text-slate-500 dark:text-neutral-500 m-0">Saldo insoluto *</label>
                             <InputNumber v-model="doc.imp_saldo_insoluto" placeholder="$0.00" mode="currency" currency="MXN" locale="es-MX" :minFractionDigits="2" :min="0" class="w-full" :pt="inputNumberPt" />
                             <Message v-if="form.errors[`pago_documentos.${index}.imp_saldo_insoluto`]" severity="error" variant="simple" size="small">{{ form.errors[`pago_documentos.${index}.imp_saldo_insoluto`] }}</Message>
-                            <p class="text-[10px] text-slate-400 dark:text-neutral-500 m-0">Monto que resta por pagar de la factura.</p>
+                            <p class="text-2xs text-slate-400 dark:text-neutral-500 m-0">Monto que resta por pagar de la factura.</p>
                             <Message v-if="isFacturaLiquidada(doc)" severity="success" variant="simple" size="small">Con este pago la factura quedará liquidada ante el SAT.</Message>
                         </div>
                     </div>

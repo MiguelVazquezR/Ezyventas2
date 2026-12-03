@@ -404,7 +404,7 @@ const submit = () => {
                         <template #content>
                             <!-- Módulos incluidos (siempre activos, sin checkbox) -->
                             <div v-if="includedModules.length > 0" class="mb-6">
-                                <h4 class="text-[10px] uppercase tracking-widest font-bold text-gray-400 dark:text-gray-500 m-0 mb-3">Incluidos en plan básico</h4>
+                                <h4 class="text-2xs uppercase tracking-widest font-bold text-gray-400 dark:text-gray-500 m-0 mb-3">Incluidos en plan básico</h4>
                                 <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
                                     <div v-for="module in includedModules" :key="module.key"
                                         class="bg-gray-50 dark:bg-[#1a1a1a] border border-gray-100 dark:border-[#3a3a3a] rounded-xl p-3 flex items-center gap-3 opacity-70">
@@ -413,7 +413,7 @@ const submit = () => {
                                         </div>
                                         <div>
                                             <p class="text-sm font-medium text-gray-900 dark:text-white m-0">{{ module.name }}</p>
-                                            <p class="text-[9px] font-bold text-green-600 uppercase tracking-widest m-0 mt-0.5">Incluido</p>
+                                            <p class="text-3xs font-bold text-green-600 uppercase tracking-widest m-0 mt-0.5">Incluido</p>
                                         </div>
                                     </div>
                                 </div>
@@ -421,7 +421,7 @@ const submit = () => {
 
                             <!-- Módulos adicionales (con checkbox para contratar) -->
                             <div v-if="paidModules.length > 0">
-                                <h4 class="text-[10px] uppercase tracking-widest font-bold text-gray-400 dark:text-gray-500 m-0 mb-3">Módulos adicionales</h4>
+                                <h4 class="text-2xs uppercase tracking-widest font-bold text-gray-400 dark:text-gray-500 m-0 mb-3">Módulos adicionales</h4>
                                 <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                                     <div v-for="module in paidModules" :key="module.key"
                                         class="border dark:border-gray-700 rounded-lg p-4 flex items-center gap-4 transition-all"
@@ -498,7 +498,7 @@ const submit = () => {
                                                     (x{{ item.quantity }})
                                                 </span>
                                             </span>
-                                            <span v-if="parseFloat(item.planItem.monthly_price) === 0" class="text-[10px] text-green-600 font-medium">Incluido</span>
+                                            <span v-if="parseFloat(item.planItem.monthly_price) === 0" class="text-2xs text-green-600 font-medium">Incluido</span>
                                         </div>
                                         <span class="font-mono text-xs text-gray-600 dark:text-gray-400 ml-2 shrink-0">{{ formatCurrency(item.subtotal) }}</span>
                                     </div>
@@ -532,7 +532,7 @@ const submit = () => {
                                         <i class="pi pi-info-circle mt-0.5 !text-sm text-purple-500"></i>
                                         <div>
                                             <p class="text-xs font-medium text-purple-800 dark:text-purple-200 m-0">Descuento por referido no aplica en pago anual</p>
-                                            <p class="text-[11px] text-purple-600 dark:text-purple-400 m-0 mt-1 leading-relaxed">
+                                            <p class="text-xs text-purple-600 dark:text-purple-400 m-0 mt-1 leading-relaxed">
                                                 Tienes un {{ referrerActiveDiscountPct }}% de descuento por tus referidos activos, pero solo está disponible en pagos mensuales, ya que tus referidos podrían no renovar mes con mes y perderías el beneficio. Cambia a pago mensual para aprovecharlo.
                                             </p>
                                         </div>
@@ -556,7 +556,7 @@ const submit = () => {
                                 <div v-if="isFirstPayment && !hasSavedReferral" class="mt-4 space-y-2">
                                     <Divider />
                                     <div class="flex flex-col gap-1.5">
-                                        <label class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">¿Tienes un código de referido?</label>
+                                        <label class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">¿Tienes un código de referido?</label>
                                         <div class="relative">
                                             <InputText
                                                 v-model="form.referral_code"

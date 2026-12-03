@@ -82,16 +82,16 @@ const filteredModules = computed(() => {
                         </div>
                     </div>
 
-                    <div class="flex items-center gap-4 text-[10px] uppercase tracking-widest font-bold text-gray-500 mt-auto">
+                    <div class="flex items-center gap-4 text-2xs uppercase tracking-widest font-bold text-gray-500 mt-auto">
                         <span class="flex items-center gap-1.5">
-                            <i class="pi pi-video !text-[11px] text-gray-400"></i>
+                            <i class="pi pi-video !text-xs text-gray-400"></i>
                             {{ module.videos_count }} {{ module.videos_count === 1 ? 'video' : 'videos' }}
                         </span>
                         <span class="flex items-center gap-1.5">
-                            <i class="pi pi-file-edit !text-[11px] text-gray-400"></i>
+                            <i class="pi pi-file-edit !text-xs text-gray-400"></i>
                             {{ module.articles_count }} {{ module.articles_count === 1 ? 'guía' : 'guías' }}
                         </span>
-                        <i class="pi pi-arrow-right !text-[10px] ml-auto text-gray-300 dark:text-gray-600 group-hover:text-primary-500 transition-colors"></i>
+                        <i class="pi pi-arrow-right !text-2xs ml-auto text-gray-300 dark:text-gray-600 group-hover:text-primary-500 transition-colors"></i>
                     </div>
                 </Link>
             </div>
@@ -100,14 +100,14 @@ const filteredModules = computed(() => {
             <div v-else-if="modules.length === 0" class="flex flex-col items-center justify-center text-center py-16 opacity-70">
                 <i class="pi pi-book !text-4xl text-gray-400 mb-4"></i>
                 <p class="text-sm font-medium text-gray-900 dark:text-white m-0 mb-1">Todavía no hay documentación disponible</p>
-                <p class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Pronto publicaremos guías y videos de los módulos.</p>
+                <p class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Pronto publicaremos guías y videos de los módulos.</p>
             </div>
 
             <!-- Empty: search without results -->
             <div v-else class="flex flex-col items-center justify-center text-center py-16 opacity-70">
                 <i class="pi pi-search !text-4xl text-gray-400 mb-4"></i>
                 <p class="text-sm font-medium text-gray-900 dark:text-white m-0 mb-1">Sin resultados para "{{ search }}"</p>
-                <p class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Intenta con otro término o revisa los módulos disponibles.</p>
+                <p class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Intenta con otro término o revisa los módulos disponibles.</p>
             </div>
 
             <!-- Support CTA -->
@@ -130,7 +130,7 @@ const filteredModules = computed(() => {
                         label="Correo"
                         icon="pi pi-envelope"
                         outlined
-                        class="!rounded-full !text-[10px] !uppercase !tracking-widest !font-bold"
+                        class="!rounded-full !text-2xs !uppercase !tracking-widest !font-bold"
                     />
                     <Button
                         v-if="whatsappUrl"
@@ -140,7 +140,7 @@ const filteredModules = computed(() => {
                         rel="noopener noreferrer"
                         :label="whatsappLabel"
                         icon="pi pi-whatsapp"
-                        class="!rounded-full !text-[10px] !uppercase !tracking-widest !font-bold"
+                        class="!rounded-full !text-2xs !uppercase !tracking-widest !font-bold"
                     />
                 </div>
             </div>

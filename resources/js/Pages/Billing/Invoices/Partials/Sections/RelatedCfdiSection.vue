@@ -124,13 +124,13 @@ watch(hasAtLeastOneRelated, (has) => {
     <SectionCard id="cfdi-relacionados" icon="pi pi-link" title="CFDI relacionados" subtitle="Requerido por el SAT en notas de crédito">
 
         <div class="flex flex-col gap-1.5">
-            <label class="text-[10px] uppercase tracking-widest font-bold text-slate-500 dark:text-neutral-500 m-0">Tipo de relación *</label>
+            <label class="text-2xs uppercase tracking-widest font-bold text-slate-500 dark:text-neutral-500 m-0">Tipo de relación *</label>
             <Select v-model="form.tipo_relacion" :options="tipoRelacionOptions" optionLabel="label" optionValue="value" placeholder="Selecciona el tipo de relación" class="w-full" :pt="selectPt" />
             <Message v-if="form.errors.tipo_relacion" severity="error" variant="simple" size="small">{{ form.errors.tipo_relacion }}</Message>
         </div>
 
         <div class="flex items-center justify-between">
-            <label class="text-[10px] uppercase tracking-widest font-bold text-slate-500 dark:text-neutral-500 m-0">UUID de las facturas relacionadas *</label>
+            <label class="text-2xs uppercase tracking-widest font-bold text-slate-500 dark:text-neutral-500 m-0">UUID de las facturas relacionadas *</label>
             <Button type="button" icon="pi pi-plus" label="Agregar UUID" severity="secondary" text size="small" :disabled="needsEmitter" @click="addRelatedUuid" class="!rounded-full !px-5 !py-2 !text-xs !font-semibold !tracking-wider !uppercase !transition-all !duration-200 active:scale-95" />
         </div>
 
@@ -176,13 +176,13 @@ watch(hasAtLeastOneRelated, (has) => {
                                     <span class="text-xs font-semibold text-slate-700 dark:text-neutral-300">{{ formatCurrency(parseFloat(slotProps.option.total) || 0) }}</span>
                                 </div>
                                 <div class="flex items-center justify-between gap-3">
-                                    <span class="text-[10px] text-slate-500 dark:text-neutral-400 truncate">{{ slotProps.option.receiver_legal_name }}</span>
-                                    <span class="text-[10px] text-slate-400 dark:text-neutral-500 shrink-0">{{ formatDateShort(slotProps.option.issued_at) }}</span>
+                                    <span class="text-2xs text-slate-500 dark:text-neutral-400 truncate">{{ slotProps.option.receiver_legal_name }}</span>
+                                    <span class="text-2xs text-slate-400 dark:text-neutral-500 shrink-0">{{ formatDateShort(slotProps.option.issued_at) }}</span>
                                 </div>
                             </div>
                         </template>
                     </AutoComplete>
-                    <Message v-if="form.errors[`cfdi_relacionados.${index}`]" severity="error" variant="simple" size="small">{{ form.errors[`cfdi_relacionados.${index}`] }}</Message>                    <Message v-if="invalidUuidChar" severity="warn" variant="simple" size="small">Solo se permiten números (0-9) y letras de la A a la F. El carácter "{{ invalidUuidChar }}" no es válido y se omitió.</Message>                    <p v-if="!needsEmitter && ppdInvoicesList.length > 0 && availableInvoices.length === 0" class="text-[13px] text-slate-400 dark:text-neutral-500 m-0">No hay facturas timbradas para este emisor y cliente. Puedes escribir el UUID manualmente.</p>
+                    <Message v-if="form.errors[`cfdi_relacionados.${index}`]" severity="error" variant="simple" size="small">{{ form.errors[`cfdi_relacionados.${index}`] }}</Message>                    <Message v-if="invalidUuidChar" severity="warn" variant="simple" size="small">Solo se permiten números (0-9) y letras de la A a la F. El carácter "{{ invalidUuidChar }}" no es válido y se omitió.</Message>                    <p v-if="!needsEmitter && ppdInvoicesList.length > 0 && availableInvoices.length === 0" class="text-sm text-slate-400 dark:text-neutral-500 m-0">No hay facturas timbradas para este emisor y cliente. Puedes escribir el UUID manualmente.</p>
                 </div>
                 <Button type="button" icon="pi pi-trash" severity="danger" text rounded size="small" @click="removeRelatedUuid(index)" v-tooltip.top="'Eliminar UUID'" />
             </div>

@@ -74,7 +74,7 @@ const formatCurrency = (value) => new Intl.NumberFormat('es-MX', { style: 'curre
 const dataTablePt = {
     root: { class: 'border border-gray-100 dark:border-[#3a3a3a] rounded-2xl overflow-hidden' },
     headerRow: { class: 'bg-gray-50 dark:bg-[#1a1a1a]' },
-    headerCell: { class: 'bg-transparent text-[10px] uppercase tracking-widest text-gray-500 font-bold py-4 px-4 border-b border-gray-100 dark:border-[#3a3a3a]' },
+    headerCell: { class: 'bg-transparent text-2xs uppercase tracking-widest text-gray-500 font-bold py-4 px-4 border-b border-gray-100 dark:border-[#3a3a3a]' },
     bodyRow: { class: 'dark:bg-[#232323] hover:bg-gray-50 dark:hover:bg-[#1a1a1a] transition-colors text-sm text-gray-700 dark:text-gray-300 group' },
     bodyCell: { class: 'py-4 px-4 border-b border-gray-50 dark:border-[#2a2a2a]' },
 };
@@ -87,7 +87,7 @@ const menuPt = {
 };
 
 const tagPt = {
-    root: { class: '!rounded-full !px-3 !py-1 !text-[9px] !uppercase !tracking-widest !font-bold' }
+    root: { class: '!rounded-full !px-3 !py-1 !text-3xs !uppercase !tracking-widest !font-bold' }
 };
 </script>
 
@@ -102,7 +102,7 @@ const tagPt = {
                 </div>
                 <div>
                     <h2 class="text-xs font-bold text-gray-400 dark:text-gray-500 tracking-widest uppercase m-0">Cuentas bancarias</h2>
-                    <p class="text-[10px] text-gray-500 uppercase tracking-widest mt-1 m-0">
+                    <p class="text-2xs text-gray-500 uppercase tracking-widest mt-1 m-0">
                         {{ subscription.bank_accounts?.length || 0 }} activas · gestión de saldos
                     </p>
                 </div>
@@ -110,7 +110,7 @@ const tagPt = {
 
             <Button @click="openCreateBankAccountModal" label="Nueva cuenta" icon="pi pi-plus"
                 severity="primary"
-                class="!rounded-xl !uppercase !tracking-widest !text-[10px] !font-bold w-full sm:w-auto shadow-sm"
+                class="!rounded-xl !uppercase !tracking-widest !text-2xs !font-bold w-full sm:w-auto shadow-sm"
                 v-tooltip.bottom="'Añadir nueva cuenta'" />
         </div>
 
@@ -122,7 +122,7 @@ const tagPt = {
                 <div class="flex items-start justify-between gap-2">
                     <div class="min-w-0">
                         <span class="block text-sm font-medium text-gray-900 dark:text-white truncate">{{ account.account_name }}</span>
-                        <p class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0 mt-1">{{ account.bank_name }}</p>
+                        <p class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0 mt-1">{{ account.bank_name }}</p>
                     </div>
                     <Button @click="toggleAccountMenu($event, account)" icon="pi pi-ellipsis-v" text rounded size="small"
                         class="!w-8 !h-8 shrink-0 !text-gray-400 hover:!bg-gray-200 dark:hover:!bg-[#2a2a2a] !transition-colors"
@@ -134,7 +134,7 @@ const tagPt = {
                         <div class="flex items-center gap-1">
                             <span>{{ branch.name }}</span>
                             <i v-if="branch.pivot && branch.pivot.is_favorite"
-                                class="pi pi-star-fill text-yellow-500 !text-[8px]"
+                                class="pi pi-star-fill text-yellow-500 !text-3xs"
                                 v-tooltip.bottom="'Favorita para esta sucursal'"></i>
                         </div>
                     </Tag>
@@ -142,7 +142,7 @@ const tagPt = {
                 </div>
 
                 <div class="mt-3 pt-3 border-t border-gray-200 dark:border-[#2a2a2a] flex items-end justify-between gap-3">
-                    <span class="text-[10px] uppercase tracking-widest font-bold text-gray-500">Saldo actual</span>
+                    <span class="text-2xs uppercase tracking-widest font-bold text-gray-500">Saldo actual</span>
                     <span class="text-2xl font-light tracking-tight font-mono text-gray-900 dark:text-white leading-none">{{ formatCurrency(account.balance) }}</span>
                 </div>
             </article>
@@ -150,7 +150,7 @@ const tagPt = {
             <div v-if="!subscription.bank_accounts || subscription.bank_accounts.length === 0"
                 class="flex flex-col items-center justify-center text-center py-10 bg-gray-50 dark:bg-[#1a1a1a] rounded-2xl border border-gray-100 dark:border-[#3a3a3a]">
                 <i class="pi pi-wallet !text-3xl text-gray-400 mb-3"></i>
-                <p class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Sin cuentas asignadas</p>
+                <p class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Sin cuentas asignadas</p>
                 <p class="text-xs text-gray-400 mt-1 px-6">No has registrado ninguna cuenta bancaria.</p>
             </div>
         </div>
@@ -163,7 +163,7 @@ const tagPt = {
                     <template #body="{ data }">
                         <div class="flex flex-col">
                             <span class="font-medium text-gray-900 dark:text-gray-100 m-0">{{ data.account_name }}</span>
-                            <span class="text-[10px] text-gray-500 uppercase tracking-widest m-0 mt-0.5">{{ data.bank_name }}</span>
+                            <span class="text-2xs text-gray-500 uppercase tracking-widest m-0 mt-0.5">{{ data.bank_name }}</span>
                         </div>
                     </template>
                 </Column>
@@ -175,7 +175,7 @@ const tagPt = {
                                 <div class="flex items-center gap-1">
                                     <span>{{ branch.name }}</span>
                                     <i v-if="branch.pivot && branch.pivot.is_favorite"
-                                        class="pi pi-star-fill text-yellow-500 !text-[8px]"
+                                        class="pi pi-star-fill text-yellow-500 !text-3xs"
                                         v-tooltip.bottom="'Favorita para esta sucursal'"></i>
                                 </div>
                             </Tag>
@@ -207,7 +207,7 @@ const tagPt = {
                 <template #empty>
                     <div class="flex flex-col items-center justify-center text-center py-8 opacity-60">
                         <i class="pi pi-wallet !text-3xl text-gray-400 mb-3"></i>
-                        <p class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Sin cuentas asignadas</p>
+                        <p class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Sin cuentas asignadas</p>
                         <p class="text-xs text-gray-400 mt-1">No has registrado ninguna cuenta bancaria.</p>
                     </div>
                 </template>

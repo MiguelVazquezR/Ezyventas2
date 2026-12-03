@@ -109,7 +109,7 @@ const onKeyDown = (key) => {
                     <!-- Compact header -->
                     <div class="flex items-center justify-between px-3 py-2 border-b border-gray-100 dark:border-[#2a2a2a]">
                         <div class="flex items-center gap-1.5 min-w-0">
-                            <span class="text-[9px] font-bold text-gray-500 dark:text-gray-400 uppercase tracking-widest truncate m-0">
+                            <span class="text-3xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-widest truncate m-0">
                                 {{ activeLabel || 'Valor' }}
                             </span>
                         </div>
@@ -117,7 +117,7 @@ const onKeyDown = (key) => {
                             @click="close"
                             class="w-6 h-6 rounded-full flex items-center justify-center bg-transparent border-none cursor-pointer text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 hover:bg-gray-100 dark:hover:bg-[#232323] transition-colors"
                         >
-                            <i class="pi pi-times !text-[10px]" />
+                            <i class="pi pi-times !text-2xs" />
                         </button>
                     </div>
 
@@ -141,7 +141,7 @@ const onKeyDown = (key) => {
                         <div class="grid grid-cols-2 gap-1.5 mt-1.5">
                             <button
                                 @click="onKeyDown('clear')"
-                                class="flex items-center justify-center h-8 rounded-xl text-[10px] uppercase tracking-widest font-bold transition-all duration-100 active:scale-95 cursor-pointer border-none outline-none select-none
+                                class="flex items-center justify-center h-8 rounded-xl text-2xs uppercase tracking-widest font-bold transition-all duration-100 active:scale-95 cursor-pointer border-none outline-none select-none
                                     bg-red-50 dark:bg-red-900/20 text-red-500 dark:text-red-400
                                     hover:bg-red-100 dark:hover:bg-red-900/40"
                             >

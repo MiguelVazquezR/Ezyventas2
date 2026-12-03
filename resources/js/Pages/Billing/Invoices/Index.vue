@@ -353,7 +353,7 @@ const onRowClick = (event) => {
 const dataTablePt = {
     root: { class: 'border border-gray-100 dark:border-[#3a3a3a] rounded-2xl overflow-hidden' },
     headerRow: { class: 'bg-gray-50 dark:bg-[#1a1a1a]' },
-    headerCell: { class: 'bg-transparent !text-[10px] !uppercase !tracking-widest !font-bold !text-gray-400 py-4 px-4 border-b border-gray-100 dark:border-[#3a3a3a]' },
+    headerCell: { class: 'bg-transparent !text-2xs !uppercase !tracking-widest !font-bold !text-gray-400 py-4 px-4 border-b border-gray-100 dark:border-[#3a3a3a]' },
     bodyRow: { class: 'dark:bg-[#232323] hover:bg-gray-50 dark:hover:bg-[#1a1a1a] transition-colors text-sm text-gray-700 dark:text-gray-300' },
     bodyCell: { class: 'py-4 px-4 border-b border-gray-50 dark:border-[#2a2a2a]' },
     paginator: { root: { class: 'dark:bg-[#1a1a1a] border-t border-gray-100 dark:border-[#3a3a3a] p-3' } },
@@ -368,8 +368,8 @@ const selectPt = {
 };
 
 const tagPt = {
-    root: { class: '!rounded-full !px-3 !py-1 !text-[10px] !uppercase !tracking-widest !font-bold' },
-    icon: { class: '!text-[10px] !mr-1.5' },
+    root: { class: '!rounded-full !px-3 !py-1 !text-2xs !uppercase !tracking-widest !font-bold' },
+    icon: { class: '!text-2xs !mr-1.5' },
 };
 
 const menuPt = {
@@ -399,7 +399,7 @@ const menuPt = {
                             </h1>
                             <TutorialHelp module="billing" default-section="facturas" />
                         </div>
-                        <p class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0 mt-2 flex items-center gap-2">
+                        <p class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0 mt-2 flex items-center gap-2">
                             <span class="w-1.5 h-1.5 rounded-full bg-primary-500 shadow-[0_0_8px_rgba(99,102,241,0.8)] animate-pulse"></span>
                             CFDI 4.0 &middot; Historial de facturas
                         </p>
@@ -494,7 +494,7 @@ const menuPt = {
                                     <span class="font-mono font-bold text-gray-900 dark:text-gray-100 truncate">
                                         {{ inv.series ? inv.series + ' ' : '' }}{{ inv.folio }}
                                     </span>
-                                    <span class="text-[9px] uppercase tracking-widest text-gray-400 dark:text-gray-500 truncate">
+                                    <span class="text-3xs uppercase tracking-widest text-gray-400 dark:text-gray-500 truncate">
                                         {{ inv.receiver_legal_name || 'Sin razón social' }}
                                     </span>
                                 </div>
@@ -505,7 +505,7 @@ const menuPt = {
                         <!-- RFC + tipo de comprobante -->
                         <div class="mt-3 flex items-center justify-between gap-3">
                             <div class="flex flex-col gap-1 min-w-0">
-                                <span class="text-[9px] uppercase tracking-widest font-bold text-gray-400 m-0">RFC</span>
+                                <span class="text-3xs uppercase tracking-widest font-bold text-gray-400 m-0">RFC</span>
                                 <span class="font-mono text-xs text-gray-600 dark:text-gray-400">{{ inv.receiver_rfc || '—' }}</span>
                             </div>
                             <div class="flex items-center gap-1.5 flex-wrap justify-end shrink-0">
@@ -516,13 +516,13 @@ const menuPt = {
 
                         <!-- Emisor (only when multiple fiscal profiles exist) -->
                         <div v-if="fiscalProfiles && fiscalProfiles.length > 1" class="mt-3 flex items-center justify-between gap-3">
-                            <span class="text-[9px] uppercase tracking-widest font-bold text-gray-400 m-0 shrink-0">Emisor</span>
+                            <span class="text-3xs uppercase tracking-widest font-bold text-gray-400 m-0 shrink-0">Emisor</span>
                             <span class="text-xs text-gray-700 dark:text-gray-300 text-right truncate min-w-0">{{ inv.fiscal_profile?.razon_social || '—' }}</span>
                         </div>
 
                         <!-- UUID -->
                         <div class="mt-3 flex items-center justify-between gap-3">
-                            <span class="text-[9px] uppercase tracking-widest font-bold text-gray-400 m-0 shrink-0">UUID</span>
+                            <span class="text-3xs uppercase tracking-widest font-bold text-gray-400 m-0 shrink-0">UUID</span>
                             <span v-if="inv.uuid" class="font-mono text-xs text-gray-500 dark:text-gray-400 text-right min-w-0">{{ truncateUuid(inv.uuid) }}</span>
                             <span v-else class="text-xs text-gray-300 dark:text-gray-600 italic text-right">Pendiente de timbrado</span>
                         </div>
@@ -530,7 +530,7 @@ const menuPt = {
                         <!-- Total + actions -->
                         <div class="mt-3 pt-3 border-t border-gray-100 dark:border-[#3a3a3a] flex items-center justify-between gap-3">
                             <div class="flex flex-col gap-0.5 min-w-0">
-                                <span class="text-[9px] uppercase tracking-widest font-bold text-gray-400 m-0">Total</span>
+                                <span class="text-3xs uppercase tracking-widest font-bold text-gray-400 m-0">Total</span>
                                 <span class="text-xl font-light tracking-tight text-gray-900 dark:text-white">{{ formatCurrency(inv.total) }}</span>
                             </div>
                             <div class="flex items-center gap-1 shrink-0" @click.stop>
@@ -628,7 +628,7 @@ const menuPt = {
                                     <span class="font-mono font-bold text-gray-900 dark:text-gray-100">
                                         {{ data.series ? data.series + ' ' : '' }}{{ data.folio }}
                                     </span>
-                                    <span v-if="data.series" class="text-[9px] uppercase tracking-widest text-gray-400 dark:text-gray-500">
+                                    <span v-if="data.series" class="text-3xs uppercase tracking-widest text-gray-400 dark:text-gray-500">
                                         Serie {{ data.series }}
                                     </span>
                                 </div>
@@ -662,7 +662,7 @@ const menuPt = {
                                 <span class="font-medium text-gray-900 dark:text-gray-100">
                                     {{ data.receiver_legal_name }}
                                 </span>
-                                <span v-if="data.customer" class="text-[9px] uppercase tracking-widest text-gray-400 dark:text-gray-500">
+                                <span v-if="data.customer" class="text-3xs uppercase tracking-widest text-gray-400 dark:text-gray-500">
                                     {{ data.customer.name || data.customer.company_name }}
                                 </span>
                             </div>
@@ -685,7 +685,7 @@ const menuPt = {
                                 <span class="font-medium text-gray-900 dark:text-gray-100">
                                     {{ data.fiscal_profile?.razon_social }}
                                 </span>
-                                <span class="text-[9px] uppercase tracking-widest text-gray-400 dark:text-gray-500">
+                                <span class="text-3xs uppercase tracking-widest text-gray-400 dark:text-gray-500">
                                     {{ data.fiscal_profile?.rfc }}
                                 </span>
                             </div>
@@ -699,7 +699,7 @@ const menuPt = {
                                 v-if="data.uuid"
                                 class="font-mono text-xs text-gray-500 dark:text-gray-400 cursor-copy"
                                 :title="data.uuid"
-                                v-tooltip.bottom="{ value: data.uuid, class: '!text-[10px] !font-mono' }"
+                                v-tooltip.bottom="{ value: data.uuid, class: '!text-2xs !font-mono' }"
                             >
                                 {{ truncateUuid(data.uuid) }}
                             </span>

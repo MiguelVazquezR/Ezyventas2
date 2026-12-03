@@ -208,7 +208,7 @@ const menuItems = ref([
 const dataTablePt = {
     root: { class: 'border border-gray-100 dark:border-[#3a3a3a] rounded-2xl overflow-hidden' },
     headerRow: { class: 'bg-gray-50 dark:bg-[#1a1a1a]' },
-    headerCell: { class: 'bg-transparent text-[10px] uppercase tracking-widest text-gray-500 font-bold py-4 px-4 border-b border-gray-100 dark:border-[#3a3a3a]' },
+    headerCell: { class: 'bg-transparent text-2xs uppercase tracking-widest text-gray-500 font-bold py-4 px-4 border-b border-gray-100 dark:border-[#3a3a3a]' },
     bodyRow: { class: 'dark:bg-[#232323] hover:bg-gray-50 dark:hover:bg-[#1a1a1a] transition-colors text-sm text-gray-700 dark:text-gray-300 group' },
     bodyCell: { class: 'py-4 px-4 border-b border-gray-50 dark:border-[#2a2a2a]' },
     paginator: { root: { class: 'dark:bg-[#1a1a1a] border-t border-gray-100 dark:border-[#3a3a3a] p-3' } },
@@ -223,7 +223,7 @@ const selectPt = {
 };
 
 const tagPt = {
-    root: { class: '!rounded-full !px-3 !py-1 !text-[10px] !uppercase !tracking-widest !font-bold' },
+    root: { class: '!rounded-full !px-3 !py-1 !text-2xs !uppercase !tracking-widest !font-bold' },
 };
 
 const menuPt = {
@@ -255,7 +255,7 @@ const drawerPt = {
                 <!-- Header -->
                 <div class="mb-8">
                     <h1 class="text-3xl md:text-4xl font-light tracking-tight text-gray-900 dark:text-white m-0">Sugerencias y feedback</h1>
-                    <p class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0 mt-2 flex items-center gap-2">
+                    <p class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0 mt-2 flex items-center gap-2">
                         <span class="w-1.5 h-1.5 rounded-full bg-primary-500 shadow-[0_0_8px_rgba(249,115,22,0.8)] animate-pulse"></span>
                         Sugerencias, bugs y comentarios de tus usuarios
                     </p>
@@ -288,7 +288,7 @@ const drawerPt = {
                         <template #body="{ data }">
                             <Tag :value="getCategoryLabel(data.category)" :severity="getCategorySeverity(data.category)" :pt="tagPt">
                                 <template #icon>
-                                    <i :class="getCategoryIcon(data.category) + ' !text-[10px] mr-1'"></i>
+                                    <i :class="getCategoryIcon(data.category) + ' !text-2xs mr-1'"></i>
                                 </template>
                             </Tag>
                         </template>
@@ -307,7 +307,7 @@ const drawerPt = {
                         <template #body="{ data }">
                             <div class="flex flex-col gap-0.5">
                                 <span class="text-xs font-medium text-gray-700 dark:text-gray-200 m-0">{{ data.user_name || 'Anónimo' }}</span>
-                                <span v-if="data.user_email" class="text-[10px] text-gray-400 m-0">{{ data.user_email }}</span>
+                                <span v-if="data.user_email" class="text-2xs text-gray-400 m-0">{{ data.user_email }}</span>
                             </div>
                         </template>
                     </Column>
@@ -333,7 +333,7 @@ const drawerPt = {
                     <Column field="created_at" header="Fecha" style="width: 10rem" sortable>
                         <template #body="{ data }">
                             <span class="text-xs text-gray-500 dark:text-gray-400">
-                                <i class="pi pi-calendar !text-[10px] mr-1"></i>
+                                <i class="pi pi-calendar !text-2xs mr-1"></i>
                                 {{ formatDate(data.created_at) }}
                             </span>
                         </template>
@@ -351,7 +351,7 @@ const drawerPt = {
                     <template #empty>
                         <div class="flex flex-col items-center justify-center text-center py-10 opacity-60">
                             <i class="pi pi-inbox !text-3xl text-gray-400 mb-3"></i>
-                            <p class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Sin sugerencias</p>
+                            <p class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Sin sugerencias</p>
                             <p class="text-xs text-gray-400 mt-1">No hay sugerencias o comentarios registrados aún.</p>
                         </div>
                     </template>
@@ -369,7 +369,7 @@ const drawerPt = {
                             </div>
                             <div class="flex flex-col gap-0.5">
                                 <h2 class="text-lg font-medium text-gray-900 dark:text-white tracking-tight m-0">Detalle de sugerencia</h2>
-                                <p class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0 truncate max-w-[250px]">{{ selectedSuggestion?.title }}</p>
+                                <p class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0 truncate max-w-[250px]">{{ selectedSuggestion?.title }}</p>
                             </div>
                         </div>
                     </template>
@@ -378,47 +378,47 @@ const drawerPt = {
                         <!-- Info summary cards -->
                         <div class="grid grid-cols-2 gap-3">
                             <div class="p-4 bg-gray-50 dark:bg-[#1a1a1a] rounded-2xl border border-gray-100 dark:border-[#3a3a3a]">
-                                <span class="text-[10px] uppercase tracking-widest font-bold text-gray-500">Categoría</span>
+                                <span class="text-2xs uppercase tracking-widest font-bold text-gray-500">Categoría</span>
                                 <div class="mt-1">
                                     <Tag :value="getCategoryLabel(selectedSuggestion.category)" :severity="getCategorySeverity(selectedSuggestion.category)" :pt="tagPt">
                                         <template #icon>
-                                            <i :class="getCategoryIcon(selectedSuggestion.category) + ' !text-[10px] mr-1'"></i>
+                                            <i :class="getCategoryIcon(selectedSuggestion.category) + ' !text-2xs mr-1'"></i>
                                         </template>
                                     </Tag>
                                 </div>
                             </div>
                             <div class="p-4 bg-gray-50 dark:bg-[#1a1a1a] rounded-2xl border border-gray-100 dark:border-[#3a3a3a]">
-                                <span class="text-[10px] uppercase tracking-widest font-bold text-gray-500">Estado</span>
+                                <span class="text-2xs uppercase tracking-widest font-bold text-gray-500">Estado</span>
                                 <div class="mt-1">
                                     <Tag :value="getStatusLabel(selectedSuggestion.status)" :severity="getStatusSeverity(selectedSuggestion.status)" :pt="tagPt" />
                                 </div>
                             </div>
                             <div class="p-4 bg-gray-50 dark:bg-[#1a1a1a] rounded-2xl border border-gray-100 dark:border-[#3a3a3a]">
-                                <span class="text-[10px] uppercase tracking-widest font-bold text-gray-500">Prioridad</span>
+                                <span class="text-2xs uppercase tracking-widest font-bold text-gray-500">Prioridad</span>
                                 <div class="mt-1">
                                     <Tag :value="getPriorityLabel(selectedSuggestion.priority)" :severity="getPrioritySeverity(selectedSuggestion.priority)" :pt="tagPt" class="!px-2" />
                                 </div>
                             </div>
                             <div class="p-4 bg-gray-50 dark:bg-[#1a1a1a] rounded-2xl border border-gray-100 dark:border-[#3a3a3a]">
-                                <span class="text-[10px] uppercase tracking-widest font-bold text-gray-500">Fecha</span>
+                                <span class="text-2xs uppercase tracking-widest font-bold text-gray-500">Fecha</span>
                                 <p class="text-sm font-medium text-gray-900 dark:text-white m-0 mt-1">{{ formatDate(selectedSuggestion.created_at) }}</p>
                             </div>
                         </div>
 
                         <!-- Title & Description -->
                         <div class="p-4 bg-white dark:bg-[#1a1a1a] rounded-2xl border border-gray-100 dark:border-[#3a3a3a]">
-                            <span class="text-[10px] uppercase tracking-widest font-bold text-gray-500">Título</span>
+                            <span class="text-2xs uppercase tracking-widest font-bold text-gray-500">Título</span>
                             <p class="text-base font-semibold text-gray-900 dark:text-white m-0 mt-1">{{ selectedSuggestion.title }}</p>
                         </div>
 
                         <div class="p-4 bg-white dark:bg-[#1a1a1a] rounded-2xl border border-gray-100 dark:border-[#3a3a3a]">
-                            <span class="text-[10px] uppercase tracking-widest font-bold text-gray-500">Descripción</span>
+                            <span class="text-2xs uppercase tracking-widest font-bold text-gray-500">Descripción</span>
                             <p class="text-sm text-gray-700 dark:text-gray-300 m-0 mt-1 whitespace-pre-wrap leading-relaxed">{{ selectedSuggestion.description }}</p>
                         </div>
 
                         <!-- User / Branch info -->
                         <div class="p-4 bg-white dark:bg-[#1a1a1a] rounded-2xl border border-gray-100 dark:border-[#3a3a3a]">
-                            <span class="text-[10px] uppercase tracking-widest font-bold text-gray-500">Información del remitente</span>
+                            <span class="text-2xs uppercase tracking-widest font-bold text-gray-500">Información del remitente</span>
                             <div class="mt-2 space-y-1.5">
                                 <div class="flex items-center gap-2">
                                     <i class="pi pi-user !text-xs text-gray-400"></i>
@@ -438,7 +438,7 @@ const drawerPt = {
 
                         <!-- Admin notes -->
                         <div class="p-4 bg-white dark:bg-[#1a1a1a] rounded-2xl border border-gray-100 dark:border-[#3a3a3a]">
-                            <span class="text-[10px] uppercase tracking-widest font-bold text-gray-500">Notas internas</span>
+                            <span class="text-2xs uppercase tracking-widest font-bold text-gray-500">Notas internas</span>
                             <Textarea v-model="notesModel" placeholder="Agrega notas internas sobre esta sugerencia..."
                                 class="w-full mt-2"
                                 :autoResize="true" rows="3"
@@ -454,14 +454,14 @@ const drawerPt = {
 
                         <!-- Quick actions: status change -->
                         <div class="p-4 bg-gray-50 dark:bg-[#1a1a1a] rounded-2xl border border-gray-100 dark:border-[#3a3a3a]">
-                            <span class="text-[10px] uppercase tracking-widest font-bold text-gray-500 mb-3 block">Cambiar estado</span>
+                            <span class="text-2xs uppercase tracking-widest font-bold text-gray-500 mb-3 block">Cambiar estado</span>
                             <div class="flex flex-wrap gap-2">
                                 <Button v-for="opt in statusOptions" :key="opt.value"
                                     :label="opt.label"
                                     :severity="getStatusSeverity(opt.value) === 'warn' ? 'warn' : getStatusSeverity(opt.value) === 'success' ? 'success' : getStatusSeverity(opt.value) === 'danger' ? 'danger' : 'info'"
                                     :outlined="selectedSuggestion.status !== opt.value"
                                     size="small"
-                                    class="!rounded-full !text-[10px] !font-bold"
+                                    class="!rounded-full !text-2xs !font-bold"
                                     @click="updateStatus(selectedSuggestion, opt.value)" />
                             </div>
                         </div>

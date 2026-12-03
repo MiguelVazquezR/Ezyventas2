@@ -110,7 +110,7 @@ const dialogPt = {
                     <h2 class="text-xl font-light tracking-tight text-gray-900 dark:text-white m-0 leading-tight">
                         Logotipo de facturación
                     </h2>
-                    <p class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0 mt-1">
+                    <p class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0 mt-1">
                         {{ profile.razon_social }}
                     </p>
                 </div>
@@ -129,7 +129,7 @@ const dialogPt = {
                         <p class="text-sm text-indigo-700 dark:text-gray-300 m-0 leading-relaxed">
                             Sube el logotipo que aparecerá en el PDF de tus facturas.
                         </p>
-                        <p class="text-[11px] text-gray-600 dark:text-gray-500 m-0 mt-2 leading-justified">
+                        <p class="text-xs text-gray-600 dark:text-gray-500 m-0 mt-2 leading-justified">
                                 <strong>Recomendación:</strong> Usa una imagen con fondo transparente o blanco para un acabado más limpio.
                                 Formatos aceptados: JPG, PNG o WebP (máximo: 2 MB).
                         </p>
@@ -169,7 +169,7 @@ const dialogPt = {
                         <p class="text-sm text-gray-500 dark:text-gray-400 m-0">
                             Sin logotipo
                         </p>
-                        <p class="text-[10px] uppercase tracking-widest font-bold text-gray-400 dark:text-gray-500 m-0 mt-1">
+                        <p class="text-2xs uppercase tracking-widest font-bold text-gray-400 dark:text-gray-500 m-0 mt-1">
                             JPG, PNG o WebP &middot; Máx. 2 MB
                         </p>
                     </div>
@@ -178,7 +178,7 @@ const dialogPt = {
 
             <!-- File input -->
             <div class="flex flex-col gap-1.5">
-                <label class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">
+                <label class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">
                     Seleccionar imagen
                 </label>
                 <input

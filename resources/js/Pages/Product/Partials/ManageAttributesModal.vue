@@ -189,7 +189,7 @@ const deleteAttribute = async (attribute, index) => {
                         <span class="font-semibold text-gray-800 dark:text-gray-200">
                             {{ attribute.form.name || 'Nuevo Atributo (Sin nombrar)' }}
                         </span>
-                        <Tag v-if="attribute.isNew" value="Nuevo" severity="info" class="ml-2 !text-[10px]" rounded />
+                        <Tag v-if="attribute.isNew" value="Nuevo" severity="info" class="ml-2 !text-2xs" rounded />
                     </AccordionHeader>
                     
                     <AccordionContent>

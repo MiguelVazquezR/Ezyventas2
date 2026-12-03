@@ -206,13 +206,13 @@ const currentBranchHours = computed(() => {
                 <div class="absolute top-5 right-6">
                     <Button label="Omitir por ahora" icon="pi pi-forward" text
                         @click="skipOnboarding" :loading="skipping"
-                        class="!rounded-full !text-[10px] !uppercase !tracking-wider !text-primary-500 hover:!bg-primary-500/10 hover:!text-primary-600 dark:!text-primary-400 dark:hover:!text-primary-300" />
+                        class="!rounded-full !text-2xs !uppercase !tracking-wider !text-primary-500 hover:!bg-primary-500/10 hover:!text-primary-600 dark:!text-primary-400 dark:hover:!text-primary-300" />
                 </div>
                 <AppLogo class="h-14 w-auto mx-auto mb-3" />
                 <h1 class="text-xl font-light tracking-tight text-gray-900 dark:text-white m-0">
                     Configura tu negocio
                 </h1>
-                <p class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0 mt-1">
+                <p class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0 mt-1">
                     Opcional — 2 pasos, puedes completarlos después
                 </p>
             </div>
@@ -226,19 +226,19 @@ const currentBranchHours = computed(() => {
                                 <button class="flex items-center flex-shrink-0 gap-2 p-2 pr-3 bg-transparent border-0 cursor-pointer rounded-full transition-colors hover:bg-gray-100 dark:hover:bg-[#2a2a2a]"
                                     @click="goToStep(0)" v-bind="a11yAttrs.header">
                                     <span
-                                        :class="['rounded-full size-7 flex items-center justify-center text-[11px] font-bold transition-all duration-300',
+                                        :class="['rounded-full size-7 flex items-center justify-center text-xs font-bold transition-all duration-300',
                                             value <= activeStep
                                                 ? 'bg-primary-500 text-white shadow-[0_0_10px_rgba(59,130,246,0.4)]'
                                                 : 'border-2 border-gray-200 dark:border-[#3a3a3a] text-gray-400'
                                         ]">
                                         {{ value <= activeStep ? '✓' : 1 }}
                                     </span>
-                                    <span class="text-[11px] uppercase tracking-widest font-bold"
+                                    <span class="text-xs uppercase tracking-widest font-bold"
                                         :class="value <= activeStep ? 'text-gray-900 dark:text-white' : 'text-gray-400'">
                                         Tu negocio
                                     </span>
                                 </button>
-                                <i class="pi pi-angle-right !text-[10px] text-gray-300 dark:text-[#4a4a4a]" aria-hidden="true"></i>
+                                <i class="pi pi-angle-right !text-2xs text-gray-300 dark:text-[#4a4a4a]" aria-hidden="true"></i>
                             </div>
                         </Step>
                         <Step v-slot="{ value, a11yAttrs }" asChild :value="1">
@@ -246,14 +246,14 @@ const currentBranchHours = computed(() => {
                                 <button class="flex items-center flex-shrink-0 gap-2 p-2 pr-3 bg-transparent border-0 cursor-pointer rounded-full transition-colors hover:bg-gray-100 dark:hover:bg-[#2a2a2a]"
                                     @click="goToStep(1)" v-bind="a11yAttrs.header">
                                     <span
-                                        :class="['rounded-full size-7 flex items-center justify-center text-[11px] font-bold transition-all duration-300',
+                                        :class="['rounded-full size-7 flex items-center justify-center text-xs font-bold transition-all duration-300',
                                             value <= activeStep
                                                 ? 'bg-primary-500 text-white shadow-[0_0_10px_rgba(59,130,246,0.4)]'
                                                 : 'border-2 border-gray-200 dark:border-[#3a3a3a] text-gray-400'
                                         ]">
                                         {{ value <= activeStep ? '✓' : 2 }}
                                     </span>
-                                    <span class="text-[11px] uppercase tracking-widest font-bold"
+                                    <span class="text-xs uppercase tracking-widest font-bold"
                                         :class="value <= activeStep ? 'text-gray-900 dark:text-white' : 'text-gray-400'">
                                         Tus módulos
                                     </span>

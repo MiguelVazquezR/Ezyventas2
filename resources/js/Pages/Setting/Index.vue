@@ -200,7 +200,7 @@ const activeTab = ref('0');
                                         </div>
                                         <div class="flex flex-col items-end gap-2 flex-shrink-0">
                                             <!-- Etiqueta del Nivel -->
-                                            <Tag :value="getLevelLabel(setting.level)" :severity="getLevelSeverity(setting.level)" class="!text-[10px] uppercase tracking-wider" />
+                                            <Tag :value="getLevelLabel(setting.level)" :severity="getLevelSeverity(setting.level)" class="!text-2xs uppercase tracking-wider" />
                                             
                                             <!-- Acciones (Developer ID 1) con severity="contrast" -->
                                             <div class="flex items-center gap-1" v-if="$page.props.auth.user.id == 1">
@@ -214,8 +214,8 @@ const activeTab = ref('0');
                                     <div class="mt-auto pt-2 border-t border-gray-100 dark:border-gray-700/50">
                                         
                                         <!-- Bloqueo visual secundario -->
-                                        <div v-if="!canEditSetting(setting)" class="mb-2 text-[10px] text-red-500 flex items-center gap-1 font-medium">
-                                            <i class="pi pi-lock text-[10px]"></i> Sin permisos para editar este nivel
+                                        <div v-if="!canEditSetting(setting)" class="mb-2 text-2xs text-red-500 flex items-center gap-1 font-medium">
+                                            <i class="pi pi-lock text-2xs"></i> Sin permisos para editar este nivel
                                         </div>
 
                                         <InputText v-if="setting.type === 'text'" 

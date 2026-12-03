@@ -62,7 +62,7 @@ function close() {
                     alt="Ícono del plugin de impresión en la barra de tareas de Windows"
                     class="w-full h-auto rounded-xl"
                 />
-                <figcaption class="text-[11px] text-gray-500 mt-2 leading-snug">
+                <figcaption class="text-xs text-gray-500 mt-2 leading-snug">
                     El ícono aparece en la bandeja del sistema, junto al reloj de Windows.
                 </figcaption>
             </figure>

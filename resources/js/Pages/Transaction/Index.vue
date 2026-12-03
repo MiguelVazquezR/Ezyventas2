@@ -417,7 +417,7 @@ const menuPt = {
 const dataTablePt = {
     root: { class: 'border border-gray-100 dark:border-[#3a3a3a] rounded-2xl overflow-hidden' },
     headerRow: { class: 'bg-gray-50 dark:bg-[#1a1a1a]' },
-    headerCell: { class: 'bg-transparent text-[10px] uppercase tracking-widest text-gray-500 font-bold py-4 px-4 border-b border-gray-100 dark:border-[#3a3a3a]' },
+    headerCell: { class: 'bg-transparent text-2xs uppercase tracking-widest text-gray-500 font-bold py-4 px-4 border-b border-gray-100 dark:border-[#3a3a3a]' },
     bodyRow: { class: 'dark:bg-[#232323] hover:bg-gray-50 dark:hover:bg-[#1a1a1a] transition-colors text-sm text-gray-700 dark:text-gray-300 group' },
     bodyCell: { class: 'py-4 px-4 border-b border-gray-50 dark:border-[#2a2a2a]' },
     paginator: { root: { class: 'dark:bg-[#1a1a1a] border-t border-gray-100 dark:border-[#3a3a3a] p-3' } }
@@ -439,8 +439,8 @@ const datePickerPt = {
 };
 
 const tagPt = {
-    root: { class: '!rounded-full !px-3 !py-1 !text-[10px] !uppercase !tracking-widest !font-bold' },
-    icon: { class: '!text-[10px] !mr-1.5' }
+    root: { class: '!rounded-full !px-3 !py-1 !text-2xs !uppercase !tracking-widest !font-bold' },
+    icon: { class: '!text-2xs !mr-1.5' }
 };
 
 </script>
@@ -454,7 +454,7 @@ const tagPt = {
                 <!-- Header con Título -->
                 <div class="mb-4 md:mb-8">
                     <h1 class="text-2xl md:text-4xl font-light tracking-tight text-gray-900 dark:text-white m-0">Historial de ventas</h1>
-                    <p class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0 mt-1.5 md:mt-2 flex items-center gap-2">
+                    <p class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0 mt-1.5 md:mt-2 flex items-center gap-2">
                         <span class="w-1.5 h-1.5 shrink-0 rounded-full bg-blue-500 shadow-[0_0_8px_rgba(59,130,246,0.8)] animate-pulse"></span>
                         <span class="truncate">{{ transactions.total }} ventas · Registro operativo y financiero</span>
                     </p>
@@ -510,7 +510,7 @@ const tagPt = {
                                     :class="statusDotClass(transaction.status)"></span>
                                 <div class="min-w-0">
                                     <p class="font-mono font-bold text-sm text-gray-900 dark:text-white m-0 truncate">{{ transaction.folio }}</p>
-                                    <p class="text-[9px] uppercase tracking-widest font-bold text-gray-400 m-0 mt-0.5 truncate">
+                                    <p class="text-3xs uppercase tracking-widest font-bold text-gray-400 m-0 mt-0.5 truncate">
                                         {{ formatCompactDate(transaction.created_at) }}
                                     </p>
                                 </div>
@@ -521,7 +521,7 @@ const tagPt = {
 
                         <!-- Cliente -->
                         <div class="mt-3 flex items-center gap-2 min-w-0">
-                            <i class="pi pi-user !text-[11px] text-gray-300 dark:text-gray-600 shrink-0"></i>
+                            <i class="pi pi-user !text-xs text-gray-300 dark:text-gray-600 shrink-0"></i>
                             <Link v-if="transaction.customer" :href="route('customers.show', transaction.customer.id)"
                                 class="text-sm font-medium text-gray-900 dark:text-gray-100 m-0 truncate hover:text-primary-500 transition-colors"
                                 @click.stop>{{ transaction.customer.name }}</Link>
@@ -531,7 +531,7 @@ const tagPt = {
                             </span>
                             <span v-else class="text-sm italic text-gray-500 truncate">Público en general</span>
                             <Tag v-if="isOrderLike(transaction)" severity="info" :value="getOrderTagLabel(transaction)"
-                                class="!text-[9px] !px-1.5 !py-0.5 shrink-0" />
+                                class="!text-3xs !px-1.5 !py-0.5 shrink-0" />
                         </div>
 
                         <!-- Canal, cajero y total -->
@@ -542,15 +542,15 @@ const tagPt = {
                                     :severity="getChannelConfig(transaction.channel).severity"
                                     :pt="tagPt" />
                                 <p v-if="transaction.user?.name"
-                                    class="text-[9px] uppercase tracking-widest font-bold text-gray-400 m-0 mt-1.5 truncate">
+                                    class="text-3xs uppercase tracking-widest font-bold text-gray-400 m-0 mt-1.5 truncate">
                                     Atendió: {{ transaction.user.name }}
                                 </p>
                             </div>
                             <div class="text-right shrink-0">
-                                <p class="text-[9px] uppercase tracking-widest font-bold text-gray-400 m-0">Total</p>
+                                <p class="text-3xs uppercase tracking-widest font-bold text-gray-400 m-0">Total</p>
                                 <p class="text-2xl font-light tracking-tight text-gray-900 dark:text-white m-0">{{ formatCurrency(transaction.total) }}</p>
                                 <p v-if="Number(transaction.remaining_due) > 0.01"
-                                    class="text-[10px] font-bold text-amber-600 dark:text-amber-400 m-0 mt-0.5">
+                                    class="text-2xs font-bold text-amber-600 dark:text-amber-400 m-0 mt-0.5">
                                     Saldo {{ formatCurrency(transaction.remaining_due) }}
                                 </p>
                             </div>
@@ -560,7 +560,7 @@ const tagPt = {
                         <div class="mt-3 flex items-center gap-1.5" @click.stop>
                             <Button v-if="hasPermission('transactions.see_details')" label="Ver detalle" icon="pi pi-eye"
                                 size="small" outlined severity="secondary"
-                                class="flex-1 !justify-center !rounded-full !text-[11px] !uppercase !tracking-wider"
+                                class="flex-1 !justify-center !rounded-full !text-xs !uppercase !tracking-wider"
                                 @click="openTransaction(transaction)" />
                             <Button v-if="hasPermission('pos.access')" icon="pi pi-print" text rounded
                                 class="!w-9 !h-9 !text-gray-400 hover:!bg-gray-200 dark:hover:!bg-[#2a2a2a] !transition-colors"
@@ -575,7 +575,7 @@ const tagPt = {
                     <div v-if="!transactions.data.length"
                         class="bg-white dark:bg-[#232323] rounded-2xl border border-gray-100 dark:border-[#3a3a3a] flex flex-col items-center justify-center text-center py-12 px-6">
                         <i class="pi pi-inbox !text-3xl text-gray-300 dark:text-gray-600 mb-3"></i>
-                        <p class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Sin resultados</p>
+                        <p class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Sin resultados</p>
                         <p class="text-xs text-gray-400 mt-1">No hay ventas que coincidan con la búsqueda actual.</p>
                     </div>
 
@@ -617,11 +617,11 @@ const tagPt = {
                                 <Link :href="route('customers.show', data.customer.id)" class="font-medium text-gray-900 dark:text-gray-100 hover:text-primary-500 transition-colors m-0 block w-max">
                                     {{ data.customer.name }}
                                 </Link>
-                                <Tag v-if="isOrderLike(data)" severity="info" :value="getOrderTagLabel(data)" class="!text-[9px] !px-1.5 !py-0.5" />
+                                <Tag v-if="isOrderLike(data)" severity="info" :value="getOrderTagLabel(data)" class="!text-3xs !px-1.5 !py-0.5" />
                             </div>
                             <div v-else-if="data.contact_info && data.contact_info.name" class="flex items-center gap-2 m-0">
                                 <span class="font-medium text-gray-900 dark:text-gray-100">{{ data.contact_info.name }}</span>
-                                <Tag v-if="data.channel !== 'tienda_en_linea'" severity="info" :value="getOrderTagLabel(data)" class="!text-[9px] !px-1.5 !py-0.5" />
+                                <Tag v-if="data.channel !== 'tienda_en_linea'" severity="info" :value="getOrderTagLabel(data)" class="!text-3xs !px-1.5 !py-0.5" />
                             </div>
                             <span v-else class="text-gray-500 italic m-0">Público en general</span>
                         </template>
@@ -664,7 +664,7 @@ const tagPt = {
                     <template #empty>
                         <div class="flex flex-col items-center justify-center text-center py-10">
                             <i class="pi pi-inbox !text-3xl text-gray-400 mb-3"></i>
-                            <p class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Sin resultados</p>
+                            <p class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Sin resultados</p>
                             <p class="text-xs text-gray-400 mt-1">No hay ventas que coincidan con la búsqueda actual.</p>
                         </div>
                     </template>

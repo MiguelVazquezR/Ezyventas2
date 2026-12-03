@@ -58,8 +58,8 @@ const formatCurrency = (value) => new Intl.NumberFormat('es-MX', { style: 'curre
             
             <!-- Breadcrumb / Botón de regreso -->
             <div class="flex items-center">
-                <Link :href="route('dashboard')" class="inline-flex items-center gap-2 text-[10px] uppercase tracking-widest font-bold text-gray-500 hover:text-gray-900 dark:hover:text-white transition-colors">
-                    <i class="pi pi-arrow-left !text-[10px]"></i> Volver al panel principal
+                <Link :href="route('dashboard')" class="inline-flex items-center gap-2 text-2xs uppercase tracking-widest font-bold text-gray-500 hover:text-gray-900 dark:hover:text-white transition-colors">
+                    <i class="pi pi-arrow-left !text-2xs"></i> Volver al panel principal
                 </Link>
             </div>
 
@@ -67,7 +67,7 @@ const formatCurrency = (value) => new Intl.NumberFormat('es-MX', { style: 'curre
             <div class="bg-white dark:bg-[#232323] p-4 sm:p-6 lg:p-8 rounded-3xl border border-gray-100 dark:border-[#3a3a3a] flex flex-col sm:flex-row justify-between items-start sm:items-center gap-6">
                 <div>
                     <h1 class="text-2xl md:text-4xl font-light tracking-tight text-gray-900 dark:text-white m-0">Mi suscripción</h1>
-                    <p class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0 mt-2 flex items-center gap-2">
+                    <p class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0 mt-2 flex items-center gap-2">
                         <span class="w-1.5 h-1.5 rounded-full bg-blue-500 shadow-[0_0_8px_rgba(59,130,246,0.8)] animate-pulse"></span>
                         Gestión de plan, sucursales y facturación
                     </p>
@@ -80,13 +80,13 @@ const formatCurrency = (value) => new Intl.NumberFormat('es-MX', { style: 'curre
                     <i class="pi pi-info-circle !text-lg text-blue-600 dark:text-blue-400"></i>
                 </div>
                 <div>
-                    <p class="text-[10px] font-bold text-blue-600 dark:text-blue-400 uppercase tracking-widest m-0 mb-1">Pago en revisión</p>
+                    <p class="text-2xs font-bold text-blue-600 dark:text-blue-400 uppercase tracking-widest m-0 mb-1">Pago en revisión</p>
                     <div v-if="pendingPayment.referral_discount_pct" class="space-y-1">
                         <p class="text-sm text-blue-800 dark:text-blue-200 m-0 leading-relaxed tracking-tight">
                             Tu pago de <strong class="font-bold font-mono line-through text-blue-500">{{ formatCurrency(parseFloat(pendingPayment.amount) + parseFloat(pendingPayment.referral_discount_amount || 0)) }}</strong> con un descuento del <strong class="font-bold">{{ pendingPayment.referral_discount_pct }}%</strong> por referido quedó en <strong class="font-bold font-mono">{{ formatCurrency(pendingPayment.amount) }}</strong> por {{ pendingPayment.payment_method === 'mercadopago' ? 'Mercado Pago' : 'transferencia' }}.
                         </p>
-                        <span class="inline-flex items-center gap-1 text-[10px] font-bold text-green-600 dark:text-green-400 uppercase tracking-widest bg-green-100 dark:bg-green-900/20 px-2 py-0.5 rounded-full">
-                            <i class="pi pi-check-circle !text-[10px]"></i> descuento por referido aplicado
+                        <span class="inline-flex items-center gap-1 text-2xs font-bold text-green-600 dark:text-green-400 uppercase tracking-widest bg-green-100 dark:bg-green-900/20 px-2 py-0.5 rounded-full">
+                            <i class="pi pi-check-circle !text-2xs"></i> descuento por referido aplicado
                         </span>
                     </div>
                     <p v-else class="text-sm text-blue-900 dark:text-blue-200 m-0 leading-relaxed tracking-tight">
@@ -102,12 +102,12 @@ const formatCurrency = (value) => new Intl.NumberFormat('es-MX', { style: 'curre
                     <i class="pi pi-exclamation-circle !text-lg text-red-600 dark:text-red-400"></i>
                 </div>
                 <div>
-                    <p class="text-[10px] font-bold text-red-600 dark:text-red-400 uppercase tracking-widest m-0 mb-1">Pago rechazado</p>
+                    <p class="text-2xs font-bold text-red-600 dark:text-red-400 uppercase tracking-widest m-0 mb-1">Pago rechazado</p>
                     <p class="text-sm text-red-900 dark:text-red-200 m-0 leading-relaxed tracking-tight mb-2">
                         Tu último pago fue rechazado por el siguiente motivo: <strong class="font-bold">{{ lastRejectedPayment.payment_details.rejection_reason }}</strong>
                     </p>
                     <Link :href="route('subscription.manage')">
-                        <Button label="Gestionar pago nuevamente" size="small" severity="danger" outlined class="!rounded-xl !text-[10px] !uppercase !tracking-widest !font-bold" />
+                        <Button label="Gestionar pago nuevamente" size="small" severity="danger" outlined class="!rounded-xl !text-2xs !uppercase !tracking-widest !font-bold" />
                     </Link>
                 </div>
             </div>

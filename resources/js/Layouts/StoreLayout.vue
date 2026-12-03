@@ -86,11 +86,11 @@ const galleriaPt = computed(() => ({
                         {{ (store.name || 'T').charAt(0).toUpperCase() }}
                     </div>
                     <div class="flex flex-col">
-                        <span class="text-[13px] font-medium tracking-wide m-0 leading-tight"
+                        <span class="text-sm font-medium tracking-wide m-0 leading-tight"
                             :class="isDarkTheme ? 'text-gray-100' : 'text-gray-800'">
                             {{ store.name || 'Tienda' }}
                         </span>
-                        <span v-if="store.tagline" class="text-[10px] tracking-[0.15em] font-medium m-0 leading-tight"
+                        <span v-if="store.tagline" class="text-2xs tracking-[0.15em] font-medium m-0 leading-tight"
                             :class="isDarkTheme ? 'text-gray-500' : 'text-gray-400'">
                             {{ store.tagline }}
                         </span>
@@ -107,7 +107,7 @@ const galleriaPt = computed(() => ({
                     ]">
                     <i class="pi pi-shopping-bag !text-sm" />
                     <span v-if="cartCount > 0"
-                        class="absolute -top-1 -right-1 min-w-[18px] h-[18px] flex items-center justify-center rounded-full text-[10px] font-bold text-white"
+                        class="absolute -top-1 -right-1 min-w-[18px] h-[18px] flex items-center justify-center rounded-full text-2xs font-bold text-white"
                         :style="{ background: 'var(--store-primary)' }">
                         {{ cartCount }}
                     </span>
@@ -155,7 +155,7 @@ const galleriaPt = computed(() => ({
                             :class="isDarkTheme ? 'text-gray-300' : 'text-gray-700'">
                             {{ store.name }}
                         </p>
-                        <p v-if="store.description" class="text-[11px] m-0 leading-relaxed max-w-md"
+                        <p v-if="store.description" class="text-xs m-0 leading-relaxed max-w-md"
                             :class="isDarkTheme ? 'text-gray-500' : 'text-gray-400'">
                             {{ store.description }}
                         </p>
@@ -163,13 +163,13 @@ const galleriaPt = computed(() => ({
 
                     <!-- Mercado Pago trust badge -->
                     <div class="flex items-center gap-3">
-                        <span class="text-[10px]"
+                        <span class="text-2xs"
                             :class="isDarkTheme ? 'text-gray-500' : 'text-gray-400'">
                             Pagos seguros con
                         </span>
                         <img src="/images/Mercado_Pago_logo.webp" alt="Mercado Pago"
                             class="h-10 object-contain opacity-80" />
-                        <span v-if="mpTestMode" class="text-[9px] px-2 py-0.5 rounded-full font-medium bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400">
+                        <span v-if="mpTestMode" class="text-3xs px-2 py-0.5 rounded-full font-medium bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400">
                             Modo prueba
                         </span>
                     </div>
@@ -178,18 +178,18 @@ const galleriaPt = computed(() => ({
                     <div class="flex items-center gap-6">
                         <Link v-if="store.terms_policy" :href="route('store.policies', { slug: slug })"
                             :class="[
-                                'text-[11px] transition-colors hover:underline underline-offset-4',
+                                'text-xs transition-colors hover:underline underline-offset-4',
                                 isDarkTheme ? 'text-gray-500 hover:text-gray-300' : 'text-gray-400 hover:text-gray-600'
                             ]">
                             Políticas de la tienda
                         </Link>
-                        <span class="text-[11px]"
+                        <span class="text-xs"
                             :class="isDarkTheme ? 'text-gray-600' : 'text-gray-300'">
                             Desarrollado por EzyVentas
                         </span>
                     </div>
                 </div>
-                <p v-if="store.footer_note" class="text-[10px] text-center mt-4 m-0"
+                <p v-if="store.footer_note" class="text-2xs text-center mt-4 m-0"
                     :class="isDarkTheme ? 'text-gray-600' : 'text-gray-400'">
                     {{ store.footer_note }}
                 </p>

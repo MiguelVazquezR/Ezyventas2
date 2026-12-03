@@ -88,8 +88,8 @@ const deleteProduct = () => {
 
             <!-- Breadcrumb / Botón de regreso -->
             <div class="flex items-center">
-                <Link :href="route('products.index')" class="inline-flex items-center gap-2 text-[10px] uppercase tracking-widest font-bold text-gray-500 hover:text-gray-900 dark:hover:text-white transition-colors">
-                    <i class="pi pi-arrow-left !text-[10px]"></i> Volver al catálogo de productos
+                <Link :href="route('products.index')" class="inline-flex items-center gap-2 text-2xs uppercase tracking-widest font-bold text-gray-500 hover:text-gray-900 dark:hover:text-white transition-colors">
+                    <i class="pi pi-arrow-left !text-2xs"></i> Volver al catálogo de productos
                 </Link>
             </div>
 
@@ -98,7 +98,7 @@ const deleteProduct = () => {
                 <div>
                     <h1 class="text-3xl md:text-4xl font-light tracking-tight text-gray-900 dark:text-white m-0">{{ product.name }}</h1>
                     <div class="flex items-center gap-4 mt-3 flex-wrap">
-                        <p class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0 flex items-center gap-2">
+                        <p class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0 flex items-center gap-2">
                             <span class="w-1.5 h-1.5 rounded-full" :class="product.show_in_pos ? 'bg-blue-500 shadow-[0_0_8px_rgba(59,130,246,0.8)] animate-pulse' : 'bg-gray-400 dark:bg-gray-600'"></span>
                             {{ product.show_in_pos ? 'Visible en POS' : 'Insumo interno' }}
                         </p>
@@ -106,14 +106,14 @@ const deleteProduct = () => {
                         <span class="text-gray-300 dark:text-gray-700 hidden sm:block">|</span>
 
                         <div class="flex items-center gap-2">
-                            <span class="text-[10px] uppercase tracking-widest font-bold text-gray-400 m-0">Categoría:</span>
+                            <span class="text-2xs uppercase tracking-widest font-bold text-gray-400 m-0">Categoría:</span>
                             <span class="text-xs font-medium text-gray-900 dark:text-gray-100">{{ product.category?.name || 'Sin categoría' }}</span>
                         </div>
 
                         <span class="text-gray-300 dark:text-gray-700 hidden sm:block">|</span>
 
                         <div v-if="hasOnlineStore && product.show_online" class="flex items-center gap-2">
-                            <span class="text-[10px] uppercase tracking-widest font-bold text-gray-400 m-0">Tienda en línea:</span>
+                            <span class="text-2xs uppercase tracking-widest font-bold text-gray-400 m-0">Tienda en línea:</span>
                             <span class="text-xs font-medium text-green-600 dark:text-green-400 flex items-center gap-1">
                                 <span class="w-1.5 h-1.5 rounded-full bg-green-500" />
                                 Visible
@@ -167,14 +167,14 @@ const deleteProduct = () => {
                     </h3>
                     <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
                         <div class="flex flex-col gap-1">
-                            <span class="text-[10px] uppercase tracking-widest font-bold text-emerald-600 dark:text-emerald-400 m-0">Estado</span>
+                            <span class="text-2xs uppercase tracking-widest font-bold text-emerald-600 dark:text-emerald-400 m-0">Estado</span>
                             <span class="text-sm font-medium text-emerald-800 dark:text-emerald-200 flex items-center gap-1.5">
                                 <span class="w-1.5 h-1.5 rounded-full bg-green-500 shadow-[0_0_6px_rgba(34,197,94,0.6)] animate-pulse" />
                                 Visible
                             </span>
                         </div>
                         <div class="flex flex-col gap-1">
-                            <span class="text-[10px] uppercase tracking-widest font-bold text-emerald-600 dark:text-emerald-400 m-0">Precio en línea</span>
+                            <span class="text-2xs uppercase tracking-widest font-bold text-emerald-600 dark:text-emerald-400 m-0">Precio en línea</span>
                             <span class="text-sm font-semibold text-emerald-800 dark:text-emerald-200">
                                 {{ product.online_price
                                     ? new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN' }).format(product.online_price)
@@ -182,14 +182,14 @@ const deleteProduct = () => {
                             </span>
                         </div>
                         <div class="flex flex-col gap-1">
-                            <span class="text-[10px] uppercase tracking-widest font-bold text-emerald-600 dark:text-emerald-400 m-0">Destacado</span>
+                            <span class="text-2xs uppercase tracking-widest font-bold text-emerald-600 dark:text-emerald-400 m-0">Destacado</span>
                             <span class="text-sm font-medium text-emerald-800 dark:text-emerald-200 flex items-center gap-1.5">
                                 <i :class="product.is_featured ? 'pi pi-star-fill text-yellow-500' : 'pi pi-star text-gray-400'" />
                                 {{ product.is_featured ? 'Sí' : 'No' }}
                             </span>
                         </div>
                         <div class="flex flex-col gap-1">
-                            <span class="text-[10px] uppercase tracking-widest font-bold text-emerald-600 dark:text-emerald-400 m-0">Slug</span>
+                            <span class="text-2xs uppercase tracking-widest font-bold text-emerald-600 dark:text-emerald-400 m-0">Slug</span>
                             <span class="text-sm font-mono text-emerald-800 dark:text-emerald-200">{{ product.slug || '—' }}</span>
                         </div>
                     </div>

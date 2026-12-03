@@ -15,15 +15,15 @@ const props = defineProps({
 const dataTablePt = {
     root: { class: 'border border-gray-100 dark:border-[#3a3a3a] rounded-2xl overflow-hidden' },
     headerRow: { class: 'bg-gray-50 dark:bg-[#1a1a1a]' },
-    headerCell: { class: 'bg-transparent !text-[10px] !uppercase !tracking-widest !font-bold !text-gray-400 py-4 px-4 border-b border-gray-100 dark:border-[#3a3a3a]' },
+    headerCell: { class: 'bg-transparent !text-2xs !uppercase !tracking-widest !font-bold !text-gray-400 py-4 px-4 border-b border-gray-100 dark:border-[#3a3a3a]' },
     bodyRow: { class: 'dark:bg-[#232323] hover:bg-gray-50 dark:hover:bg-[#1a1a1a] transition-colors text-sm text-gray-700 dark:text-gray-300' },
     bodyCell: { class: 'py-4 px-4 border-b border-gray-50 dark:border-[#2a2a2a] align-top' },
     paginator: { root: { class: 'dark:bg-[#1a1a1a] border-t border-gray-100 dark:border-[#3a3a3a] p-3' } },
 };
 
 const tagPt = {
-    root: { class: '!rounded-full !px-3 !py-1 !text-[10px] !uppercase !tracking-widest !font-bold' },
-    icon: { class: '!text-[10px] !mr-1.5' },
+    root: { class: '!rounded-full !px-3 !py-1 !text-2xs !uppercase !tracking-widest !font-bold' },
+    icon: { class: '!text-2xs !mr-1.5' },
 };
 
 const dialogPt = {
@@ -275,7 +275,7 @@ function deactivate(account) {
                                 >
                                     {{ data.subscription?.commercial_name ?? '—' }}
                                 </Link>
-                                <span class="text-[9px] uppercase tracking-widest text-gray-400 dark:text-gray-500">ID: {{ data.subscription_id }}</span>
+                                <span class="text-3xs uppercase tracking-widest text-gray-400 dark:text-gray-500">ID: {{ data.subscription_id }}</span>
                             </div>
                         </template>
                     </Column>
@@ -315,7 +315,7 @@ function deactivate(account) {
                                         icon="pi pi-key"
                                         label="Activar"
                                         size="small"
-                                        class="!rounded-full !text-[10px] !uppercase !tracking-wider"
+                                        class="!rounded-full !text-2xs !uppercase !tracking-wider"
                                         @click="openActivation(data)"
                                     />
                                 </template>
@@ -367,7 +367,7 @@ function deactivate(account) {
                     </p>
 
                     <div class="flex flex-col gap-1.5">
-                        <label class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Correo de la cuenta *</label>
+                        <label class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Correo de la cuenta *</label>
                         <InputText
                             v-model="activationForm.login_email"
                             type="email"
@@ -377,7 +377,7 @@ function deactivate(account) {
                     </div>
 
                     <div class="flex flex-col gap-1.5">
-                        <label class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Contraseña *</label>
+                        <label class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Contraseña *</label>
                         <Password
                             v-model="activationForm.password"
                             :feedback="false"

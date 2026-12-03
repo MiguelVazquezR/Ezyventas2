@@ -60,13 +60,13 @@ const submit = () => {
 
             <div v-if="!hasVariants" class="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div class="flex flex-col gap-1.5">
-                    <label class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Cantidad de apartados</label>
+                    <label class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Cantidad de apartados</label>
                     <InputNumber v-model="form.reserved_stock" :min="0" :maxFractionDigits="3" class="w-full"
                         :pt="{ root: { class: '!rounded-2xl !bg-gray-50 dark:!bg-[#1a1a1a] !border-gray-100 dark:!border-[#3a3a3a]' } }" />
                     <Message v-if="form.errors.reserved_stock" severity="error" variant="simple" size="small">{{ form.errors.reserved_stock }}</Message>
                 </div>
                 <div class="flex flex-col gap-1.5">
-                    <label class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Cantidad disponible</label>
+                    <label class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Cantidad disponible</label>
                     <InputNumber v-model="form.available_stock" :min="0" :maxFractionDigits="3" class="w-full"
                         :pt="{ root: { class: '!rounded-2xl !bg-gray-50 dark:!bg-[#1a1a1a] !border-gray-100 dark:!border-[#3a3a3a]' } }" />
                     <Message v-if="form.errors.available_stock" severity="error" variant="simple" size="small">{{ form.errors.available_stock }}</Message>
@@ -74,7 +74,7 @@ const submit = () => {
             </div>
 
             <div v-else class="border border-gray-100 dark:border-[#3a3a3a] rounded-2xl overflow-hidden">
-                <div class="bg-gray-50 dark:bg-[#1a1a1a] p-3 border-b border-gray-100 dark:border-[#3a3a3a] grid grid-cols-12 gap-2 text-[10px] uppercase tracking-widest font-bold text-gray-500">
+                <div class="bg-gray-50 dark:bg-[#1a1a1a] p-3 border-b border-gray-100 dark:border-[#3a3a3a] grid grid-cols-12 gap-2 text-2xs uppercase tracking-widest font-bold text-gray-500">
                     <div class="col-span-4">Variante</div>
                     <div class="col-span-4 text-center">Apartados</div>
                     <div class="col-span-4 text-center">Disponible</div>

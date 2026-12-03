@@ -207,7 +207,7 @@ watch(
                     <i class="pi pi-cog text-lg" aria-hidden="true"></i>
                 </div>
                 <div>
-                    <p class="text-[10px] uppercase tracking-widest font-bold text-gray-400 m-0">Caja inteligente</p>
+                    <p class="text-2xs uppercase tracking-widest font-bold text-gray-400 m-0">Báscula</p>
                     <h3 class="text-lg font-semibold text-gray-800 dark:text-white m-0">Configuración de la báscula</h3>
                 </div>
             </div>
@@ -222,7 +222,7 @@ watch(
         <div v-else class="space-y-5 max-h-[70vh] overflow-y-auto pr-1">
             <!-- Tipo de báscula -->
             <section>
-                <h4 class="text-[10px] uppercase tracking-widest font-bold text-gray-500 mb-2">Tipo de conexión</h4>
+                <h4 class="text-2xs uppercase tracking-widest font-bold text-gray-500 mb-2">Tipo de conexión</h4>
                 <Select
                     v-model="form.driver"
                     :options="driverOptions"
@@ -231,17 +231,17 @@ watch(
                     class="w-full"
                     :pt="{ root: { class: '!rounded-2xl !bg-gray-50 dark:!bg-[#1a1a1a] !border-gray-200 dark:!border-[#3a3a3a]' } }"
                 />
-                <p class="text-[11px] text-gray-400 mt-1 m-0">
+                <p class="text-xs text-gray-400 mt-1 m-0">
                     La captura manual siempre está disponible, aunque no haya báscula conectada.
                 </p>
             </section>
 
             <!-- Estabilidad -->
             <section>
-                <h4 class="text-[10px] uppercase tracking-widest font-bold text-gray-500 mb-2">Lectura estable</h4>
+                <h4 class="text-2xs uppercase tracking-widest font-bold text-gray-500 mb-2">Lectura estable</h4>
                 <div class="grid grid-cols-2 gap-3">
                     <div>
-                        <label for="scale-readings" class="block text-[11px] font-bold text-gray-500 mb-1">Lecturas consecutivas</label>
+                        <label for="scale-readings" class="block text-xs font-bold text-gray-500 mb-1">Lecturas consecutivas</label>
                         <InputNumber
                             id="scale-readings"
                             v-model="form.stability.readings"
@@ -252,10 +252,10 @@ watch(
                             class="w-full"
                             :inputClass="'!rounded-2xl !bg-gray-50 dark:!bg-[#1a1a1a] !border-gray-200 dark:!border-[#3a3a3a]'"
                         />
-                        <p v-if="errorFor('stability.readings')" class="text-[11px] text-red-500 mt-1 m-0">{{ errorFor('stability.readings') }}</p>
+                        <p v-if="errorFor('stability.readings')" class="text-xs text-red-500 mt-1 m-0">{{ errorFor('stability.readings') }}</p>
                     </div>
                     <div>
-                        <label for="scale-tolerance" class="block text-[11px] font-bold text-gray-500 mb-1">Tolerancia (gramos)</label>
+                        <label for="scale-tolerance" class="block text-xs font-bold text-gray-500 mb-1">Tolerancia (gramos)</label>
                         <InputNumber
                             id="scale-tolerance"
                             v-model="form.stability.tolerance_g"
@@ -266,10 +266,10 @@ watch(
                             class="w-full"
                             :inputClass="'!rounded-2xl !bg-gray-50 dark:!bg-[#1a1a1a] !border-gray-200 dark:!border-[#3a3a3a]'"
                         />
-                        <p v-if="errorFor('stability.tolerance_g')" class="text-[11px] text-red-500 mt-1 m-0">{{ errorFor('stability.tolerance_g') }}</p>
+                        <p v-if="errorFor('stability.tolerance_g')" class="text-xs text-red-500 mt-1 m-0">{{ errorFor('stability.tolerance_g') }}</p>
                     </div>
                 </div>
-                <p class="text-[11px] text-gray-400 mt-2 m-0">
+                <p class="text-xs text-gray-400 mt-2 m-0">
                     Un peso se considera estable cuando varía menos de esa tolerancia durante esas lecturas seguidas.
                 </p>
             </section>
@@ -277,11 +277,11 @@ watch(
             <!-- Perfiles seriales -->
             <section>
                 <div class="flex items-center justify-between mb-2">
-                    <h4 class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Perfiles de báscula</h4>
-                    <Button label="Agregar perfil" icon="pi pi-plus" size="small" text class="!text-[11px] !font-bold" @click="addProfile" />
+                    <h4 class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Perfiles de báscula</h4>
+                    <Button label="Agregar perfil" icon="pi pi-plus" size="small" text class="!text-xs !font-bold" @click="addProfile" />
                 </div>
 
-                <p v-if="!form.profiles.length" class="text-[11px] text-gray-400 m-0">
+                <p v-if="!form.profiles.length" class="text-xs text-gray-400 m-0">
                     Sin perfiles. Agrega uno para configurar baudios, terminador y el patrón que extrae peso, unidad y estabilidad
                     de cada línea de la báscula.
                 </p>
@@ -314,53 +314,53 @@ watch(
 
                         <div class="grid grid-cols-2 md:grid-cols-4 gap-2">
                             <div>
-                                <label class="block text-[10px] font-bold text-gray-500 mb-1">Baudios</label>
+                                <label class="block text-2xs font-bold text-gray-500 mb-1">Baudios</label>
                                 <InputNumber v-model="profile.baudRate" :min="1200" :max="115200" :step="1200" class="w-full" :inputClass="'!rounded-xl !text-xs !bg-white dark:!bg-[#232323] !border-gray-200 dark:!border-[#3a3a3a]'" />
                             </div>
                             <div>
-                                <label class="block text-[10px] font-bold text-gray-500 mb-1">Bits de datos</label>
+                                <label class="block text-2xs font-bold text-gray-500 mb-1">Bits de datos</label>
                                 <InputNumber v-model="profile.dataBits" :min="7" :max="8" showButtons class="w-full" :inputClass="'!rounded-xl !text-xs !bg-white dark:!bg-[#232323] !border-gray-200 dark:!border-[#3a3a3a]'" />
                             </div>
                             <div>
-                                <label class="block text-[10px] font-bold text-gray-500 mb-1">Paridad</label>
+                                <label class="block text-2xs font-bold text-gray-500 mb-1">Paridad</label>
                                 <Select v-model="profile.parity" :options="parityOptions" optionLabel="label" optionValue="value" class="w-full" :pt="{ root: { class: '!rounded-xl !text-xs !bg-white dark:!bg-[#232323] !border-gray-200 dark:!border-[#3a3a3a]' } }" />
                             </div>
                             <div>
-                                <label class="block text-[10px] font-bold text-gray-500 mb-1">Bits de parada</label>
+                                <label class="block text-2xs font-bold text-gray-500 mb-1">Bits de parada</label>
                                 <InputNumber v-model="profile.stopBits" :min="1" :max="2" showButtons class="w-full" :inputClass="'!rounded-xl !text-xs !bg-white dark:!bg-[#232323] !border-gray-200 dark:!border-[#3a3a3a]'" />
                             </div>
                         </div>
 
                         <div class="grid grid-cols-2 gap-2 mt-2">
                             <div>
-                                <label class="block text-[10px] font-bold text-gray-500 mb-1">Terminador de línea</label>
+                                <label class="block text-2xs font-bold text-gray-500 mb-1">Terminador de línea</label>
                                 <Select v-model="profile.terminator" :options="terminatorOptions" optionLabel="label" optionValue="value" class="w-full" :pt="{ root: { class: '!rounded-xl !text-xs !bg-white dark:!bg-[#232323] !border-gray-200 dark:!border-[#3a3a3a]' } }" />
                             </div>
                             <div>
-                                <label class="block text-[10px] font-bold text-gray-500 mb-1">Unidad por defecto</label>
+                                <label class="block text-2xs font-bold text-gray-500 mb-1">Unidad por defecto</label>
                                 <Select v-model="profile.unit" :options="['kg', 'g']" class="w-full" :pt="{ root: { class: '!rounded-xl !text-xs !bg-white dark:!bg-[#232323] !border-gray-200 dark:!border-[#3a3a3a]' } }" />
                             </div>
                         </div>
 
                         <div class="mt-2">
-                            <label class="block text-[10px] font-bold text-gray-500 mb-1">Expresión regular de la trama</label>
+                            <label class="block text-2xs font-bold text-gray-500 mb-1">Expresión regular de la trama</label>
                             <InputText v-model="profile.pattern" class="w-full !text-xs !font-mono !rounded-xl !bg-white dark:!bg-[#232323] !border-gray-200 dark:!border-[#3a3a3a]" />
-                            <p v-if="errorFor(`profiles`) || errorFor(`profiles.${form.profiles.indexOf(profile)}.pattern`)" class="text-[11px] text-red-500 mt-1 m-0">
+                            <p v-if="errorFor(`profiles`) || errorFor(`profiles.${form.profiles.indexOf(profile)}.pattern`)" class="text-xs text-red-500 mt-1 m-0">
                                 {{ errorFor(`profiles.${form.profiles.indexOf(profile)}.pattern`) || errorFor('profiles') }}
                             </p>
                         </div>
 
                         <div class="grid grid-cols-3 gap-2 mt-2">
                             <div>
-                                <label class="block text-[10px] font-bold text-gray-500 mb-1">Grupo peso</label>
+                                <label class="block text-2xs font-bold text-gray-500 mb-1">Grupo peso</label>
                                 <InputNumber v-model="profile.weightGroup" :min="1" :max="9" showButtons class="w-full" :inputClass="'!rounded-xl !text-xs !bg-white dark:!bg-[#232323] !border-gray-200 dark:!border-[#3a3a3a]'" />
                             </div>
                             <div>
-                                <label class="block text-[10px] font-bold text-gray-500 mb-1">Grupo unidad</label>
+                                <label class="block text-2xs font-bold text-gray-500 mb-1">Grupo unidad</label>
                                 <InputNumber v-model="profile.unitGroup" :min="1" :max="9" showButtons class="w-full" :inputClass="'!rounded-xl !text-xs !bg-white dark:!bg-[#232323] !border-gray-200 dark:!border-[#3a3a3a]'" />
                             </div>
                             <div>
-                                <label class="block text-[10px] font-bold text-gray-500 mb-1">Grupo estable</label>
+                                <label class="block text-2xs font-bold text-gray-500 mb-1">Grupo estable</label>
                                 <InputNumber v-model="profile.stableGroup" :min="1" :max="9" showButtons class="w-full" :inputClass="'!rounded-xl !text-xs !bg-white dark:!bg-[#232323] !border-gray-200 dark:!border-[#3a3a3a]'" />
                             </div>
                         </div>
@@ -375,7 +375,7 @@ watch(
                     class="flex w-full items-center justify-between rounded-2xl border border-dashed border-gray-200 dark:border-[#3a3a3a] px-3 py-2"
                     @click="showDiagnostics = !showDiagnostics"
                 >
-                    <span class="inline-flex items-center gap-2 text-[11px] font-bold text-gray-500 dark:text-gray-400">
+                    <span class="inline-flex items-center gap-2 text-xs font-bold text-gray-500 dark:text-gray-400">
                         <i class="pi pi-desktop" aria-hidden="true"></i> Modo diagnóstico (líneas crudas del puerto)
                     </span>
                     <i :class="showDiagnostics ? 'pi pi-chevron-up' : 'pi pi-chevron-down'" aria-hidden="true"></i>
@@ -383,16 +383,16 @@ watch(
 
                 <div v-if="showDiagnostics" class="mt-2">
                     <div class="flex items-center gap-2 mb-2">
-                        <Button label="Conectar puerto" icon="pi pi-link" size="small" :loading="diagnostics.connecting.value" class="!rounded-xl !text-[11px] !font-bold" @click="diagnostics.connect()" />
-                        <Button label="Limpiar" icon="pi pi-trash" size="small" text severity="secondary" class="!rounded-xl !text-[11px]" @click="diagnostics.clearRawLines()" />
-                        <span class="text-[11px] text-gray-400 ml-auto">{{ diagnostics.connected.value ? 'Puerto abierto' : 'Puerto cerrado' }}</span>
+                        <Button label="Conectar puerto" icon="pi pi-link" size="small" :loading="diagnostics.connecting.value" class="!rounded-xl !text-xs !font-bold" @click="diagnostics.connect()" />
+                        <Button label="Limpiar" icon="pi pi-trash" size="small" text severity="secondary" class="!rounded-xl !text-xs" @click="diagnostics.clearRawLines()" />
+                        <span class="text-xs text-gray-400 ml-auto">{{ diagnostics.connected.value ? 'Puerto abierto' : 'Puerto cerrado' }}</span>
                     </div>
                     <Message v-if="diagnostics.error.value" severity="error" variant="simple" size="small" class="mb-2">{{ diagnostics.error.value }}</Message>
-                    <pre class="text-[11px] font-mono bg-gray-900 text-gray-100 rounded-xl p-3 h-32 overflow-auto m-0">{{ diagnostics.rawLines.value.length ? diagnostics.rawLines.value.join('\n') : 'Sin datos del puerto todavía.' }}</pre>
+                    <pre class="text-xs font-mono bg-gray-900 text-gray-100 rounded-xl p-3 h-32 overflow-auto m-0">{{ diagnostics.rawLines.value.length ? diagnostics.rawLines.value.join('\n') : 'Sin datos del puerto todavía.' }}</pre>
                 </div>
             </section>
 
-            <p class="text-[11px] text-gray-400 m-0">
+            <p class="text-xs text-gray-400 m-0">
                 Los ajustes se guardan por negocio. Cada cajero conserva su tipo de conexión en esta terminal.
             </p>
         </div>

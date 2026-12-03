@@ -180,7 +180,7 @@ const menuPt = {
 const dataTablePt = {
     root: { class: 'border border-gray-100 dark:border-[#3a3a3a] rounded-2xl overflow-hidden' },
     headerRow: { class: 'bg-gray-50 dark:bg-[#1a1a1a]' },
-    headerCell: { class: 'bg-transparent text-[10px] uppercase tracking-widest text-gray-500 font-bold py-4 px-4 border-b border-gray-100 dark:border-[#3a3a3a]' },
+    headerCell: { class: 'bg-transparent text-2xs uppercase tracking-widest text-gray-500 font-bold py-4 px-4 border-b border-gray-100 dark:border-[#3a3a3a]' },
     bodyRow: { class: 'dark:bg-[#232323] hover:bg-gray-50 dark:hover:bg-[#1a1a1a] transition-colors text-sm text-gray-700 dark:text-gray-300 group' },
     bodyCell: { class: 'py-4 px-4 border-b border-gray-50 dark:border-[#2a2a2a]' },
     paginator: { root: { class: 'dark:bg-[#1a1a1a] border-t border-gray-100 dark:border-[#3a3a3a] p-3' } }
@@ -191,8 +191,8 @@ const inputPt = {
 };
 
 const tagPt = {
-    root: { class: '!rounded-full !px-3 !py-1 !text-[10px] !uppercase !tracking-widest !font-bold' },
-    icon: { class: '!text-[10px] !mr-1.5' }
+    root: { class: '!rounded-full !px-3 !py-1 !text-2xs !uppercase !tracking-widest !font-bold' },
+    icon: { class: '!text-2xs !mr-1.5' }
 };
 
 const selectPt = {
@@ -229,7 +229,7 @@ const drawerPt = {
                     </div>
                 </div>
                 <Link :href="route('subscription.manage')">
-                    <Button label="Mejorar plan" size="small" severity="warning" class="!rounded-xl !uppercase !tracking-widest !text-[10px] !font-bold" />
+                    <Button label="Mejorar plan" size="small" severity="warning" class="!rounded-xl !uppercase !tracking-widest !text-2xs !font-bold" />
                 </Link>
             </div>
 
@@ -238,7 +238,7 @@ const drawerPt = {
                 <!-- Header con Título -->
                 <div class="mb-4 md:mb-8">
                     <h1 class="text-2xl md:text-4xl font-light tracking-tight text-gray-900 dark:text-white m-0">Catálogo de servicios</h1>
-                    <p class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0 mt-2 flex items-center gap-2">
+                    <p class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0 mt-2 flex items-center gap-2">
                         <span class="w-1.5 h-1.5 rounded-full bg-blue-500 shadow-[0_0_8px_rgba(59,130,246,0.8)] animate-pulse shrink-0"></span>
                         {{ services.total }} servicios · Gestión de ofertas y mano de obra
                     </p>
@@ -310,14 +310,14 @@ const drawerPt = {
 
                         <div class="mt-3 flex items-end justify-between gap-3">
                             <div class="flex flex-col shrink-0">
-                                <span class="text-[10px] uppercase tracking-widest font-bold text-gray-500">Precio base</span>
+                                <span class="text-2xs uppercase tracking-widest font-bold text-gray-500">Precio base</span>
                                 <span v-if="parseFloat(service.base_price) === 0" class="text-sm font-medium text-gray-500 italic">Variable</span>
                                 <span v-else class="text-2xl font-light tracking-tight text-gray-900 dark:text-white">
                                     {{ formatCurrency(service.base_price) }}
                                 </span>
                             </div>
-                            <span class="flex items-center gap-1 text-[11px] text-gray-500 dark:text-gray-400 min-w-0">
-                                <i class="pi pi-clock !text-[10px] shrink-0"></i>
+                            <span class="flex items-center gap-1 text-xs text-gray-500 dark:text-gray-400 min-w-0">
+                                <i class="pi pi-clock !text-2xs shrink-0"></i>
                                 <span class="truncate">{{ service.duration_estimate || 'Duración variable' }}</span>
                             </span>
                         </div>
@@ -329,8 +329,8 @@ const drawerPt = {
                                 severity="secondary" :pt="tagPt" class="cursor-help"
                                 v-tooltip.top="service.branches.slice(2).map(b => b.name).join(', ')" />
                             <span v-if="!service.branches || service.branches.length === 0"
-                                class="text-[11px] text-gray-400 italic flex items-center gap-1">
-                                <i class="pi pi-map-marker !text-[10px]"></i>Sin sucursales
+                                class="text-xs text-gray-400 italic flex items-center gap-1">
+                                <i class="pi pi-map-marker !text-2xs"></i>Sin sucursales
                             </span>
                         </div>
 
@@ -352,7 +352,7 @@ const drawerPt = {
                     <div v-if="!services.data.length"
                         class="flex flex-col items-center justify-center text-center py-12 bg-white dark:bg-[#232323] rounded-3xl border border-gray-100 dark:border-[#3a3a3a]">
                         <i class="pi pi-wrench !text-3xl text-gray-400 mb-3"></i>
-                        <p class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Sin resultados</p>
+                        <p class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Sin resultados</p>
                         <p class="text-xs text-gray-400 mt-1">No hay servicios registrados o que coincidan con la búsqueda.</p>
                     </div>
 
@@ -439,7 +439,7 @@ const drawerPt = {
                     <template #empty>
                         <div class="flex flex-col items-center justify-center text-center py-10">
                             <i class="pi pi-wrench !text-3xl text-gray-400 mb-3"></i>
-                            <p class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Sin resultados</p>
+                            <p class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Sin resultados</p>
                             <p class="text-xs text-gray-400 mt-1">No hay servicios registrados o que coincidan con la búsqueda.</p>
                         </div>
                     </template>

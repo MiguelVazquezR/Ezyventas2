@@ -121,14 +121,14 @@ const priceTiers = computed(() => {
         <!-- Tarjetas de Información Rápida (Grid) -->
         <div class="grid grid-cols-2 gap-3">
             <div class="bg-white dark:bg-[#232323] p-4 rounded-2xl border border-gray-100 dark:border-[#3a3a3a]">
-                <span class="text-[10px] block text-gray-500 uppercase font-bold tracking-wider mb-1">Fecha de creación</span>
+                <span class="text-2xs block text-gray-500 uppercase font-bold tracking-wider mb-1">Fecha de creación</span>
                 <div class="font-medium text-gray-900 dark:text-gray-100 text-sm truncate" :title="formatDateTime(product.created_at)">
                     {{ formatDateTime(product.created_at) }}
                 </div>
             </div>
             <div class="bg-white dark:bg-[#232323] p-4 rounded-2xl border border-gray-100 dark:border-[#3a3a3a]">
                 <div class="flex justify-between items-start mb-1">
-                    <span class="text-[10px] text-gray-500 uppercase font-bold tracking-wider">SKU</span>
+                    <span class="text-2xs text-gray-500 uppercase font-bold tracking-wider">SKU</span>
                     <div class="flex gap-1">
                         <i v-if="product.sku" @click="copyToClipboard(product.sku)" class="pi pi-copy text-gray-400 hover:text-primary-500 cursor-pointer text-xs transition-colors" v-tooltip.top="'Copiar'"></i>
                         <i v-if="product.sku && hasPosAccess" @click="$emit('print')" class="pi pi-print text-gray-400 hover:text-primary-500 cursor-pointer text-xs transition-colors" v-tooltip.top="'Imprimir'"></i>
@@ -137,28 +137,28 @@ const priceTiers = computed(() => {
                 <div class="font-mono font-medium text-gray-900 dark:text-gray-100 truncate text-sm" :title="product.sku">{{ product.sku || 'N/A' }}</div>
             </div>
             <div class="bg-white dark:bg-gray-800 p-4 rounded-xl shadow-sm border border-gray-100 dark:border-gray-700/60">
-                <span class="text-[10px] block text-gray-500 uppercase font-bold tracking-wider mb-1">Ubicación</span>
+                <span class="text-2xs block text-gray-500 uppercase font-bold tracking-wider mb-1">Ubicación</span>
                 <div class="font-medium text-gray-900 dark:text-gray-100 text-sm truncate" :title="product.location">
                     {{ isComposite ? '--' : (isVariantProduct ? 'Múltiples' : (product.location || '--')) }}
                 </div>
             </div>
             <div class="bg-white dark:bg-gray-800 p-4 rounded-xl shadow-sm border border-gray-100 dark:border-gray-700/60">
-                <span class="text-[10px] block text-gray-500 uppercase font-bold tracking-wider mb-1">Marca</span>
+                <span class="text-2xs block text-gray-500 uppercase font-bold tracking-wider mb-1">Marca</span>
                 <div class="font-medium text-gray-900 dark:text-gray-100 text-sm truncate">{{ product.brand?.name || '--' }}</div>
             </div>
             <div class="bg-white dark:bg-gray-800 p-4 rounded-xl shadow-sm border border-gray-100 dark:border-gray-700/60">
-                <span class="text-[10px] block text-gray-500 uppercase font-bold tracking-wider mb-1">Proveedor</span>
+                <span class="text-2xs block text-gray-500 uppercase font-bold tracking-wider mb-1">Proveedor</span>
                 <div class="font-medium text-gray-900 dark:text-gray-100 text-sm truncate">{{ product.provider?.name || '--' }}</div>
             </div>
 
             <!-- SAT fiscal codes (only when billing module is active) -->
             <template v-if="hasBilling">
                 <div class="bg-white dark:bg-gray-800 p-4 rounded-xl shadow-sm border border-gray-100 dark:border-gray-700/60">
-                    <span class="text-[10px] block text-gray-500 uppercase font-bold tracking-wider mb-1">ClaveProdServ</span>
+                    <span class="text-2xs block text-gray-500 uppercase font-bold tracking-wider mb-1">ClaveProdServ</span>
                     <div class="font-mono font-medium text-gray-900 dark:text-gray-100 text-sm truncate">{{ product.sat_product_code || '—' }}</div>
                 </div>
                 <div class="bg-white dark:bg-gray-800 p-4 rounded-xl shadow-sm border border-gray-100 dark:border-gray-700/60">
-                    <span class="text-[10px] block text-gray-500 uppercase font-bold tracking-wider mb-1">ClaveUnidad</span>
+                    <span class="text-2xs block text-gray-500 uppercase font-bold tracking-wider mb-1">ClaveUnidad</span>
                     <div class="font-medium text-gray-900 dark:text-gray-100 text-sm truncate">{{ product.sat_unit_code || '—' }}</div>
                 </div>
             </template>
@@ -166,7 +166,7 @@ const priceTiers = computed(() => {
 
         <!-- Detalles de Precios Avanzados -->
         <div class="bg-white dark:bg-[#232323] p-5 rounded-2xl border border-gray-100 dark:border-[#3a3a3a]">
-            <h3 class="text-[11px] font-bold text-gray-500 dark:text-gray-400 uppercase tracking-widest mb-4 m-0 flex items-center gap-2">
+            <h3 class="text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-widest mb-4 m-0 flex items-center gap-2">
                 <i class="pi pi-tag text-primary-500"></i> Estructura de precios
             </h3>
             
@@ -175,8 +175,8 @@ const priceTiers = computed(() => {
                 <div class="flex flex-col items-end">
                     <span class="text-xl font-light tracking-tight text-gray-900 dark:text-white">{{ formatCurrency(product.selling_price) }}</span>
                     <div v-if="canSeeCostPrice && baseProfit" 
-                         :class="['text-[11px] mt-0.5 font-medium flex items-center gap-1', baseProfit.isLoss ? 'text-red-500' : 'text-green-600 dark:text-green-400']">
-                        <i :class="baseProfit.isLoss ? 'pi pi-arrow-down !text-[9px]' : 'pi pi-arrow-up !text-[9px]'"></i>
+                         :class="['text-xs mt-0.5 font-medium flex items-center gap-1', baseProfit.isLoss ? 'text-red-500' : 'text-green-600 dark:text-green-400']">
+                        <i :class="baseProfit.isLoss ? 'pi pi-arrow-down !text-3xs' : 'pi pi-arrow-up !text-3xs'"></i>
                         Margen: {{ baseProfit.percentage }}%
                     </div>
                 </div>
@@ -196,7 +196,7 @@ const priceTiers = computed(() => {
             </div>
 
             <div v-if="priceTiers.length > 0" class="mt-4 pt-4 border-t border-gray-100 dark:border-[#3a3a3a]">
-                <span class="text-[10px] text-gray-500 dark:text-gray-400 block mb-3 uppercase tracking-widest font-bold">Precios por volumen:</span>
+                <span class="text-2xs text-gray-500 dark:text-gray-400 block mb-3 uppercase tracking-widest font-bold">Precios por volumen:</span>
                 <div class="space-y-2">
                     <div v-for="(tier, index) in priceTiers" :key="index" class="flex justify-between items-center text-sm bg-gray-50 dark:bg-[#1a1a1a] px-3 py-2 rounded-xl">
                         <span class="text-gray-600 dark:text-gray-400">Desde <span class="font-bold">{{ tier.min_quantity }}</span> uds</span>
@@ -205,8 +205,8 @@ const priceTiers = computed(() => {
                             <span class="font-bold text-primary-600 dark:text-primary-400">{{ formatCurrency(tier.price) }}</span>
                             <!-- Indicador de Utilidad Nivel (Tier) -->
                             <div v-if="canSeeCostPrice && getTierProfit(tier.price)" 
-                                 :class="['text-[10px] mt-0.5 font-medium flex items-center gap-1', getTierProfit(tier.price).isLoss ? 'text-red-500' : 'text-green-600 dark:text-green-400']">
-                                <i :class="getTierProfit(tier.price).isLoss ? 'pi pi-arrow-down !text-[8px]' : 'pi pi-arrow-up !text-[8px]'"></i>
+                                 :class="['text-2xs mt-0.5 font-medium flex items-center gap-1', getTierProfit(tier.price).isLoss ? 'text-red-500' : 'text-green-600 dark:text-green-400']">
+                                <i :class="getTierProfit(tier.price).isLoss ? 'pi pi-arrow-down !text-3xs' : 'pi pi-arrow-up !text-3xs'"></i>
                                 {{ getTierProfit(tier.price).percentage }}%
                             </div>
                         </div>

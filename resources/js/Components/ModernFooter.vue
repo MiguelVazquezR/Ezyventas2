@@ -54,7 +54,7 @@ const scrollToElement = (id) => {
                         <li><button @click="scrollToElement('features')" class="hover:text-[#F68C0F] transition-colors duration-200">Funcionalidades</button></li>
                         <li><button @click="scrollToElement('prices')" class="hover:text-[#F68C0F] transition-colors duration-200">Planes y precios</button></li>
                         <li><button @click="scrollToElement('app-movil')" class="hover:text-[#F68C0F] transition-colors duration-200">App móvil</button></li>
-                        <li><span class="text-gray-300 cursor-not-allowed flex items-center gap-2 justify-center md:justify-start">Ezy Restaurant <span class="text-[10px] bg-white/10 text-white/70 px-1.5 py-0.5 rounded border border-white/5">Pronto</span></span></li>
+                        <li><span class="text-gray-300 cursor-not-allowed flex items-center gap-2 justify-center md:justify-start">Ezy Restaurant <span class="text-2xs bg-white/10 text-white/70 px-1.5 py-0.5 rounded border border-white/5">Pronto</span></span></li>
                     </ul>
                 </div>
 

@@ -134,7 +134,7 @@ onUnmounted(() => {
             <div class="flex items-center gap-2 md:gap-3">
                 <img src="/images/black_logo.png" alt="Ezy Ventas" loading="lazy" decoding="async" class="h-7 md:h-11 w-auto" />
             </div>
-            <div class="text-[10px] md:text-xs font-bold text-gray-400 tracking-widest uppercase">Resumen Semanal</div>
+            <div class="text-2xs md:text-xs font-bold text-gray-400 tracking-widest uppercase">Resumen Semanal</div>
         </div>
 
         <!-- CONTENEDOR GRÁFICO SVG -->
@@ -176,7 +176,7 @@ onUnmounted(() => {
                     <div class="p-1.5 md:p-2 bg-green-100 rounded-lg text-green-600">
                         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" class="w-4 h-4 md:w-5 md:h-5"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 18L9 11.25l4.306 4.307a11.95 11.95 0 015.814-5.519l2.74-1.22m0 0l-5.94-2.28m5.94 2.28l-2.28 5.941" /></svg>
                     </div>
-                    <span class="text-[10px] md:text-xs font-bold text-green-600 bg-green-50 px-1.5 md:px-2 py-0.5 md:py-1 rounded-full">+12%</span>
+                    <span class="text-2xs md:text-xs font-bold text-green-600 bg-green-50 px-1.5 md:px-2 py-0.5 md:py-1 rounded-full">+12%</span>
                 </div>
                 <p class="text-xs md:text-sm text-gray-500 font-medium">Ventas Totales</p>
                 <p class="text-lg md:text-2xl font-black text-gray-800 tracking-tight">$42,500</p>
@@ -192,7 +192,7 @@ onUnmounted(() => {
             <div class="glass-card p-3 md:p-4 w-28 md:w-40 rounded-xl md:rounded-2xl border border-white/60 bg-white/60 backdrop-blur-lg shadow-[0_15px_30px_rgba(0,0,0,0.08)]">
                 <div class="flex items-center gap-2 md:gap-3 mb-1">
                     <div class="w-1.5 h-1.5 md:w-2 md:h-2 rounded-full bg-red-500"></div>
-                    <p class="text-[10px] md:text-xs font-bold text-gray-400 uppercase">Gastos</p>
+                    <p class="text-2xs md:text-xs font-bold text-gray-400 uppercase">Gastos</p>
                 </div>
                 <p class="text-sm md:text-lg font-bold text-gray-800">$8,240</p>
                 <div class="w-full bg-gray-200 h-1 md:h-1.5 rounded-full mt-1.5 md:mt-2 overflow-hidden">
@@ -209,8 +209,8 @@ onUnmounted(() => {
         >
             <div class="glass-card px-3 md:px-4 py-1.5 md:py-2 rounded-full border border-white/60 bg-white/40 backdrop-blur-md shadow-lg flex items-center gap-2 md:gap-3">
                 <div class="flex -space-x-1.5 md:-space-x-2">
-                    <div class="w-6 h-6 md:w-8 md:h-8 rounded-full bg-blue-100 border border-white flex items-center justify-center text-blue-600 text-[10px] md:text-[12px] font-bold">R</div>
-                    <div class="w-6 h-6 md:w-8 md:h-8 rounded-full bg-purple-100 border border-white flex items-center justify-center text-purple-600 text-[10px] md:text-[12px] font-bold">C</div>
+                    <div class="w-6 h-6 md:w-8 md:h-8 rounded-full bg-blue-100 border border-white flex items-center justify-center text-blue-600 text-2xs md:text-xs font-bold">R</div>
+                    <div class="w-6 h-6 md:w-8 md:h-8 rounded-full bg-purple-100 border border-white flex items-center justify-center text-purple-600 text-2xs md:text-xs font-bold">C</div>
                 </div>
                 <div class="text-xs md:text-sm font-bold text-gray-600 leading-tight">
                     <span class="text-[#F68C0F]">3 Pagos</span> <br class="md:hidden"> <span class="hidden sm:inline">pendientes</span>

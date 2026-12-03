@@ -10,7 +10,7 @@ defineProps({
         <h2 class="text-sm font-semibold text-gray-700 dark:text-gray-300 m-0 pb-2 border-b border-gray-100 dark:border-[#3a3a3a]">Visibilidad</h2>
         <div class="flex flex-col sm:flex-row sm:items-center gap-4 p-4 bg-gray-50 dark:bg-[#1a1a1a] rounded-2xl">
             <div class="flex-1">
-                <label class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Estado de la tienda</label>
+                <label class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Estado de la tienda</label>
                 <p class="text-xs text-gray-400 m-0 mt-1">Activa para que tu tienda sea visible al público.</p>
             </div>
             <ToggleSwitch v-model="form.is_active" />

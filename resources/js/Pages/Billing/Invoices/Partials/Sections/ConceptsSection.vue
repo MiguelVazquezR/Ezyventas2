@@ -131,7 +131,7 @@ const needsZeroTaxWarning = (item) =>
             <Checkbox v-model="form.prices_include_iva" :binary="true" inputId="pricesIncludeIva" class="mt-0.5" />
             <div class="flex flex-col gap-0.5">
                 <label for="pricesIncludeIva" class="text-xs font-semibold text-slate-700 dark:text-neutral-200 cursor-pointer">Los precios ya incluyen IVA</label>
-                <p class="text-[11px] text-slate-500 dark:text-neutral-400 m-0 leading-relaxed">El sistema separa la base y el IVA de cada precio para que el total de la factura coincida con lo cobrado. El importe por concepto no cambia.</p>
+                <p class="text-xs text-slate-500 dark:text-neutral-400 m-0 leading-relaxed">El sistema separa la base y el IVA de cada precio para que el total de la factura coincida con lo cobrado. El importe por concepto no cambia.</p>
             </div>
         </div>
 
@@ -149,7 +149,7 @@ const needsZeroTaxWarning = (item) =>
                 </div>
 
                 <div class="flex flex-col gap-1.5">
-                    <label class="text-[10px] uppercase tracking-widest font-bold text-slate-500 dark:text-neutral-500 m-0">Descripción del producto o servicio *</label>
+                    <label class="text-2xs uppercase tracking-widest font-bold text-slate-500 dark:text-neutral-500 m-0">Descripción del producto o servicio *</label>
                     <AutoComplete
                         v-model="item.description"
                         :suggestions="conceptSuggestions[index] || []"
@@ -166,7 +166,7 @@ const needsZeroTaxWarning = (item) =>
                         <template #option="slotProps">
                             <div class="flex items-center gap-2">
                                 <span class="text-sm">{{ slotProps.option.name }}</span>
-                                <Tag :value="slotProps.option.type" :severity="slotProps.option.type === 'Servicio' ? 'success' : 'info'" class="!text-[10px]" />
+                                <Tag :value="slotProps.option.type" :severity="slotProps.option.type === 'Servicio' ? 'success' : 'info'" class="!text-2xs" />
                             </div>
                         </template>
                     </AutoComplete>
@@ -174,28 +174,28 @@ const needsZeroTaxWarning = (item) =>
                 </div>
 
                 <div class="grid grid-cols-2 md:grid-cols-3 gap-3">
-                    <div class="flex flex-col gap-1.5"><label class="text-[10px] uppercase tracking-widest font-bold text-slate-500 dark:text-neutral-500 m-0">ClaveProdServ *</label><InputText v-model="item.sat_product_code" placeholder="01010101" maxlength="8" class="w-full" :class="{ '!border-red-400': form.errors[`items.${index}.sat_product_code`] }" :pt="inputPt" /><Message v-if="form.errors[`items.${index}.sat_product_code`]" severity="error" variant="simple" size="small">{{ form.errors[`items.${index}.sat_product_code`] }}</Message></div>
-                    <div class="flex flex-col gap-1.5"><label class="text-[10px] uppercase tracking-widest font-bold text-slate-500 dark:text-neutral-500 m-0">ClaveUnidad *</label><Select v-model="item.sat_unit_code" :options="satUnitOptions" optionLabel="label" optionValue="value" placeholder="Selecciona" filter class="w-full" :class="{ '!border-red-400': form.errors[`items.${index}.sat_unit_code`] }" :pt="selectPt"><template #option="s"><div class="flex flex-col gap-0.5"><span class="text-sm font-medium">{{ s.option.label }}</span><span class="text-xs text-slate-500 dark:text-neutral-400">{{ s.option.description }}</span></div></template></Select><Message v-if="form.errors[`items.${index}.sat_unit_code`]" severity="error" variant="simple" size="small">{{ form.errors[`items.${index}.sat_unit_code`] }}</Message></div>
-                    <div class="flex flex-col gap-1.5"><label class="text-[10px] uppercase tracking-widest font-bold text-slate-500 dark:text-neutral-500 m-0">SKU / No. Ident.</label><InputText v-model="item.no_identificacion" placeholder="SKU-001" maxlength="100" class="w-full" :pt="inputPt" /></div>
+                    <div class="flex flex-col gap-1.5"><label class="text-2xs uppercase tracking-widest font-bold text-slate-500 dark:text-neutral-500 m-0">ClaveProdServ *</label><InputText v-model="item.sat_product_code" placeholder="01010101" maxlength="8" class="w-full" :class="{ '!border-red-400': form.errors[`items.${index}.sat_product_code`] }" :pt="inputPt" /><Message v-if="form.errors[`items.${index}.sat_product_code`]" severity="error" variant="simple" size="small">{{ form.errors[`items.${index}.sat_product_code`] }}</Message></div>
+                    <div class="flex flex-col gap-1.5"><label class="text-2xs uppercase tracking-widest font-bold text-slate-500 dark:text-neutral-500 m-0">ClaveUnidad *</label><Select v-model="item.sat_unit_code" :options="satUnitOptions" optionLabel="label" optionValue="value" placeholder="Selecciona" filter class="w-full" :class="{ '!border-red-400': form.errors[`items.${index}.sat_unit_code`] }" :pt="selectPt"><template #option="s"><div class="flex flex-col gap-0.5"><span class="text-sm font-medium">{{ s.option.label }}</span><span class="text-xs text-slate-500 dark:text-neutral-400">{{ s.option.description }}</span></div></template></Select><Message v-if="form.errors[`items.${index}.sat_unit_code`]" severity="error" variant="simple" size="small">{{ form.errors[`items.${index}.sat_unit_code`] }}</Message></div>
+                    <div class="flex flex-col gap-1.5"><label class="text-2xs uppercase tracking-widest font-bold text-slate-500 dark:text-neutral-500 m-0">SKU / No. Ident.</label><InputText v-model="item.no_identificacion" placeholder="SKU-001" maxlength="100" class="w-full" :pt="inputPt" /></div>
                 </div>
 
                 <div class="grid grid-cols-2 md:grid-cols-3 gap-3">
-                    <div class="flex flex-col gap-1.5"><label class="text-[10px] uppercase tracking-widest font-bold text-slate-500 dark:text-neutral-500 m-0">Cantidad</label><InputNumber v-model="item.quantity" placeholder="1" :minFractionDigits="2" :maxFractionDigits="4" :min="0.0001" locale="es-MX" class="w-full" :pt="inputNumberPt" /></div>
-                    <div v-if="!isTraslado" class="flex flex-col gap-1.5"><label class="text-[10px] uppercase tracking-widest font-bold text-slate-500 dark:text-neutral-500 m-0">Precio unitario</label><InputNumber v-model="item.unit_price" placeholder="$0.00" mode="currency" currency="MXN" locale="es-MX" :minFractionDigits="2" :min="0" class="w-full" :pt="inputNumberPt" /></div>
-                    <div v-else class="flex flex-col gap-1.5"><label class="text-[10px] uppercase tracking-widest font-bold text-slate-500 dark:text-neutral-500 m-0">Precio unitario</label><InputText modelValue="$0.00" readonly class="w-full" :pt="readonlyPt" /></div>
-                    <div v-if="!isTraslado" class="flex flex-col gap-1.5"><label class="text-[10px] uppercase tracking-widest font-bold text-slate-500 dark:text-neutral-500 m-0">Descuento</label><InputNumber v-model="item.discount_amount" placeholder="$0.00" mode="currency" currency="MXN" locale="es-MX" :minFractionDigits="2" :min="0" class="w-full" :pt="inputNumberPt" /></div>
+                    <div class="flex flex-col gap-1.5"><label class="text-2xs uppercase tracking-widest font-bold text-slate-500 dark:text-neutral-500 m-0">Cantidad</label><InputNumber v-model="item.quantity" placeholder="1" :minFractionDigits="2" :maxFractionDigits="4" :min="0.0001" locale="es-MX" class="w-full" :pt="inputNumberPt" /></div>
+                    <div v-if="!isTraslado" class="flex flex-col gap-1.5"><label class="text-2xs uppercase tracking-widest font-bold text-slate-500 dark:text-neutral-500 m-0">Precio unitario</label><InputNumber v-model="item.unit_price" placeholder="$0.00" mode="currency" currency="MXN" locale="es-MX" :minFractionDigits="2" :min="0" class="w-full" :pt="inputNumberPt" /></div>
+                    <div v-else class="flex flex-col gap-1.5"><label class="text-2xs uppercase tracking-widest font-bold text-slate-500 dark:text-neutral-500 m-0">Precio unitario</label><InputText modelValue="$0.00" readonly class="w-full" :pt="readonlyPt" /></div>
+                    <div v-if="!isTraslado" class="flex flex-col gap-1.5"><label class="text-2xs uppercase tracking-widest font-bold text-slate-500 dark:text-neutral-500 m-0">Descuento</label><InputNumber v-model="item.discount_amount" placeholder="$0.00" mode="currency" currency="MXN" locale="es-MX" :minFractionDigits="2" :min="0" class="w-full" :pt="inputNumberPt" /></div>
                 </div>
 
                 <div class="grid grid-cols-2 md:grid-cols-2 gap-3">
-                    <div class="flex flex-col gap-1.5"><label class="text-[10px] uppercase tracking-widest font-bold text-slate-500 dark:text-neutral-500 m-0">Objeto imp.</label><Select v-model="item.objeto_imp" :options="objetoImpOptions" optionLabel="label" optionValue="value" :disabled="isTraslado" class="w-full" :pt="selectPt"><template #option="s"><div class="flex flex-col gap-0.5"><span class="text-sm font-medium">{{ s.option.label }}</span><span class="text-[10px] text-slate-400 dark:text-neutral-500 leading-tight">{{ s.option.description }}</span></div></template></Select></div>
-                    <div class="flex flex-col gap-1.5"><label class="text-[10px] uppercase tracking-widest font-bold text-slate-500 dark:text-neutral-500 m-0">Tasa IVA</label><Select v-if="item.objeto_imp === '02'" v-model="item.tax_rate" :options="taxRateOptions" optionLabel="label" optionValue="value" class="w-full" :pt="selectPt" /><InputText v-else modelValue="No aplica" readonly class="w-full" :pt="readonlyPt" /></div>
+                    <div class="flex flex-col gap-1.5"><label class="text-2xs uppercase tracking-widest font-bold text-slate-500 dark:text-neutral-500 m-0">Objeto imp.</label><Select v-model="item.objeto_imp" :options="objetoImpOptions" optionLabel="label" optionValue="value" :disabled="isTraslado" class="w-full" :pt="selectPt"><template #option="s"><div class="flex flex-col gap-0.5"><span class="text-sm font-medium">{{ s.option.label }}</span><span class="text-2xs text-slate-400 dark:text-neutral-500 leading-tight">{{ s.option.description }}</span></div></template></Select></div>
+                    <div class="flex flex-col gap-1.5"><label class="text-2xs uppercase tracking-widest font-bold text-slate-500 dark:text-neutral-500 m-0">Tasa IVA</label><Select v-if="item.objeto_imp === '02'" v-model="item.tax_rate" :options="taxRateOptions" optionLabel="label" optionValue="value" class="w-full" :pt="selectPt" /><InputText v-else modelValue="No aplica" readonly class="w-full" :pt="readonlyPt" /></div>
                 </div>
 
                 <Message v-if="needsZeroTaxWarning(item)" severity="warn" variant="simple" size="small">
                     Este concepto no desglosará IVA. Úsalo solo si el producto o servicio es tasa 0 % o exento.
                 </Message>
 
-                <div class="pt-3 border-t border-slate-100 dark:border-neutral-800 flex flex-wrap justify-end gap-x-6 gap-y-1 text-[12px] text-slate-500 dark:text-neutral-400">
+                <div class="pt-3 border-t border-slate-100 dark:border-neutral-800 flex flex-wrap justify-end gap-x-6 gap-y-1 text-xs text-slate-500 dark:text-neutral-400">
                     <template v-if="hasIncludedIvaBreakdown(item)">
                         <span>Base: {{ formatCurrency(lineBase(item)) }}</span>
                         <span>IVA incluido: {{ formatCurrency(lineIva(item)) }}</span>

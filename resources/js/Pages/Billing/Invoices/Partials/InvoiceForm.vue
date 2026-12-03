@@ -451,7 +451,7 @@ const submit = (draft = false) => {
                     :key="section.id"
                     type="button"
                     @click="scrollTo(section.id)"
-                    class="shrink-0 px-3.5 py-1.5 rounded-full text-[11px] font-semibold tracking-wide transition-all duration-200 border"
+                    class="shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold tracking-wide transition-all duration-200 border"
                     :class="activeSection === section.id
                         ? 'bg-black dark:bg-white text-white dark:text-black border-black dark:border-white'
                         : 'bg-slate-50 dark:bg-neutral-900 text-slate-500 dark:text-neutral-400 border-slate-100 dark:border-neutral-800 hover:text-slate-900 dark:hover:text-white'"
