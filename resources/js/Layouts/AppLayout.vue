@@ -9,6 +9,7 @@ import { useToast } from 'primevue/usetoast';
 import { Link } from '@inertiajs/vue3';
 import SessionClosedModal from '@/Components/SessionClosedModal.vue';
 import AiChatDrawer from '@/Components/AiChatDrawer.vue';
+import { useSessionKeepAlive } from '@/Composables/useSessionKeepAlive';
 
 defineProps({
     title: String,
@@ -54,6 +55,10 @@ const outsideClickListener = ref(null);
 const aiDrawerVisible = ref(false);
 
 const toast = useToast();
+
+// A shift lasts hours and the cashier may leave the POS idle: the silent ping
+// keeps the session alive so nobody is signed out mid sale (routes/web.php).
+useSessionKeepAlive();
 
 watch(isSidebarActive, (newVal) => {
     if (newVal) {

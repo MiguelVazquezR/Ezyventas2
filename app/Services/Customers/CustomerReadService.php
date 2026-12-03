@@ -2,9 +2,11 @@
 
 namespace App\Services\Customers;
 
+use App\Enums\TransactionStatus;
 use App\Models\Customer;
 use App\Models\Transaction;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Collection;
 
 /**
  * Read model of the customers of a branch: search, list payload and the
@@ -75,6 +77,54 @@ class CustomerReadService
             'layaway_transactions' => $this->activeLayaways($customer),
             'balance_movements' => $this->balanceMovements($customer),
         ]);
+    }
+
+    /**
+     * Snapshot for the POS customer popover: current balance, available credit
+     * and what the customer still has open in the store (layaways and counter
+     * orders). Amounts are the money still owed, not the sale total.
+     *
+     * @return array<string, mixed>
+     */
+    public function posSummary(Customer $customer): array
+    {
+        $layaways = $customer->layawayTransactions()
+            ->withSum('payments as paid_sum', 'amount')
+            ->get(['id', 'subtotal', 'total_discount', 'total_tax', 'shipping_cost', 'layaway_expiration_date']);
+
+        $counterOrders = $customer->transactions()
+            ->whereIn('status', TransactionStatus::deliveryFlow())
+            ->withSum('payments as paid_sum', 'amount')
+            ->get(['id', 'subtotal', 'total_discount', 'total_tax', 'shipping_cost', 'delivery_date']);
+
+        return [
+            'id' => $customer->id,
+            'balance' => (float) $customer->balance,
+            'available_credit' => (float) $customer->available_credit,
+            'layaways' => [
+                'count' => $layaways->count(),
+                'pending_amount' => $this->sumPendingAmount($layaways),
+                'next_expiration_date' => $layaways->pluck('layaway_expiration_date')->filter()->min()?->toDateString(),
+            ],
+            'counter_orders' => [
+                'count' => $counterOrders->count(),
+                'pending_amount' => $this->sumPendingAmount($counterOrders),
+            ],
+        ];
+    }
+
+    /**
+     * Money still owed on the given sales: total minus what was already paid.
+     * `paid_sum` is the aggregate loaded with `withSum('payments', 'amount')`,
+     * so no extra query runs per row.
+     *
+     * @param  Collection<int, Transaction>  $transactions
+     */
+    private function sumPendingAmount(Collection $transactions): float
+    {
+        return round($transactions->sum(
+            fn (Transaction $transaction) => max(0, (float) $transaction->total - (float) $transaction->paid_sum),
+        ), 2);
     }
 
     /**

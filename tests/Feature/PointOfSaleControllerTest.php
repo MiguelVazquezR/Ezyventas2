@@ -12,6 +12,7 @@ use App\Models\BankAccount;
 use App\Models\CashRegister;
 use App\Models\CashRegisterSession;
 use App\Models\Product; 
+use App\Models\Payment;
 use App\Models\Transaction; 
 use App\Enums\TransactionStatus;
 use App\Enums\TransactionChannel;
@@ -475,5 +476,128 @@ class PointOfSaleControllerTest extends TestCase
         // 4. Assert de la redirección con mensaje atrapado en el catch
         $response->assertRedirect();
         $response->assertSessionHas('error', 'Error al procesar la venta: Error simulado de inventario negativo');
+    }
+
+    /**
+     * Customer snapshot for the cart popover: the pending money of layaways and
+     * counter orders, not the sale totals.
+     */
+    #[Test]
+    public function it_summarizes_the_open_work_of_a_customer_for_the_pos_popover(): void
+    {
+        $this->grantPosAccess();
+
+        // Apartado de 900 con 200 abonados y vencimiento en diez días.
+        $layaway = Transaction::factory()->create([
+            'customer_id' => $this->customer->id,
+            'branch_id' => $this->branch->id,
+            'user_id' => $this->user->id,
+            'cash_register_session_id' => $this->session->id,
+            'status' => TransactionStatus::ON_LAYAWAY,
+            'subtotal' => 900.00,
+            'total_discount' => 0.00,
+            'total_tax' => 0.00,
+            'shipping_cost' => 0,
+            'layaway_expiration_date' => Carbon::now()->addDays(10)->toDateString(),
+        ]);
+        Payment::factory()->create([
+            'transaction_id' => $layaway->id,
+            'amount' => 200.00,
+        ]);
+
+        // Pedido de mostrador en camino: 500 total, 100 cobrados.
+        $counterOrder = Transaction::factory()->create([
+            'customer_id' => $this->customer->id,
+            'branch_id' => $this->branch->id,
+            'user_id' => $this->user->id,
+            'cash_register_session_id' => $this->session->id,
+            'status' => TransactionStatus::TO_DELIVER,
+            'subtotal' => 500.00,
+            'total_discount' => 0.00,
+            'total_tax' => 0.00,
+            'shipping_cost' => 0,
+            'delivery_date' => Carbon::now()->addDay(),
+        ]);
+        Payment::factory()->create([
+            'transaction_id' => $counterOrder->id,
+            'amount' => 100.00,
+        ]);
+
+        // A sale paid at the counter is neither a layaway nor an open order.
+        Transaction::factory()->create([
+            'customer_id' => $this->customer->id,
+            'branch_id' => $this->branch->id,
+            'user_id' => $this->user->id,
+            'cash_register_session_id' => $this->session->id,
+            'status' => TransactionStatus::COMPLETED,
+            'subtotal' => 800.00,
+            'total_discount' => 0.00,
+            'total_tax' => 0.00,
+        ]);
+
+        $response = $this->getJson(route('pos.customers.summary', $this->customer->id));
+
+        $response->assertOk();
+
+        $this->assertSame($this->customer->id, $response->json('id'));
+        $this->assertEqualsWithDelta(0.00, (float) $response->json('balance'), 0.001);
+        $this->assertEqualsWithDelta(1000.00, (float) $response->json('available_credit'), 0.001);
+
+        $this->assertSame(1, $response->json('layaways.count'));
+        $this->assertEqualsWithDelta(700.00, (float) $response->json('layaways.pending_amount'), 0.001);
+        $this->assertSame(
+            Carbon::now()->addDays(10)->toDateString(),
+            $response->json('layaways.next_expiration_date')
+        );
+
+        $this->assertSame(1, $response->json('counter_orders.count'));
+        $this->assertEqualsWithDelta(400.00, (float) $response->json('counter_orders.pending_amount'), 0.001);
+    }
+
+    /**
+     * A cashier only reads the customers of its own branch, even when both
+     * branches belong to the same subscription.
+     */
+    #[Test]
+    public function it_hides_the_summary_of_a_customer_from_another_branch(): void
+    {
+        $this->grantPosAccess();
+
+        $siblingBranch = Branch::factory()->create([
+            'subscription_id' => $this->branch->subscription_id,
+        ]);
+        $foreignCustomer = Customer::factory()->create(['branch_id' => $siblingBranch->id]);
+
+        $this->getJson(route('pos.customers.summary', $foreignCustomer->id))->assertNotFound();
+    }
+
+    /**
+     * The POS module has to be contracted by the subscription and granted to
+     * the role: `pos.access` guards every read endpoint of the controller.
+     */
+    private function grantPosAccess(): void
+    {
+        PlanItem::create([
+            'key' => 'module_pos',
+            'type' => PlanItemType::MODULE,
+            'name' => 'Punto de Venta',
+            'monthly_price' => 0,
+            'is_active' => true,
+        ]);
+
+        SubscriptionItem::create([
+            'subscription_version_id' => $this->branch->subscription->currentVersion()->id,
+            'item_key' => 'module_pos',
+            'item_type' => 'module',
+            'name' => 'Punto de Venta',
+            'quantity' => 1,
+            'unit_price' => 0,
+        ]);
+
+        $this->user->roles->first()->givePermissionTo(
+            Permission::create(['name' => 'pos.access', 'module' => 'Punto de Venta'])
+        );
+
+        $this->app->make(PermissionRegistrar::class)->forgetCachedPermissions();
     }
 }

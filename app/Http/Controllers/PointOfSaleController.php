@@ -18,8 +18,10 @@ use App\Models\ServiceOrder;
 use App\Models\Order;
 use App\Models\Transaction;
 use App\Services\Catalog\ProductCatalogService;
+use App\Services\Customers\CustomerReadService;
 use App\Services\SmartCheckout\SmartPosSettingsService;
 use App\Services\TransactionPaymentService;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Validator;
@@ -36,7 +38,7 @@ class PointOfSaleController extends Controller implements HasMiddleware
     public static function middleware(): array
     {
         return [
-            new Middleware('can:pos.access', only: ['index', 'searchCustomers', 'checkEntity', 'getOnlineOrders', 'getCounterOrders', 'updateOnlineOrderStatus']),
+            new Middleware('can:pos.access', only: ['index', 'searchCustomers', 'customerSummary', 'checkEntity', 'getOnlineOrders', 'getCounterOrders', 'updateOnlineOrderStatus']),
             new Middleware('can:pos.create_sale', only: ['checkout']),
         ];
     }
@@ -45,6 +47,7 @@ class PointOfSaleController extends Controller implements HasMiddleware
         protected TransactionPaymentService $transactionPaymentService,
         private readonly ProductCatalogService $productCatalog,
         private readonly SmartPosSettingsService $smartPosSettings,
+        private readonly CustomerReadService $customerReadService,
     ) {}
 
     public function index(Request $request): Response
@@ -189,6 +192,21 @@ class PointOfSaleController extends Controller implements HasMiddleware
             ]);
 
         return response()->json($customers);
+    }
+
+    /**
+     * Customer snapshot for the POS popover: balance, available credit and the
+     * layaways and counter orders that are still open. Read only.
+     */
+    public function customerSummary(Customer $customer): JsonResponse
+    {
+        // A POS user only reads customers of its own branch: any other one is
+        // indistinguishable from a missing record.
+        if ((int) $customer->branch_id !== (int) Auth::user()->branch_id) {
+            abort(404);
+        }
+
+        return response()->json($this->customerReadService->posSummary($customer));
     }
 
     public function checkEntity(Request $request)

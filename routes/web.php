@@ -36,6 +36,21 @@ Route::middleware(['auth:sanctum', config('jetstream.auth_session'), 'verified']
     });
 });
 
+/*
+|--------------------------------------------------------------------------
+| Session keep-alive
+|--------------------------------------------------------------------------
+|
+| The POS stays open for a whole shift, so the browser pings this endpoint
+| every few minutes. Any request through the web middleware refreshes the
+| session, which means an idle cashier is never signed out. Keep it tiny:
+| no content, no layout, nothing for Inertia to render.
+|
+*/
+Route::middleware('auth')->get('/session/keep-alive', function () {
+    return response()->noContent()->header('Cache-Control', 'no-store');
+})->name('session.keep-alive');
+
 // E-mail verification (OTP code) — overrides Fortify's link-based flow.
 require __DIR__ . '/web/email-verification.php';
 

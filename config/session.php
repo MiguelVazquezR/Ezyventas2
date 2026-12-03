@@ -30,9 +30,15 @@ return [
     | to expire immediately when the browser is closed then you may
     | indicate that via the expire_on_close configuration option.
     |
+    | The POS stays open for a whole shift, so the default is 30 days instead
+    | of the Laravel default of 2 hours: a cashier left alone in the counter is
+    | never signed out in the middle of a sale. The keep-alive ping sent by the
+    | app (see routes/web.php) refreshes the session while the tab is open, so
+    | an active POS never expires and a closed browser still does eventually.
+    |
     */
 
-    'lifetime' => (int) env('SESSION_LIFETIME', 120),
+    'lifetime' => (int) env('SESSION_LIFETIME', 43200),
 
     'expire_on_close' => env('SESSION_EXPIRE_ON_CLOSE', false),
 

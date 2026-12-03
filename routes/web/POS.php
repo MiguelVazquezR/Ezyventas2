@@ -20,6 +20,8 @@ Route::middleware('auth')->prefix('pos')->as('pos.')->group(function () {
     // para Apartado
     Route::post('/layaway', [PointOfSaleController::class, 'createLayaway'])->name('layaway');
     Route::get('/pos/customers/search', [PointOfSaleController::class, 'searchCustomers'])->name('customers.search');
+    // Snapshot of one customer for the cart popover (balance, layaways, orders).
+    Route::get('/customers/{customer}/summary', [PointOfSaleController::class, 'customerSummary'])->name('customers.summary');
     Route::get('/check-entity', [PointOfSaleController::class, 'checkEntity'])->name('check-entity');
 
     // Online store orders (modal from POS)

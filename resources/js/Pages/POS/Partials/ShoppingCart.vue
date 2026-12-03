@@ -59,6 +59,43 @@ const toggleCustomerInfo = (event) => {
     customerInfoPopover.value.toggle(event);
 };
 
+// --- Ficha rápida del cliente (saldos, apartados y pedidos) ---
+// The popover reads a fresh snapshot every time it opens, so a sale or a
+// layaway created somewhere else never leaves stale numbers on screen.
+const customerSummary = ref(null);
+const isLoadingCustomerSummary = ref(false);
+
+const loadCustomerSummary = async () => {
+    const customerId = props.client?.id;
+
+    if (!customerId) return;
+
+    isLoadingCustomerSummary.value = true;
+
+    try {
+        const { data } = await axios.get(route('pos.customers.summary', customerId));
+        customerSummary.value = data;
+    } catch (error) {
+        console.error('Error cargando el resumen del cliente:', error);
+        customerSummary.value = null;
+    } finally {
+        isLoadingCustomerSummary.value = false;
+    }
+};
+
+// The snapshot belongs to a single customer: switching empties it so the
+// popover never renders the numbers of the previous one.
+watch(() => props.client?.id, () => {
+    customerSummary.value = null;
+});
+
+const emptySummaryGroup = () => ({ count: 0, pending_amount: 0, next_expiration_date: null });
+
+const layawaysSummary = computed(() => customerSummary.value?.layaways ?? emptySummaryGroup());
+const counterOrdersSummary = computed(() => customerSummary.value?.counter_orders ?? emptySummaryGroup());
+const customerBalance = computed(() => customerSummary.value?.balance ?? Number(props.client?.balance || 0));
+const customerAvailableCredit = computed(() => customerSummary.value?.available_credit ?? Number(props.client?.available_credit || 0));
+
 // --- Lógica de Modo Comandas ---
 const guestName = ref('');
 const isEditingGuestName = ref(false);
@@ -239,6 +276,14 @@ const formatCurrency = (value) => {
     return new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN' }).format(value || 0);
 };
 
+/** Day and month of a `YYYY-MM-DD` date, as printed in the customer popover. */
+const formatShortDate = (value) => {
+    if (!value) return '';
+
+    return new Intl.DateTimeFormat('es-MX', { day: '2-digit', month: '2-digit' })
+        .format(new Date(`${value}T00:00:00`));
+};
+
 // --- Shortcuts API (F12, F8, F10 and F3) ---
 //
 // The POS page calls these through a template ref, so every shortcut runs the
@@ -371,8 +416,8 @@ defineExpose({ requestCheckout, requestHoldSale, requestClearCart, focusCustomer
                         </div>
 
                         <!-- Popover con Detalles Completos del Cliente -->
-                        <Popover ref="customerInfoPopover" :pt="{ root: { class: 'dark:!bg-[#232323] !border-gray-200 dark:!border-[#3a3a3a] !rounded-2xl shadow-xl' } }">
-                            <div class="p-4 w-64">
+                        <Popover ref="customerInfoPopover" @show="loadCustomerSummary" :pt="{ root: { class: 'dark:!bg-[#232323] !border-gray-200 dark:!border-[#3a3a3a] !rounded-2xl shadow-xl' } }">
+                            <div class="p-4 w-72">
                                 <div class="mb-3 pb-2 border-b border-gray-100 dark:border-[#3a3a3a]">
                                     <p class="font-medium text-base text-gray-900 dark:text-white m-0">{{ displayedCustomer.name }}</p>
                                     <p class="text-xs text-gray-500 font-mono m-0 mt-0.5"><i class="pi pi-phone !text-2xs mr-1"></i>{{ displayedCustomer.phone }}</p>
@@ -380,17 +425,56 @@ defineExpose({ requestCheckout, requestHoldSale, requestClearCart, focusCustomer
                                 <div class="space-y-3">
                                     <div class="flex justify-between items-end">
                                         <span class="text-2xs uppercase tracking-widest text-gray-500">Saldo a favor</span>
-                                        <span class="font-light tracking-tight text-xl leading-none" :class="(client.balance || 0) >= 0 ? 'text-green-500' : 'text-red-500'">
-                                            {{ formatCurrency(client.balance || 0) }}
+                                        <span class="font-light tracking-tight text-xl leading-none" :class="customerBalance >= 0 ? 'text-green-500' : 'text-red-500'">
+                                            {{ formatCurrency(customerBalance) }}
                                         </span>
                                     </div>
                                     <div class="flex justify-between items-end">
                                         <span class="text-2xs uppercase tracking-widest text-gray-500">Crédito disp.</span>
                                         <span class="font-light tracking-tight text-xl leading-none text-blue-500">
-                                            {{ formatCurrency(client.available_credit || 0) }}
+                                            {{ formatCurrency(customerAvailableCredit) }}
                                         </span>
                                     </div>
                                 </div>
+
+                                <!-- Trabajo abierto en la tienda: apartados y pedidos de mostrador -->
+                                <div class="mt-3 pt-3 border-t border-gray-100 dark:border-[#3a3a3a] space-y-3">
+                                    <div class="flex items-start justify-between gap-3">
+                                        <div class="min-w-0">
+                                            <p class="text-2xs uppercase tracking-widest text-gray-500 m-0">Apartados</p>
+                                            <p class="text-3xs text-gray-500 m-0 mt-0.5">
+                                                <template v-if="isLoadingCustomerSummary">Actualizando…</template>
+                                                <template v-else-if="layawaysSummary.count > 0">
+                                                    {{ formatCurrency(layawaysSummary.pending_amount) }} por pagar
+                                                    <template v-if="layawaysSummary.next_expiration_date"> · vence {{ formatShortDate(layawaysSummary.next_expiration_date) }}</template>
+                                                </template>
+                                                <template v-else>Sin apartados activos</template>
+                                            </p>
+                                        </div>
+                                        <i v-if="isLoadingCustomerSummary" class="pi pi-spin pi-spinner !text-2xs text-gray-400"></i>
+                                        <span v-else class="font-light tracking-tight text-xl leading-none" :class="layawaysSummary.count > 0 ? 'text-orange-500' : 'text-gray-500'">
+                                            {{ layawaysSummary.count }}
+                                        </span>
+                                    </div>
+
+                                    <div class="flex items-start justify-between gap-3">
+                                        <div class="min-w-0">
+                                            <p class="text-2xs uppercase tracking-widest text-gray-500 m-0">Pedidos de mostrador</p>
+                                            <p class="text-3xs text-gray-500 m-0 mt-0.5">
+                                                <template v-if="isLoadingCustomerSummary">Actualizando…</template>
+                                                <template v-else-if="counterOrdersSummary.count > 0">
+                                                    {{ formatCurrency(counterOrdersSummary.pending_amount) }} por cobrar
+                                                </template>
+                                                <template v-else>Sin pedidos en curso</template>
+                                            </p>
+                                        </div>
+                                        <i v-if="isLoadingCustomerSummary" class="pi pi-spin pi-spinner !text-2xs text-gray-400"></i>
+                                        <span v-else class="font-light tracking-tight text-xl leading-none" :class="counterOrdersSummary.count > 0 ? 'text-purple-500' : 'text-gray-500'">
+                                            {{ counterOrdersSummary.count }}
+                                        </span>
+                                    </div>
+                                </div>
+
                                 <div class="mt-4 pt-3 border-t border-gray-100 dark:border-[#3a3a3a]">
                                     <a :href="route('customers.show', client.id)" target="_blank" rel="noopener noreferrer"
                                         class="text-2xs text-primary-500 uppercase tracking-widest font-bold flex items-center gap-1 hover:underline w-fit">
