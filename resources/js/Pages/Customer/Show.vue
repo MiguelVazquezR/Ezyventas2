@@ -316,7 +316,7 @@ const menuPt = {
 const dataTablePt = {
     root: { class: 'border border-gray-100 dark:border-[#3a3a3a] rounded-2xl overflow-hidden' },
     headerRow: { class: 'bg-gray-50 dark:bg-[#1a1a1a]' },
-    headerCell: { class: 'bg-transparent text-[10px] uppercase tracking-widest text-gray-500 font-bold py-4 px-4 border-b border-gray-100 dark:border-[#3a3a3a]' },
+    headerCell: { class: 'bg-transparent text-2xs uppercase tracking-widest text-gray-500 font-bold py-4 px-4 border-b border-gray-100 dark:border-[#3a3a3a]' },
     bodyRow: { class: 'dark:bg-[#232323] hover:bg-gray-50 dark:hover:bg-[#1a1a1a] transition-colors text-sm text-gray-700 dark:text-gray-300 group' },
     bodyCell: { class: 'py-4 px-4 border-b border-gray-50 dark:border-[#2a2a2a]' },
     paginator: { root: { class: 'dark:bg-[#1a1a1a] border-t border-gray-100 dark:border-[#3a3a3a] p-3' } }
@@ -325,13 +325,13 @@ const dataTablePt = {
 const subDataTablePt = {
     root: { class: 'border border-gray-100 dark:border-[#3a3a3a] rounded-2xl overflow-hidden' },
     headerRow: { class: 'bg-gray-100 dark:bg-[#111111]' },
-    headerCell: { class: 'bg-transparent text-[9px] uppercase tracking-widest text-gray-500 font-bold py-3 px-3 border-b border-gray-200 dark:border-[#3a3a3a]' },
+    headerCell: { class: 'bg-transparent text-3xs uppercase tracking-widest text-gray-500 font-bold py-3 px-3 border-b border-gray-200 dark:border-[#3a3a3a]' },
     bodyRow: { class: 'dark:bg-[#1a1a1a] hover:bg-gray-100 dark:hover:bg-[#232323] transition-colors text-xs text-gray-600 dark:text-gray-400 group' },
     bodyCell: { class: 'py-3 px-3 border-b border-gray-100 dark:border-[#2a2a2a]' },
 };
 
 const tagPt = {
-    root: { class: '!rounded-full !px-3 !py-1 !text-[10px] !uppercase !tracking-widest !font-bold' }
+    root: { class: '!rounded-full !px-3 !py-1 !text-2xs !uppercase !tracking-widest !font-bold' }
 };
 
 const dialogPt = {
@@ -346,7 +346,7 @@ const dialogPt = {
 
 const selectButtonPt = {
     root: { class: 'flex rounded-xl overflow-hidden border border-gray-200 dark:border-[#3a3a3a]' },
-    button: { class: 'flex-1 py-2 text-[10px] uppercase tracking-widest font-bold dark:bg-[#1a1a1a] dark:text-gray-400 hover:dark:bg-[#2a2a2a] transition-colors border-none' }
+    button: { class: 'flex-1 py-2 text-2xs uppercase tracking-widest font-bold dark:bg-[#1a1a1a] dark:text-gray-400 hover:dark:bg-[#2a2a2a] transition-colors border-none' }
 };
 
 const inputPt = {
@@ -365,8 +365,8 @@ const textareaPt = {
             
             <!-- Breadcrumb / Botón de regreso -->
             <div class="flex items-center">
-                <Link :href="route('customers.index')" class="inline-flex items-center gap-2 text-[10px] uppercase tracking-widest font-bold text-gray-500 hover:text-gray-900 dark:hover:text-white transition-colors">
-                    <i class="pi pi-arrow-left !text-[10px]"></i> Volver al directorio
+                <Link :href="route('customers.index')" class="inline-flex items-center gap-2 text-2xs uppercase tracking-widest font-bold text-gray-500 hover:text-gray-900 dark:hover:text-white transition-colors">
+                    <i class="pi pi-arrow-left !text-2xs"></i> Volver al directorio
                 </Link>
             </div>
 
@@ -380,8 +380,8 @@ const textareaPt = {
                         <h1 class="text-3xl md:text-4xl font-light tracking-tight text-gray-900 dark:text-white m-0 leading-tight">
                             {{ customer.name }}
                         </h1>
-                        <p v-if="customer.company_name" class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0 mt-2 flex items-center gap-1.5">
-                            <i class="pi pi-building !text-[10px]"></i> {{ customer.company_name }}
+                        <p v-if="customer.company_name" class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0 mt-2 flex items-center gap-1.5">
+                            <i class="pi pi-building !text-2xs"></i> {{ customer.company_name }}
                         </p>
                     </div>
                 </div>
@@ -407,7 +407,7 @@ const textareaPt = {
                         <div class="mb-6 flex justify-between items-start">
                             <div>
                                 <h2 class="text-xs font-bold text-gray-400 dark:text-gray-500 tracking-widest uppercase m-0">Apartados activos</h2>
-                                <p class="text-[10px] text-gray-500 uppercase tracking-widest mt-1 m-0">Mercancía reservada por liquidar</p>
+                                <p class="text-2xs text-gray-500 uppercase tracking-widest mt-1 m-0">Mercancía reservada por liquidar</p>
                             </div>
                             <div class="w-10 h-10 rounded-full bg-purple-50 dark:bg-purple-900/20 flex items-center justify-center flex-shrink-0 border border-purple-100 dark:border-purple-900/30">
                                 <i class="pi pi-bookmark !text-sm text-purple-500"></i>
@@ -446,7 +446,7 @@ const textareaPt = {
                             
                             <template #expansion="slotProps">
                                 <div class="p-4 mx-4 my-2 bg-gray-50 dark:bg-[#1a1a1a] rounded-2xl border border-gray-100 dark:border-[#2a2a2a]">
-                                    <h4 class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0 mb-3">Artículos apartados</h4>
+                                    <h4 class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0 mb-3">Artículos apartados</h4>
                                     <DataTable :value="slotProps.data.items" :pt="subDataTablePt">
                                         <Column field="quantity" header="Cant." style="width: 5rem">
                                             <template #body="{ data: item }"><span class="font-mono">{{ item.quantity }}</span></template>
@@ -468,7 +468,7 @@ const textareaPt = {
                         <div class="mb-6 flex justify-between items-start">
                             <div>
                                 <h2 class="text-xs font-bold text-gray-400 dark:text-gray-500 tracking-widest uppercase m-0">Historial de Ventas y Órdenes</h2>
-                                <p class="text-[10px] text-gray-500 uppercase tracking-widest mt-1 m-0">Registro histórico del cliente</p>
+                                <p class="text-2xs text-gray-500 uppercase tracking-widest mt-1 m-0">Registro histórico del cliente</p>
                             </div>
                             <div class="w-10 h-10 rounded-full bg-blue-50 dark:bg-blue-900/20 flex items-center justify-center flex-shrink-0 border border-blue-100 dark:border-blue-900/30">
                                 <i class="pi pi-shopping-bag !text-sm text-blue-500"></i>
@@ -483,8 +483,8 @@ const textareaPt = {
                                         <Link :href="route('transactions.show', data.id)" class="text-primary-600 dark:text-primary-400 font-medium hover:underline">
                                         #{{ data.folio }}
                                         </Link>
-                                        <span v-if="data.channel === 'pos'" class="text-[9px] uppercase tracking-widest font-bold bg-gray-100 dark:bg-[#3a3a3a] text-gray-500 dark:text-gray-400 px-1.5 py-0.5 rounded">POS</span>
-                                        <span v-if="data.channel === 'orden_de_servicio'" class="text-[9px] uppercase tracking-widest font-bold bg-blue-50 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 px-1.5 py-0.5 rounded border border-blue-100 dark:border-blue-800">Orden de S.</span>
+                                        <span v-if="data.channel === 'pos'" class="text-3xs uppercase tracking-widest font-bold bg-gray-100 dark:bg-[#3a3a3a] text-gray-500 dark:text-gray-400 px-1.5 py-0.5 rounded">POS</span>
+                                        <span v-if="data.channel === 'orden_de_servicio'" class="text-3xs uppercase tracking-widest font-bold bg-blue-50 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 px-1.5 py-0.5 rounded border border-blue-100 dark:border-blue-800">Orden de S.</span>
                                     </div>
                                 </template>
                             </Column>
@@ -505,11 +505,11 @@ const textareaPt = {
                             <template #expansion="slotProps">
                                 <div class="p-4 mx-4 my-2 bg-gray-50 dark:bg-[#1a1a1a] rounded-2xl border border-gray-100 dark:border-[#2a2a2a]">
                                     <div class="flex justify-between items-center mb-4 border-b border-gray-200 dark:border-[#3a3a3a] pb-3">
-                                        <h4 class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">
+                                        <h4 class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">
                                             {{ slotProps.data.channel === 'orden_de_servicio' ? 'Detalles de la orden de servicio' : 'Artículos de la venta' }}
                                         </h4>
-                                        <div class="text-[10px] uppercase tracking-widest text-gray-500">
-                                            <i class="pi pi-user !text-[9px] mr-1"></i> {{ slotProps.data.user?.name || 'Sistema' }}
+                                        <div class="text-2xs uppercase tracking-widest text-gray-500">
+                                            <i class="pi pi-user !text-3xs mr-1"></i> {{ slotProps.data.user?.name || 'Sistema' }}
                                         </div>
                                     </div>
                                     
@@ -517,14 +517,14 @@ const textareaPt = {
                                         <div class="flex items-start gap-2">
                                             <i class="pi pi-box mt-0.5 text-gray-400 !text-sm"></i>
                                             <div>
-                                                <span class="text-[9px] uppercase tracking-widest font-bold text-gray-400 block m-0">Equipo / artículo</span>
+                                                <span class="text-3xs uppercase tracking-widest font-bold text-gray-400 block m-0">Equipo / artículo</span>
                                                 <span class="text-sm font-medium text-gray-900 dark:text-white m-0">{{ slotProps.data.transactionable.item_description || 'No especificado' }}</span>
                                             </div>
                                         </div>
                                         <div class="flex items-start gap-2 mt-1">
                                             <i class="pi pi-exclamation-circle mt-0.5 text-orange-400 !text-sm"></i>
                                             <div>
-                                                <span class="text-[9px] uppercase tracking-widest font-bold text-gray-400 block m-0">Problema reportado</span>
+                                                <span class="text-3xs uppercase tracking-widest font-bold text-gray-400 block m-0">Problema reportado</span>
                                                 <span class="text-sm text-gray-700 dark:text-gray-300 italic m-0">{{ slotProps.data.transactionable.reported_problems || 'No especificado' }}</span>
                                             </div>
                                         </div>
@@ -537,8 +537,8 @@ const textareaPt = {
                                         <Column field="description" header="Descripción">
                                             <template #body="{ data: item }">
                                                 <span class="font-medium text-gray-900 dark:text-gray-100">{{ item.description }}</span>
-                                                <div v-if="item.discount_reason && slotProps.data.channel !== 'orden_de_servicio'" class="text-[10px] text-orange-500 mt-1 flex items-center gap-1">
-                                                    <i class="pi pi-tag !text-[8px]"></i> {{ item.discount_reason }}
+                                                <div v-if="item.discount_reason && slotProps.data.channel !== 'orden_de_servicio'" class="text-2xs text-orange-500 mt-1 flex items-center gap-1">
+                                                    <i class="pi pi-tag !text-3xs"></i> {{ item.discount_reason }}
                                                 </div>
                                             </template>
                                         </Column>
@@ -562,7 +562,7 @@ const textareaPt = {
                             <template #empty>
                                 <div class="flex flex-col items-center justify-center text-center py-8 opacity-60">
                                     <i class="pi pi-shopping-bag !text-3xl text-gray-400 mb-3"></i>
-                                    <p class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Sin ventas</p>
+                                    <p class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Sin ventas</p>
                                     <p class="text-xs text-gray-400 mt-1">Este cliente no ha realizado compras.</p>
                                 </div>
                             </template>
@@ -574,7 +574,7 @@ const textareaPt = {
                         <div class="mb-6 flex justify-between items-start">
                             <div>
                                 <h2 class="text-xs font-bold text-gray-400 dark:text-gray-500 tracking-widest uppercase m-0">Historial de movimientos de saldo</h2>
-                                <p class="text-[10px] text-gray-500 uppercase tracking-widest mt-1 m-0">Abonos, compras a crédito y ajustes</p>
+                                <p class="text-2xs text-gray-500 uppercase tracking-widest mt-1 m-0">Abonos, compras a crédito y ajustes</p>
                             </div>
                             <div class="w-10 h-10 rounded-full bg-emerald-50 dark:bg-emerald-900/20 flex items-center justify-center flex-shrink-0 border border-emerald-100 dark:border-emerald-900/30">
                                 <i class="pi pi-sort-alt !text-sm text-emerald-500"></i>
@@ -587,7 +587,7 @@ const textareaPt = {
                             </Column>
                             <Column field="type" header="Tipo">
                                 <template #body="{ data }">
-                                    <span class="text-[10px] uppercase tracking-widest font-bold" :class="data.type.toLowerCase().includes('abono') ? 'text-green-500' : 'text-gray-500'">{{ data.type }}</span>
+                                    <span class="text-2xs uppercase tracking-widest font-bold" :class="data.type.toLowerCase().includes('abono') ? 'text-green-500' : 'text-gray-500'">{{ data.type }}</span>
                                 </template>
                             </Column>
                             <Column field="description" header="Descripción">
@@ -612,7 +612,7 @@ const textareaPt = {
                             <template #empty>
                                 <div class="flex flex-col items-center justify-center text-center py-8 opacity-60">
                                     <i class="pi pi-sort-alt !text-3xl text-gray-400 mb-3"></i>
-                                    <p class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Sin movimientos</p>
+                                    <p class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Sin movimientos</p>
                                     <p class="text-xs text-gray-400 mt-1">El saldo del cliente no ha tenido actividad.</p>
                                 </div>
                             </template>
@@ -624,7 +624,7 @@ const textareaPt = {
                         <div class="mb-6 flex justify-between items-start">
                             <div>
                                 <h2 class="text-xs font-bold text-gray-400 dark:text-gray-500 tracking-widest uppercase m-0">Facturas (CFDI)</h2>
-                                <p class="text-[10px] text-gray-500 uppercase tracking-widest mt-1 m-0">Comprobantes fiscales del cliente</p>
+                                <p class="text-2xs text-gray-500 uppercase tracking-widest mt-1 m-0">Comprobantes fiscales del cliente</p>
                             </div>
                             <div class="w-10 h-10 rounded-full bg-indigo-50 dark:bg-indigo-900/20 flex items-center justify-center flex-shrink-0 border border-indigo-100 dark:border-indigo-900/30">
                                 <i class="pi pi-receipt !text-sm text-indigo-500"></i>
@@ -652,7 +652,7 @@ const textareaPt = {
                                         >
                                             {{ data.series ? data.series + ' ' : '' }}{{ data.folio }}
                                         </Link>
-                                        <span class="text-[9px] uppercase tracking-widest font-bold bg-gray-100 dark:bg-[#3a3a3a] text-gray-500 dark:text-gray-400 px-1.5 py-0.5 rounded">
+                                        <span class="text-3xs uppercase tracking-widest font-bold bg-gray-100 dark:bg-[#3a3a3a] text-gray-500 dark:text-gray-400 px-1.5 py-0.5 rounded">
                                             {{ tipoComprobanteLabel(data.tipo_comprobante) }}
                                         </span>
                                     </div>
@@ -667,7 +667,7 @@ const textareaPt = {
                                 <template #body="{ data }">
                                     <span
                                         v-if="data.payment_method"
-                                        class="text-[10px] uppercase tracking-widest font-bold"
+                                        class="text-2xs uppercase tracking-widest font-bold"
                                         :class="data.payment_method === 'PPD' ? 'text-amber-500' : 'text-sky-500'"
                                     >
                                         {{ data.payment_method }}
@@ -689,18 +689,18 @@ const textareaPt = {
                             <template #expansion="slotProps">
                                 <div class="p-4 mx-4 my-2 bg-gray-50 dark:bg-[#1a1a1a] rounded-2xl border border-gray-100 dark:border-[#2a2a2a]">
                                     <div class="flex flex-wrap justify-between items-center gap-2 mb-4 border-b border-gray-200 dark:border-[#3a3a3a] pb-3">
-                                        <h4 class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">
+                                        <h4 class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">
                                             Detalles del comprobante
                                         </h4>
                                         <div class="flex items-center gap-4">
-                                            <span class="text-[10px] uppercase tracking-widest text-gray-500 flex items-center gap-1">
-                                                <i class="pi pi-building !text-[9px]"></i> {{ slotProps.data.fiscal_profile?.razon_social || '—' }}
+                                            <span class="text-2xs uppercase tracking-widest text-gray-500 flex items-center gap-1">
+                                                <i class="pi pi-building !text-3xs"></i> {{ slotProps.data.fiscal_profile?.razon_social || '—' }}
                                             </span>
                                             <Link
                                                 :href="route('billing.invoices.show', slotProps.data.id)"
-                                                class="text-[10px] uppercase tracking-widest font-bold text-primary-600 dark:text-primary-400 hover:underline inline-flex items-center gap-1"
+                                                class="text-2xs uppercase tracking-widest font-bold text-primary-600 dark:text-primary-400 hover:underline inline-flex items-center gap-1"
                                             >
-                                                <i class="pi pi-external-link !text-[9px]"></i> Ver factura
+                                                <i class="pi pi-external-link !text-3xs"></i> Ver factura
                                             </Link>
                                         </div>
                                     </div>
@@ -713,25 +713,25 @@ const textareaPt = {
                                                     <i class="pi pi-shopping-bag !text-sm text-emerald-500"></i>
                                                 </div>
                                                 <div class="flex flex-col gap-0.5 min-w-0">
-                                                    <span class="text-[9px] uppercase tracking-widest font-bold text-gray-400 m-0">Venta relacionada</span>
+                                                    <span class="text-3xs uppercase tracking-widest font-bold text-gray-400 m-0">Venta relacionada</span>
                                                     <Link
                                                         :href="route('transactions.show', slotProps.data.transaction.id)"
                                                         class="text-sm font-semibold text-primary-600 dark:text-primary-400 hover:underline inline-flex items-center gap-1.5 no-underline"
                                                     >
                                                         #{{ slotProps.data.transaction.folio }}
-                                                        <i class="pi pi-external-link !text-[10px]"></i>
+                                                        <i class="pi pi-external-link !text-2xs"></i>
                                                     </Link>
-                                                    <span class="text-[11px] text-gray-500 dark:text-gray-400 m-0">
+                                                    <span class="text-xs text-gray-500 dark:text-gray-400 m-0">
                                                         {{ formatDate(slotProps.data.transaction.created_at) }}
                                                         <template v-if="slotProps.data.transaction.user?.name">
                                                             <span class="text-gray-300 dark:text-gray-600"> · </span>
-                                                            <i class="pi pi-user !text-[9px] mr-0.5"></i>{{ slotProps.data.transaction.user.name }}
+                                                            <i class="pi pi-user !text-3xs mr-0.5"></i>{{ slotProps.data.transaction.user.name }}
                                                         </template>
                                                     </span>
                                                 </div>
                                             </div>
                                             <div class="flex flex-col gap-0.5 sm:items-end shrink-0">
-                                                <span class="text-[9px] uppercase tracking-widest font-bold text-gray-400 m-0">Total de la venta</span>
+                                                <span class="text-3xs uppercase tracking-widest font-bold text-gray-400 m-0">Total de la venta</span>
                                                 <span class="text-lg font-light tracking-tight text-gray-900 dark:text-white">{{ formatCurrency(slotProps.data.transaction.total) }}</span>
                                             </div>
                                         </div>
@@ -743,7 +743,7 @@ const textareaPt = {
                                                 class="capitalize"
                                                 :pt="tagPt"
                                             />
-                                            <span v-if="slotProps.data.transaction.remaining_due !== undefined && slotProps.data.transaction.remaining_due !== null" class="text-[11px] text-gray-500 dark:text-gray-400">
+                                            <span v-if="slotProps.data.transaction.remaining_due !== undefined && slotProps.data.transaction.remaining_due !== null" class="text-xs text-gray-500 dark:text-gray-400">
                                                 <span class="font-semibold text-emerald-600 dark:text-emerald-400">Pagado {{ formatCurrency(slotProps.data.transaction.total_paid) }}</span>
                                                 <span v-if="slotProps.data.transaction.remaining_due > 0.01" class="ml-1">· Resta <span class="font-semibold text-amber-600 dark:text-amber-400">{{ formatCurrency(slotProps.data.transaction.remaining_due) }}</span></span>
                                             </span>
@@ -753,33 +753,33 @@ const textareaPt = {
                                     <!-- Datos del comprobante -->
                                     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-5">
                                         <div class="flex flex-col gap-1">
-                                            <span class="text-[9px] uppercase tracking-widest font-bold text-gray-400 block m-0">UUID (folio fiscal)</span>
+                                            <span class="text-3xs uppercase tracking-widest font-bold text-gray-400 block m-0">UUID (folio fiscal)</span>
                                             <span v-if="slotProps.data.uuid" class="font-mono text-xs text-gray-700 dark:text-gray-300 break-all m-0">
                                                 {{ slotProps.data.uuid }}
                                             </span>
                                             <span v-else class="text-xs italic text-gray-400 m-0">Pendiente de timbrado</span>
                                         </div>
                                         <div class="flex flex-col gap-1">
-                                            <span class="text-[9px] uppercase tracking-widest font-bold text-gray-400 block m-0">RFC receptor</span>
+                                            <span class="text-3xs uppercase tracking-widest font-bold text-gray-400 block m-0">RFC receptor</span>
                                             <span class="font-mono text-xs text-gray-700 dark:text-gray-300 m-0">{{ slotProps.data.receiver_rfc || '—' }}</span>
                                         </div>
                                         <div class="flex flex-col gap-1">
-                                            <span class="text-[9px] uppercase tracking-widest font-bold text-gray-400 block m-0">Régimen fiscal</span>
+                                            <span class="text-3xs uppercase tracking-widest font-bold text-gray-400 block m-0">Régimen fiscal</span>
                                             <span class="text-xs text-gray-700 dark:text-gray-300 m-0">{{ slotProps.data.receiver_tax_regime || '—' }}</span>
                                         </div>
                                         <div class="flex flex-col gap-1">
-                                            <span class="text-[9px] uppercase tracking-widest font-bold text-gray-400 block m-0">Uso de CFDI</span>
+                                            <span class="text-3xs uppercase tracking-widest font-bold text-gray-400 block m-0">Uso de CFDI</span>
                                             <span class="font-mono text-xs text-gray-700 dark:text-gray-300 m-0">{{ slotProps.data.cfdi_use || '—' }}</span>
                                         </div>
                                         <div class="flex flex-col gap-1">
-                                            <span class="text-[9px] uppercase tracking-widest font-bold text-gray-400 block m-0">Forma de pago</span>
+                                            <span class="text-3xs uppercase tracking-widest font-bold text-gray-400 block m-0">Forma de pago</span>
                                             <span class="text-xs text-gray-700 dark:text-gray-300 m-0">
                                                 {{ slotProps.data.payment_form || '—' }}
                                                 <span v-if="slotProps.data.payment_method" class="text-gray-400"> · {{ paymentMethodLabel(slotProps.data.payment_method) }}</span>
                                             </span>
                                         </div>
                                         <div class="flex flex-col gap-1">
-                                            <span class="text-[9px] uppercase tracking-widest font-bold text-gray-400 block m-0">Fecha de timbrado</span>
+                                            <span class="text-3xs uppercase tracking-widest font-bold text-gray-400 block m-0">Fecha de timbrado</span>
                                             <span class="text-xs text-gray-700 dark:text-gray-300 m-0">
                                                 {{ slotProps.data.fecha_timbrado ? formatDateOnly(slotProps.data.fecha_timbrado) : '—' }}
                                             </span>
@@ -789,25 +789,25 @@ const textareaPt = {
                                     <!-- Desglose de montos -->
                                     <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-5">
                                         <div class="bg-white dark:bg-[#232323] rounded-xl border border-gray-100 dark:border-[#3a3a3a] p-3">
-                                            <span class="text-[9px] uppercase tracking-widest font-bold text-gray-400 block m-0">Subtotal</span>
+                                            <span class="text-3xs uppercase tracking-widest font-bold text-gray-400 block m-0">Subtotal</span>
                                             <span class="font-mono text-sm text-gray-900 dark:text-white m-0">{{ formatCurrency(slotProps.data.subtotal) }}</span>
                                         </div>
                                         <div class="bg-white dark:bg-[#232323] rounded-xl border border-gray-100 dark:border-[#3a3a3a] p-3">
-                                            <span class="text-[9px] uppercase tracking-widest font-bold text-gray-400 block m-0">Descuento</span>
+                                            <span class="text-3xs uppercase tracking-widest font-bold text-gray-400 block m-0">Descuento</span>
                                             <span class="font-mono text-sm text-red-500 m-0">{{ formatCurrency(slotProps.data.discount_total) }}</span>
                                         </div>
                                         <div class="bg-white dark:bg-[#232323] rounded-xl border border-gray-100 dark:border-[#3a3a3a] p-3">
-                                            <span class="text-[9px] uppercase tracking-widest font-bold text-gray-400 block m-0">IVA</span>
+                                            <span class="text-3xs uppercase tracking-widest font-bold text-gray-400 block m-0">IVA</span>
                                             <span class="font-mono text-sm text-gray-900 dark:text-white m-0">{{ formatCurrency(slotProps.data.taxes_total) }}</span>
                                         </div>
                                         <div class="bg-white dark:bg-[#232323] rounded-xl border border-indigo-100 dark:border-indigo-900/40 p-3">
-                                            <span class="text-[9px] uppercase tracking-widest font-bold text-gray-400 block m-0">Total</span>
+                                            <span class="text-3xs uppercase tracking-widest font-bold text-gray-400 block m-0">Total</span>
                                             <span class="font-mono text-sm font-bold text-indigo-600 dark:text-indigo-400 m-0">{{ formatCurrency(slotProps.data.total) }}</span>
                                         </div>
                                     </div>
 
                                     <!-- Conceptos -->
-                                    <h4 class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0 mb-3">Conceptos</h4>
+                                    <h4 class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0 mb-3">Conceptos</h4>
                                     <DataTable :value="slotProps.data.items" :pt="subDataTablePt">
                                         <Column field="sat_product_code" header="Clave SAT" style="width: 8rem">
                                             <template #body="{ data: item }"><span class="font-mono text-xs">{{ item.sat_product_code || '—' }}</span></template>
@@ -833,7 +833,7 @@ const textareaPt = {
                             <template #empty>
                                 <div class="flex flex-col items-center justify-center text-center py-8 opacity-60">
                                     <i class="pi pi-receipt !text-3xl text-gray-400 mb-3"></i>
-                                    <p class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Sin facturas</p>
+                                    <p class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Sin facturas</p>
                                     <p class="text-xs text-gray-400 mt-1">Este cliente no tiene comprobantes fiscales.</p>
                                 </div>
                             </template>
@@ -859,7 +859,7 @@ const textareaPt = {
                     </div>
                     <div>
                         <h2 class="text-xl font-light tracking-tight text-gray-900 dark:text-white m-0 leading-tight">Ajuste manual</h2>
-                        <p class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0 mt-1">
+                        <p class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0 mt-1">
                             Modificar saldo del cliente
                         </p>
                     </div>
@@ -869,17 +869,17 @@ const textareaPt = {
             <form @submit.prevent="submitAdjustment" class="flex flex-col gap-5 pt-2">
                 <!-- Tipo de Acción -->
                 <div class="flex flex-col">
-                    <label class="text-[10px] uppercase tracking-widest font-bold text-gray-400 dark:text-gray-500 mb-2">¿Qué deseas hacer?</label>
+                    <label class="text-2xs uppercase tracking-widest font-bold text-gray-400 dark:text-gray-500 mb-2">¿Qué deseas hacer?</label>
                     <SelectButton v-model="adjustForm.adjustment_type" :options="adjustmentTypeOptions" optionLabel="label" optionValue="value" class="w-full" :pt="selectButtonPt" />
                 </div>
 
                 <!-- Dirección / Signo -->
                 <div class="flex flex-col">
-                    <label class="text-[10px] uppercase tracking-widest font-bold text-gray-400 dark:text-gray-500 mb-2">Tipo de movimiento</label>
+                    <label class="text-2xs uppercase tracking-widest font-bold text-gray-400 dark:text-gray-500 mb-2">Tipo de movimiento</label>
                     <SelectButton v-model="adjustForm.direction" :options="adjustmentDirectionOptions" optionLabel="label" optionValue="value" class="w-full" :allowEmpty="false" :pt="selectButtonPt">
                         <template #option="slotProps">
-                            <div class="flex items-center justify-center gap-1.5 w-full h-full text-[10px] uppercase tracking-widest font-bold transition-colors" :class="{ 'text-green-600 dark:text-green-400': slotProps.option.value === 'credit', 'text-red-600 dark:text-red-400': slotProps.option.value === 'debit' }">
-                                <i :class="slotProps.option.icon" class="!text-[9px]"></i>
+                            <div class="flex items-center justify-center gap-1.5 w-full h-full text-2xs uppercase tracking-widest font-bold transition-colors" :class="{ 'text-green-600 dark:text-green-400': slotProps.option.value === 'credit', 'text-red-600 dark:text-red-400': slotProps.option.value === 'debit' }">
+                                <i :class="slotProps.option.icon" class="!text-3xs"></i>
                                 <span>{{ slotProps.option.label }}</span>
                             </div>
                         </template>
@@ -888,15 +888,15 @@ const textareaPt = {
 
                 <!-- Monto -->
                 <div class="flex flex-col">
-                    <label class="text-[10px] uppercase tracking-widest font-bold text-gray-400 dark:text-gray-500 mb-2">{{ adjustForm.adjustment_type === 'add' ? 'Monto del movimiento *' : 'Nuevo saldo total *' }}</label>
+                    <label class="text-2xs uppercase tracking-widest font-bold text-gray-400 dark:text-gray-500 mb-2">{{ adjustForm.adjustment_type === 'add' ? 'Monto del movimiento *' : 'Nuevo saldo total *' }}</label>
                     <InputNumber v-model="adjustForm.amount" mode="currency" currency="MXN" locale="es-MX" :min="0" :minFractionDigits="2" :maxFractionDigits="2" placeholder="$0.00" :pt="{ input: inputPt }" />
                     <span v-if="adjustForm.errors.amount" class="text-xs text-red-500 font-medium mt-1.5">{{ adjustForm.errors.amount }}</span>
-                    <span v-else class="text-[10px] text-gray-500 mt-1 italic block">El monto siempre se ingresa en positivo.</span>
+                    <span v-else class="text-2xs text-gray-500 mt-1 italic block">El monto siempre se ingresa en positivo.</span>
                 </div>
 
                 <!-- Notas -->
                 <div class="flex flex-col">
-                    <label class="text-[10px] uppercase tracking-widest font-bold text-gray-400 dark:text-gray-500 mb-2">Razón del ajuste (Obligatorio) *</label>
+                    <label class="text-2xs uppercase tracking-widest font-bold text-gray-400 dark:text-gray-500 mb-2">Razón del ajuste (Obligatorio) *</label>
                     <Textarea v-model="adjustForm.notes" rows="3" placeholder="Ej: Error en cobro anterior, bonificación, etc." :pt="textareaPt" />
                     <span v-if="adjustForm.errors.notes" class="text-xs text-red-500 font-medium mt-1.5">{{ adjustForm.errors.notes }}</span>
                 </div>

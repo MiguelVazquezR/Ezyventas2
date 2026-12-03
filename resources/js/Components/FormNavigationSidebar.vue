@@ -17,7 +17,7 @@ defineEmits(['scrollTo']);
 <template>
     <div class="w-full md:w-1/4 sticky top-24 z-10 hidden md:block">
         <div class="rounded-xl p-2 bg-slate-100/50 dark:bg-neutral-900/50 backdrop-blur-md border border-slate-100 dark:border-neutral-800">
-            <p class="text-[10px] uppercase tracking-widest font-semibold text-slate-400 m-0 px-3.5 pt-2 pb-3">
+            <p class="text-2xs uppercase tracking-widest font-semibold text-slate-400 m-0 px-3.5 pt-2 pb-3">
                 Secciones
             </p>
             <ul class="space-y-1">

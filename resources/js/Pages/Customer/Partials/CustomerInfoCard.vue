@@ -99,14 +99,14 @@ const hasFiscalData = computed(() => {
         <!-- Contacto -->
         <div>
             <h2 class="text-xs font-bold text-gray-400 dark:text-gray-500 tracking-widest uppercase m-0 mb-4 flex items-center gap-2">
-                <i class="pi pi-id-card !text-[10px]"></i> Información de contacto
+                <i class="pi pi-id-card !text-2xs"></i> Información de contacto
             </h2>
             
             <ul class="m-0 p-0 list-none space-y-4">
                 <li v-if="customer.phone" class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-gray-100 dark:border-[#2a2a2a] pb-4">
                     <div class="flex items-center gap-3">
                         <div class="w-8 h-8 rounded-full bg-gray-50 dark:bg-[#1a1a1a] flex items-center justify-center flex-shrink-0 border border-gray-200 dark:border-[#3a3a3a]">
-                            <i class="pi pi-phone !text-[10px] text-gray-400"></i>
+                            <i class="pi pi-phone !text-2xs text-gray-400"></i>
                         </div>
                         <span class="font-medium text-sm text-gray-900 dark:text-white m-0">{{ customer.phone }}</span>
                     </div>
@@ -122,7 +122,7 @@ const hasFiscalData = computed(() => {
                 
                 <li v-if="customer.email" class="flex items-center gap-3 border-b border-gray-100 dark:border-[#2a2a2a] pb-4">
                     <div class="w-8 h-8 rounded-full bg-gray-50 dark:bg-[#1a1a1a] flex items-center justify-center flex-shrink-0 border border-gray-200 dark:border-[#3a3a3a]">
-                        <i class="pi pi-envelope !text-[10px] text-gray-400"></i>
+                        <i class="pi pi-envelope !text-2xs text-gray-400"></i>
                     </div>
                     <span class="font-medium text-sm text-gray-900 dark:text-white m-0 break-all">{{ customer.email }}</span>
                 </li>
@@ -134,10 +134,10 @@ const hasFiscalData = computed(() => {
         <div v-if="hasAddress" class="pt-6 border-t border-gray-100 dark:border-[#3a3a3a]">
             <div class="flex justify-between items-center mb-4">
                 <h2 class="text-xs font-bold text-gray-400 dark:text-gray-500 tracking-widest uppercase m-0 flex items-center gap-2">
-                    <i class="pi pi-map-marker !text-[10px]"></i> Domicilio
+                    <i class="pi pi-map-marker !text-2xs"></i> Domicilio
                 </h2>
                 <a :href="googleMapsUrl" target="_blank" rel="noopener noreferrer">
-                    <Button icon="pi pi-external-link" label="Ver mapa" size="small" text class="!rounded-xl !uppercase !tracking-widest !text-[10px] !font-bold !py-1 !px-3 bg-gray-50 dark:bg-[#1a1a1a]" />
+                    <Button icon="pi pi-external-link" label="Ver mapa" size="small" text class="!rounded-xl !uppercase !tracking-widest !text-2xs !font-bold !py-1 !px-3 bg-gray-50 dark:bg-[#1a1a1a]" />
                 </a>
             </div>
             
@@ -147,7 +147,7 @@ const hasFiscalData = computed(() => {
                 </p>
                 
                 <div v-if="customer.address.cross_streets" class="bg-gray-50 dark:bg-[#1a1a1a] p-4 rounded-2xl border border-gray-100 dark:border-[#3a3a3a]">
-                    <span class="text-[9px] uppercase tracking-widest font-bold text-gray-500 block mb-1 m-0">Referencias de ubicación:</span>
+                    <span class="text-3xs uppercase tracking-widest font-bold text-gray-500 block mb-1 m-0">Referencias de ubicación:</span>
                     <p class="text-xs text-gray-700 dark:text-gray-300 m-0 italic">{{ customer.address.cross_streets }}</p>
                 </div>
             </div>
@@ -156,47 +156,47 @@ const hasFiscalData = computed(() => {
         <!-- Datos de facturación -->
         <div v-if="hasFiscalData" class="pt-6 border-t border-gray-100 dark:border-[#3a3a3a]">
             <h2 class="text-xs font-bold text-gray-400 dark:text-gray-500 tracking-widest uppercase m-0 mb-4 flex items-center gap-2">
-                <i class="pi pi-receipt !text-[10px]"></i> Datos de facturación
+                <i class="pi pi-receipt !text-2xs"></i> Datos de facturación
             </h2>
 
             <ul class="m-0 p-0 list-none space-y-4">
                 <li v-if="customer.company_name" class="flex items-center gap-3">
                     <div class="w-8 h-8 rounded-full bg-emerald-50 dark:bg-emerald-900/20 flex items-center justify-center flex-shrink-0 border border-emerald-100 dark:border-emerald-900/30">
-                        <i class="pi pi-building !text-[10px] text-emerald-500"></i>
+                        <i class="pi pi-building !text-2xs text-emerald-500"></i>
                     </div>
                     <div class="flex flex-col">
                         <span class="font-medium text-sm text-gray-900 dark:text-white m-0">{{ customer.company_name }}</span>
-                        <span class="text-[10px] uppercase tracking-widest text-gray-500 m-0 mt-0.5">Razón social</span>
+                        <span class="text-2xs uppercase tracking-widest text-gray-500 m-0 mt-0.5">Razón social</span>
                     </div>
                 </li>
 
                 <li v-if="customer.tax_id" class="flex items-center gap-3">
                     <div class="w-8 h-8 rounded-full bg-blue-50 dark:bg-blue-900/20 flex items-center justify-center flex-shrink-0 border border-blue-100 dark:border-blue-900/30">
-                        <i class="pi pi-hashtag !text-[10px] text-blue-500"></i>
+                        <i class="pi pi-hashtag !text-2xs text-blue-500"></i>
                     </div>
                     <div class="flex flex-col">
                         <span class="font-mono font-medium text-sm text-gray-900 dark:text-white m-0">{{ customer.tax_id }}</span>
-                        <span class="text-[10px] uppercase tracking-widest text-gray-500 m-0 mt-0.5">RFC</span>
+                        <span class="text-2xs uppercase tracking-widest text-gray-500 m-0 mt-0.5">RFC</span>
                     </div>
                 </li>
 
                 <li v-if="fiscalRegime" class="flex items-center gap-3">
                     <div class="w-8 h-8 rounded-full bg-amber-50 dark:bg-amber-900/20 flex items-center justify-center flex-shrink-0 border border-amber-100 dark:border-amber-900/30">
-                        <i class="pi pi-book !text-[10px] text-amber-500"></i>
+                        <i class="pi pi-book !text-2xs text-amber-500"></i>
                     </div>
                     <div class="flex flex-col">
                         <span class="font-medium text-sm text-gray-900 dark:text-white m-0">{{ fiscalRegimeLabel }}</span>
-                        <span class="text-[10px] uppercase tracking-widest text-gray-500 m-0 mt-0.5">Régimen fiscal</span>
+                        <span class="text-2xs uppercase tracking-widest text-gray-500 m-0 mt-0.5">Régimen fiscal</span>
                     </div>
                 </li>
 
                 <li v-if="fiscalPostalCode" class="flex items-center gap-3 pb-2">
                     <div class="w-8 h-8 rounded-full bg-rose-50 dark:bg-rose-900/20 flex items-center justify-center flex-shrink-0 border border-rose-100 dark:border-rose-900/30">
-                        <i class="pi pi-map !text-[10px] text-rose-500"></i>
+                        <i class="pi pi-map !text-2xs text-rose-500"></i>
                     </div>
                     <div class="flex flex-col">
                         <span class="font-mono font-medium text-sm text-gray-900 dark:text-white m-0">{{ fiscalPostalCode }}</span>
-                        <span class="text-[10px] uppercase tracking-widest text-gray-500 m-0 mt-0.5">Código postal fiscal</span>
+                        <span class="text-2xs uppercase tracking-widest text-gray-500 m-0 mt-0.5">Código postal fiscal</span>
                     </div>
                 </li>
             </ul>

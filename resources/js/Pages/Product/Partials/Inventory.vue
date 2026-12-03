@@ -280,7 +280,7 @@ const removeCompositeItem = (index) => {
         
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div class="col-span-full flex flex-col gap-1.5">
-                <label class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Tipo de producto *</label>
+                <label class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Tipo de producto *</label>
                 <div class="flex flex-wrap gap-4 mt-2">
                     <div class="flex items-center">
                         <RadioButton v-model="form.product_type" inputId="type_simple" value="simple" />
@@ -312,7 +312,7 @@ const removeCompositeItem = (index) => {
                 </div>
 
                 <div class="col-span-full flex flex-col gap-1.5">
-                    <label class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Buscar productos para agregar al kit</label>
+                    <label class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Buscar productos para agregar al kit</label>
                     <AutoComplete 
                         v-model="selectedItemSearch" 
                         :suggestions="searchResults" 
@@ -388,7 +388,7 @@ const removeCompositeItem = (index) => {
                 </div>
 
                 <div class="flex flex-col gap-1.5">
-                    <label for="current_stock" class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Stock actual</label>
+                    <label for="current_stock" class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Stock actual</label>
                     <InputNumber v-model="form.current_stock" id="current_stock" class="w-full" 
                         :minFractionDigits="0" 
                         :maxFractionDigits="form.product_type === 'bulk' ? 3 : 0" 
@@ -397,12 +397,12 @@ const removeCompositeItem = (index) => {
                     <Message v-if="form.errors.current_stock" severity="error" variant="simple" size="small">{{ form.errors.current_stock }}</Message>
                 </div>
                 <div class="flex flex-col gap-1.5">
-                    <label for="measure_unit" class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Unidad de medida *</label>
+                    <label for="measure_unit" class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Unidad de medida *</label>
                     <Select v-model="form.measure_unit" id="measure_unit" :options="['Pza', 'Kg', 'Grs', 'Lts', 'Mts', 'Cm']" class="w-full" :pt="{ root: { class: '!rounded-2xl !bg-gray-50 dark:!bg-[#1a1a1a] !border-gray-100 dark:!border-[#3a3a3a]' } }" />
                     <Message v-if="form.errors.measure_unit" severity="error" variant="simple" size="small">{{ form.errors.measure_unit }}</Message>
                 </div>
                 <div class="flex flex-col gap-1.5">
-                    <label for="min_stock" class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Stock mínimo (Opcional)</label>
+                    <label for="min_stock" class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Stock mínimo (Opcional)</label>
                     <InputNumber v-model="form.min_stock" id="min_stock" class="w-full" 
                         :minFractionDigits="0" 
                         :maxFractionDigits="form.product_type === 'bulk' ? 3 : 0" 
@@ -410,7 +410,7 @@ const removeCompositeItem = (index) => {
                     />
                 </div>
                 <div class="flex flex-col gap-1.5">
-                    <label for="max_stock" class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Stock máximo (Opcional)</label>
+                    <label for="max_stock" class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Stock máximo (Opcional)</label>
                     <InputNumber v-model="form.max_stock" id="max_stock" class="w-full" 
                         :minFractionDigits="0" 
                         :maxFractionDigits="form.product_type === 'bulk' ? 3 : 0" 
@@ -444,7 +444,7 @@ const removeCompositeItem = (index) => {
                     <div v-else class="space-y-4">
                         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                             <div v-for="attr in categoryAttributes" :key="attr.id" class="flex flex-col gap-1.5">
-                                <label class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">{{ attr.name }}</label>
+                                <label class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">{{ attr.name }}</label>
                                 <MultiSelect 
                                     v-model="selectedAttributeValues[attr.name]" 
                                     :options="getOptions(attr)" 
@@ -507,7 +507,7 @@ const removeCompositeItem = (index) => {
                         </div>
 
                         <!-- Encabezados de Tabla (Solo visibles en Escritorio) -->
-                        <div v-if="filteredVariants.length > 0" class="hidden md:flex gap-3 px-4 pb-2 border-b border-gray-100 dark:border-[#3a3a3a] text-[10px] uppercase tracking-widest font-bold text-gray-500 mt-2">
+                        <div v-if="filteredVariants.length > 0" class="hidden md:flex gap-3 px-4 pb-2 border-b border-gray-100 dark:border-[#3a3a3a] text-2xs uppercase tracking-widest font-bold text-gray-500 mt-2">
                             <div class="w-2/12">Variante / Atributos</div>
                             <div class="w-2/12">Precio Final</div>
                             <div class="w-3/12">Inventario (Act / Mín / Máx)</div>
@@ -531,7 +531,7 @@ const removeCompositeItem = (index) => {
                             </div>
 
                             <div class="w-full md:w-2/12 flex flex-col gap-1.5">
-                                <label class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0 md:hidden">Precio Final</label>
+                                <label class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0 md:hidden">Precio Final</label>
                                 <InputNumber v-model="variant.final_price" @update:modelValue="updateModifier(variant, $event)" mode="currency" currency="MXN" locale="es-MX"
                                     placeholder="$0.00" class="w-full text-sm" inputClass="!w-full !rounded-xl !bg-gray-50 dark:!bg-[#232323] !border-gray-100 dark:!border-[#3a3a3a]" />
                             </div>
@@ -539,26 +539,26 @@ const removeCompositeItem = (index) => {
                             <!-- INVENTARIO AGRUPADO (Actual / Mín / Máx) -->
                             <div class="w-full md:w-3/12 flex gap-2">
                                 <div class="w-1/3 flex flex-col gap-1.5" v-tooltip.top="'Stock Actual'">
-                                    <label class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0 md:hidden">Actual</label>
+                                    <label class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0 md:hidden">Actual</label>
                                     <InputNumber v-model="variant.current_stock" placeholder="Act" class="w-full text-sm" inputClass="!w-full !rounded-xl !bg-gray-50 dark:!bg-[#232323] !border-gray-100 dark:!border-[#3a3a3a]" />
                                 </div>
                                 <div class="w-1/3 flex flex-col gap-1.5" v-tooltip.top="'Stock Mínimo'">
-                                    <label class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0 md:hidden">Mínimo</label>
+                                    <label class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0 md:hidden">Mínimo</label>
                                     <InputNumber v-model="variant.min_stock" placeholder="Mín" class="w-full text-sm" inputClass="!w-full !rounded-xl !bg-gray-50 dark:!bg-[#232323] !border-gray-100 dark:!border-[#3a3a3a]" />
                                 </div>
                                 <div class="w-1/3 flex flex-col gap-1.5" v-tooltip.top="'Stock Máximo'">
-                                    <label class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0 md:hidden">Máximo</label>
+                                    <label class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0 md:hidden">Máximo</label>
                                     <InputNumber v-model="variant.max_stock" placeholder="Máx" class="w-full text-sm" inputClass="!w-full !rounded-xl !bg-gray-50 dark:!bg-[#232323] !border-gray-100 dark:!border-[#3a3a3a]" />
                                 </div>
                             </div>
                             
                             <div class="w-full md:w-2/12 flex flex-col gap-1.5">
-                                <label class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0 md:hidden">SKU</label>
+                                <label class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0 md:hidden">SKU</label>
                                 <InputText v-model="variant.sku" placeholder="Ej: SKU-001" class="w-full text-sm" :pt="{ root: { class: '!rounded-xl !bg-gray-50 dark:!bg-[#232323] !border-gray-100 dark:!border-[#3a3a3a]' } }" />
                             </div>
                             
                             <div class="w-full md:w-2/12 flex flex-col gap-1.5">
-                                <label class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0 md:hidden">Ubicación</label>
+                                <label class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0 md:hidden">Ubicación</label>
                                 <InputText v-model="variant.location" placeholder="Ej: A-3" class="w-full text-sm" :pt="{ root: { class: '!rounded-xl !bg-gray-50 dark:!bg-[#232323] !border-gray-100 dark:!border-[#3a3a3a]' } }" />
                             </div>
 

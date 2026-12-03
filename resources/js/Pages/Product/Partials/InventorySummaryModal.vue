@@ -55,18 +55,18 @@ const formatNum = (val) => new Intl.NumberFormat().format(val || 0);
                     <div class="absolute -right-4 -bottom-4 opacity-10">
                         <i class="pi pi-box text-6xl"></i>
                     </div>
-                    <span class="text-[11px] font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1">Total Unidades Físicas</span>
+                    <span class="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1">Total Unidades Físicas</span>
                     <span class="text-3xl font-bold text-gray-900 dark:text-gray-100">{{ formatNum(totalStock) }}</span>
                 </div>
                 <div class="p-4 rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800/40 flex flex-col justify-center">
-                    <span class="text-[11px] font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider flex items-center gap-1.5 mb-1">
-                        <i class="pi pi-circle-fill text-[8px] text-sky-500"></i> Simples
+                    <span class="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider flex items-center gap-1.5 mb-1">
+                        <i class="pi pi-circle-fill text-3xs text-sky-500"></i> Simples
                     </span>
                     <span class="text-2xl font-semibold text-gray-700 dark:text-gray-200">{{ formatNum(globalSimpleStock) }}</span>
                 </div>
                 <div class="p-4 rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800/40 flex flex-col justify-center">
-                    <span class="text-[11px] font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider flex items-center gap-1.5 mb-1">
-                        <i class="pi pi-circle-fill text-[8px] text-violet-500"></i> Variantes
+                    <span class="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider flex items-center gap-1.5 mb-1">
+                        <i class="pi pi-circle-fill text-3xs text-violet-500"></i> Variantes
                     </span>
                     <span class="text-2xl font-semibold text-gray-700 dark:text-gray-200">{{ formatNum(globalVariantStock) }}</span>
                 </div>
@@ -78,7 +78,7 @@ const formatNum = (val) => new Intl.NumberFormat().format(val || 0);
             <div>
                 <div class="flex justify-between items-end mb-3 px-1">
                     <h4 class="text-sm font-bold text-gray-800 dark:text-gray-200">Desglose por categoría</h4>
-                    <span class="text-[11px] text-gray-500">Ordenado por volumen físico</span>
+                    <span class="text-xs text-gray-500">Ordenado por volumen físico</span>
                 </div>
 
                 <div v-if="stockByCategory && stockByCategory.length > 0" class="space-y-3 max-h-[300px] overflow-y-auto pr-2 custom-scrollbar">
@@ -88,11 +88,11 @@ const formatNum = (val) => new Intl.NumberFormat().format(val || 0);
                         <div class="flex justify-between items-start mb-2.5">
                             <div>
                                 <h5 class="text-sm font-bold text-gray-800 dark:text-gray-100 leading-tight">{{ cat.name }}</h5>
-                                <span class="text-[11px] text-gray-500">{{ getPercentage(cat.products_sum_current_stock) }}% del inventario total</span>
+                                <span class="text-xs text-gray-500">{{ getPercentage(cat.products_sum_current_stock) }}% del inventario total</span>
                             </div>
                             <div class="text-right">
                                 <span class="text-base font-bold text-gray-900 dark:text-white">{{ formatNum(cat.products_sum_current_stock) }}</span>
-                                <span class="text-[10px] text-gray-400 font-medium ml-1 uppercase">uds</span>
+                                <span class="text-2xs text-gray-400 font-medium ml-1 uppercase">uds</span>
                             </div>
                         </div>
                         
@@ -111,7 +111,7 @@ const formatNum = (val) => new Intl.NumberFormat().format(val || 0);
                         </div>
 
                         <!-- Sub-métricas (Ocultan el valor si es 0 para mayor limpieza) -->
-                        <div class="flex items-center gap-4 text-[11px] text-gray-500 dark:text-gray-400">
+                        <div class="flex items-center gap-4 text-xs text-gray-500 dark:text-gray-400">
                             <span v-if="cat.simple_stock > 0">Simples: <span class="font-semibold text-gray-700 dark:text-gray-300">{{ formatNum(cat.simple_stock) }}</span></span>
                             <span v-if="cat.variant_stock > 0">Variantes: <span class="font-semibold text-gray-700 dark:text-gray-300">{{ formatNum(cat.variant_stock) }}</span></span>
                         </div>
@@ -128,30 +128,30 @@ const formatNum = (val) => new Intl.NumberFormat().format(val || 0);
                 <h4 class="text-sm font-bold text-blue-800 dark:text-blue-300 mb-2 flex items-center gap-2">
                     <i class="pi pi-lightbulb text-amber-500"></i> ¿Cómo interpretar esta información?
                 </h4>
-                <p class="text-[12px] text-blue-700/80 dark:text-blue-400/80 leading-relaxed mb-4">
+                <p class="text-xs text-blue-700/80 dark:text-blue-400/80 leading-relaxed mb-4">
                     Este panel contabiliza <strong>exclusivamente las unidades físicas reales</strong> que ocupan espacio en el almacén de esta sucursal. Es la herramienta ideal para preparar auditorías físicas y conocer el volumen exacto de tu mercancía inmovilizada.
                 </p>
                 
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                     <div class="bg-white/80 dark:bg-gray-800/80 p-3 rounded-lg border border-blue-100 dark:border-blue-700/30">
-                        <div class="flex items-center gap-1.5 mb-1.5 text-sky-600 dark:text-sky-400 font-bold text-[10px] uppercase tracking-wider">
-                            <i class="pi pi-circle-fill text-[8px]"></i> Simples
+                        <div class="flex items-center gap-1.5 mb-1.5 text-sky-600 dark:text-sky-400 font-bold text-2xs uppercase tracking-wider">
+                            <i class="pi pi-circle-fill text-3xs"></i> Simples
                         </div>
-                        <p class="text-[11px] text-gray-600 dark:text-gray-400 m-0 leading-tight">Artículos individuales con seguimiento de inventario directo.</p>
+                        <p class="text-xs text-gray-600 dark:text-gray-400 m-0 leading-tight">Artículos individuales con seguimiento de inventario directo.</p>
                     </div>
                     
                     <div class="bg-white/80 dark:bg-gray-800/80 p-3 rounded-lg border border-blue-100 dark:border-blue-700/30">
-                        <div class="flex items-center gap-1.5 mb-1.5 text-violet-600 dark:text-violet-400 font-bold text-[10px] uppercase tracking-wider">
-                            <i class="pi pi-circle-fill text-[8px]"></i> Variantes
+                        <div class="flex items-center gap-1.5 mb-1.5 text-violet-600 dark:text-violet-400 font-bold text-2xs uppercase tracking-wider">
+                            <i class="pi pi-circle-fill text-3xs"></i> Variantes
                         </div>
-                        <p class="text-[11px] text-gray-600 dark:text-gray-400 m-0 leading-tight">Suma total de todas las opciones físicas (ej. tallas, colores) de un mismo modelo.</p>
+                        <p class="text-xs text-gray-600 dark:text-gray-400 m-0 leading-tight">Suma total de todas las opciones físicas (ej. tallas, colores) de un mismo modelo.</p>
                     </div>
                     
                     <div class="bg-white/80 dark:bg-gray-800/80 p-3 rounded-lg border border-amber-200 dark:border-amber-700/30 relative">
-                        <div class="flex items-center gap-1.5 mb-1.5 text-amber-600 dark:text-amber-400 font-bold text-[10px] uppercase tracking-wider">
-                            <i class="pi pi-link text-[10px]"></i> Kits / Combos
+                        <div class="flex items-center gap-1.5 mb-1.5 text-amber-600 dark:text-amber-400 font-bold text-2xs uppercase tracking-wider">
+                            <i class="pi pi-link text-2xs"></i> Kits / Combos
                         </div>
-                        <p class="text-[11px] text-gray-600 dark:text-gray-400 m-0 leading-tight">
+                        <p class="text-xs text-gray-600 dark:text-gray-400 m-0 leading-tight">
                             <strong class="text-gray-800 dark:text-gray-200">Excluidos del conteo.</strong> Su disponibilidad es dinámica y depende de las piezas que lo forman. No ocupan un espacio físico extra como "Combo".
                         </p>
                     </div>

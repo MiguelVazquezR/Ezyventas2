@@ -84,7 +84,7 @@ async function onGenerate() {
         <div class="relative z-10 flex flex-col lg:flex-row gap-8 items-start">
             <!-- LADO IZQUIERDO: TEXTO -->
             <div class="flex-1 min-w-0 space-y-4">
-                <p class="text-[10px] uppercase tracking-widest font-bold text-gray-400 m-0">
+                <p class="text-2xs uppercase tracking-widest font-bold text-gray-400 m-0">
                     Gana con cada referido
                 </p>
 
@@ -120,36 +120,36 @@ async function onGenerate() {
                 <div class="flex flex-wrap gap-4 md:gap-6">
                     <div class="flex items-start gap-2.5">
                         <div class="w-7 h-7 rounded-full bg-blue-500/15 flex items-center justify-center flex-shrink-0 border border-blue-500/20">
-                            <span class="text-[11px] font-bold text-blue-400">1</span>
+                            <span class="text-xs font-bold text-blue-400">1</span>
                         </div>
                         <div>
                             <p class="text-xs font-medium text-gray-200 m-0">Comparte tu codigo</p>
-                            <p class="text-[11px] text-gray-400 m-0 mt-0.5 leading-relaxed">Envialo a otros negocios que quieran usar EzyVentas.</p>
+                            <p class="text-xs text-gray-400 m-0 mt-0.5 leading-relaxed">Envialo a otros negocios que quieran usar EzyVentas.</p>
                         </div>
                     </div>
                     <div class="flex items-start gap-2.5">
                         <div class="w-7 h-7 rounded-full bg-green-500/15 flex items-center justify-center flex-shrink-0 border border-green-500/20">
-                            <span class="text-[11px] font-bold text-green-400">2</span>
+                            <span class="text-xs font-bold text-green-400">2</span>
                         </div>
                         <div>
                             <p class="text-xs font-medium text-gray-200 m-0">Beneficio para tu amigo</p>
-                            <p class="text-[11px] text-gray-400 m-0 mt-0.5 leading-relaxed">Obtiene {{ referredDiscountPct }}% de descuento en su primer pago.</p>
+                            <p class="text-xs text-gray-400 m-0 mt-0.5 leading-relaxed">Obtiene {{ referredDiscountPct }}% de descuento en su primer pago.</p>
                         </div>
                     </div>
                     <div class="flex items-start gap-2.5">
                         <div class="w-7 h-7 rounded-full bg-amber-500/15 flex items-center justify-center flex-shrink-0 border border-amber-500/20">
-                            <span class="text-[11px] font-bold text-amber-400">3</span>
+                            <span class="text-xs font-bold text-amber-400">3</span>
                         </div>
                         <div>
                             <p class="text-xs font-medium text-gray-200 m-0">Tu premio</p>
-                            <p class="text-[11px] text-gray-400 m-0 mt-0.5 leading-relaxed">Recibes {{ rewardPct }}% de una mensualidad + {{ discountPct }}% descuento continuo.</p>
+                            <p class="text-xs text-gray-400 m-0 mt-0.5 leading-relaxed">Recibes {{ rewardPct }}% de una mensualidad + {{ discountPct }}% descuento continuo.</p>
                         </div>
                     </div>
                 </div>
 
                 <!-- Barra de progreso -->
                 <div class="max-w-md space-y-2">
-                    <div class="flex items-center justify-between text-[10px]">
+                    <div class="flex items-center justify-between text-2xs">
                         <span class="uppercase tracking-widest font-bold text-gray-400">
                             {{ isFullyFree ? 'Plan gratis alcanzado!' : 'Progreso hacia plan gratis' }}
                         </span>
@@ -169,7 +169,7 @@ async function onGenerate() {
                             ]"
                         />
                     </div>
-                    <p v-if="!isFullyFree" class="text-[10px] text-gray-500 m-0 mt-1">
+                    <p v-if="!isFullyFree" class="text-2xs text-gray-500 m-0 mt-1">
                         Te faltan <strong class="text-amber-400">{{ remainingForFree }}</strong> referidos activos para el plan gratis
                     </p>
                 </div>
@@ -184,7 +184,7 @@ async function onGenerate() {
                             <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75" />
                             <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-green-500" />
                         </span>
-                        <p class="text-[10px] uppercase tracking-widest font-bold text-gray-400 m-0">Bonificacion en efectivo</p>
+                        <p class="text-2xs uppercase tracking-widest font-bold text-gray-400 m-0">Bonificacion en efectivo</p>
                     </div>
 
                     <div class="flex items-baseline gap-1">
@@ -204,7 +204,7 @@ async function onGenerate() {
 
                 <!-- Card: descuento continuo -->
                 <div class="bg-[#232323] rounded-2xl border border-[#3a3a3a] p-5 space-y-3">
-                    <p class="text-[10px] uppercase tracking-widest font-bold text-gray-400 m-0">Descuento en tu plan</p>
+                    <p class="text-2xs uppercase tracking-widest font-bold text-gray-400 m-0">Descuento en tu plan</p>
 
                     <div class="flex items-baseline gap-1">
                         <span class="text-4xl font-light tracking-tight text-violet-400">{{ discountPct }}%</span>
@@ -251,7 +251,7 @@ async function onGenerate() {
                             </div>
                         </transition>
                     </div>
-                    <p class="text-center text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">
+                    <p class="text-center text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">
                         {{ referralCode.code }}
                     </p>
                 </div>

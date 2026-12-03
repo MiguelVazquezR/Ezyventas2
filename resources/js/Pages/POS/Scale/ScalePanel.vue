@@ -148,7 +148,7 @@ watch(searchTerm, (value) => {
                     <i class="pi pi-box text-lg" aria-hidden="true"></i>
                 </div>
                 <div class="min-w-0">
-                    <p class="text-[10px] uppercase tracking-widest font-bold text-gray-400 m-0">Báscula · granel</p>
+                    <p class="text-2xs uppercase tracking-widest font-bold text-gray-400 m-0">Báscula · granel</p>
                     <h3 class="text-lg font-semibold text-gray-800 dark:text-white m-0 truncate">
                         {{ selectedProduct ? selectedProduct.name : 'Elige un producto a granel' }}
                     </h3>
@@ -159,7 +159,7 @@ watch(searchTerm, (value) => {
         <!-- Estado de la báscula -->
         <div class="flex flex-wrap items-center gap-2 mb-4">
             <span
-                class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-[11px] font-bold"
+                class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-xs font-bold"
                 :class="scale.connected.value ? 'bg-gray-50 text-gray-600 border-gray-200 dark:bg-[#1a1a1a] dark:text-gray-300 dark:border-[#3a3a3a]' : 'bg-red-50 text-red-600 border-red-200 dark:bg-red-500/10 dark:text-red-300 dark:border-red-500/30'"
             >
                 <span class="w-1.5 h-1.5 rounded-full" :class="scale.connected.value ? 'bg-emerald-500' : 'bg-red-500'"></span>
@@ -174,7 +174,7 @@ watch(searchTerm, (value) => {
                 optionValue="value"
                 size="small"
                 aria-label="Tipo de báscula"
-                class="!text-[11px]"
+                class="!text-xs"
                 :pt="{ root: { class: '!rounded-xl !bg-gray-50 dark:!bg-[#1a1a1a] !border-gray-200 dark:!border-[#3a3a3a] !text-xs' } }"
             />
 
@@ -185,7 +185,7 @@ watch(searchTerm, (value) => {
                     label="Conectar"
                     size="small"
                     :loading="scale.connecting.value"
-                    class="!rounded-xl !text-[11px] !font-bold"
+                    class="!rounded-xl !text-xs !font-bold"
                     @click="scale.connect()"
                 />
                 <Button
@@ -236,7 +236,7 @@ watch(searchTerm, (value) => {
                         <img :src="item.image" :alt="item.name" class="w-10 h-10 rounded-xl object-cover" />
                         <span class="min-w-0 flex-1">
                             <span class="block text-sm font-semibold text-gray-800 dark:text-white truncate">{{ item.name }}</span>
-                            <span class="block text-[11px] text-gray-500 dark:text-gray-400">
+                            <span class="block text-xs text-gray-500 dark:text-gray-400">
                                 {{ formatMoney(item.price) }} / {{ item.measure_unit || 'kg' }}
                             </span>
                         </span>
@@ -254,12 +254,12 @@ watch(searchTerm, (value) => {
             <div class="rounded-3xl border border-gray-100 dark:border-[#3a3a3a] bg-gray-50 dark:bg-[#1a1a1a] p-5">
                 <div class="flex items-start justify-between gap-3">
                     <div>
-                        <p class="text-[10px] uppercase tracking-widest font-bold text-gray-400 m-0">Peso en báscula</p>
+                        <p class="text-2xs uppercase tracking-widest font-bold text-gray-400 m-0">Peso en báscula</p>
                         <p class="text-4xl font-bold text-gray-900 dark:text-white m-0 tabular-nums" aria-live="polite">
                             {{ weightDisplay }}
                         </p>
                     </div>
-                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-[11px] font-bold" :class="stabilityClass">
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-xs font-bold" :class="stabilityClass">
                         <i :class="stabilityIcon" aria-hidden="true"></i>
                         {{ stabilityLabel }}
                     </span>
@@ -271,10 +271,10 @@ watch(searchTerm, (value) => {
                         label="Tara"
                         size="small"
                         :disabled="!scale.connected.value"
-                        class="!rounded-xl !text-[11px] !font-bold !bg-white dark:!bg-[#232323] !text-gray-700 dark:!text-gray-200 !border-gray-200 dark:!border-[#3a3a3a]"
+                        class="!rounded-xl !text-xs !font-bold !bg-white dark:!bg-[#232323] !text-gray-700 dark:!text-gray-200 !border-gray-200 dark:!border-[#3a3a3a]"
                         @click="scale.tare()"
                     />
-                    <span class="text-[11px] text-gray-400">
+                    <span class="text-xs text-gray-400">
                         {{ selectedProduct.measure_unit ? 'Unidad: ' + selectedProduct.measure_unit : 'Unidad: kg' }}
                     </span>
                 </div>
@@ -283,7 +283,7 @@ watch(searchTerm, (value) => {
             <!-- Captura manual -->
             <div v-if="scale.kind.value === 'manual'" class="flex items-end gap-2">
                 <div class="flex-1">
-                    <label for="scale-manual-weight" class="block text-[10px] uppercase tracking-widest font-bold text-gray-500 mb-1">
+                    <label for="scale-manual-weight" class="block text-2xs uppercase tracking-widest font-bold text-gray-500 mb-1">
                         Peso manual ({{ productUnit }})
                     </label>
                     <InputNumber
@@ -312,7 +312,7 @@ watch(searchTerm, (value) => {
             <div v-if="scale.kind.value === 'simulated'" class="rounded-2xl border border-dashed border-gray-200 dark:border-[#3a3a3a] p-3">
                 <button
                     type="button"
-                    class="flex w-full items-center justify-between text-[11px] font-bold text-gray-500 dark:text-gray-400"
+                    class="flex w-full items-center justify-between text-xs font-bold text-gray-500 dark:text-gray-400"
                     @click="showSimulator = !showSimulator"
                 >
                     <span class="inline-flex items-center gap-1.5"><i class="pi pi-sliders-h" aria-hidden="true"></i> Simulador (desarrollo)</span>
@@ -338,7 +338,7 @@ watch(searchTerm, (value) => {
                     <span class="tabular-nums">{{ line.ok ? line.displayQuantity : '—' }}</span>
                 </div>
                 <div class="flex items-center justify-between pt-1.5 border-t border-gray-100 dark:border-[#3a3a3a]">
-                    <span class="text-[11px] uppercase tracking-widest font-bold text-gray-500">Total</span>
+                    <span class="text-xs uppercase tracking-widest font-bold text-gray-500">Total</span>
                     <span class="text-2xl font-bold text-primary-500 tabular-nums">{{ formatMoney(line.ok ? line.total : 0) }}</span>
                 </div>
             </div>
@@ -359,7 +359,7 @@ watch(searchTerm, (value) => {
                     @click="confirm"
                 />
             </div>
-            <p class="text-[11px] text-gray-400 text-center m-0">
+            <p class="text-xs text-gray-400 text-center m-0">
                 Enter para agregar · espera el peso estable para continuar
             </p>
         </div>

@@ -92,17 +92,17 @@ if (hasUnseen.value) {
             <!-- Metricas -->
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div class="bg-white dark:bg-[#232323] rounded-3xl border border-gray-100 dark:border-[#3a3a3a] p-6">
-                    <p class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Total ganado</p>
+                    <p class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Total ganado</p>
                     <p class="text-3xl font-light tracking-tight text-gray-900 dark:text-white mt-2 m-0">${{ totalEarned.toFixed(2) }}</p>
                 </div>
                 <div class="bg-white dark:bg-[#232323] rounded-3xl border border-gray-100 dark:border-[#3a3a3a] p-6">
-                    <p class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Pendiente</p>
+                    <p class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Pendiente</p>
                     <p class="text-3xl font-light tracking-tight text-amber-500 mt-2 m-0">${{ pendingRewards.toFixed(2) }}</p>
                 </div>
                 <div class="bg-white dark:bg-[#232323] rounded-3xl border border-gray-100 dark:border-[#3a3a3a] p-6">
-                    <p class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Referidos</p>
+                    <p class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Referidos</p>
                     <p class="text-3xl font-light tracking-tight text-gray-900 dark:text-white mt-2 m-0">{{ referrals.length }}</p>
-                    <p class="text-[10px] text-gray-500 m-0 mt-1">
+                    <p class="text-2xs text-gray-500 m-0 mt-1">
                         <span class="text-green-500 font-bold">{{ activeReferralsCount }}</span> activos
                         <span v-if="trialCount > 0" class="text-sky-500 font-bold">• {{ trialCount }} en prueba</span>
                         <span class="text-gray-300 mx-1">•</span>
@@ -118,21 +118,21 @@ if (hasUnseen.value) {
 
                 <form @submit.prevent="saveBankAccount" class="space-y-4">
                     <div class="flex flex-col gap-1.5">
-                        <label class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Clabe (18 dígitos) *</label>
+                        <label class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Clabe (18 dígitos) *</label>
                         <InputText v-model="bankForm.clabe" maxlength="18" placeholder="000000000000000000"
                             class="w-full"
                             :pt="{ root: { class: '!rounded-2xl !bg-gray-50 dark:!bg-[#1a1a1a] !border-gray-100 dark:!border-[#3a3a3a]' } }" />
                         <Message v-if="bankForm.errors.clabe" severity="error" variant="simple" size="small">{{ bankForm.errors.clabe }}</Message>
                     </div>
                     <div class="flex flex-col gap-1.5">
-                        <label class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Banco *</label>
+                        <label class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Banco *</label>
                         <InputText v-model="bankForm.bank_name" placeholder="BBVA, Santander..."
                             class="w-full"
                             :pt="{ root: { class: '!rounded-2xl !bg-gray-50 dark:!bg-[#1a1a1a] !border-gray-100 dark:!border-[#3a3a3a]' } }" />
                         <Message v-if="bankForm.errors.bank_name" severity="error" variant="simple" size="small">{{ bankForm.errors.bank_name }}</Message>
                     </div>
                     <div class="flex flex-col gap-1.5">
-                        <label class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Nombre del titular *</label>
+                        <label class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Nombre del titular *</label>
                         <InputText v-model="bankForm.account_holder_name" placeholder="Nombre tal como aparece en el banco"
                             class="w-full"
                             :pt="{ root: { class: '!rounded-2xl !bg-gray-50 dark:!bg-[#1a1a1a] !border-gray-100 dark:!border-[#3a3a3a]' } }" />
@@ -169,7 +169,7 @@ if (hasUnseen.value) {
                 <DataTable v-else :value="referrals" stripedRows class="!rounded-2xl overflow-hidden"
                     :pt="{
                         root: { class: '!border-gray-100 dark:!border-[#3a3a3a]' },
-                        headerCell: { class: '!bg-gray-50 dark:!bg-[#1a1a1a] !text-[10px] !uppercase !tracking-widest !font-bold !text-gray-500 !py-3 !px-4' },
+                        headerCell: { class: '!bg-gray-50 dark:!bg-[#1a1a1a] !text-2xs !uppercase !tracking-widest !font-bold !text-gray-500 !py-3 !px-4' },
                         bodyCell: { class: '!py-3 !px-4 !text-sm' }
                     }">
                     <Column field="referred_subscription.commercial_name" header="Suscriptor" />
@@ -195,10 +195,10 @@ if (hasUnseen.value) {
                         <template #body="{ data }">
                             <div class="flex flex-col gap-0.5 items-start">
                                 <Tag :value="rewardLabel(data.reward_status)" :severity="rewardSeverity(data.reward_status)" rounded />
-                                <span v-if="data.reward_status === 'trial' && data.trial_ends_at" class="text-[10px] text-gray-400 dark:text-gray-500">
+                                <span v-if="data.reward_status === 'trial' && data.trial_ends_at" class="text-2xs text-gray-400 dark:text-gray-500">
                                     Prueba termina {{ formatTrialEnd(data.trial_ends_at) }}
                                 </span>
-                                <span v-else-if="data.reward_status === 'expired'" class="text-[10px] text-gray-400 dark:text-gray-500">
+                                <span v-else-if="data.reward_status === 'expired'" class="text-2xs text-gray-400 dark:text-gray-500">
                                     No hizo su primer pago
                                 </span>
                             </div>

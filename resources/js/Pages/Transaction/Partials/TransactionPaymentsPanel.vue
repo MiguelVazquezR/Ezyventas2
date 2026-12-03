@@ -24,7 +24,7 @@ const getMethodKey = (method) => typeof method === 'object' ? method.value : (me
 
 // --- TESLA UI PASS-THROUGH (PT) ---
 const tagPt = {
-    root: { class: '!rounded-full !px-2 !py-0.5 !text-[9px] !uppercase !tracking-widest !font-bold' }
+    root: { class: '!rounded-full !px-2 !py-0.5 !text-3xs !uppercase !tracking-widest !font-bold' }
 };
 </script>
 
@@ -35,7 +35,7 @@ const tagPt = {
         <div class="mb-6 flex justify-between items-start gap-4">
             <div>
                 <h2 class="text-xs font-bold text-gray-400 dark:text-gray-500 tracking-widest uppercase m-0">Pagos realizados</h2>
-                <p class="text-[10px] text-gray-500 uppercase tracking-widest mt-1 m-0">Historial de abonos a la venta</p>
+                <p class="text-2xs text-gray-500 uppercase tracking-widest mt-1 m-0">Historial de abonos a la venta</p>
             </div>
             <div class="w-10 h-10 rounded-full bg-green-50 dark:bg-green-900/20 flex items-center justify-center flex-shrink-0 border border-green-100 dark:border-green-900/30">
                 <i class="pi pi-dollar !text-sm text-green-500"></i>
@@ -46,7 +46,7 @@ const tagPt = {
         <div class="flex-grow flex flex-col">
             <div v-if="!localTransaction.payments?.length" class="flex flex-col items-center justify-center text-center py-8 opacity-60 flex-grow">
                 <i class="pi pi-wallet !text-3xl text-gray-400 mb-3"></i>
-                <p class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Sin pagos</p>
+                <p class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Sin pagos</p>
                 <p class="text-xs text-gray-400 mt-1 max-w-[200px]">No se han registrado pagos en esta venta.</p>
             </div>
             
@@ -58,7 +58,7 @@ const tagPt = {
                         <!-- Icono del Método -->
                         <div class="w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 border mt-0.5"
                              :class="paymentMethodIcons[getMethodKey(payment.payment_method)]?.bg || 'bg-gray-50 dark:bg-[#1a1a1a] border-gray-200 dark:border-[#3a3a3a]'">
-                            <i class="pi !text-[10px]" :class="(paymentMethodIcons[getMethodKey(payment.payment_method)]?.icon || 'pi-circle') + ' ' + (paymentMethodIcons[getMethodKey(payment.payment_method)]?.color || 'text-gray-500')"></i>
+                            <i class="pi !text-2xs" :class="(paymentMethodIcons[getMethodKey(payment.payment_method)]?.icon || 'pi-circle') + ' ' + (paymentMethodIcons[getMethodKey(payment.payment_method)]?.color || 'text-gray-500')"></i>
                         </div>
                         
                         <div class="flex flex-col min-w-0">
@@ -70,11 +70,11 @@ const tagPt = {
                                 <Tag v-if="payment.amount < 0" severity="danger" value="Devolución" :pt="tagPt" />
                             </div>
                             
-                            <span class="text-[10px] text-gray-500 uppercase tracking-widest font-bold">{{ formatDate(payment.payment_date || payment.created_at) }}</span>
+                            <span class="text-2xs text-gray-500 uppercase tracking-widest font-bold">{{ formatDate(payment.payment_date || payment.created_at) }}</span>
                             
                             <!-- CUENTA BANCARIA ASOCIADA -->
-                            <div v-if="payment.bank_account" class="text-[10px] text-gray-500 dark:text-gray-400 uppercase tracking-widest flex items-center gap-1 mt-1.5 truncate" v-tooltip.bottom="payment.bank_account.bank_name">
-                                <i class="pi pi-building !text-[9px]"></i>
+                            <div v-if="payment.bank_account" class="text-2xs text-gray-500 dark:text-gray-400 uppercase tracking-widest flex items-center gap-1 mt-1.5 truncate" v-tooltip.bottom="payment.bank_account.bank_name">
+                                <i class="pi pi-building !text-3xs"></i>
                                 <span class="truncate max-w-[140px]">{{ payment.bank_account.account_name }}</span>
                                 <span v-if="payment.bank_account.account_number || payment.bank_account.card_number" class="italic flex-shrink-0">
                                     (***{{ (payment.bank_account.account_number || payment.bank_account.card_number).slice(-4) }})

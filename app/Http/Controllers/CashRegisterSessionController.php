@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Enums\CashRegisterSessionStatus;
 use App\Http\Requests\StoreCashRegisterSessionRequest;
 use App\Http\Requests\UpdateCashRegisterSessionRequest;
+use App\Http\Requests\CashRegisterSessions\IndexCashRegisterSessionRequest;
 use App\Http\Requests\CashRegisterSessions\UpdateClosingCashBalanceRequest;
 use App\Models\CashRegister;
 use App\Models\CashRegisterSession;
@@ -26,10 +27,11 @@ class CashRegisterSessionController extends Controller implements HasMiddleware
         ];
     }
 
-    public function index(Request $request): Response
+    public function index(IndexCashRegisterSessionRequest $request): Response
     {
         $user = Auth::user();
         $branchId = $user->branch_id;
+        $validated = $request->validated();
 
         $query = CashRegisterSession::query()
             ->join('users', 'cash_register_sessions.user_id', '=', 'users.id')
@@ -46,16 +48,16 @@ class CashRegisterSessionController extends Controller implements HasMiddleware
                 'outflowMovements as total_outflows',
             ], 'amount');
 
-        if ($request->has('search')) {
-            $searchTerm = $request->input('search');
+        if (! empty($validated['search'])) {
+            $searchTerm = $validated['search'];
             $query->where(function ($q) use ($searchTerm) {
                 $q->where('users.name', 'LIKE', "%{$searchTerm}%")
                     ->orWhere('cash_registers.name', 'LIKE', "%{$searchTerm}%");
             });
         }
 
-        $sortField = $request->input('sortField', 'closed_at');
-        $sortOrder = $request->input('sortOrder', 'desc');
+        $sortField = $validated['sortField'] ?? 'closed_at';
+        $sortOrder = $validated['sortOrder'] ?? 'desc';
 
         $sortColumn = match ($sortField) {
             'opener.name' => 'users.name',
@@ -64,11 +66,15 @@ class CashRegisterSessionController extends Controller implements HasMiddleware
         };
         $query->orderBy($sortColumn, $sortOrder);
 
-        $sessions = $query->paginate($request->input('rows', 20))->withQueryString();
+        $sessions = $query->paginate($validated['rows'] ?? 20)->withQueryString();
 
         return Inertia::render('FinancialControl/CashRegisterSession/Index', [
             'sessions' => $sessions,
-            'filters' => $request->only(['search', 'sortField', 'sortOrder']),
+            'filters' => [
+                'search' => $validated['search'] ?? null,
+                'sortField' => $sortField,
+                'sortOrder' => $sortOrder,
+            ],
         ]);
     }
 

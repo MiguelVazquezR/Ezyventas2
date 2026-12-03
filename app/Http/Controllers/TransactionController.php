@@ -23,6 +23,7 @@ use App\Services\Transactions\TransactionPaymentEditService;
 use App\Services\WhatsAppTicketService;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
 use Illuminate\Http\Request;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Routing\Controllers\HasMiddleware;
 use Illuminate\Routing\Controllers\Middleware;
 use Illuminate\Support\Facades\Auth;
@@ -578,6 +579,7 @@ class TransactionController extends Controller implements HasMiddleware
             'contact_info' => 'required|array',
             'contact_info.name' => 'required|string|min:2',
             'contact_info.phone' => 'nullable|string',
+            'fulfillment' => 'nullable|in:delivery,pickup',
             'delivery_date' => 'required|date',
             'shipping_address' => 'nullable|string',
             'shipping_cost' => 'numeric|min:0',
@@ -585,18 +587,59 @@ class TransactionController extends Controller implements HasMiddleware
             'subtotal' => 'required|numeric',
             'total_discount' => 'numeric',
             'notes' => 'nullable|string',
+            'customer_address' => 'nullable|array',
+            'customer_address.street' => 'nullable|string|max:255',
+            'customer_address.exterior_number' => 'nullable|string|max:50',
+            'customer_address.interior_number' => 'nullable|string|max:50',
+            'customer_address.neighborhood' => 'nullable|string|max:255',
+            'customer_address.city' => 'nullable|string|max:255',
+            'customer_address.state' => 'nullable|string|max:255',
+            'customer_address.zip_code' => 'nullable|string|max:10',
+            'customer_address.notes' => 'nullable|string|max:500',
+            'save_customer_address' => 'nullable|boolean',
+            // Pago inmediato: the money is collected at the counter while the
+            // order is being created, so the payments travel in the same request.
+            // A contra entrega order sends no payments at all.
+            'payments' => 'nullable|array',
+            'payments.*.amount' => 'required_with:payments|numeric|min:0.01',
+            'payments.*.method' => 'required_with:payments|string',
+            'payments.*.bank_account_id' => 'nullable|exists:bank_accounts,id',
+            'payments.*.notes' => 'nullable|string|max:255',
         ]);
 
         try {
             $transaction = $this->createStoreOrderAction->execute($validated, Auth::user());
-
-            return redirect()->back()
-                ->with('success', "Pedido #{$transaction->folio} creado correctamente.")
-                ->with('print_data', ['type' => 'order', 'id' => $transaction->id]);
         } catch (\Exception $e) {
             Log::error("Error creando pedido: " . $e->getMessage());
             return redirect()->back()->with(['error' => 'Error: ' . $e->getMessage()]);
         }
+
+        return $this->storeOrderResponse($transaction, $validated);
+    }
+
+    /**
+     * A "pago inmediato" order behaves like a sale: success toast plus the ticket
+     * preview. A "contra entrega" order only flashes the created order, so the POS
+     * shows its celebratory modal (folio and total) instead of a toast and a ticket.
+     *
+     * @param  array<string, mixed>  $validated
+     */
+    private function storeOrderResponse(Transaction $transaction, array $validated): RedirectResponse
+    {
+        $paidUpfront = collect($validated['payments'] ?? [])
+            ->contains(fn ($payment) => (float) ($payment['amount'] ?? 0) > 0);
+
+        if ($paidUpfront) {
+            return redirect()->back()
+                ->with('success', "Pedido #{$transaction->folio} creado correctamente.")
+                ->with('print_data', ['type' => 'order', 'id' => $transaction->id]);
+        }
+
+        return redirect()->back()->with('order_created', [
+            'id' => $transaction->id,
+            'folio' => $transaction->folio,
+            'total' => (float) $transaction->total,
+        ]);
     }
 
     /**

@@ -93,7 +93,7 @@ const isLowBalance = (profile) =>
                 <h1 class="text-4xl md:text-5xl font-light tracking-tight text-gray-900 dark:text-white m-0">
                     Facturación
                 </h1>
-                <p class="text-[10px] uppercase tracking-widest font-bold text-gray-500 mt-2 m-0 flex items-center gap-2">
+                <p class="text-2xs uppercase tracking-widest font-bold text-gray-500 mt-2 m-0 flex items-center gap-2">
                     <span class="w-1.5 h-1.5 rounded-full bg-primary-500 shadow-[0_0_8px_rgba(99,102,241,0.8)] animate-pulse"></span>
                     Resumen general de todos tus emisores fiscales
                 </p>
@@ -144,7 +144,7 @@ const isLowBalance = (profile) =>
                         <div class="w-9 h-9 rounded-full bg-purple-50 dark:bg-purple-900/20 flex items-center justify-center flex-shrink-0 border border-purple-100 dark:border-purple-900/30">
                             <i class="pi pi-file !text-sm text-purple-500"></i>
                         </div>
-                        <span class="text-[10px] uppercase tracking-widest font-bold text-gray-500">Pre-facturas</span>
+                        <span class="text-2xs uppercase tracking-widest font-bold text-gray-500">Pre-facturas</span>
                     </div>
                     <span class="text-4xl font-light tracking-tight text-gray-900 dark:text-white">{{ formatNumber(draftInvoices) }}</span>
                     <span class="text-xs text-gray-400">Pendientes de timbrar</span>
@@ -156,7 +156,7 @@ const isLowBalance = (profile) =>
                         <div class="w-9 h-9 rounded-full bg-emerald-50 dark:bg-emerald-900/20 flex items-center justify-center flex-shrink-0 border border-emerald-100 dark:border-emerald-900/30">
                             <i class="pi pi-check-circle !text-sm text-emerald-500"></i>
                         </div>
-                        <span class="text-[10px] uppercase tracking-widest font-bold text-gray-500">Facturas timbradas</span>
+                        <span class="text-2xs uppercase tracking-widest font-bold text-gray-500">Facturas timbradas</span>
                     </div>
                     <span class="text-4xl font-light tracking-tight text-gray-900 dark:text-white">{{ formatNumber(certifiedInvoices) }}</span>
                     <span class="text-xs text-gray-400">CFDI certificados</span>
@@ -168,7 +168,7 @@ const isLowBalance = (profile) =>
                         <div class="w-9 h-9 rounded-full bg-amber-50 dark:bg-amber-900/20 flex items-center justify-center flex-shrink-0 border border-amber-100 dark:border-amber-900/30">
                             <i class="pi pi-clock !text-sm text-amber-500"></i>
                         </div>
-                        <span class="text-[10px] uppercase tracking-widest font-bold text-gray-500">Pendientes de cancelación</span>
+                        <span class="text-2xs uppercase tracking-widest font-bold text-gray-500">Pendientes de cancelación</span>
                     </div>
                     <span class="text-4xl font-light tracking-tight text-gray-900 dark:text-white">{{ formatNumber(cancelationPendingInvoices) }}</span>
                     <span class="text-xs text-gray-400">En proceso de cancelación</span>
@@ -180,7 +180,7 @@ const isLowBalance = (profile) =>
                         <div class="w-9 h-9 rounded-full bg-red-50 dark:bg-red-900/20 flex items-center justify-center flex-shrink-0 border border-red-100 dark:border-red-900/30">
                             <i class="pi pi-times-circle !text-sm text-red-500"></i>
                         </div>
-                        <span class="text-[10px] uppercase tracking-widest font-bold text-gray-500">Facturas canceladas</span>
+                        <span class="text-2xs uppercase tracking-widest font-bold text-gray-500">Facturas canceladas</span>
                     </div>
                     <span class="text-4xl font-light tracking-tight text-gray-900 dark:text-white">{{ formatNumber(canceledInvoices) }}</span>
                     <span class="text-xs text-gray-400">CFDI cancelados</span>
@@ -189,7 +189,7 @@ const isLowBalance = (profile) =>
 
             <!-- Per-Fiscal-Profile Cards -->
             <div v-if="fiscalProfiles.length > 0" class="space-y-6 pt-6 lg:pt-8">
-                <h2 class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Emisores fiscales</h2>
+                <h2 class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Emisores fiscales</h2>
 
                 <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
                     <div
@@ -216,15 +216,15 @@ const isLowBalance = (profile) =>
                         </div>
                         <div v-else-if="profile.balance" class="grid grid-cols-3 gap-3 p-3 rounded-2xl bg-gray-50 dark:bg-[#1a1a1a]">
                             <div class="text-center">
-                                <p class="text-[9px] uppercase tracking-wider text-gray-400 m-0">Timbres adquiridos</p>
+                                <p class="text-3xs uppercase tracking-wider text-gray-400 m-0">Timbres adquiridos</p>
                                 <p class="text-xl font-light text-gray-900 dark:text-white m-0">{{ profile.balance.stampsAssigned ?? '—' }}</p>
                             </div>
                             <div class="text-center">
-                                <p class="text-[9px] uppercase tracking-wider text-gray-400 m-0">Timbres usados</p>
+                                <p class="text-3xs uppercase tracking-wider text-gray-400 m-0">Timbres usados</p>
                                 <p class="text-xl font-light text-gray-900 dark:text-white m-0">{{ profile.balance.stampsUsed ?? '—' }}</p>
                             </div>
                             <div class="text-center">
-                                <p class="text-[9px] uppercase tracking-wider text-gray-400 m-0">Timbres disponibles</p>
+                                <p class="text-3xs uppercase tracking-wider text-gray-400 m-0">Timbres disponibles</p>
                                 <p class="text-xl font-light text-gray-900 dark:text-white m-0">{{ profile.balance.stampsBalance ?? '—' }}</p>
                             </div>
                         </div>
@@ -240,19 +240,19 @@ const isLowBalance = (profile) =>
                         <!-- Invoice KPIs -->
                         <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
                             <div class="text-center">
-                                <p class="text-[9px] uppercase tracking-wider text-gray-400 m-0">Pre-facturas</p>
+                                <p class="text-3xs uppercase tracking-wider text-gray-400 m-0">Pre-facturas</p>
                                 <p class="text-lg font-light text-purple-600 dark:text-purple-400 m-0">{{ formatNumber(profile.draftCount) }}</p>
                             </div>
                             <div class="text-center">
-                                <p class="text-[9px] uppercase tracking-wider text-gray-400 m-0">Timbradas</p>
+                                <p class="text-3xs uppercase tracking-wider text-gray-400 m-0">Timbradas</p>
                                 <p class="text-lg font-light text-emerald-600 dark:text-emerald-400 m-0">{{ formatNumber(profile.certifiedCount) }}</p>
                             </div>
                             <div class="text-center">
-                                <p class="text-[9px] uppercase tracking-wider text-gray-400 m-0">Pend. cancelar</p>
+                                <p class="text-3xs uppercase tracking-wider text-gray-400 m-0">Pend. cancelar</p>
                                 <p class="text-lg font-light text-amber-500 m-0">{{ formatNumber(profile.cancelationPendingCount) }}</p>
                             </div>
                             <div class="text-center">
-                                <p class="text-[9px] uppercase tracking-wider text-gray-400 m-0">Canceladas</p>
+                                <p class="text-3xs uppercase tracking-wider text-gray-400 m-0">Canceladas</p>
                                 <p class="text-lg font-light text-red-500 m-0">{{ formatNumber(profile.canceledCount) }}</p>
                             </div>
                         </div>
@@ -260,9 +260,9 @@ const isLowBalance = (profile) =>
                         <!-- Action link -->
                         <Link
                             :href="route('billing.fiscal-profiles.show', profile.id)"
-                            class="inline-flex items-center gap-1.5 text-[10px] uppercase tracking-widest font-bold text-gray-500 hover:text-primary-500 transition-colors no-underline"
+                            class="inline-flex items-center gap-1.5 text-2xs uppercase tracking-widest font-bold text-gray-500 hover:text-primary-500 transition-colors no-underline"
                         >
-                            <i class="pi pi-arrow-right !text-[10px]"></i>
+                            <i class="pi pi-arrow-right !text-2xs"></i>
                             Ver detalle
                         </Link>
                     </div>

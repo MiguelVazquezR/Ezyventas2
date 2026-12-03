@@ -104,7 +104,7 @@ const submitBulkUpdate = () => {
 
         <div class="overflow-x-auto">
             <table class="w-full text-sm text-left text-gray-500 dark:text-gray-400 border-collapse">
-                <thead class="text-[10px] uppercase tracking-widest text-gray-500 font-bold bg-gray-50 dark:bg-[#1a1a1a] dark:text-gray-400 sticky top-0 z-10">
+                <thead class="text-2xs uppercase tracking-widest text-gray-500 font-bold bg-gray-50 dark:bg-[#1a1a1a] dark:text-gray-400 sticky top-0 z-10">
                     <tr>
                         <th scope="col" class="px-4 py-3 min-w-[200px]">Nombre / Variante</th>
                         <th scope="col" class="px-4 py-3 min-w-[120px]">SKU</th>

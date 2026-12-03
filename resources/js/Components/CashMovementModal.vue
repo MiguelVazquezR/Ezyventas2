@@ -4,9 +4,11 @@ import { computed, watch } from 'vue';
 
 const props = defineProps({
     visible: Boolean,
+    // Movement the dialog opens with. The cashier can still switch it with the
+    // toggle inside, so the POS only needs one "Movimiento de caja" button.
     type: {
-        type: String, // 'ingreso' or 'egreso'
-        required: true,
+        type: String,
+        default: 'ingreso',
     },
     sessionId: {
         type: Number,
@@ -16,31 +18,37 @@ const props = defineProps({
 
 const emit = defineEmits(['update:visible', 'submitted']);
 
+/** Both manual movements share one dialog and are chosen with a toggle. */
+const movementTypes = [
+    { label: 'Ingreso', value: 'ingreso', icon: 'pi pi-arrow-down-left' },
+    { label: 'Retiro', value: 'egreso', icon: 'pi pi-arrow-up-right' },
+];
+
 const form = useForm({
     amount: null,
     description: '',
     type: props.type,
 });
 
-// Actualiza el tipo en el formulario si la prop cambia dinámicamente
-watch(() => props.type, (newType) => {
-    form.type = newType;
-});
+const isIncome = computed(() => form.type === 'ingreso');
+const amountLabel = computed(() => isIncome.value ? 'Monto a ingresar' : 'Monto a retirar');
+const reasonPlaceholder = computed(() => isIncome.value ? '¿Por qué entra dinero a la caja?' : '¿Por qué sale dinero de la caja?');
+const submitLabel = computed(() => isIncome.value ? 'Registrar ingreso' : 'Registrar retiro');
 
-// Observamos cuando el modal se abre para forzar el tipo correcto y limpiar errores.
+// The dialog always opens with the type the caller asked for and a clean form,
+// so a cancelled movement never leaks into the next one.
 watch(() => props.visible, (isOpen) => {
     if (isOpen) {
         form.type = props.type;
         form.clearErrors();
+        return;
     }
-});
 
-const modalTitle = computed(() => props.type === 'ingreso' ? 'Registrar ingreso de efectivo' : 'Registrar retiro de efectivo');
-const amountLabel = computed(() => props.type === 'ingreso' ? 'Monto a ingresar' : 'Monto a retirar');
+    form.reset();
+});
 
 const closeModal = () => {
     emit('update:visible', false);
-    form.reset(); 
 };
 
 const submit = () => {
@@ -54,10 +62,21 @@ const submit = () => {
         });
     }
 };
+
+// --- Tesla UI pass-through ---
+// Only the shape and the micro-copy are forced here; the checked state keeps
+// the primary color that PrimeVue applies, which is what makes the selected
+// movement readable at a glance.
+const typeTogglePt = {
+    root: { class: '!w-full' },
+    pcToggleButton: {
+        root: { class: '!flex-1' },
+    },
+};
 </script>
 
 <template>
-    <Dialog :visible="visible" @update:visible="closeModal" modal :header="modalTitle" 
+    <Dialog :visible="visible" @update:visible="closeModal" modal header="Nuevo movimiento"
         class="w-full max-w-lg"
         :breakpoints="{ '1199px': '75vw', '575px': '95vw' }"
         :pt="{
@@ -68,13 +87,29 @@ const submit = () => {
         }">
         
         <form @submit.prevent="submit" class="space-y-6">
+
+            <!-- Tipo de movimiento: el mismo modal registra la entrada o la salida de efectivo -->
+            <div>
+                <span class="block text-2xs uppercase tracking-widest font-bold text-gray-400 dark:text-gray-500 mb-2">
+                    Tipo de movimiento *
+                </span>
+                <SelectButton v-model="form.type" :options="movementTypes" optionLabel="label" optionValue="value"
+                    :allow-empty="false" class="w-full" :pt="typeTogglePt">
+                    <template #option="slotProps">
+                        <span class="flex items-center justify-center gap-2 text-2xs font-bold uppercase">
+                            <i :class="slotProps.option.icon + ' !text-xs'"></i>
+                            {{ slotProps.option.label }}
+                        </span>
+                    </template>
+                </SelectButton>
+            </div>
             
             <!-- Campo: Monto -->
             <div>
-                <label :for="`movement-amount-${type}`" class="block text-[10px] uppercase tracking-widest font-bold text-gray-400 dark:text-gray-500 mb-2">
+                <label for="movement-amount" class="block text-2xs uppercase tracking-widest font-bold text-gray-400 dark:text-gray-500 mb-2">
                     {{ amountLabel }} *
                 </label>
-                <InputNumber :id="`movement-amount-${type}`" v-model="form.amount" mode="currency" currency="MXN" locale="es-MX" 
+                <InputNumber id="movement-amount" v-model="form.amount" mode="currency" currency="MXN" locale="es-MX" 
                     class="w-full" 
                     :autofocus="true"
                     :pt="{ 
@@ -87,14 +122,14 @@ const submit = () => {
                 </Message>
             </div>
 
-            <!-- Campo: Descripción -->
+            <!-- Campo: Motivo -->
              <div>
-                <label :for="`movement-description-${type}`" class="block text-[10px] uppercase tracking-widest font-bold text-gray-400 dark:text-gray-500 mb-2">
-                    Descripción / motivo *
+                <label for="movement-description" class="block text-2xs uppercase tracking-widest font-bold text-gray-400 dark:text-gray-500 mb-2">
+                    Motivo *
                 </label>
-                <Textarea :id="`movement-description-${type}`" v-model="form.description" rows="3" 
+                <Textarea id="movement-description" v-model="form.description" rows="3" 
                     class="w-full !rounded-2xl !bg-gray-50 dark:!bg-[#1a1a1a] !border-gray-200 dark:!border-[#3a3a3a] focus:dark:!border-primary-500 transition-colors resize-none !text-sm !py-3" 
-                    placeholder="Escribe el motivo del movimiento..." />
+                    :placeholder="reasonPlaceholder" />
                 
                 <Message v-if="form.errors.description" severity="error" variant="simple" size="small" class="mt-1">
                     {{ form.errors.description }}
@@ -106,7 +141,8 @@ const submit = () => {
                 <Button type="button" label="Cancelar" severity="secondary" @click="closeModal" text 
                     class="!rounded-xl !uppercase !tracking-widest !text-xs !font-bold" />
                 
-                <Button type="submit" label="Registrar movimiento" icon="pi pi-check" :loading="form.processing" 
+                <Button type="submit" :label="submitLabel" :icon="isIncome ? 'pi pi-arrow-down-left' : 'pi pi-arrow-up-right'"
+                    :loading="form.processing" 
                     class="!rounded-xl !uppercase !tracking-widest !text-xs !font-bold px-8 !py-3 shadow-[0_4px_10px_rgba(246,140,15,0.3)]" />
             </div>
         </form>

@@ -236,8 +236,8 @@ function formatRowValue(row, header) {
 
             <!-- Breadcrumb -->
             <div class="flex items-center">
-                <Link :href="route('products.index')" class="inline-flex items-center gap-2 text-[10px] uppercase tracking-widest font-bold text-gray-500 hover:text-gray-900 dark:hover:text-white transition-colors">
-                    <i class="pi pi-arrow-left !text-[10px]"></i> Volver al catálogo de productos
+                <Link :href="route('products.index')" class="inline-flex items-center gap-2 text-2xs uppercase tracking-widest font-bold text-gray-500 hover:text-gray-900 dark:hover:text-white transition-colors">
+                    <i class="pi pi-arrow-left !text-2xs"></i> Volver al catálogo de productos
                 </Link>
             </div>
 
@@ -269,7 +269,7 @@ function formatRowValue(row, header) {
                             </div>
                             <div class="min-w-0">
                                 <p class="text-sm font-semibold text-gray-900 dark:text-white m-0">{{ rt.label }}</p>
-                                <p class="text-[11px] text-gray-500 dark:text-gray-400 mt-1 leading-relaxed">{{ rt.description }}</p>
+                                <p class="text-xs text-gray-500 dark:text-gray-400 mt-1 leading-relaxed">{{ rt.description }}</p>
                             </div>
                         </div>
                     </div>
@@ -281,12 +281,12 @@ function formatRowValue(row, header) {
                         <!-- Date Range -->
                         <template v-if="selectedReport.needsDateRange">
                             <div class="flex flex-col gap-1.5">
-                                <label class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Fecha inicio</label>
+                                <label class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Fecha inicio</label>
                                 <DatePicker v-model="startDate" dateFormat="dd/mm/yy" showIcon class="w-full"
                                     :pt="{ input: { class: 'w-full' } }" />
                             </div>
                             <div class="flex flex-col gap-1.5">
-                                <label class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Fecha fin</label>
+                                <label class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Fecha fin</label>
                                 <DatePicker v-model="endDate" dateFormat="dd/mm/yy" showIcon class="w-full"
                                     :pt="{ input: { class: 'w-full' } }" />
                             </div>
@@ -294,7 +294,7 @@ function formatRowValue(row, header) {
 
                         <!-- Category -->
                         <div class="flex flex-col gap-1.5">
-                            <label class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Categoría</label>
+                            <label class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Categoría</label>
                             <Select v-model="categoryId" :options="categories" optionLabel="name" optionValue="id" 
                                 placeholder="Todas las categorías" showClear
                                 class="w-full"
@@ -303,7 +303,7 @@ function formatRowValue(row, header) {
 
                         <!-- Order By (top sellers) -->
                         <div v-if="selectedReport.needsOrderBy" class="flex flex-col gap-1.5">
-                            <label class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Ordenar por</label>
+                            <label class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Ordenar por</label>
                             <Select v-model="orderBy" :options="orderByOptions" optionLabel="label" optionValue="value"
                                 class="w-full"
                                 :pt="{ root: { class: '!rounded-2xl' } }" />
@@ -311,7 +311,7 @@ function formatRowValue(row, header) {
 
                         <!-- Group By (valuation) -->
                         <div v-if="selectedReport.needsGroupBy" class="flex flex-col gap-1.5">
-                            <label class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Agrupar por</label>
+                            <label class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Agrupar por</label>
                             <Select v-model="groupBy" :options="groupByOptions" optionLabel="label" optionValue="value"
                                 class="w-full"
                                 :pt="{ root: { class: '!rounded-2xl' } }" />
@@ -319,7 +319,7 @@ function formatRowValue(row, header) {
 
                         <!-- Min Stock (dead stock) -->
                         <div v-if="selectedReport.needsMinStock" class="flex flex-col gap-1.5">
-                            <label class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Stock mínimo</label>
+                            <label class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Stock mínimo</label>
                             <InputNumber v-model="minStock" :min="0" class="w-full"
                                 :pt="{ input: { root: { class: 'w-full !rounded-2xl' } } }" />
                         </div>
@@ -361,7 +361,7 @@ function formatRowValue(row, header) {
                 <div v-if="generatedReport.summary" class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-6">
                     <div v-for="(value, key) in generatedReport.summary" :key="key"
                         class="bg-gray-50 dark:bg-[#1a1a1a] rounded-2xl p-4 border border-gray-100 dark:border-[#3a3a3a]">
-                        <p class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">{{ 
+                        <p class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">{{ 
                             key === 'total_products' ? 'Productos' :
                             key === 'total_value' ? 'Valor total' :
                             key === 'total_stock' ? 'Unidades' :
@@ -393,7 +393,7 @@ function formatRowValue(row, header) {
                         <thead>
                             <tr class="border-b border-gray-100 dark:border-[#3a3a3a]">
                                 <th v-for="header in generatedReport.headers" :key="header"
-                                    class="text-left py-3 px-3 text-[10px] uppercase tracking-widest font-bold text-gray-500 whitespace-nowrap">
+                                    class="text-left py-3 px-3 text-2xs uppercase tracking-widest font-bold text-gray-500 whitespace-nowrap">
                                     {{ header }}
                                 </th>
                             </tr>

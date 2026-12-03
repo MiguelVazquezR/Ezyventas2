@@ -76,13 +76,13 @@ const sortedPaymentsArray = computed(() => {
 const dataTablePt = {
     root: { class: 'border border-gray-100 dark:border-[#3a3a3a] rounded-2xl overflow-hidden' },
     headerRow: { class: 'bg-gray-50 dark:bg-[#1a1a1a]' },
-    headerCell: { class: 'bg-transparent text-[10px] uppercase tracking-widest text-gray-500 font-bold py-4 px-4 border-b border-gray-100 dark:border-[#3a3a3a]' },
+    headerCell: { class: 'bg-transparent text-2xs uppercase tracking-widest text-gray-500 font-bold py-4 px-4 border-b border-gray-100 dark:border-[#3a3a3a]' },
     bodyRow: { class: 'dark:bg-[#232323] hover:bg-gray-50 dark:hover:bg-[#1a1a1a] transition-colors text-sm text-gray-700 dark:text-gray-300 group' },
     bodyCell: { class: 'py-4 px-4 border-b border-gray-50 dark:border-[#2a2a2a]' },
 };
 
 const tagPt = {
-    root: { class: '!rounded-full !px-2 !py-0.5 !text-[9px] !uppercase !tracking-widest !font-bold' }
+    root: { class: '!rounded-full !px-2 !py-0.5 !text-3xs !uppercase !tracking-widest !font-bold' }
 };
 </script>
 
@@ -93,20 +93,20 @@ const tagPt = {
         <div class="mb-6 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
             <div>
                 <h2 class="text-xs font-bold text-gray-400 dark:text-gray-500 tracking-widest uppercase m-0">Detalle operativo</h2>
-                <p class="text-[10px] text-gray-500 uppercase tracking-widest mt-1 m-0">Registro de transacciones de la sesión</p>
+                <p class="text-2xs text-gray-500 uppercase tracking-widest mt-1 m-0">Registro de transacciones de la sesión</p>
             </div>
 
             <!-- PESTAÑAS TIPO SEGMENT CONTROL -->
             <div class="flex items-center gap-1 bg-gray-50 dark:bg-[#1a1a1a] p-1.5 rounded-2xl border border-gray-100 dark:border-[#3a3a3a]">
                 <button @click="activeTab = 'cobros'" 
-                    class="px-4 py-2 rounded-xl text-[10px] font-bold uppercase tracking-widest transition-all outline-none"
+                    class="px-4 py-2 rounded-xl text-2xs font-bold uppercase tracking-widest transition-all outline-none"
                     :class="activeTab === 'cobros' ? 'bg-white dark:bg-[#232323] text-gray-900 dark:text-white shadow-sm border border-gray-200 dark:border-[#3a3a3a]' : 'text-gray-500 hover:text-gray-700 dark:hover:text-gray-300 border border-transparent'">
-                    <i class="pi pi-money-bill mr-1.5 !text-[10px]"></i> Desglose de cobros
+                    <i class="pi pi-money-bill mr-1.5 !text-2xs"></i> Desglose de cobros
                 </button>
                 <button @click="activeTab = 'ventas'" 
-                    class="px-4 py-2 rounded-xl text-[10px] font-bold uppercase tracking-widest transition-all outline-none"
+                    class="px-4 py-2 rounded-xl text-2xs font-bold uppercase tracking-widest transition-all outline-none"
                     :class="activeTab === 'ventas' ? 'bg-white dark:bg-[#232323] text-gray-900 dark:text-white shadow-sm border border-gray-200 dark:border-[#3a3a3a]' : 'text-gray-500 hover:text-gray-700 dark:hover:text-gray-300 border border-transparent'">
-                    <i class="pi pi-shopping-cart mr-1.5 !text-[10px]"></i> Ventas generadas
+                    <i class="pi pi-shopping-cart mr-1.5 !text-2xs"></i> Ventas generadas
                 </button>
             </div>
         </div>
@@ -161,7 +161,7 @@ const tagPt = {
                 <template #empty>
                     <div class="flex flex-col items-center justify-center py-10 opacity-60">
                         <i class="pi pi-money-bill !text-3xl text-gray-400 mb-3"></i>
-                        <p class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Sin registros</p>
+                        <p class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Sin registros</p>
                         <p class="text-xs text-gray-400 mt-1">No se registraron cobros en esta sesión.</p>
                     </div>
                 </template>
@@ -174,7 +174,7 @@ const tagPt = {
             <div class="mb-4 bg-blue-50 dark:bg-blue-900/10 p-4 rounded-2xl flex items-start gap-3 border border-blue-100 dark:border-blue-900/30">
                 <i class="pi pi-info-circle mt-0.5 !text-lg text-blue-500"></i>
                 <div>
-                    <p class="text-[10px] font-bold text-blue-500 dark:text-blue-400 uppercase tracking-widest m-0 mb-1">Nota informativa</p>
+                    <p class="text-2xs font-bold text-blue-500 dark:text-blue-400 uppercase tracking-widest m-0 mb-1">Nota informativa</p>
                     <p class="text-xs text-blue-800 dark:text-blue-300 m-0 leading-relaxed">
                         Esta tabla muestra el valor total de la <strong>mercancía vendida o apartada</strong> durante esta sesión. No representa necesariamente el dinero que ingresó a la caja (ej. si se dejó un artículo a crédito).
                     </p>
@@ -212,7 +212,7 @@ const tagPt = {
                 <template #empty>
                     <div class="flex flex-col items-center justify-center py-10 opacity-60">
                         <i class="pi pi-shopping-cart !text-3xl text-gray-400 mb-3"></i>
-                        <p class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Sin operaciones</p>
+                        <p class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Sin operaciones</p>
                         <p class="text-xs text-gray-400 mt-1">No hay ventas generadas en esta sesión.</p>
                     </div>
                 </template>

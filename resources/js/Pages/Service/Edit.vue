@@ -392,7 +392,7 @@ const submit = () => {
                             <img :src="displayedImageUrl" alt="Imagen del servicio"
                                 class="h-20 w-20 object-cover rounded-xl border border-gray-100 dark:border-[#3a3a3a]" />
                             <div class="flex flex-col items-start gap-1">
-                                <span class="text-[10px] uppercase tracking-widest font-bold text-gray-500">
+                                <span class="text-2xs uppercase tracking-widest font-bold text-gray-500">
                                     {{ form.image ? 'Nueva imagen' : 'Imagen actual' }}
                                 </span>
                                 <Button v-if="form.image" type="button" label="Descartar" icon="pi pi-times"

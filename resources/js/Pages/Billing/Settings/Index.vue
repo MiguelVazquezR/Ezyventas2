@@ -280,7 +280,7 @@ const rowClass = (data) => {
 const dataTablePt = {
     root: { class: 'border border-gray-100 dark:border-[#3a3a3a] rounded-2xl overflow-hidden' },
     headerRow: { class: 'bg-gray-50 dark:bg-[#1a1a1a]' },
-    headerCell: { class: 'bg-transparent !text-[10px] !uppercase !tracking-widest !font-bold !text-gray-400 py-4 px-4 border-b border-gray-100 dark:border-[#3a3a3a]' },
+    headerCell: { class: 'bg-transparent !text-2xs !uppercase !tracking-widest !font-bold !text-gray-400 py-4 px-4 border-b border-gray-100 dark:border-[#3a3a3a]' },
     bodyRow: { class: 'dark:bg-[#232323] hover:bg-gray-50 dark:hover:bg-[#1a1a1a] transition-colors text-sm text-gray-700 dark:text-gray-300 cursor-pointer' },
     bodyCell: { class: 'py-4 px-4 border-b border-gray-50 dark:border-[#2a2a2a]' },
     paginator: { root: { class: 'dark:bg-[#1a1a1a] border-t border-gray-100 dark:border-[#3a3a3a] p-3' } },
@@ -291,7 +291,7 @@ const inputPt = {
 };
 
 const tagPt = {
-    root: { class: '!rounded-full !px-3 !py-1 !text-[10px] !uppercase !tracking-widest !font-bold' },
+    root: { class: '!rounded-full !px-3 !py-1 !text-2xs !uppercase !tracking-widest !font-bold' },
 };
 </script>
 
@@ -314,7 +314,7 @@ const tagPt = {
                             </h1>
                             <TutorialHelp module="billing" default-section="configuracion-fiscal" />
                         </div>
-                        <p class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0 mt-2 flex items-center gap-2">
+                        <p class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0 mt-2 flex items-center gap-2">
                             <span class="w-1.5 h-1.5 rounded-full bg-green-500 shadow-[0_0_8px_rgba(34,197,94,0.8)] animate-pulse"></span>
                             CFDI 4.0 &middot; Administra los RFC's emisores para emitir facturas desde esta cuenta.
                         </p>
@@ -342,7 +342,7 @@ const tagPt = {
                             class="!pl-10"
                         />
                     </IconField>
-                    <span class="ml-auto text-[10px] uppercase tracking-widest font-bold text-gray-400 shrink-0 hidden sm:block">
+                    <span class="ml-auto text-2xs uppercase tracking-widest font-bold text-gray-400 shrink-0 hidden sm:block">
                         {{ fiscalProfiles.total ?? 0 }} {{ (fiscalProfiles.total ?? 0) === 1 ? 'emisor' : 'emisores' }}
                     </span>
                 </div>
@@ -369,7 +369,7 @@ const tagPt = {
 
                         <!-- Régimen fiscal -->
                         <div class="mt-3 flex items-center justify-between gap-3">
-                            <span class="text-[9px] uppercase tracking-widest font-bold text-gray-400 m-0 shrink-0">Régimen fiscal</span>
+                            <span class="text-3xs uppercase tracking-widest font-bold text-gray-400 m-0 shrink-0">Régimen fiscal</span>
                             <span class="text-xs text-gray-600 dark:text-gray-400 text-right truncate min-w-0">{{ profile.regimen_fiscal }} - {{ taxRegimeLabel(profile.regimen_fiscal) }}</span>
                         </div>
 

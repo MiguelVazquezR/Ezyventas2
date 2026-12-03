@@ -43,7 +43,7 @@ function markPaid(usage) {
             <DataTable :value="usages.data" paginator :rows="20" :totalRecords="usages.total" stripedRows class="!rounded-2xl overflow-hidden"
                 :pt="{
                     root: { class: '!border-gray-100 dark:!border-[#3a3a3a]' },
-                    headerCell: { class: '!bg-gray-50 dark:!bg-[#1a1a1a] !text-[10px] !uppercase !tracking-widest !font-bold !text-gray-500 !py-3 !px-4' },
+                    headerCell: { class: '!bg-gray-50 dark:!bg-[#1a1a1a] !text-2xs !uppercase !tracking-widest !font-bold !text-gray-500 !py-3 !px-4' },
                     bodyCell: { class: '!py-3 !px-4 !text-sm' }
                 }">
                 <Column header="Referidor">

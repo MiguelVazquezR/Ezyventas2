@@ -101,7 +101,7 @@ const selectPt = {
                     <h2 class="text-xl font-light tracking-tight text-gray-900 dark:text-white m-0 leading-tight">
                         {{ isEdit ? 'Editar emisor fiscal' : 'Agregar emisor fiscal' }}
                     </h2>
-                    <p class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0 mt-1">
+                    <p class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0 mt-1">
                         {{ isEdit ? 'Actualiza los datos del RFC para facturación' : 'Nueva razón social para facturación' }}
                     </p>
                 </div>
@@ -114,10 +114,10 @@ const selectPt = {
                 <div class="flex items-start gap-3">
                     <i class="pi pi-info-circle !text-sm text-blue-500 mt-0.5"></i>
                     <div>
-                        <p class="text-[12px] font-medium text-blue-700 dark:text-blue-400 m-0 mb-0.5">
+                        <p class="text-xs font-medium text-blue-700 dark:text-blue-400 m-0 mb-0.5">
                             Paso 1 de 2: Vinculación fiscal
                         </p>
-                        <p class="text-[12px] text-blue-600/90 dark:text-blue-400/70 m-0 leading-relaxed">
+                        <p class="text-xs text-blue-600/90 dark:text-blue-400/70 m-0 leading-relaxed">
                             Registra tus datos fiscales básicos para conectar tu RFC con nuestro sistema. En el siguiente paso subirás tus Certificados (CSD) para comenzar a emitir facturas.
                         </p>
                     </div>
@@ -127,7 +127,7 @@ const selectPt = {
             <!-- ═══════════════ RFC + Código Postal (same row) ═══════════════ -->
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div class="flex flex-col gap-1.5">
-                    <label class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">RFC *</label>
+                    <label class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">RFC *</label>
                     <div class="relative">
                         <i class="pi pi-id-card !absolute !left-3.5 !top-1/2 !-translate-y-1/2 !text-xs text-gray-400 dark:text-gray-500 pointer-events-none"></i>
                         <InputText
@@ -149,7 +149,7 @@ const selectPt = {
                 </div>
 
                 <div class="flex flex-col gap-1.5">
-                    <label class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Código postal *</label>
+                    <label class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Código postal *</label>
                     <div class="relative">
                         <i class="pi pi-map-marker !absolute !left-3.5 !top-1/2 !-translate-y-1/2 !text-xs text-gray-400 dark:text-gray-500 pointer-events-none"></i>
                         <InputText
@@ -169,7 +169,7 @@ const selectPt = {
 
             <!-- ═══════════════ Razón social ═══════════════ -->
             <div class="flex flex-col gap-1.5">
-                <label class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Razón social *</label>
+                <label class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Razón social *</label>
                 <div class="relative">
                     <i class="pi pi-building !absolute !left-3.5 !top-1/2 !-translate-y-1/2 !text-xs text-gray-400 dark:text-gray-500 pointer-events-none"></i>
                     <InputText
@@ -187,7 +187,7 @@ const selectPt = {
 
             <!-- ═══════════════ Régimen fiscal ═══════════════ -->
             <div class="flex flex-col gap-1.5">
-                <label class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Régimen fiscal *</label>
+                <label class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Régimen fiscal *</label>
                 <div class="relative">
                     <i class="pi pi-tag !absolute !left-3.5 !top-1/2 !-translate-y-1/2 !text-xs text-gray-400 dark:text-gray-500 pointer-events-none z-10"></i>
                     <Select
@@ -211,7 +211,7 @@ const selectPt = {
 
             <!-- ═══════════════ Email ═══════════════ -->
             <div class="flex flex-col gap-1.5">
-                <label class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Email de contacto fiscal *</label>
+                <label class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Email de contacto fiscal *</label>
                 <div class="relative">
                     <i class="pi pi-envelope !absolute !left-3.5 !top-1/2 !-translate-y-1/2 !text-xs text-gray-400 dark:text-gray-500 pointer-events-none"></i>
                     <InputText

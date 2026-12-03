@@ -50,7 +50,7 @@ const isIssueDateExpired = computed(() => {
     <SectionCard id="emisor" icon="pi pi-building" title="Emisor" subtitle="RFC de la persona física o empresa que emitirá la factura">
 
         <div class="flex flex-col gap-1.5" v-if="fiscalProfiles.length > 1">
-            <label class="text-[10px] uppercase tracking-widest font-bold text-slate-500 dark:text-neutral-500 m-0">Datos del emisor *</label>
+            <label class="text-2xs uppercase tracking-widest font-bold text-slate-500 dark:text-neutral-500 m-0">Datos del emisor *</label>
             <Select v-model="model" :options="fiscalProfiles" optionLabel="razon_social" placeholder="Selecciona el RFC emisor" class="w-full" :pt="selectPt">
                 <template #value="s"><div v-if="s.value" class="flex items-center gap-2"><span class="text-sm font-medium">{{ s.value.rfc }}</span><span class="text-slate-400">-</span><span class="text-sm">{{ s.value.razon_social }}</span></div></template>
                 <template #option="s"><div class="flex flex-col gap-0.5"><span class="text-sm font-medium">{{ s.option.rfc }}</span><span class="text-xs text-slate-500 dark:text-neutral-400">{{ s.option.razon_social }}</span></div></template>
@@ -72,13 +72,13 @@ const isIssueDateExpired = computed(() => {
                 <span class="text-xs text-amber-700 dark:text-amber-300 font-medium leading-relaxed">
                     {{ readinessMessage }}
                 </span>
-                <a :href="profileSettingsUrl" class="text-[11px] text-primary dark:text-primary-500 font-medium underline">Completar configuración del RFC emisor</a>
+                <a :href="profileSettingsUrl" class="text-xs text-primary dark:text-primary-500 font-medium underline">Completar configuración del RFC emisor</a>
             </div>
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div class="flex flex-col gap-1.5">
-                <label class="text-[10px] uppercase tracking-widest font-bold text-slate-500 dark:text-neutral-500 m-0">Tipo de comprobante *</label>
+                <label class="text-2xs uppercase tracking-widest font-bold text-slate-500 dark:text-neutral-500 m-0">Tipo de comprobante *</label>
                 <Select
                     v-model="form.tipo_comprobante"
                     :options="comprobanteTypeOptions"
@@ -96,7 +96,7 @@ const isIssueDateExpired = computed(() => {
                     <template #option="s">
                         <div class="flex items-center justify-between gap-3 py-0.5 w-full">
                             <span class="text-sm font-medium shrink-0">{{ s.option.label }}</span>
-                            <span class="text-[10px] text-slate-500 dark:text-neutral-400 leading-tight text-right min-w-0">{{ s.option.description }}</span>
+                            <span class="text-2xs text-slate-500 dark:text-neutral-400 leading-tight text-right min-w-0">{{ s.option.description }}</span>
                         </div>
                     </template>
                 </Select>
@@ -107,7 +107,7 @@ const isIssueDateExpired = computed(() => {
             </div>
 
             <div class="flex flex-col gap-1.5">
-                <label class="text-[10px] uppercase tracking-widest font-bold text-slate-500 dark:text-neutral-500 m-0 inline-flex items-center gap-1.5">
+                <label class="text-2xs uppercase tracking-widest font-bold text-slate-500 dark:text-neutral-500 m-0 inline-flex items-center gap-1.5">
                     <i class="!text-xs"></i> Exportación
                 </label>
                 <Select
@@ -136,7 +136,7 @@ const isIssueDateExpired = computed(() => {
 
             <!-- ═══ Fecha de emisión (una columna, como tipo de comprobante) ═══ -->
             <div class="flex flex-col gap-1.5">
-                <label class="text-[10px] uppercase tracking-widest font-bold text-slate-500 dark:text-neutral-500 m-0">Fecha de emisión *</label>
+                <label class="text-2xs uppercase tracking-widest font-bold text-slate-500 dark:text-neutral-500 m-0">Fecha de emisión *</label>
                 <DatePicker
                     v-model="form.issued_at"
                     showTime
@@ -148,7 +148,7 @@ const isIssueDateExpired = computed(() => {
                     :pt="datePickerPt"
                 />
                 <Message v-if="form.errors.issued_at" severity="error" variant="simple" size="small">{{ form.errors.issued_at }}</Message>
-                <p class="text-[11px] text-slate-500 dark:text-neutral-400 m-0 leading-relaxed">
+                <p class="text-xs text-slate-500 dark:text-neutral-400 m-0 leading-relaxed">
                     El SAT no permite timbrar con una fecha de emisión de hace más de 72 horas ni con fechas futuras; se permiten hasta 3 días atrás con margen.
                 </p>
                 <Message v-if="mode === 'edit' && isIssueDateExpired" severity="warn" variant="simple" size="small">

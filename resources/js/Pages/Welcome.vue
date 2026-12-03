@@ -446,7 +446,7 @@ const closeBusinessModal = () => { isModalOpen.value = false; setTimeout(() => {
                         <div class="premium-widget p-3 flex items-center gap-4 w-[180px]">
                             <div class="w-12 h-12 rounded-full bg-green-50 flex items-center justify-center text-green-600 text-2xl font-bold">$</div>
                             <div>
-                                <p class="text-[14px] text-gray-400 font-bold uppercase tracking-wider">VENTAS HOY</p>
+                                <p class="text-base text-gray-400 font-bold uppercase tracking-wider">VENTAS HOY</p>
                                 <p class="text-xl font-black text-gray-800">$12,450</p>
                             </div>
                         </div>
@@ -454,13 +454,13 @@ const closeBusinessModal = () => { isModalOpen.value = false; setTimeout(() => {
                      <div class="absolute top-20 -right-16 md:-right-24 hidden md:block" :style="floatingWidgetStyle(25, -20)" data-aos="fade-left" data-aos-delay="400">
                         <div class="premium-widget p-4 w-[180px]">
                             <div class="flex justify-between items-start mb-1">
-                                <span class="text-[14px] font-bold text-gray-400">PERSONAL</span>
+                                <span class="text-base font-bold text-gray-400">PERSONAL</span>
                                 <span class="w-2 h-2 bg-green-500 rounded-full animate-pulse"></span>
                             </div>
                             <div class="flex -space-x-2 items-center">
-                                <div class="w-10 h-10 rounded-full border border-white bg-gray-200 flex items-center justify-center text-[10px] font-bold">JD</div>
-                                <div class="w-10 h-10 rounded-full border border-white bg-[#F68C0F] text-white flex items-center justify-center text-[10px] font-bold">MR</div>
-                                <div class="w-10 h-10 rounded-full border border-white bg-white text-gray-500 flex items-center justify-center text-[10px] font-bold">+3</div>
+                                <div class="w-10 h-10 rounded-full border border-white bg-gray-200 flex items-center justify-center text-2xs font-bold">JD</div>
+                                <div class="w-10 h-10 rounded-full border border-white bg-[#F68C0F] text-white flex items-center justify-center text-2xs font-bold">MR</div>
+                                <div class="w-10 h-10 rounded-full border border-white bg-white text-gray-500 flex items-center justify-center text-2xs font-bold">+3</div>
                             </div>
                         </div>
                     </div>
@@ -471,7 +471,7 @@ const closeBusinessModal = () => { isModalOpen.value = false; setTimeout(() => {
                             </div>
                             <div>
                                 <p class="text-lg font-bold text-gray-800">Escáner</p>
-                                <p class="text-[14px] font-bold text-green-600">CONECTADO</p>
+                                <p class="text-base font-bold text-green-600">CONECTADO</p>
                             </div>
                         </div>
                     </div>
@@ -675,7 +675,7 @@ const closeBusinessModal = () => { isModalOpen.value = false; setTimeout(() => {
                         <div class="custom-switch w-64" @click="isAnnual = !isAnnual">
                             <div class="switch-slider" :class="{ 'active-right': isAnnual }"></div>
                             <div class="switch-label" :class="{ 'active': !isAnnual }">Mensual</div>
-                            <div class="switch-label" :class="{ 'active': isAnnual }">Anual <span class="text-[12px] text-red-500 font-bold ml-1">-20%</span></div>
+                            <div class="switch-label" :class="{ 'active': isAnnual }">Anual <span class="text-xs text-red-500 font-bold ml-1">-20%</span></div>
                         </div>
                     </div>
                 </div>
@@ -766,7 +766,7 @@ const closeBusinessModal = () => { isModalOpen.value = false; setTimeout(() => {
                                     <div class="flex-1">
                                         <div class="flex items-center gap-3 mb-1">
                                             <span class="font-bold text-gray-900">{{ module.name }}</span>
-                                            <span v-if="module.active" class="bg-orange-100 text-[#F68C0F] text-[10px] font-bold px-2 py-0.5 rounded-full">AGREGADO</span>
+                                            <span v-if="module.active" class="bg-orange-100 text-[#F68C0F] text-2xs font-bold px-2 py-0.5 rounded-full">AGREGADO</span>
                                         </div>
                                         <p class="text-md text-gray-500">{{ module.description }}</p>
                                     </div>
@@ -835,7 +835,7 @@ const closeBusinessModal = () => { isModalOpen.value = false; setTimeout(() => {
 
                     <div class="relative z-10 flex flex-col lg:flex-row items-center gap-10 lg:gap-16 px-6 py-12 md:px-16 md:py-16">
                         <div class="flex-1 space-y-5 text-center lg:text-left">
-                            <span class="inline-flex items-center gap-2 bg-white/5 border border-white/10 text-white px-4 py-2 rounded-full text-[11px] font-bold uppercase tracking-widest">
+                            <span class="inline-flex items-center gap-2 bg-white/5 border border-white/10 text-white px-4 py-2 rounded-full text-xs font-bold uppercase tracking-widest">
                                 <i class="pi pi-android !text-xs text-[#F68C0F]"></i>
                                 App móvil Android
                             </span>

@@ -1,67 +1,145 @@
 import Aura from '@primeuix/themes/aura';
 import { definePreset } from '@primeuix/themes';
 
+/**
+ * Neutral scale shared with Tailwind.
+ *
+ * Every value points to the CSS custom property declared in
+ * resources/css/app.css, so PrimeVue components and Tailwind utilities always
+ * use the exact same gray, and both switch together between light and dark.
+ */
+const grayToken = (step) => `rgb(var(--ez-gray-${step}))`;
+
+const neutralScale = {
+    0: grayToken(0),
+    50: grayToken(50),
+    100: grayToken(100),
+    200: grayToken(200),
+    300: grayToken(300),
+    400: grayToken(400),
+    500: grayToken(500),
+    600: grayToken(600),
+    700: grayToken(700),
+    800: grayToken(800),
+    900: grayToken(900),
+    950: grayToken(950),
+};
+
 const Ezyventas = definePreset(Aura, {
     semantic: {
+        // Brand orange
         primary: {
             50: '#FEF4E7',
             100: '#FDE6C8',
             200: '#FBD3A0',
             300: '#F9B96F',
             400: '#F79F43',
-            500: '#F68C0F', // Tu color primario
-            600: '#E47909',
-            700: '#BB610A',
-            800: '#984E0F',
+            500: '#F68C0F',
+            600: '#DD7A08',
+            700: '#B85F06',
+            800: '#944C08',
             900: '#7C4112',
             950: '#422007'
         },
-        // Usaremos una paleta neutral para el modo claro
         colorScheme: {
             light: {
-                surface: {
-                    0: '#ffffff',
-                    50: '{gray.50}',
-                    100: '{gray.100}',
-                    200: '{gray.200}',
-                    300: '{gray.300}',
-                    400: '{gray.400}',
-                    500: '{gray.500}',
-                    600: '{gray.600}',
-                    700: '{gray.700}',
-                    800: '{gray.800}',
-                    900: '{gray.900}',
-                    950: '#373737'
+                surface: neutralScale,
+                primary: {
+                    color: '{primary.500}',
+                    contrastColor: '#ffffff',
+                    hoverColor: '{primary.600}',
+                    activeColor: '{primary.700}'
+                },
+                highlight: {
+                    background: '{primary.50}',
+                    focusBackground: '{primary.100}',
+                    color: '{primary.900}',
+                    focusColor: '{primary.950}'
+                },
+                // Body copy: near black instead of the faint Aura default.
+                text: {
+                    color: '{surface.900}',
+                    hoverColor: '{surface.950}',
+                    mutedColor: '{surface.500}',
+                    hoverMutedColor: '{surface.600}'
+                },
+                // Cards, panels and popovers.
+                content: {
+                    background: '{surface.0}',
+                    hoverBackground: '{surface.50}',
+                    borderColor: '{surface.200}',
+                    color: '{text.color}',
+                    hoverColor: '{text.hover.color}'
+                },
+                // Inputs and selects: visible border, dark value, readable placeholder.
+                formField: {
+                    background: '{surface.0}',
+                    disabledBackground: '{surface.100}',
+                    filledBackground: '{surface.50}',
+                    filledHoverBackground: '{surface.50}',
+                    filledFocusBackground: '{surface.0}',
+                    borderColor: '{surface.300}',
+                    hoverBorderColor: '{surface.400}',
+                    focusBorderColor: '{primary.color}',
+                    color: '{surface.900}',
+                    disabledColor: '{surface.400}',
+                    placeholderColor: '{surface.400}',
+                    floatLabelColor: '{surface.500}',
+                    floatLabelFocusColor: '{primary.700}',
+                    floatLabelActiveColor: '{surface.500}',
+                    iconColor: '{surface.500}'
+                },
+                list: {
+                    option: {
+                        focusBackground: '{surface.100}',
+                        selectedBackground: '{highlight.background}',
+                        selectedFocusBackground: '{highlight.focus.background}',
+                        color: '{text.color}',
+                        focusColor: '{text.hover.color}',
+                        selectedColor: '{highlight.color}',
+                        selectedFocusColor: '{highlight.focus.color}',
+                        icon: {
+                            color: '{surface.500}',
+                            focusColor: '{surface.600}'
+                        }
+                    },
+                    optionGroup: {
+                        background: 'transparent',
+                        color: '{text.muted.color}'
+                    }
                 }
             },
-            // Y una paleta oscura basada en tu mainblack para el modo oscuro
             dark: {
-                primary: { // Aseguramos que el primario también se defina para el modo oscuro
-                    50: '#FEF4E7',
-                    100: '#FDE6C8',
-                    200: '#FBD3A0',
-                    300: '#F9B96F',
-                    400: '#F79F43',
-                    500: '#F68C0F',
-                    600: '#E47909',
-                    700: '#BB610A',
-                    800: '#984E0F',
-                    900: '#7C4112',
-                    950: '#422007'
+                surface: neutralScale,
+                primary: {
+                    color: '{primary.400}',
+                    contrastColor: '{surface.950}',
+                    hoverColor: '{primary.300}',
+                    activeColor: '{primary.200}'
                 },
-                surface: {
-                    0: '#ffffff',
-                    50: '#4a4a4a',
-                    100: '#5a5a5a',
-                    200: '#6b6b6b',
-                    300: '#7c7c7c',
-                    400: '#8d8d8d',
-                    500: '#9e9e9e',
-                    600: '#afafaf',
-                    700: '#c0c0c0',
-                    800: '#3a3a3a',
-                    900: '#232323', // Tu mainblack
-                    950: '#1a1a1a'
+                text: {
+                    color: '{surface.0}',
+                    hoverColor: '{surface.0}',
+                    mutedColor: '{surface.400}',
+                    hoverMutedColor: '{surface.300}'
+                },
+                content: {
+                    background: '{surface.900}',
+                    hoverBackground: '{surface.800}',
+                    borderColor: '{surface.700}',
+                    color: '{text.color}',
+                    hoverColor: '{text.hover.color}'
+                },
+                formField: {
+                    background: '{surface.950}',
+                    borderColor: '{surface.600}',
+                    hoverBorderColor: '{surface.500}',
+                    color: '{surface.0}',
+                    disabledColor: '{surface.500}',
+                    placeholderColor: '{surface.400}',
+                    floatLabelColor: '{surface.400}',
+                    floatLabelActiveColor: '{surface.400}',
+                    iconColor: '{surface.400}'
                 }
             }
         }

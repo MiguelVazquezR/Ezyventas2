@@ -75,7 +75,7 @@ const inputDatePt = 'w-full min-w-0 rounded-xl bg-white dark:bg-[#1a1a1a] border
                 </div>
                 <div>
                     <h2 class="text-lg font-medium text-gray-900 dark:text-white tracking-tight m-0 mb-0.5">Ajuste de plan y recursos</h2>
-                    <p class="text-[9px] uppercase tracking-widest text-gray-500 m-0">Modificación manual administrativa</p>
+                    <p class="text-3xs uppercase tracking-widest text-gray-500 m-0">Modificación manual administrativa</p>
                 </div>
             </div>
         </template>
@@ -88,11 +88,11 @@ const inputDatePt = 'w-full min-w-0 rounded-xl bg-white dark:bg-[#1a1a1a] border
                 </h3>
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div class="flex flex-col gap-1.5">
-                        <label class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Fecha de Inicio *</label>
+                        <label class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Fecha de Inicio *</label>
                         <input type="date" v-model="editForm.start_date" :class="inputDatePt" required />
                     </div>
                     <div class="flex flex-col gap-1.5">
-                        <label class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Fecha de Vencimiento *</label>
+                        <label class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Fecha de Vencimiento *</label>
                         <input type="date" v-model="editForm.end_date" :class="inputDatePt" required />
                     </div>
                 </div>
@@ -106,11 +106,11 @@ const inputDatePt = 'w-full min-w-0 rounded-xl bg-white dark:bg-[#1a1a1a] border
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
                     <!-- Iteramos todos los items tipo 'limit' y pasamos el atributo 'fluid' nativo de PrimeVue -->
                     <div v-for="limItem in planItems.filter(p => p.type === 'limit')" :key="limItem.key" class="flex flex-col gap-1.5">
-                        <label class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0 truncate" :title="limItem.name">
+                        <label class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0 truncate" :title="limItem.name">
                             {{ limItem.name }}
                         </label>
                         <InputNumber v-model="editForm.limits[limItem.key]" fluid class="font-mono w-full" :pt="inputNumberPt" />
-                        <small class="text-[9px] text-gray-400">(-1 = Ilimitado)</small>
+                        <small class="text-3xs text-gray-400">(-1 = Ilimitado)</small>
                     </div>
                 </div>
             </div>

@@ -112,12 +112,12 @@ const getPromotionSummary = (promo) => {
                     </p>
                     
                     <div class="flex justify-between items-end mt-auto">
-                        <div class="text-[10px] text-gray-500 uppercase font-semibold">
+                        <div class="text-2xs text-gray-500 uppercase font-semibold">
                             <div v-if="promo.start_date || promo.end_date">
                                 Vence: <span class="text-gray-700 dark:text-gray-300">{{ formatDateOnly(promo.end_date) || 'Sin fecha' }}</span>
                             </div>
                         </div>
-                        <Tag :value="promo.is_active ? 'Activa' : 'Inactiva'" :severity="promo.is_active ? 'success' : 'secondary'" class="!text-[10px]"></Tag>
+                        <Tag :value="promo.is_active ? 'Activa' : 'Inactiva'" :severity="promo.is_active ? 'success' : 'secondary'" class="!text-2xs"></Tag>
                     </div>
                 </div>
             </div>

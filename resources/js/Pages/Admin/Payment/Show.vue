@@ -71,13 +71,13 @@ const formatDateTime = (dateString) => {
 const dataTablePt = {
     root: { class: 'border border-gray-100 dark:border-[#3a3a3a] rounded-2xl overflow-hidden' },
     headerRow: { class: 'bg-gray-50 dark:bg-[#1a1a1a]' },
-    headerCell: { class: 'bg-transparent text-[10px] uppercase tracking-widest text-gray-500 font-bold py-3 px-4 border-b border-gray-100 dark:border-[#3a3a3a]' },
+    headerCell: { class: 'bg-transparent text-2xs uppercase tracking-widest text-gray-500 font-bold py-3 px-4 border-b border-gray-100 dark:border-[#3a3a3a]' },
     bodyRow: { class: 'dark:bg-[#232323] hover:bg-gray-50 dark:hover:bg-[#1a1a1a] transition-colors text-sm text-gray-700 dark:text-gray-300 group' },
     bodyCell: { class: 'py-3 px-4 border-b border-gray-50 dark:border-[#2a2a2a]' },
 };
 
 const tagPt = {
-    root: { class: '!rounded-full !px-3 !py-1 !text-[9px] !uppercase !tracking-widest !font-bold' }
+    root: { class: '!rounded-full !px-3 !py-1 !text-3xs !uppercase !tracking-widest !font-bold' }
 };
 
 const textareaPt = {
@@ -91,8 +91,8 @@ const textareaPt = {
             
             <!-- Breadcrumb / Botón de regreso -->
             <div class="flex items-center">
-                <Link :href="route('admin.payments.index')" class="inline-flex items-center gap-2 text-[10px] uppercase tracking-widest font-bold text-gray-500 hover:text-gray-900 dark:hover:text-white transition-colors">
-                    <i class="pi pi-arrow-left !text-[10px]"></i> Volver a pagos pendientes
+                <Link :href="route('admin.payments.index')" class="inline-flex items-center gap-2 text-2xs uppercase tracking-widest font-bold text-gray-500 hover:text-gray-900 dark:hover:text-white transition-colors">
+                    <i class="pi pi-arrow-left !text-2xs"></i> Volver a pagos pendientes
                 </Link>
             </div>
 
@@ -104,7 +104,7 @@ const textareaPt = {
                     </div>
                     <div>
                         <h1 class="text-3xl md:text-4xl font-light tracking-tight text-gray-900 dark:text-white m-0 leading-tight">Revisar pago</h1>
-                        <p class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0 mt-2 flex items-center gap-2">
+                        <p class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0 mt-2 flex items-center gap-2">
                             <span class="w-1.5 h-1.5 rounded-full bg-blue-500 shadow-[0_0_8px_rgba(59,130,246,0.8)] animate-pulse"></span>
                             Verifica comprobante y autoriza renovación
                         </p>
@@ -124,26 +124,26 @@ const textareaPt = {
                         <div class="bg-gray-50 dark:bg-[#1a1a1a] p-5 rounded-2xl border border-gray-100 dark:border-[#3a3a3a]">
                             <ul class="m-0 p-0 list-none space-y-4">
                                 <li class="flex flex-col sm:flex-row justify-between sm:items-center gap-1 sm:gap-4 border-b border-gray-200 dark:border-[#2a2a2a] pb-4">
-                                    <span class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0 shrink-0">Negocio / Suscriptor</span>
+                                    <span class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0 shrink-0">Negocio / Suscriptor</span>
                                     <span class="font-medium text-sm text-gray-900 dark:text-white m-0">{{ payment.subscription_version.subscription.commercial_name }}</span>
                                 </li>
                                 
                                 <li class="flex justify-between items-center border-b border-gray-200 dark:border-[#2a2a2a] pb-4">
-                                    <span class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0 shrink-0">Fecha de solicitud</span>
-                                    <span class="text-sm text-gray-600 dark:text-gray-400 m-0 flex items-center gap-1.5"><i class="pi pi-calendar !text-[10px]"></i> {{ formatDateTime(payment.created_at) }}</span>
+                                    <span class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0 shrink-0">Fecha de solicitud</span>
+                                    <span class="text-sm text-gray-600 dark:text-gray-400 m-0 flex items-center gap-1.5"><i class="pi pi-calendar !text-2xs"></i> {{ formatDateTime(payment.created_at) }}</span>
                                 </li>
                                 
                                 <li class="flex justify-between items-center border-b border-gray-200 dark:border-[#2a2a2a] pb-4">
-                                    <span class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0 shrink-0">Método de pago</span>
+                                    <span class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0 shrink-0">Método de pago</span>
                                     <Tag :value="payment.payment_method" severity="info" class="capitalize" :pt="tagPt" />
                                 </li>
 
                                 <li class="flex justify-between items-center pt-2">
-                                    <span class="text-[10px] uppercase tracking-widest font-bold text-gray-900 dark:text-gray-100 m-0 shrink-0">Monto a pagar</span>
+                                    <span class="text-2xs uppercase tracking-widest font-bold text-gray-900 dark:text-gray-100 m-0 shrink-0">Monto a pagar</span>
                                     <div class="flex flex-col items-end gap-1">
                                         <div v-if="payment.referral_discount_pct" class="flex items-center gap-2">
                                             <span class="text-sm text-gray-400 line-through font-mono">{{ formatCurrency(parseFloat(payment.amount) + parseFloat(payment.referral_discount_amount || 0)) }}</span>
-                                            <span class="text-[10px] font-bold text-green-600 dark:text-green-400 uppercase tracking-widest bg-green-100 dark:bg-green-900/20 px-2 py-0.5 rounded-full">-{{ payment.referral_discount_pct }}% ref.</span>
+                                            <span class="text-2xs font-bold text-green-600 dark:text-green-400 uppercase tracking-widest bg-green-100 dark:bg-green-900/20 px-2 py-0.5 rounded-full">-{{ payment.referral_discount_pct }}% ref.</span>
                                         </div>
                                         <span class="font-light tracking-tight text-3xl leading-none text-gray-900 dark:text-white m-0">
                                             {{ formatCurrency(payment.amount) }}
@@ -153,7 +153,7 @@ const textareaPt = {
 
                                 <!-- Desglose de descuento por referido -->
                                 <li v-if="payment.referral_discount_pct" class="flex justify-between items-center border-t border-gray-200 dark:border-[#2a2a2a] pt-4 mt-2">
-                                    <span class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0 shrink-0">Descuento aplicado</span>
+                                    <span class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0 shrink-0">Descuento aplicado</span>
                                     <div class="flex flex-col items-end gap-0.5">
                                         <span class="text-sm text-gray-600 dark:text-gray-400">{{ payment.referral_discount_pct }}% por código de referido</span>
                                         <span class="text-sm font-medium text-green-600 dark:text-green-400">-{{ formatCurrency(payment.referral_discount_amount || 0) }}</span>
@@ -179,12 +179,12 @@ const textareaPt = {
                                 <template #body="{ data }">
                                     <div v-if="data.status === 'upgraded'" class="flex items-center gap-1.5 font-mono text-sm">
                                         <span class="text-gray-400 line-through">{{ data.previous_quantity }}</span>
-                                        <i class="pi pi-arrow-right !text-[10px] text-primary-500"></i>
+                                        <i class="pi pi-arrow-right !text-2xs text-primary-500"></i>
                                         <span class="font-bold text-primary-600 dark:text-primary-400">{{ data.quantity }}</span>
                                     </div>
                                     <div v-else-if="data.status === 'downgraded'" class="flex items-center gap-1.5 font-mono text-sm">
                                         <span class="text-gray-400 line-through">{{ data.previous_quantity }}</span>
-                                        <i class="pi pi-arrow-right !text-[10px] text-orange-500"></i>
+                                        <i class="pi pi-arrow-right !text-2xs text-orange-500"></i>
                                         <span class="font-bold text-orange-600 dark:text-orange-400">{{ data.quantity }}</span>
                                     </div>
                                     <span v-else class="font-mono text-sm dark:text-gray-300">
@@ -233,13 +233,13 @@ const textareaPt = {
                             </div>
                             
                             <a :href="proofUrl" target="_blank" rel="noopener noreferrer" class="block w-full">
-                                <Button label="Abrir en pestaña nueva" icon="pi pi-external-link" outlined severity="secondary" class="!w-full !rounded-xl !uppercase !tracking-widest !text-[10px] !font-bold" />
+                                <Button label="Abrir en pestaña nueva" icon="pi pi-external-link" outlined severity="secondary" class="!w-full !rounded-xl !uppercase !tracking-widest !text-2xs !font-bold" />
                             </a>
                         </div>
                         
                         <div v-else class="flex flex-col items-center justify-center text-center py-10 opacity-60 bg-gray-50 dark:bg-[#1a1a1a] rounded-2xl border border-dashed border-gray-200 dark:border-[#3a3a3a]">
                             <i class="pi pi-image !text-3xl text-gray-400 mb-3"></i>
-                            <p class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Sin comprobante</p>
+                            <p class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Sin comprobante</p>
                             <p class="text-xs text-gray-400 mt-1">El usuario no adjuntó un archivo válido.</p>
                         </div>
                     </div>
@@ -252,18 +252,18 @@ const textareaPt = {
                             <!-- Aprobar -->
                             <div>
                                 <Button @click="approvePayment" label="Aprobar pago e iniciar suscripción" icon="pi pi-check"
-                                    severity="success" class="!w-full !rounded-xl !uppercase !tracking-widest !text-[10px] !font-bold !py-4 shadow-[0_4px_14px_rgba(34,197,94,0.4)]" :loading="approveForm.processing" />
+                                    severity="success" class="!w-full !rounded-xl !uppercase !tracking-widest !text-2xs !font-bold !py-4 shadow-[0_4px_14px_rgba(34,197,94,0.4)]" :loading="approveForm.processing" />
                             </div>
 
                             <div class="border-t border-gray-100 dark:border-[#3a3a3a] my-2"></div>
 
                             <!-- Rechazar -->
                             <div class="bg-red-50 dark:bg-red-900/10 p-5 rounded-2xl border border-red-100 dark:border-red-900/30 flex-grow flex flex-col">
-                                <span class="text-[10px] font-bold text-red-600 dark:text-red-400 uppercase tracking-widest m-0 mb-3"><i class="pi pi-times-circle mr-1"></i> Rechazar movimiento</span>
+                                <span class="text-2xs font-bold text-red-600 dark:text-red-400 uppercase tracking-widest m-0 mb-3"><i class="pi pi-times-circle mr-1"></i> Rechazar movimiento</span>
                                 
                                 <div class="flex-grow flex flex-col gap-3">
                                     <div class="flex flex-col flex-grow">
-                                        <label for="rejection_reason" class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0 mb-2">Motivo del rechazo (obligatorio) *</label>
+                                        <label for="rejection_reason" class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0 mb-2">Motivo del rechazo (obligatorio) *</label>
                                         <Textarea id="rejection_reason" v-model="rejectForm.rejection_reason" rows="3"
                                             placeholder="Detalla por qué no es válido este pago..."
                                             :pt="textareaPt" :class="{'!border-red-500': rejectForm.errors.rejection_reason}" />
@@ -271,7 +271,7 @@ const textareaPt = {
                                     </div>
 
                                     <Button @click="rejectPayment" label="Rechazar y notificar" icon="pi pi-times"
-                                        severity="danger" outlined class="!w-full !rounded-xl !uppercase !tracking-widest !text-[10px] !font-bold mt-auto" :disabled="!rejectForm.rejection_reason"
+                                        severity="danger" outlined class="!w-full !rounded-xl !uppercase !tracking-widest !text-2xs !font-bold mt-auto" :disabled="!rejectForm.rejection_reason"
                                         :loading="rejectForm.processing" />
                                 </div>
                             </div>

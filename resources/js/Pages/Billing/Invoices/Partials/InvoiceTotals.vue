@@ -54,7 +54,7 @@ const saleAmountChanged = computed(() => saleTotalDiff.value !== null && Math.ab
                     <span class="text-xs text-amber-700 dark:text-amber-300 font-medium leading-relaxed">
                         {{ retentionMessage || 'Aplican retenciones — Emisor Persona Física → Receptor Persona Moral.' }}
                     </span>
-                    <span v-if="isResico" class="text-[10px] uppercase tracking-widest text-amber-600 dark:text-amber-300/80 font-bold">
+                    <span v-if="isResico" class="text-2xs uppercase tracking-widest text-amber-600 dark:text-amber-300/80 font-bold">
                         Régimen RESICO (626) — Retención ISR 1.25 %
                     </span>
                 </div>

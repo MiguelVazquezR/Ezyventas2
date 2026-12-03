@@ -210,13 +210,13 @@ const inputPt = {
 const dataTablePt = {
     root: { class: 'border border-gray-100 dark:border-[#3a3a3a] rounded-2xl overflow-hidden' },
     headerRow: { class: 'bg-gray-50 dark:bg-[#1a1a1a]' },
-    headerCell: { class: 'bg-transparent !text-[10px] !uppercase !tracking-widest !font-bold !text-gray-400 py-3 px-4 border-b border-gray-100 dark:border-[#3a3a3a]' },
+    headerCell: { class: 'bg-transparent !text-2xs !uppercase !tracking-widest !font-bold !text-gray-400 py-3 px-4 border-b border-gray-100 dark:border-[#3a3a3a]' },
     bodyRow: { class: 'dark:bg-[#232323] hover:bg-gray-50 dark:hover:bg-[#1a1a1a] transition-colors text-sm text-gray-700 dark:text-gray-300' },
     bodyCell: { class: 'py-3 px-4 border-b border-gray-50 dark:border-[#2a2a2a]' },
 };
 
 const tagPt = {
-    root: { class: '!rounded-full !px-3 !py-1 !text-[10px] !uppercase !tracking-widest !font-bold' },
+    root: { class: '!rounded-full !px-3 !py-1 !text-2xs !uppercase !tracking-widest !font-bold' },
 };
 
 defineExpose({ open });
@@ -236,7 +236,7 @@ defineExpose({ open });
                 </div>
                 <div>
                     <h2 class="text-xl font-light tracking-tight text-gray-900 dark:text-white m-0 leading-tight">Responder solicitud de cancelación</h2>
-                    <p class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0 mt-1">
+                    <p class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0 mt-1">
                         Acepta o rechaza ante el SAT
                     </p>
                 </div>
@@ -279,14 +279,14 @@ defineExpose({ open });
                             v-if="result.acuse"
                             class="max-h-40 overflow-auto rounded-xl bg-white dark:bg-[#1a1a1a] border border-gray-100 dark:border-[#3a3a3a] p-3"
                         >
-                            <pre class="font-mono text-[10px] text-gray-500 dark:text-gray-400 whitespace-pre-wrap break-all m-0">{{ result.acuse }}</pre>
+                            <pre class="font-mono text-2xs text-gray-500 dark:text-gray-400 whitespace-pre-wrap break-all m-0">{{ result.acuse }}</pre>
                         </div>
                     </div>
                 </div>
 
                 <!-- RFC -->
                 <div class="flex flex-col gap-1.5">
-                    <label class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">
+                    <label class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">
                         RFC receptor (tu RFC) *
                     </label>
                     <Select
@@ -306,7 +306,7 @@ defineExpose({ open });
 
                 <!-- UUID -->
                 <div class="flex flex-col gap-1.5">
-                    <label class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">
+                    <label class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">
                         UUID de la factura recibida *
                     </label>
                     <InputText
@@ -321,7 +321,7 @@ defineExpose({ open });
 
                 <!-- Decision -->
                 <div class="flex flex-col gap-1.5">
-                    <label class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">
+                    <label class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">
                         Tu decisión *
                     </label>
                     <div class="grid grid-cols-2 gap-3">
@@ -332,7 +332,7 @@ defineExpose({ open });
                                 </span>
                                 <span class="text-sm font-semibold text-gray-900 dark:text-white">Aceptar</span>
                             </div>
-                            <p class="text-[11px] text-gray-500 dark:text-gray-400 m-0 mt-2 leading-relaxed">
+                            <p class="text-xs text-gray-500 dark:text-gray-400 m-0 mt-2 leading-relaxed">
                                 La factura se cancela definitivamente ante el SAT.
                             </p>
                         </button>
@@ -343,7 +343,7 @@ defineExpose({ open });
                                 </span>
                                 <span class="text-sm font-semibold text-gray-900 dark:text-white">Rechazar</span>
                             </div>
-                            <p class="text-[11px] text-gray-500 dark:text-gray-400 m-0 mt-2 leading-relaxed">
+                            <p class="text-xs text-gray-500 dark:text-gray-400 m-0 mt-2 leading-relaxed">
                                 La factura sigue vigente y podrás deducirla.
                             </p>
                         </button>
@@ -363,7 +363,7 @@ defineExpose({ open });
                 <!-- Info legal -->
                 <div class="flex items-start gap-2.5 px-4 py-3 rounded-2xl bg-blue-50/60 dark:bg-blue-900/10 border border-blue-100 dark:border-blue-900/20">
                     <i class="pi pi-info-circle !text-xs text-blue-500 mt-0.5"></i>
-                    <p class="text-[12px] text-blue-700 dark:text-blue-300 m-0 leading-relaxed">
+                    <p class="text-xs text-blue-700 dark:text-blue-300 m-0 leading-relaxed">
                         El proveedor solicitó cancelar este CFDI. Acepta únicamente si la operación no se realizó, se canceló el pedido o el proveedor reexpedirá la factura. Rechaza si la operación sí se concretó y requieres respaldar el gasto ante el SAT. Nota: Una vez aceptada, la cancelación ante el SAT es definitiva e irreversible.
                     </p>
                 </div>

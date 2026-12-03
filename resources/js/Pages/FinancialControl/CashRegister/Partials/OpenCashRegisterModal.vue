@@ -73,7 +73,7 @@ const inputPt = {
 };
 
 const tagPt = {
-    root: { class: '!rounded-full !px-3 !py-1 !text-[10px] !uppercase !tracking-widest !font-bold' }
+    root: { class: '!rounded-full !px-3 !py-1 !text-2xs !uppercase !tracking-widest !font-bold' }
 };
 </script>
 
@@ -88,7 +88,7 @@ const tagPt = {
                 </div>
                 <div>
                     <h2 class="text-xl font-light tracking-tight text-gray-900 dark:text-white m-0 leading-tight">Inicio de turno</h2>
-                    <p class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0 mt-1">
+                    <p class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0 mt-1">
                         Apertura de caja registradora
                     </p>
                 </div>
@@ -100,7 +100,7 @@ const tagPt = {
             <div class="bg-blue-50 dark:bg-blue-900/10 p-4 rounded-2xl flex items-start gap-3 border border-blue-100 dark:border-blue-900/30 mb-2">
                 <i class="pi pi-info-circle mt-0.5 !text-lg text-blue-500"></i>
                 <div>
-                    <p class="text-[10px] font-bold text-blue-500 dark:text-blue-400 uppercase tracking-widest m-0 mb-1">Nueva sesión</p>
+                    <p class="text-2xs font-bold text-blue-500 dark:text-blue-400 uppercase tracking-widest m-0 mb-1">Nueva sesión</p>
                     <p class="text-xs text-blue-800 dark:text-blue-300 m-0 leading-relaxed">
                         Estás a punto de iniciar una nueva sesión para la caja <strong class="font-bold">{{ cashRegister?.name }}</strong>.
                     </p>
@@ -111,7 +111,7 @@ const tagPt = {
                 
                 <!-- Operador -->
                 <div>
-                    <span class="text-[10px] uppercase tracking-widest font-bold text-gray-400 dark:text-gray-500 block mb-2">
+                    <span class="text-2xs uppercase tracking-widest font-bold text-gray-400 dark:text-gray-500 block mb-2">
                         Operador de la sesión *
                     </span>
                     <Select id="user_id" v-model="form.user_id" :options="branchUsers" optionLabel="name"
@@ -132,12 +132,12 @@ const tagPt = {
 
                 <!-- Saldos Iniciales -->
                 <div>
-                    <h5 class="text-[10px] uppercase tracking-widest font-bold text-gray-400 dark:text-gray-500 m-0 mb-4">Saldos iniciales</h5>
+                    <h5 class="text-2xs uppercase tracking-widest font-bold text-gray-400 dark:text-gray-500 m-0 mb-4">Saldos iniciales</h5>
 
                     <div class="space-y-5">
                         <!-- Efectivo -->
                         <div>
-                            <span class="text-[10px] uppercase tracking-widest font-bold text-gray-400 dark:text-gray-500 block mb-2">
+                            <span class="text-2xs uppercase tracking-widest font-bold text-gray-400 dark:text-gray-500 block mb-2">
                                 Fondo de caja inicial (Efectivo) *
                             </span>
                             <InputNumber id="opening_cash_balance" v-model="form.opening_cash_balance" mode="currency"
@@ -148,8 +148,8 @@ const tagPt = {
                         <!-- Cuentas Bancarias -->
                         <template v-if="form.bank_accounts && form.bank_accounts.length > 0">
                             <div v-for="(account, index) in form.bank_accounts" :key="account.id">
-                                <span class="text-[10px] uppercase tracking-widest font-bold text-gray-400 dark:text-gray-500 block mb-2 flex items-center gap-1">
-                                    <i class="pi pi-building !text-[9px]"></i> {{ account.bank_name }} ({{ account.account_name }})
+                                <span class="text-2xs uppercase tracking-widest font-bold text-gray-400 dark:text-gray-500 block mb-2 flex items-center gap-1">
+                                    <i class="pi pi-building !text-3xs"></i> {{ account.bank_name }} ({{ account.account_name }})
                                 </span>
                                 <InputNumber :id="'bank-balance-' + account.id" v-model="account.balance" mode="currency"
                                     currency="MXN" locale="es-MX" :min="0" :pt="{ input: inputPt }" />

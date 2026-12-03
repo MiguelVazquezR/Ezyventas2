@@ -391,13 +391,13 @@ const menuPt = {
 const dataTablePt = {
     root: { class: '!bg-transparent' },
     headerRow: { class: 'bg-gray-50 dark:bg-[#1a1a1a]' },
-    headerCell: { class: 'bg-transparent text-[10px] uppercase tracking-widest text-gray-500 font-bold py-3 px-4 border-b border-gray-100 dark:border-[#3a3a3a]' },
+    headerCell: { class: 'bg-transparent text-2xs uppercase tracking-widest text-gray-500 font-bold py-3 px-4 border-b border-gray-100 dark:border-[#3a3a3a]' },
     bodyRow: { class: 'hover:bg-gray-50 dark:hover:bg-[#1a1a1a]/50 transition-colors text-sm text-gray-700 dark:text-gray-300' },
     bodyCell: { class: 'py-3 px-4 border-b border-gray-50 dark:border-[#2a2a2a]' },
 };
 
 const tagPt = {
-    root: { class: '!rounded-full !px-3 !py-1 !text-[10px] !uppercase !tracking-widest !font-bold' },
+    root: { class: '!rounded-full !px-3 !py-1 !text-2xs !uppercase !tracking-widest !font-bold' },
 };
 </script>
 
@@ -407,8 +407,8 @@ const tagPt = {
         <div class="p-4 md:p-6 lg:p-8 max-w-[1600px] mx-auto space-y-6">
             <!-- Breadcrumb / Back link -->
             <div class="flex items-center">
-                <Link :href="route('billing.invoices.index')" class="inline-flex items-center gap-2 text-[10px] uppercase tracking-widest font-bold text-gray-500 hover:text-gray-900 dark:hover:text-white transition-colors">
-                    <i class="pi pi-arrow-left !text-[10px]"></i> Volver a lista de facturas
+                <Link :href="route('billing.invoices.index')" class="inline-flex items-center gap-2 text-2xs uppercase tracking-widest font-bold text-gray-500 hover:text-gray-900 dark:hover:text-white transition-colors">
+                    <i class="pi pi-arrow-left !text-2xs"></i> Volver a lista de facturas
                 </Link>
             </div>
 
@@ -417,7 +417,7 @@ const tagPt = {
                 <div>
                     <h1 class="text-2xl sm:text-3xl md:text-4xl font-light tracking-tight text-gray-900 dark:text-white m-0 flex flex-wrap items-center gap-3">
                         Factura {{ invoice.series ? invoice.series + ' ' : '' }}{{ invoice.folio }}
-                        <span v-if="invoice.series && !invoice.uuid" class="text-[10px] uppercase tracking-widest font-bold text-gray-400 bg-gray-100 dark:bg-[#1a1a1a] px-3 py-1 rounded-full">Serie {{ invoice.series }}</span>
+                        <span v-if="invoice.series && !invoice.uuid" class="text-2xs uppercase tracking-widest font-bold text-gray-400 bg-gray-100 dark:bg-[#1a1a1a] px-3 py-1 rounded-full">Serie {{ invoice.series }}</span>
                     </h1>
                     <div class="flex items-center gap-4 mt-3 flex-wrap">
                         <Tag :value="statusLabel" :severity="statusSeverity" :pt="tagPt" />
@@ -436,9 +436,9 @@ const tagPt = {
                         <Link
                             v-if="invoice.transaction"
                             :href="route('transactions.show', invoice.transaction.id)"
-                            class="inline-flex items-center gap-1.5 text-[10px] uppercase tracking-widest font-bold text-primary dark:text-primary-400 no-underline hover:underline"
+                            class="inline-flex items-center gap-1.5 text-2xs uppercase tracking-widest font-bold text-primary dark:text-primary-400 no-underline hover:underline"
                         >
-                            <i class="pi pi-shopping-bag !text-[10px]"></i> Venta {{ invoice.transaction.folio }}
+                            <i class="pi pi-shopping-bag !text-2xs"></i> Venta {{ invoice.transaction.folio }}
                         </Link>
 
                         <span class="text-gray-300 dark:text-gray-700 hidden sm:block">|</span>
@@ -523,24 +523,24 @@ const tagPt = {
                             </div>
                             <div>
                                 <h2 class="text-xs font-bold text-gray-400 dark:text-gray-500 tracking-widest uppercase m-0">Emisor</h2>
-                                <p class="text-[10px] text-gray-500 uppercase tracking-widest mt-1 m-0">Perfil fiscal del emisor</p>
+                                <p class="text-2xs text-gray-500 uppercase tracking-widest mt-1 m-0">Perfil fiscal del emisor</p>
                             </div>
                         </div>
                         <div class="space-y-4">
                             <div class="flex flex-col gap-1">
-                                <span class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">RFC</span>
+                                <span class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">RFC</span>
                                 <span class="text-sm text-gray-900 dark:text-gray-200">{{ invoice.fiscal_profile.rfc }}</span>
                             </div>
                             <div class="flex flex-col gap-1">
-                                <span class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Razón social</span>
+                                <span class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Razón social</span>
                                 <span class="text-sm text-gray-900 dark:text-gray-200">{{ invoice.fiscal_profile.razon_social }}</span>
                             </div>
                             <div v-if="invoice.fiscal_profile.regimen_fiscal" class="flex flex-col gap-1">
-                                <span class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Régimen fiscal</span>
+                                <span class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Régimen fiscal</span>
                                 <span class="text-sm text-gray-900 dark:text-gray-200">{{ invoice.fiscal_profile.regimen_fiscal }}</span>
                             </div>
                             <div v-if="invoice.fiscal_profile.postal_code" class="flex flex-col gap-1">
-                                <span class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Lugar de expedición</span>
+                                <span class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Lugar de expedición</span>
                                 <span class="text-sm text-gray-900 dark:text-gray-200">{{ invoice.fiscal_profile.postal_code }}</span>
                             </div>
                         </div>
@@ -554,34 +554,34 @@ const tagPt = {
                             </div>
                             <div>
                                 <h2 class="text-xs font-bold text-gray-400 dark:text-gray-500 tracking-widest uppercase m-0">Receptor</h2>
-                                <p class="text-[10px] text-gray-500 uppercase tracking-widest mt-1 m-0">Datos del cliente</p>
+                                <p class="text-2xs text-gray-500 uppercase tracking-widest mt-1 m-0">Datos del cliente</p>
                             </div>
                         </div>
                         <div class="space-y-4">
                             <div v-if="invoice.customer" class="flex flex-col gap-1">
-                                <span class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Cliente</span>
+                                <span class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Cliente</span>
                                 <Link
                                     :href="route('customers.show', invoice.customer.id)"
                                     class="text-sm font-semibold text-primary-600 dark:text-primary-400 hover:underline inline-flex items-center gap-1.5 no-underline"
                                 >
                                     {{ invoice.customer.name || invoice.customer.company_name }}
-                                    <i class="pi pi-external-link !text-[10px]"></i>
+                                    <i class="pi pi-external-link !text-2xs"></i>
                                 </Link>
                             </div>
                             <div class="flex flex-col gap-1">
-                                <span class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">RFC</span>
+                                <span class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">RFC</span>
                                 <span class="text-sm text-gray-900 dark:text-gray-200">{{ invoice.receiver_rfc }}</span>
                             </div>
                             <div class="flex flex-col gap-1">
-                                <span class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Razón social</span>
+                                <span class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Razón social</span>
                                 <span class="text-sm text-gray-900 dark:text-gray-200">{{ invoice.receiver_legal_name }}</span>
                             </div>
                             <div v-if="invoice.receiver_postal_code" class="flex flex-col gap-1">
-                                <span class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Código postal</span>
+                                <span class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Código postal</span>
                                 <span class="text-sm text-gray-900 dark:text-gray-200">{{ invoice.receiver_postal_code }}</span>
                             </div>
                             <div v-if="invoice.receiver_tax_regime" class="flex flex-col gap-1">
-                                <span class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Régimen fiscal</span>
+                                <span class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Régimen fiscal</span>
                                 <span class="text-sm text-gray-900 dark:text-gray-200">
                                     {{ invoice.receiver_tax_regime }} - {{ taxRegimeLabel(invoice.receiver_tax_regime) }}
                                 </span>
@@ -597,12 +597,12 @@ const tagPt = {
                             </div>
                             <div>
                                 <h2 class="text-xs font-bold text-gray-400 dark:text-gray-500 tracking-widest uppercase m-0">Datos fiscales</h2>
-                                <p class="text-[10px] text-gray-500 uppercase tracking-widest mt-1 m-0">Información del CFDI</p>
+                                <p class="text-2xs text-gray-500 uppercase tracking-widest mt-1 m-0">Información del CFDI</p>
                             </div>
                         </div>
                         <div class="space-y-4">
                             <div class="flex flex-col gap-1">
-                                <span class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">UUID (Folio fiscal)</span>
+                                <span class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">UUID (Folio fiscal)</span>
                                 <span
                                     v-if="invoice.uuid"
                                     class="text-sm text-gray-900 dark:text-gray-200 break-all"
@@ -610,11 +610,11 @@ const tagPt = {
                                 <span v-else class="text-sm text-gray-400 dark:text-gray-600 italic">Pendiente de timbrado</span>
                             </div>
                             <div class="flex flex-col gap-1">
-                                <span class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Fecha de timbrado</span>
+                                <span class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Fecha de timbrado</span>
                                 <span class="text-sm text-gray-900 dark:text-gray-200">{{ formatDate(invoice.issued_at) }}</span>
                             </div>
                             <div class="flex flex-col gap-1">
-                                <span class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Uso de CFDI</span>
+                                <span class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Uso de CFDI</span>
                                 <span class="text-sm text-gray-900 dark:text-gray-200">
                                     {{ invoice.cfdi_use }} - {{ cfdiUseLabel(invoice.cfdi_use) }}
                                 </span>
@@ -622,13 +622,13 @@ const tagPt = {
                             <Divider class="!my-3 !border-gray-100 dark:!border-[#3a3a3a]" />
                             <div v-if="!isPago" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                 <div class="flex flex-col gap-1">
-                                    <span class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Forma de pago</span>
+                                    <span class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Forma de pago</span>
                                     <span class="text-sm text-gray-900 dark:text-gray-200">
                                         {{ invoice.payment_form }} - {{ paymentFormLabel(invoice.payment_form) }}
                                     </span>
                                 </div>
                                 <div class="flex flex-col gap-1">
-                                    <span class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Método de pago</span>
+                                    <span class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Método de pago</span>
                                     <span class="text-sm text-gray-900 dark:text-gray-200">
                                         {{ invoice.payment_method }} - {{ paymentMethodLabel(invoice.payment_method) }}
                                     </span>
@@ -636,27 +636,27 @@ const tagPt = {
                             </div>
                             <div v-else class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                 <div class="flex flex-col gap-1">
-                                    <span class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Forma de pago real</span>
+                                    <span class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Forma de pago real</span>
                                     <span class="text-sm text-gray-900 dark:text-gray-200">
                                         {{ invoice.pago_forma }} - {{ paymentFormLabel(invoice.pago_forma) }}
                                     </span>
                                 </div>
                                 <div class="flex flex-col gap-1">
-                                    <span class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Moneda del pago</span>
+                                    <span class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Moneda del pago</span>
                                     <span class="text-sm text-gray-900 dark:text-gray-200">
                                         {{ invoice.pago_moneda }} - {{ pagoMonedaLabel(invoice.pago_moneda) }}
                                     </span>
                                 </div>
                                 <div class="flex flex-col gap-1">
-                                    <span class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Fecha del pago</span>
+                                    <span class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Fecha del pago</span>
                                     <span class="text-sm text-gray-900 dark:text-gray-200">{{ formatDate(invoice.pago_fecha) }}</span>
                                 </div>
                                 <div class="flex flex-col gap-1">
-                                    <span class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Monto del pago</span>
+                                    <span class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Monto del pago</span>
                                     <span class="text-sm text-gray-900 dark:text-gray-200">{{ formatCurrency(invoice.pago_monto) }}</span>
                                 </div>
                                 <div v-if="invoice.pago_moneda && invoice.pago_moneda !== 'MXN'" class="flex flex-col gap-1">
-                                    <span class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Tipo de cambio del pago</span>
+                                    <span class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Tipo de cambio del pago</span>
                                     <span class="text-sm text-gray-900 dark:text-gray-200">{{ invoice.pago_tipo_cambio }}</span>
                                 </div>
                             </div>
@@ -671,16 +671,16 @@ const tagPt = {
                             </div>
                             <div>
                                 <h2 class="text-xs font-bold text-gray-400 dark:text-gray-500 tracking-widest uppercase m-0">CFDI relacionados</h2>
-                                <p class="text-[10px] text-gray-500 uppercase tracking-widest mt-1 m-0">Nota de crédito</p>
+                                <p class="text-2xs text-gray-500 uppercase tracking-widest mt-1 m-0">Nota de crédito</p>
                             </div>
                         </div>
                         <div class="space-y-4">
                             <div v-if="invoice.tipo_relacion" class="flex flex-col gap-1">
-                                <span class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Tipo de relación</span>
+                                <span class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Tipo de relación</span>
                                 <span class="text-sm text-gray-900 dark:text-gray-200">{{ invoice.tipo_relacion }} - {{ tipoRelacionLabel(invoice.tipo_relacion) }}</span>
                             </div>
                             <div class="flex flex-col gap-1">
-                                <span class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">UUID relacionados</span>
+                                <span class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">UUID relacionados</span>
                                 <div class="flex flex-col gap-1.5">
                                     <span v-for="(uuid, i) in (invoice.cfdi_relacionados || [])" :key="i" class="text-sm text-gray-900 dark:text-gray-200 break-all font-mono">{{ uuid }}</span>
                                     <span v-if="!invoice.cfdi_relacionados || invoice.cfdi_relacionados.length === 0" class="text-sm text-gray-400 dark:text-gray-600 italic">Sin UUIDs registrados</span>
@@ -700,18 +700,18 @@ const tagPt = {
                             </div>
                             <div>
                                 <h2 class="text-xs font-bold text-red-400 dark:text-red-400/70 tracking-widest uppercase m-0">Cancelación</h2>
-                                <p class="text-[10px] text-red-400/70 uppercase tracking-widest mt-1 m-0">Factura cancelada</p>
+                                <p class="text-2xs text-red-400/70 uppercase tracking-widest mt-1 m-0">Factura cancelada</p>
                             </div>
                         </div>
                         <div class="space-y-3">
                             <div class="flex flex-col gap-1">
-                                <span class="text-[10px] uppercase tracking-widest font-bold text-red-400 dark:text-red-400/70 m-0">Motivo</span>
+                                <span class="text-2xs uppercase tracking-widest font-bold text-red-400 dark:text-red-400/70 m-0">Motivo</span>
                                 <span class="text-sm text-red-700 dark:text-red-300 font-medium">
                                     {{ invoice.cancellation_reason }}
                                 </span>
                             </div>
                             <div class="flex flex-col gap-1">
-                                <span class="text-[10px] uppercase tracking-widest font-bold text-red-400 dark:text-red-400/70 m-0">Fecha de cancelación</span>
+                                <span class="text-2xs uppercase tracking-widest font-bold text-red-400 dark:text-red-400/70 m-0">Fecha de cancelación</span>
                                 <span class="text-sm text-red-700 dark:text-red-300">{{ formatDate(invoice.canceled_at) }}</span>
                             </div>
                         </div>
@@ -729,7 +729,7 @@ const tagPt = {
                                 </div>
                                 <div>
                                     <h2 class="text-xs font-bold text-gray-400 dark:text-gray-500 tracking-widest uppercase m-0">Conceptos</h2>
-                                    <p class="text-[10px] text-gray-500 uppercase tracking-widest mt-1 m-0">{{ invoice.items?.length || 0 }} partidas registradas</p>
+                                    <p class="text-2xs text-gray-500 uppercase tracking-widest mt-1 m-0">{{ invoice.items?.length || 0 }} partidas registradas</p>
                                 </div>
                             </div>
                         </div>
@@ -777,7 +777,7 @@ const tagPt = {
                                 </div>
                                 <div>
                                     <h2 class="text-xs font-bold text-gray-400 dark:text-gray-500 tracking-widest uppercase m-0">Documentos relacionados del pago</h2>
-                                    <p class="text-[10px] text-gray-500 uppercase tracking-widest mt-1 m-0">{{ (invoice.pago_documentos || []).length }} facturas PPD cubiertas</p>
+                                    <p class="text-2xs text-gray-500 uppercase tracking-widest mt-1 m-0">{{ (invoice.pago_documentos || []).length }} facturas PPD cubiertas</p>
                                 </div>
                             </div>
                         </div>
@@ -793,9 +793,9 @@ const tagPt = {
                                     <span v-if="ppdLinkForDoc(data)">
                                         <Link :href="route('billing.invoices.show', ppdLinkForDoc(data).id)" class="text-sm font-semibold text-primary-600 dark:text-primary-400 hover:underline inline-flex items-center gap-1.5 no-underline">
                                             {{ ppdLinkForDoc(data).series ? `${ppdLinkForDoc(data).series}-${ppdLinkForDoc(data).folio}` : ppdLinkForDoc(data).folio }}
-                                            <i class="pi pi-external-link !text-[10px]"></i>
+                                            <i class="pi pi-external-link !text-2xs"></i>
                                         </Link>
-                                        <span class="block text-[10px] text-gray-400 dark:text-gray-500">{{ formatCurrency(ppdLinkForDoc(data).total) }}</span>
+                                        <span class="block text-2xs text-gray-400 dark:text-gray-500">{{ formatCurrency(ppdLinkForDoc(data).total) }}</span>
                                     </span>
                                     <span v-else class="text-sm text-gray-400 dark:text-gray-600">—</span>
                                 </template>
@@ -844,7 +844,7 @@ const tagPt = {
                                 </div>
                                 <div>
                                     <h2 class="text-xs font-bold text-gray-400 dark:text-gray-500 tracking-widest uppercase m-0">Pagos relacionados</h2>
-                                    <p class="text-[10px] text-gray-500 uppercase tracking-widest mt-1 m-0">CFDI de Pago que cubren esta factura</p>
+                                    <p class="text-2xs text-gray-500 uppercase tracking-widest mt-1 m-0">CFDI de Pago que cubren esta factura</p>
                                 </div>
                             </div>
                         </div>
@@ -854,7 +854,7 @@ const tagPt = {
                                 <template #body="{ data }">
                                     <Link :href="route('billing.invoices.show', data.id)" class="text-sm font-semibold text-primary-600 dark:text-primary-400 hover:underline inline-flex items-center gap-1.5 no-underline">
                                         {{ data.folio || '—' }}
-                                        <i class="pi pi-external-link !text-[10px]"></i>
+                                        <i class="pi pi-external-link !text-2xs"></i>
                                     </Link>
                                 </template>
                             </Column>
@@ -885,18 +885,18 @@ const tagPt = {
                         </div>
                         <div class="px-6 lg:px-8 pb-6 pt-4 border-t border-gray-100 dark:border-[#3a3a3a] flex items-center justify-between gap-4">
                             <div class="flex flex-col gap-0.5">
-                                <span class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Total de la factura</span>
+                                <span class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Total de la factura</span>
                                 <span class="text-sm text-gray-700 dark:text-gray-300">{{ formatCurrency(invoice.total) }}</span>
                             </div>
                             <div class="flex flex-col gap-0.5 text-right">
                                 <template v-if="(remainingToPay ?? invoice.total) <= 0.01">
-                                    <span class="text-[10px] uppercase tracking-widest font-bold text-emerald-500 m-0">Estado del pago</span>
+                                    <span class="text-2xs uppercase tracking-widest font-bold text-emerald-500 m-0">Estado del pago</span>
                                     <span class="text-2xl font-light tracking-tight text-emerald-500 flex items-center gap-2 justify-end">
                                         <i class="pi pi-check-circle !text-sm"></i> Pagado por completo
                                     </span>
                                 </template>
                                 <template v-else>
-                                    <span class="text-[10px] uppercase tracking-widest font-bold text-amber-500 m-0">Saldo restante por pagar</span>
+                                    <span class="text-2xs uppercase tracking-widest font-bold text-amber-500 m-0">Saldo restante por pagar</span>
                                     <span class="text-3xl font-light tracking-tight text-amber-500">{{ formatCurrency(remainingToPay ?? invoice.total) }}</span>
                                 </template>
                             </div>
@@ -911,7 +911,7 @@ const tagPt = {
                             </div>
                             <div>
                                 <h2 class="text-xs font-bold text-gray-400 dark:text-gray-500 tracking-widest uppercase m-0">Desglose financiero</h2>
-                                <p class="text-[10px] text-gray-500 uppercase tracking-widest mt-1 m-0">Subtotal, impuestos y total</p>
+                                <p class="text-2xs text-gray-500 uppercase tracking-widest mt-1 m-0">Subtotal, impuestos y total</p>
                             </div>
                         </div>
 

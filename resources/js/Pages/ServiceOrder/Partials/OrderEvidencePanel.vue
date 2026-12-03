@@ -27,7 +27,7 @@ const closingEvidenceImages = computed(() => {
                 </div>
                 <div>
                     <h2 class="text-xs font-bold text-gray-400 dark:text-gray-500 tracking-widest uppercase m-0">Evidencia inicial</h2>
-                    <p class="text-[10px] text-gray-500 uppercase tracking-widest mt-1 m-0">Estado del equipo al recibirlo</p>
+                    <p class="text-2xs text-gray-500 uppercase tracking-widest mt-1 m-0">Estado del equipo al recibirlo</p>
                 </div>
             </div>
             
@@ -43,7 +43,7 @@ const closingEvidenceImages = computed(() => {
             <!-- Empty State -->
             <div v-else class="flex flex-col items-center justify-center text-center py-10 opacity-60 bg-gray-50 dark:bg-[#1a1a1a] rounded-2xl border border-dashed border-gray-200 dark:border-[#3a3a3a]">
                 <i class="pi pi-images !text-3xl text-gray-400 mb-3"></i>
-                <p class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Sin imágenes</p>
+                <p class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Sin imágenes</p>
                 <p class="text-xs text-gray-400 mt-1 max-w-[200px]">No se adjuntaron fotografías iniciales al recibir el equipo.</p>
             </div>
         </div>
@@ -58,7 +58,7 @@ const closingEvidenceImages = computed(() => {
                 </div>
                 <div>
                     <h2 class="text-xs font-bold text-gray-400 dark:text-gray-500 tracking-widest uppercase m-0">Evidencia de cierre</h2>
-                    <p class="text-[10px] text-gray-500 uppercase tracking-widest mt-1 m-0">Fotografías del servicio terminado</p>
+                    <p class="text-2xs text-gray-500 uppercase tracking-widest mt-1 m-0">Fotografías del servicio terminado</p>
                 </div>
             </div>
             
@@ -74,7 +74,7 @@ const closingEvidenceImages = computed(() => {
             <!-- Empty State -->
             <div v-else class="flex flex-col items-center justify-center text-center py-10 opacity-60 bg-gray-50 dark:bg-[#1a1a1a] rounded-2xl border border-dashed border-gray-200 dark:border-[#3a3a3a]">
                 <i class="pi pi-images !text-3xl text-gray-400 mb-3"></i>
-                <p class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Sin imágenes</p>
+                <p class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Sin imágenes</p>
                 <p class="text-xs text-gray-400 mt-1 max-w-[200px]">No se adjuntaron fotografías tras finalizar el servicio.</p>
             </div>
         </div>

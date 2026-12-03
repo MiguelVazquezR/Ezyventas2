@@ -293,17 +293,17 @@ const submit = () => {
                                         </span>
                                     </div>
                                     <div class="flex flex-wrap items-center gap-x-2.5 gap-y-1 mt-1">
-                                        <span class="text-[10px] uppercase tracking-widest font-bold text-gray-400"
+                                        <span class="text-2xs uppercase tracking-widest font-bold text-gray-400"
                                             v-tooltip.top="'Disponible = Físico total − Apartados'">Disponible</span>
                                         <span :class="variant.available_stock < 0 ? 'text-lg font-bold leading-none text-red-600 dark:text-red-400' : 'text-lg font-semibold leading-none text-gray-900 dark:text-white'">
                                             {{ variant.available_stock }}
                                         </span>
                                         <span class="inline-flex items-center gap-1 text-xs text-gray-400">
-                                            <i class="pi pi-box !text-[10px]"></i> Físico total: {{ variant.current_stock }}
+                                            <i class="pi pi-box !text-2xs"></i> Físico total: {{ variant.current_stock }}
                                         </span>
                                         <span class="inline-flex items-center gap-1 text-xs"
                                             :class="variant.reserved_stock > 0 ? 'text-amber-500 font-medium' : 'text-gray-400'">
-                                            <i class="pi pi-lock !text-[10px]"></i> Apartado: {{ variant.reserved_stock }}
+                                            <i class="pi pi-lock !text-2xs"></i> Apartado: {{ variant.reserved_stock }}
                                         </span>
                                     </div>
                                     <div v-if="variant.bar"
@@ -355,17 +355,17 @@ const submit = () => {
                                     <span v-for="(val, key) in v.attributes" :key="key"
                                         class="mr-1 font-semibold text-gray-700 dark:text-gray-300">{{ val }}</span>
                                     <div class="flex flex-wrap items-center gap-x-2.5 gap-y-1 mt-1 text-xs">
-                                        <span class="text-[10px] uppercase tracking-widest font-bold text-gray-400"
+                                        <span class="text-2xs uppercase tracking-widest font-bold text-gray-400"
                                             v-tooltip.top="'Disponible = Físico total − Apartados'">Disponible</span>
                                         <span :class="v.available_stock < 0 ? 'text-base font-bold leading-none text-red-600 dark:text-red-400' : 'text-base font-semibold leading-none text-gray-900 dark:text-white'">
                                             {{ v.available_stock }}
                                         </span>
                                         <span class="inline-flex items-center gap-1 text-gray-400">
-                                            <i class="pi pi-box !text-[10px]"></i> Físico total: {{ v.current_stock }}
+                                            <i class="pi pi-box !text-2xs"></i> Físico total: {{ v.current_stock }}
                                         </span>
                                         <span class="inline-flex items-center gap-1"
                                             :class="v.reserved_stock > 0 ? 'text-amber-500 font-medium' : 'text-gray-400'">
-                                            <i class="pi pi-lock !text-[10px]"></i> Apartado: {{ v.reserved_stock }}
+                                            <i class="pi pi-lock !text-2xs"></i> Apartado: {{ v.reserved_stock }}
                                         </span>
                                     </div>
                                     <div v-if="v.bar"

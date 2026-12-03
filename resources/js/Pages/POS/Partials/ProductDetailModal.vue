@@ -252,7 +252,7 @@ const formatCurrency = (value) => {
                     <h2 class="text-2xl md:text-3xl font-light tracking-tight text-gray-900 dark:text-white mb-1.5 m-0 leading-tight">
                         {{ product.name }}
                     </h2>
-                    <p class="text-[10px] text-gray-500 uppercase tracking-widest m-0 flex items-center gap-1.5">
+                    <p class="text-2xs text-gray-500 uppercase tracking-widest m-0 flex items-center gap-1.5">
                         {{ product.category }}
                     </p>
                 </div>
@@ -266,7 +266,7 @@ const formatCurrency = (value) => {
                         </div>
                         <div>
                             <p class="font-medium text-sm text-red-700 dark:text-red-400 m-0 mb-0.5">{{ promo.name }}</p>
-                            <p class="text-[11px] text-red-600 dark:text-red-300/80 m-0 leading-relaxed">{{ getPromotionSummary(promo) }}</p>
+                            <p class="text-xs text-red-600 dark:text-red-300/80 m-0 leading-relaxed">{{ getPromotionSummary(promo) }}</p>
                         </div>
                     </div>
                 </div>
@@ -274,7 +274,7 @@ const formatCurrency = (value) => {
                 <!-- SELECTOR DE VARIANTES -->
                 <div v-if="product.variants && Object.keys(product.variants).length > 0" class="space-y-4 pt-2">
                     <div v-for="(options, variantName) in product.variants" :key="variantName">
-                        <p class="text-[10px] font-bold text-gray-400 dark:text-gray-500 tracking-widest uppercase m-0 mb-2.5">
+                        <p class="text-2xs font-bold text-gray-400 dark:text-gray-500 tracking-widest uppercase m-0 mb-2.5">
                             Seleccionar {{ variantName }}
                         </p>
                         <div class="flex flex-wrap gap-2">
@@ -303,7 +303,7 @@ const formatCurrency = (value) => {
                     
                     <!-- Precios -->
                     <div class="flex flex-col justify-center border-b md:border-b-0 md:border-r border-gray-200 dark:border-[#3a3a3a] pb-4 md:pb-0 md:pr-6">
-                        <span class="text-[10px] uppercase tracking-widest text-gray-500 mb-1">Valor Unitario</span>
+                        <span class="text-2xs uppercase tracking-widest text-gray-500 mb-1">Valor Unitario</span>
                         
                         <div v-if="currentPrice < originalPrice" class="flex flex-col gap-1">
                             <div class="flex items-center gap-2">
@@ -324,14 +324,14 @@ const formatCurrency = (value) => {
                     <!-- Detalles (Stock / SKU) -->
                     <div class="flex flex-col justify-center space-y-3">
                         <div class="flex justify-between items-center">
-                            <span class="text-[10px] uppercase tracking-widest text-gray-500">Identificador</span>
+                            <span class="text-2xs uppercase tracking-widest text-gray-500">Identificador</span>
                             <span class="font-mono text-sm text-gray-900 dark:text-gray-100">{{ currentSku || '--' }}</span>
                         </div>
                         
                         <div class="flex justify-between items-center">
-                            <span class="text-[10px] uppercase tracking-widest text-gray-500">Stock actual</span>
-                            <span v-if="isComposite" class="font-bold text-[10px] uppercase tracking-wider text-purple-600 dark:text-purple-400 bg-purple-50 dark:bg-purple-900/30 px-2.5 py-1 rounded-full flex items-center gap-1.5 border border-purple-100 dark:border-purple-800">
-                                <i class="pi pi-link !text-[8px]"></i> Compuesto
+                            <span class="text-2xs uppercase tracking-widest text-gray-500">Stock actual</span>
+                            <span v-if="isComposite" class="font-bold text-2xs uppercase tracking-wider text-purple-600 dark:text-purple-400 bg-purple-50 dark:bg-purple-900/30 px-2.5 py-1 rounded-full flex items-center gap-1.5 border border-purple-100 dark:border-purple-800">
+                                <i class="pi pi-link !text-3xs"></i> Compuesto
                             </span>
                             <span v-else class="font-mono text-sm font-bold flex items-center gap-1.5" :class="currentStock > 0 ? 'text-green-500' : 'text-red-500'">
                                 <span class="w-1.5 h-1.5 rounded-full" :class="currentStock > 0 ? 'bg-green-500 animate-pulse' : 'bg-red-500'"></span>
@@ -340,7 +340,7 @@ const formatCurrency = (value) => {
                         </div>
                         
                         <div v-if="currentReservedStock > 0 && !isComposite" class="flex justify-between items-center">
-                            <span class="text-[10px] uppercase tracking-widest text-gray-500">Reservado</span>
+                            <span class="text-2xs uppercase tracking-widest text-gray-500">Reservado</span>
                             <span class="font-mono text-xs text-blue-500">- {{ currentReservedStock }} uds.</span>
                         </div>
                     </div>
@@ -348,15 +348,15 @@ const formatCurrency = (value) => {
 
                 <!-- COMPONENTES (Para combos) -->
                 <div v-if="isComposite" class="pt-2">
-                    <p class="text-[10px] uppercase tracking-widest text-gray-500 mb-3 flex items-center gap-2 m-0">
-                        <i class="pi pi-list !text-[10px]"></i> Contenido del paquete
+                    <p class="text-2xs uppercase tracking-widest text-gray-500 mb-3 flex items-center gap-2 m-0">
+                        <i class="pi pi-list !text-2xs"></i> Contenido del paquete
                     </p>
                     <ul class="space-y-2 m-0 p-0 list-none">
                         <li v-for="component in product.components" :key="component.id" 
                             class="flex justify-between items-center bg-gray-50 dark:bg-[#1a1a1a] p-3 rounded-2xl border border-gray-100 dark:border-[#3a3a3a]">
                             <div class="flex items-center gap-3">
                                 <div class="w-6 h-6 rounded-full bg-white dark:bg-[#232323] text-gray-400 flex items-center justify-center border border-gray-200 dark:border-[#3a3a3a]">
-                                    <i class="pi pi-box !text-[10px]"></i>
+                                    <i class="pi pi-box !text-2xs"></i>
                                 </div>
                                 <span class="font-medium text-sm text-gray-900 dark:text-gray-100 m-0">{{ component.componentable?.name || 'Componente' }}</span>
                             </div>
@@ -369,7 +369,7 @@ const formatCurrency = (value) => {
 
                 <!-- DESCRIPCIÓN -->
                 <div v-if="product.description" class="pt-2">
-                    <p class="text-[10px] uppercase tracking-widest text-gray-500 mb-2 m-0">Acerca del producto</p>
+                    <p class="text-2xs uppercase tracking-widest text-gray-500 mb-2 m-0">Acerca del producto</p>
                     <div class="text-sm text-gray-600 dark:text-gray-400 leading-relaxed prose-sm dark:prose-invert max-w-none"
                         v-html="product.description"></div>
                 </div>
@@ -378,10 +378,10 @@ const formatCurrency = (value) => {
         
         <template #footer>
             <div class="flex items-center justify-end gap-3 w-full">
-                <Button label="Cancelar" severity="secondary" text @click="closeModal" class="!rounded-xl !uppercase !tracking-widest !text-[11px] !font-bold" />
+                <Button label="Cancelar" severity="secondary" text @click="closeModal" class="!rounded-xl !uppercase !tracking-widest !text-xs !font-bold" />
                 <Button label="Añadir al carrito" icon="pi pi-shopping-cart" @click="addProductToCart"
                     :disabled="!canAddToCart"
-                    class="!rounded-xl !uppercase !tracking-widest !text-[11px] !font-bold !py-3 px-6" />
+                    class="!rounded-xl !uppercase !tracking-widest !text-xs !font-bold !py-3 px-6" />
             </div>
         </template>
     </Dialog>

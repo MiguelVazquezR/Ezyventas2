@@ -160,7 +160,7 @@ const dialogPt = {
                     <h2 class="text-xl font-light tracking-tight text-gray-900 dark:text-white m-0 leading-tight">
                         {{ isEditing ? 'Editar video' : 'Nuevo video' }}
                     </h2>
-                    <p class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0 mt-1">
+                    <p class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0 mt-1">
                         Videotutoriales
                     </p>
                 </div>
@@ -171,7 +171,7 @@ const dialogPt = {
             <!-- Module + Section -->
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div class="flex flex-col gap-1.5">
-                    <label class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Módulo *</label>
+                    <label class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Módulo *</label>
                     <Select
                         v-model="form.module"
                         :options="moduleSelectOptions"
@@ -184,7 +184,7 @@ const dialogPt = {
                 </div>
 
                 <div class="flex flex-col gap-1.5">
-                    <label class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Sección *</label>
+                    <label class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Sección *</label>
                     <AutoComplete
                         v-model="form.section"
                         :suggestions="filteredSections"
@@ -194,20 +194,20 @@ const dialogPt = {
                         @complete="searchSections"
                     />
                     <Message v-if="form.errors.section" severity="error" variant="simple" size="small">{{ form.errors.section }}</Message>
-                    <span class="text-[10px] text-gray-400 dark:text-gray-500">Escribe una nueva o elige una existente del módulo.</span>
+                    <span class="text-2xs text-gray-400 dark:text-gray-500">Escribe una nueva o elige una existente del módulo.</span>
                 </div>
             </div>
 
             <!-- Title + Duration -->
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div class="flex flex-col gap-1.5 sm:col-span-2">
-                    <label class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Título *</label>
+                    <label class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Título *</label>
                     <InputText v-model="form.title" placeholder="Ej. Cómo crear una factura" :pt="inputPt" />
                     <Message v-if="form.errors.title" severity="error" variant="simple" size="small">{{ form.errors.title }}</Message>
                 </div>
 
                 <div class="flex flex-col gap-1.5">
-                    <label class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Duración</label>
+                    <label class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Duración</label>
                     <InputText v-model="form.duration" placeholder="3:20" :pt="inputPt" />
                     <Message v-if="form.errors.duration" severity="error" variant="simple" size="small">{{ form.errors.duration }}</Message>
                 </div>
@@ -215,14 +215,14 @@ const dialogPt = {
 
             <!-- Description -->
             <div class="flex flex-col gap-1.5">
-                <label class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Descripción</label>
+                <label class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Descripción</label>
                 <InputText v-model="form.description" placeholder="Breve descripción (opcional)" :pt="inputPt" />
                 <Message v-if="form.errors.description" severity="error" variant="simple" size="small">{{ form.errors.description }}</Message>
             </div>
 
             <!-- Source -->
             <div class="flex flex-col gap-1.5">
-                <label class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Origen del video *</label>
+                <label class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Origen del video *</label>
                 <SelectButton
                     v-model="form.source_type"
                     :options="sourceOptions"
@@ -235,15 +235,15 @@ const dialogPt = {
 
             <!-- Link -->
             <div v-if="form.source_type === 'link'" class="flex flex-col gap-1.5">
-                <label class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Enlace del video *</label>
+                <label class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Enlace del video *</label>
                 <InputText v-model="form.url" placeholder="https://www.youtube.com/watch?v=..." :pt="inputPt" />
                 <Message v-if="form.errors.url" severity="error" variant="simple" size="small">{{ form.errors.url }}</Message>
-                <span class="text-[10px] text-gray-400 dark:text-gray-500">YouTube, Vimeo o un enlace directo a un video.</span>
+                <span class="text-2xs text-gray-400 dark:text-gray-500">YouTube, Vimeo o un enlace directo a un video.</span>
             </div>
 
             <!-- File -->
             <div v-else class="flex flex-col gap-1.5">
-                <label class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">
+                <label class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">
                     Archivo del video {{ isEditing && editing?.file_url ? '' : '*' }}
                 </label>
                 <div class="flex items-center gap-2 min-w-0">
@@ -265,7 +265,7 @@ const dialogPt = {
                     <span v-if="selectedFileName" class="text-xs text-gray-500 dark:text-gray-400 truncate">{{ selectedFileName }}</span>
                 </div>
                 <Message v-if="form.errors.file" severity="error" variant="simple" size="small">{{ form.errors.file }}</Message>
-                <span class="text-[10px] text-gray-400 dark:text-gray-500">
+                <span class="text-2xs text-gray-400 dark:text-gray-500">
                     Formatos: MP4, WebM o MOV · máximo {{ fileSizeLabel(uploadLimitKb) }} (también depende del límite de subida de tu servidor).
                 </span>
             </div>

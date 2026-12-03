@@ -217,18 +217,18 @@ const timelineEvents = computed(() => {
                         <i class="pi pi-desktop !text-sm"></i>
                     </div>
                     <div>
-                        <p class="text-[11px] text-gray-500 uppercase tracking-widest m-0 mb-0.5">Caja Activa</p>
+                        <p class="text-xs text-gray-500 uppercase tracking-widest m-0 mb-0.5">Caja Activa</p>
                         <p class="m-0 font-bold text-sm text-gray-900 dark:text-white">{{ session.cash_register?.name }}</p>
                     </div>
                 </div>
                 
                 <div class="flex flex-col md:flex-row gap-6 w-full md:w-auto border-t md:border-t-0 border-gray-200 dark:border-[#2a2a2a] pt-3 md:pt-0">
                     <div>
-                        <p class="text-[11px] text-gray-500 uppercase tracking-widest m-0 mb-0.5">Operador</p>
+                        <p class="text-xs text-gray-500 uppercase tracking-widest m-0 mb-0.5">Operador</p>
                         <p class="m-0 font-medium text-xs text-gray-900 dark:text-white">{{ session.opener?.name }}</p>
                     </div>
                     <div class="md:text-right">
-                        <p class="text-[11px] text-gray-500 uppercase tracking-widest m-0 mb-0.5">Fecha y hora inicio</p>
+                        <p class="text-xs text-gray-500 uppercase tracking-widest m-0 mb-0.5">Fecha y hora inicio</p>
                         <p class="m-0 font-mono text-xs font-bold text-gray-900 dark:text-white">{{ formatDateTime(session.opened_at) }}</p>
                     </div>
                 </div>
@@ -236,8 +236,8 @@ const timelineEvents = computed(() => {
 
             <!-- --- RESUMEN DE INGRESOS (Paneles Colapsables Compactos) --- -->
             <div>
-                <h4 class="text-[10px] uppercase tracking-widest font-bold text-gray-400 m-0 mb-3 flex items-center gap-2">
-                    <i class="pi pi-chart-pie !text-[10px]"></i> Resumen de ingresos
+                <h4 class="text-2xs uppercase tracking-widest font-bold text-gray-400 m-0 mb-3 flex items-center gap-2">
+                    <i class="pi pi-chart-pie !text-2xs"></i> Resumen de ingresos
                 </h4>
                 
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
@@ -249,7 +249,7 @@ const timelineEvents = computed(() => {
                             </span>
                             <div class="flex items-center gap-2">
                                 <span class="font-mono text-lg font-bold text-gray-900 dark:text-white">{{ formatCurrency(totalCash) }}</span>
-                                <i :class="showCashSummary ? 'pi pi-angle-up' : 'pi pi-angle-down'" class="!text-[10px] text-gray-400"></i>
+                                <i :class="showCashSummary ? 'pi pi-angle-up' : 'pi pi-angle-down'" class="!text-2xs text-gray-400"></i>
                             </div>
                         </button>
                         <div v-show="showCashSummary" class="px-3 py-3 bg-white dark:bg-[#232323] border-t border-gray-100 dark:border-[#2a2a2a] space-y-2 text-xs text-gray-600 dark:text-gray-400">
@@ -276,7 +276,7 @@ const timelineEvents = computed(() => {
                             </span>
                             <div class="flex items-center gap-2">
                                 <span class="font-mono text-lg font-bold text-gray-900 dark:text-white">{{ formatCurrency(paymentSummary.card) }}</span>
-                                <i :class="showCardSummary ? 'pi pi-angle-up' : 'pi pi-angle-down'" class="!text-[10px] text-gray-400"></i>
+                                <i :class="showCardSummary ? 'pi pi-angle-up' : 'pi pi-angle-down'" class="!text-2xs text-gray-400"></i>
                             </div>
                         </button>
                         <div v-show="showCardSummary" class="px-3 py-3 bg-white dark:bg-[#232323] border-t border-gray-100 dark:border-[#2a2a2a] text-xs text-gray-600 dark:text-gray-400">
@@ -295,7 +295,7 @@ const timelineEvents = computed(() => {
                             </span>
                             <div class="flex items-center gap-2">
                                 <span class="font-mono text-lg font-bold text-gray-900 dark:text-white">{{ formatCurrency(paymentSummary.transfer) }}</span>
-                                <i :class="showTransferSummary ? 'pi pi-angle-up' : 'pi pi-angle-down'" class="!text-[10px] text-gray-400"></i>
+                                <i :class="showTransferSummary ? 'pi pi-angle-up' : 'pi pi-angle-down'" class="!text-2xs text-gray-400"></i>
                             </div>
                         </button>
                         <div v-show="showTransferSummary" class="px-3 py-3 bg-white dark:bg-[#232323] border-t border-gray-100 dark:border-[#2a2a2a] text-xs text-gray-600 dark:text-gray-400">
@@ -311,11 +311,11 @@ const timelineEvents = computed(() => {
             <!-- Historial Mosaico de 2 Columnas (Logs Ultracompactos y Cronológicos) -->
             <div>
                 <div class="flex justify-between items-center mb-3">
-                    <h4 class="text-[10px] uppercase tracking-widest font-bold text-gray-400 m-0 flex items-center gap-2">
-                        <i class="pi pi-list !text-[10px]"></i> Registro de actividad (Cronológico)
+                    <h4 class="text-2xs uppercase tracking-widest font-bold text-gray-400 m-0 flex items-center gap-2">
+                        <i class="pi pi-list !text-2xs"></i> Registro de actividad (Cronológico)
                     </h4>
-                    <span class="text-[11px] text-gray-500 bg-gray-100 dark:bg-[#1a1a1a] px-2 py-1 rounded-md border border-gray-200 dark:border-[#3a3a3a] flex items-center gap-1">
-                        Más antiguo <i class="pi pi-arrow-right !text-[10px]"></i> Más reciente
+                    <span class="text-xs text-gray-500 bg-gray-100 dark:bg-[#1a1a1a] px-2 py-1 rounded-md border border-gray-200 dark:border-[#3a3a3a] flex items-center gap-1">
+                        Más antiguo <i class="pi pi-arrow-right !text-2xs"></i> Más reciente
                     </span>
                 </div>
                 
@@ -337,33 +337,33 @@ const timelineEvents = computed(() => {
                                     <div class="flex items-center gap-2">
                                         <div class="flex w-6 h-6 items-center justify-center rounded-full shadow-sm border border-black/5 dark:border-white/10"
                                             :style="{ backgroundColor: item.bgColor, color: item.iconColor || '#ffffff' }">
-                                            <i :class="item.icon" class="!text-[11px]"></i>
+                                            <i :class="item.icon" class="!text-xs"></i>
                                         </div>
-                                        <span class="font-bold text-[12px] text-gray-900 dark:text-white leading-none">{{ item.status }}</span>
+                                        <span class="font-bold text-xs text-gray-900 dark:text-white leading-none">{{ item.status }}</span>
                                     </div>
-                                    <span class="text-[10px] uppercase tracking-widest text-gray-500 bg-white dark:bg-[#232323] px-1.5 py-0.5 rounded border border-gray-200 dark:border-[#3a3a3a] flex items-center gap-1">
-                                        <i class="pi pi-clock !text-[7px]"></i> {{ formatTime(item.date) }}
+                                    <span class="text-2xs uppercase tracking-widest text-gray-500 bg-white dark:bg-[#232323] px-1.5 py-0.5 rounded border border-gray-200 dark:border-[#3a3a3a] flex items-center gap-1">
+                                        <i class="pi pi-clock !text-xs"></i> {{ formatTime(item.date) }}
                                     </span>
                                 </div>
                                 
                                 <!-- Cuerpo del log -->
                                 <div class="flex flex-col gap-1.5 flex-grow">
                                     <!-- Metadatos unificados -->
-                                    <div class="text-[11px] text-gray-500 flex flex-wrap items-center gap-1.5">
+                                    <div class="text-xs text-gray-500 flex flex-wrap items-center gap-1.5">
                                         <span v-if="item.data.folio || item.folio" class="font-mono text-gray-900 dark:text-gray-200 font-bold bg-gray-200/50 dark:bg-[#2a2a2a] px-1.5 py-0.5 rounded">
                                             {{ item.data.folio || item.folio }}
                                         </span>
                                         
                                         <span v-if="item.customerName || item.data.customer" class="flex items-center gap-1 truncate max-w-[120px]" :title="item.customerName || item.data.customer?.name || 'Público general'">
-                                            <i class="pi pi-user !text-[10px]"></i> {{ item.customerName || item.data.customer?.name || 'Público general' }}
+                                            <i class="pi pi-user !text-2xs"></i> {{ item.customerName || item.data.customer?.name || 'Público general' }}
                                         </span>
                                         
                                         <span class="flex items-center gap-1 truncate max-w-[90px] ml-auto bg-white dark:bg-[#232323] px-1.5 py-0.5 rounded-md border border-gray-100 dark:border-[#2a2a2a]" :title="item.userName">
-                                            <i class="pi pi-user-edit !text-[10px]"></i> {{ item.userName }}
+                                            <i class="pi pi-user-edit !text-2xs"></i> {{ item.userName }}
                                         </span>
                                     </div>
 
-                                    <p v-if="item.type === 'movement'" class="text-[11px] text-gray-600 dark:text-gray-400 italic m-0 line-clamp-1">"{{ item.data.description }}"</p>
+                                    <p v-if="item.type === 'movement'" class="text-xs text-gray-600 dark:text-gray-400 italic m-0 line-clamp-1">"{{ item.data.description }}"</p>
                                 </div>
                                 
                                 <!-- Montos (Pie de tarjeta alineado a la derecha) -->
@@ -381,7 +381,7 @@ const timelineEvents = computed(() => {
                             
                             <!-- Flecha conectora Vertical (Solo Mobile, hacia la siguiente tarjeta inferior) -->
                             <div v-if="index < timelineEvents.length - 1" class="md:hidden flex justify-center -mb-2 mt-1 z-0 text-gray-300 dark:text-[#4a4a4a]">
-                                <i class="pi pi-arrow-down !text-[10px]"></i>
+                                <i class="pi pi-arrow-down !text-2xs"></i>
                             </div>
                         </div>
 
@@ -397,7 +397,7 @@ const timelineEvents = computed(() => {
         
         <template #footer>
             <div class="flex justify-end w-full">
-                <Button label="Cerrar" icon="pi pi-times" @click="closeModal" severity="secondary" class="!rounded-xl !uppercase !tracking-widest !text-[12px] !font-bold" />
+                <Button label="Cerrar" icon="pi pi-times" @click="closeModal" severity="secondary" class="!rounded-xl !uppercase !tracking-widest !text-xs !font-bold" />
             </div>
         </template>
     </Dialog>

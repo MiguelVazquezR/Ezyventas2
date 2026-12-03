@@ -25,4 +25,7 @@ Route::middleware('auth')->prefix('pos')->as('pos.')->group(function () {
     // Online store orders (modal from POS)
     Route::get('/online-orders', [PointOfSaleController::class, 'getOnlineOrders'])->name('online-orders');
     Route::put('/online-orders/{order}/status', [PointOfSaleController::class, 'updateOnlineOrderStatus'])->name('online-orders.update-status');
+
+    // Counter orders (pedidos created in the POS that are still on their way)
+    Route::get('/counter-orders', [PointOfSaleController::class, 'getCounterOrders'])->name('counter-orders');
 });

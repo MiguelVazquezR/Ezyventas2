@@ -754,7 +754,7 @@ const nextStep3 = (activateCallback) => { if (validateStep3()) activateCallback(
                                         <h5 class="text-sm font-bold text-gray-700 dark:text-gray-300 m-0">
                                             <i class="pi pi-list-check mr-2 text-blue-500"></i>Pagar Deudas Pendientes
                                         </h5>
-                                        <span class="text-[10px] bg-blue-100 text-blue-700 px-2 py-0.5 rounded-full">Recomendado</span>
+                                        <span class="text-2xs bg-blue-100 text-blue-700 px-2 py-0.5 rounded-full">Recomendado</span>
                                     </div>
                                     
                                     <div class="p-3 bg-white dark:bg-gray-900">
@@ -783,9 +783,9 @@ const nextStep3 = (activateCallback) => { if (validateStep3()) activateCallback(
                                                                 <button @click="toggleDebtDetails($event, debt)" 
                                                                     class="text-blue-600 hover:text-blue-800 hover:underline font-bold text-left flex items-center gap-1">
                                                                     {{ debt.folio }}
-                                                                    <i class="pi pi-info-circle text-[10px]"></i>
+                                                                    <i class="pi pi-info-circle text-2xs"></i>
                                                                 </button>
-                                                                <span class="text-gray-400 text-[10px]">{{ formatDate(debt.created_at) }}</span>
+                                                                <span class="text-gray-400 text-2xs">{{ formatDate(debt.created_at) }}</span>
                                                             </div>
                                                         </td>
                                                         <td class="p-2 text-right align-middle text-gray-600">

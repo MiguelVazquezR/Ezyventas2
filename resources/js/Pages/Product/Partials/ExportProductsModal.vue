@@ -78,7 +78,7 @@ const dialogPt = {
                 </div>
                 <div>
                     <h2 class="text-xl font-light tracking-tight text-gray-900 dark:text-white m-0 leading-tight">Exportar a Excel</h2>
-                    <p class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0 mt-1">Descarga de catálogo</p>
+                    <p class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0 mt-1">Descarga de catálogo</p>
                 </div>
             </div>
         </template>
@@ -104,7 +104,7 @@ const dialogPt = {
             <div class="bg-blue-50 dark:bg-blue-900/10 p-4 rounded-2xl flex items-start gap-3 border border-blue-100 dark:border-blue-900/30 mb-6">
                 <i class="pi pi-info-circle mt-0.5 !text-lg text-blue-500"></i>
                 <div>
-                    <p class="text-[10px] font-bold text-blue-500 dark:text-blue-400 uppercase tracking-widest m-0 mb-1">Solo productos propios</p>
+                    <p class="text-2xs font-bold text-blue-500 dark:text-blue-400 uppercase tracking-widest m-0 mb-1">Solo productos propios</p>
                     <p class="text-xs text-blue-800 dark:text-blue-300 m-0 leading-relaxed">
                         Únicamente se exportarán los productos que hayas creado tú. Los productos del <strong>catálogo base de Ezyventas</strong> no se incluyen en la exportación.
                     </p>
@@ -114,14 +114,14 @@ const dialogPt = {
             <!-- Count cards -->
             <div class="grid grid-cols-2 gap-4 mb-6">
                 <div class="bg-green-50 dark:bg-green-900/10 border border-green-100 dark:border-green-900/20 rounded-2xl p-4 text-center">
-                    <p class="text-[10px] uppercase tracking-widest font-bold text-green-600 dark:text-green-400 m-0 mb-1">Tus productos</p>
+                    <p class="text-2xs uppercase tracking-widest font-bold text-green-600 dark:text-green-400 m-0 mb-1">Tus productos</p>
                     <p class="text-3xl font-light tracking-tight text-green-700 dark:text-green-300 m-0">{{ ownProductsCount }}</p>
-                    <p class="text-[10px] text-green-500 dark:text-green-500 mt-1 m-0 uppercase tracking-wider">Se exportarán</p>
+                    <p class="text-2xs text-green-500 dark:text-green-500 mt-1 m-0 uppercase tracking-wider">Se exportarán</p>
                 </div>
                 <div class="bg-gray-50 dark:bg-[#1a1a1a] border border-gray-100 dark:border-[#3a3a3a] rounded-2xl p-4 text-center">
-                    <p class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0 mb-1">Catálogo base</p>
+                    <p class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0 mb-1">Catálogo base</p>
                     <p class="text-3xl font-light tracking-tight text-gray-400 dark:text-gray-500 m-0">{{ catalogProductsCount }}</p>
-                    <p class="text-[10px] text-gray-400 mt-1 m-0 uppercase tracking-wider">No se exportarán</p>
+                    <p class="text-2xs text-gray-400 mt-1 m-0 uppercase tracking-wider">No se exportarán</p>
                 </div>
             </div>
 

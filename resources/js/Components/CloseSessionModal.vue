@@ -155,8 +155,8 @@ const submitFinalClose = () => {
                     Estás a punto de iniciar el cierre definitivo. Esta acción cerrará los cobros y <strong>expulsará a todos</strong> de la sesión.
                  </p>
                  <div class="flex w-full max-w-sm gap-3">
-                     <Button label="Atrás" icon="pi pi-arrow-left" @click="view = 'initial'" severity="secondary" text class="flex-1 !rounded-xl !uppercase !tracking-widest !text-[11px] !font-bold" />
-                     <Button label="Proceder al corte" @click="view = 'finalClose'" severity="danger" class="flex-1 !rounded-xl !uppercase !tracking-widest !text-[11px] !font-bold shadow-[0_4px_10px_rgba(239,68,68,0.4)]" />
+                     <Button label="Atrás" icon="pi pi-arrow-left" @click="view = 'initial'" severity="secondary" text class="flex-1 !rounded-xl !uppercase !tracking-widest !text-xs !font-bold" />
+                     <Button label="Proceder al corte" @click="view = 'finalClose'" severity="danger" class="flex-1 !rounded-xl !uppercase !tracking-widest !text-xs !font-bold shadow-[0_4px_10px_rgba(239,68,68,0.4)]" />
                  </div>
              </div>
 
@@ -217,7 +217,7 @@ const submitFinalClose = () => {
                             </button>
                             <div v-show="showInflowDetails" class="px-4 py-2 border-t border-gray-100 dark:border-[#2a2a2a] bg-gray-50/50 dark:bg-[#1a1a1a]/50 max-h-40 overflow-y-auto custom-scrollbar">
                                 <div v-for="mov in inflowList" :key="mov.id" class="flex justify-between items-center py-1.5 border-b border-gray-100 dark:border-[#2a2a2a] last:border-0">
-                                    <span class="text-[11px] text-gray-600 dark:text-gray-400 truncate pr-2">{{ mov.description || 'Ingreso manual' }}</span>
+                                    <span class="text-xs text-gray-600 dark:text-gray-400 truncate pr-2">{{ mov.description || 'Ingreso manual' }}</span>
                                     <span class="font-mono text-base">{{ formatCurrency(mov.amount) }}</span>
                                 </div>
                                 <div v-if="!inflowList.length" class="text-sm italic text-gray-400 py-2">Sin registros.</div>
@@ -235,7 +235,7 @@ const submitFinalClose = () => {
                             </button>
                             <div v-show="showOutflowDetails" class="px-4 py-2 border-t border-gray-100 dark:border-[#2a2a2a] bg-gray-50/50 dark:bg-[#1a1a1a]/50 max-h-40 overflow-y-auto custom-scrollbar">
                                 <div v-for="mov in outflowList" :key="mov.id" class="flex justify-between items-center py-1.5 border-b border-gray-100 dark:border-[#2a2a2a] last:border-0">
-                                    <span class="text-[11px] text-gray-600 dark:text-gray-400 truncate pr-2">{{ mov.description || 'Retiro manual' }}</span>
+                                    <span class="text-xs text-gray-600 dark:text-gray-400 truncate pr-2">{{ mov.description || 'Retiro manual' }}</span>
                                     <span class="font-mono text-base text-red-400">-{{ formatCurrency(mov.amount) }}</span>
                                 </div>
                                 <div v-if="!outflowList.length" class="text-sm italic text-gray-400 py-2">Sin registros.</div>
@@ -330,14 +330,14 @@ const submitFinalClose = () => {
                     </div>
 
                     <div class="flex items-center justify-end gap-3 pt-4 border-t border-gray-100 dark:border-[#3a3a3a]">
-                         <Button v-if="!isLastUser" type="button" label="Regresar" severity="secondary" @click="view = 'confirmClose'" text class="!rounded-xl !uppercase !tracking-widest !text-[11px] !font-bold"></Button>
-                         <Button type="submit" label="Finalizar turno" icon="pi pi-check" :loading="form.processing" severity="danger" class="!rounded-xl !uppercase !tracking-widest !text-[11px] !font-bold px-8 !py-3 shadow-[0_4px_10px_rgba(239,68,68,0.4)]"></Button>
+                         <Button v-if="!isLastUser" type="button" label="Regresar" severity="secondary" @click="view = 'confirmClose'" text class="!rounded-xl !uppercase !tracking-widest !text-xs !font-bold"></Button>
+                         <Button type="submit" label="Finalizar turno" icon="pi pi-check" :loading="form.processing" severity="danger" class="!rounded-xl !uppercase !tracking-widest !text-xs !font-bold px-8 !py-3 shadow-[0_4px_10px_rgba(239,68,68,0.4)]"></Button>
                     </div>
                 </form>
             </div>
         </div>
          <template #footer v-if="!isLastUser && view === 'initial'">
-             <Button label="Cancelar" text severity="secondary" @click="closeModal" class="!rounded-xl !uppercase !tracking-widest !text-[11px] !font-bold" />
+             <Button label="Cancelar" text severity="secondary" @click="closeModal" class="!rounded-xl !uppercase !tracking-widest !text-xs !font-bold" />
          </template>
     </Dialog>
 </template>

@@ -3,6 +3,13 @@ import forms from '@tailwindcss/forms';
 import typography from '@tailwindcss/typography';
 import PrimeUI from 'tailwindcss-primeui';
 
+/**
+ * Builds a token driven color while keeping Tailwind opacity modifiers working
+ * (e.g. bg-gray-900/60). The RGB triples live in resources/css/app.css and are
+ * swapped automatically between the light and dark themes.
+ */
+const tokenColor = (name) => `rgb(var(--ez-${name}) / <alpha-value>)`;
+
 /** @type {import('tailwindcss').Config} */
 export default {
     darkMode: ['selector', '[class*="app-dark"]'],
@@ -28,6 +35,24 @@ export default {
                 // sans: ['Livvic', ...defaultTheme.fontFamily.sans],
                 sans: ['Figtree', ...defaultTheme.fontFamily.sans],
             },
+            /**
+             * Readable type scale. The root font size is 14px, so the default
+             * Tailwind scale rendered way too small for a POS used all day.
+             * Never go below 3xs (10.5px); prefer 2xs (11.5px) for micro copy.
+             */
+            fontSize: {
+                '3xs': ['10.5px', { lineHeight: '14px' }],
+                '2xs': ['11.5px', { lineHeight: '16px' }],
+                xs: ['13px', { lineHeight: '18px' }],
+                sm: ['14px', { lineHeight: '20px' }],
+                base: ['15px', { lineHeight: '22px' }],
+                lg: ['16.5px', { lineHeight: '23px' }],
+                xl: ['18px', { lineHeight: '25px' }],
+                '2xl': ['22px', { lineHeight: '29px' }],
+                '3xl': ['26px', { lineHeight: '33px' }],
+                '4xl': ['32px', { lineHeight: '39px' }],
+                '5xl': ['40px', { lineHeight: '48px' }],
+            },
             colors: {
                 primary: '#F68C0F',
                 primarylight: '#FCDCB5',
@@ -43,8 +68,57 @@ export default {
                 gray37: '#373737',
                 black1: '#1A1A1A',
                 black2: '#0D0D0D',
+
+                /**
+                 * High contrast neutral scale (light and dark aware).
+                 * On white: text-gray-400 ~ 4.5:1, text-gray-500 ~ 7:1.
+                 * gray-200 is the minimum border tone that reads on white.
+                 */
+                gray: {
+                    0: tokenColor('gray-0'),
+                    50: tokenColor('gray-50'),
+                    100: tokenColor('gray-100'),
+                    200: tokenColor('gray-200'),
+                    300: tokenColor('gray-300'),
+                    400: tokenColor('gray-400'),
+                    500: tokenColor('gray-500'),
+                    600: tokenColor('gray-600'),
+                    700: tokenColor('gray-700'),
+                    800: tokenColor('gray-800'),
+                    900: tokenColor('gray-900'),
+                    950: tokenColor('gray-950'),
+                },
+
+                /** Semantic shortcuts so screens do not repeat the scale numbers. */
+                ink: {
+                    DEFAULT: tokenColor('gray-900'),
+                    strong: tokenColor('gray-800'),
+                    muted: tokenColor('gray-500'),
+                    subtle: tokenColor('gray-400'),
+                },
+                page: tokenColor('page-background'),
+                panel: {
+                    DEFAULT: tokenColor('surface-background'),
+                    inner: tokenColor('surface-inner'),
+                },
+
+                /** Accent palette from the reference UI (soft = badge bg, strong = text). */
+                accent: {
+                    orange: tokenColor('accent-orange'),
+                    'orange-soft': tokenColor('accent-orange-soft'),
+                    'orange-strong': tokenColor('accent-orange-strong'),
+                    blue: tokenColor('accent-blue'),
+                    'blue-soft': tokenColor('accent-blue-soft'),
+                    'blue-strong': tokenColor('accent-blue-strong'),
+                    green: tokenColor('accent-green'),
+                    'green-soft': tokenColor('accent-green-soft'),
+                    'green-strong': tokenColor('accent-green-strong'),
+                    purple: tokenColor('accent-purple'),
+                    'purple-soft': tokenColor('accent-purple-soft'),
+                    'purple-strong': tokenColor('accent-purple-strong'),
+                },
             },
-            // --- ANIMACIONES PERSONALIZADAS ---
+            // --- CUSTOM ANIMATIONS ---
             keyframes: {
                 'swing-with-pause': {
                     '0%': { transform: 'rotate(0deg)' },

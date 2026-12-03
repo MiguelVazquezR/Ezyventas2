@@ -4,6 +4,7 @@ import { useConfirm } from "primevue/useconfirm";
 import CartItem from './CartItem.vue';
 import CreateCustomerModal from '@/Components/CreateCustomerModal.vue';
 import PaymentModal from '@/Components/PaymentModal.vue';
+import CartDiscountModal from './CartDiscountModal.vue';
 import axios from 'axios'; 
 
 const props = defineProps({
@@ -25,9 +26,18 @@ const emit = defineEmits([
 ]);
 
 const confirm = useConfirm();
-const requireConfirmation = (event) => {
+
+/**
+ * The clear cart confirmation is anchored to whatever element triggered it, so
+ * the trash button and the F10 shortcut land on the same popup.
+ *
+ * @param {HTMLElement|null} target
+ */
+const requireConfirmation = (target) => {
+    if (!target) return;
+
     confirm.require({
-        target: event.currentTarget,
+        target,
         group: 'cart-actions',
         message: '¿Estás seguro de que quieres limpiar el carrito?',
         icon: 'pi pi-exclamation-triangle',
@@ -36,6 +46,10 @@ const requireConfirmation = (event) => {
         accept: () => emit('clearCart'),
     });
 };
+
+const clearCartButton = ref(null);
+const customerSearch = ref(null);
+const clearCustomerButton = ref(null);
 
 const isCreateCustomerModalVisible = ref(false);
 const isModeHelpVisible = ref(false); 
@@ -53,6 +67,7 @@ watch(() => props.items, (newItems) => {
     if (newItems.length === 0) {
         guestName.value = ''; 
         isEditingGuestName.value = false;
+        resetDiscount();
     }
 });
 
@@ -158,9 +173,57 @@ const cartLevelDiscounts = computed(() => {
 const appliedCartPromoNames = computed(() => new Set(cartLevelDiscounts.value.map(d => d.name)));
 const cartDiscountAmount = computed(() => cartLevelDiscounts.value.reduce((sum, promo) => sum + promo.amount, 0));
 const subtotal = computed(() => props.items.reduce((total, item) => total + ((item.original_price ?? item.price) * item.quantity), 0));
-const manualDiscount = ref(0);
+
+// --- Order level discount ---
+// The cashier types either an amount or a percentage. A percentage is resolved
+// against the live subtotal, so the money value follows the cart when a line is
+// added or removed; either way it never exceeds the subtotal.
+const isDiscountModalVisible = ref(false);
+const discount = ref({ mode: 'amount', value: 0 });
+
+const roundMoney = (amount) => Math.round((Number(amount) || 0) * 100) / 100;
+
+const manualDiscount = computed(() => {
+    const numeric = Number(discount.value.value) || 0;
+
+    if (discount.value.mode === 'percent') {
+        return Math.min(roundMoney(subtotal.value * (numeric / 100)), subtotal.value);
+    }
+
+    return Math.min(roundMoney(numeric), subtotal.value);
+});
+
+/** Reminder of what the cashier typed ("10 %"); the amount is already on screen. */
+const discountLabel = computed(() => {
+    if (discount.value.mode !== 'percent' || !Number(discount.value.value)) return '';
+
+    return `${Number(discount.value.value)} %`;
+});
+
+/** Opens the discount dialog, never over an empty cart. */
+const openDiscountModal = () => {
+    if (!hasItems.value) return;
+
+    isDiscountModalVisible.value = true;
+};
+
+const applyDiscount = (nextDiscount) => {
+    discount.value = { mode: nextDiscount.mode, value: nextDiscount.value };
+};
+
+const resetDiscount = () => {
+    discount.value = { mode: 'amount', value: 0 };
+};
+
 const totalDiscount = computed(() => itemsDiscount.value + cartDiscountAmount.value + manualDiscount.value);
 const total = computed(() => subtotal.value - totalDiscount.value);
+
+// True when the cart carries any discount, so the concepts block can render.
+// Every concept is printed once: the cart discount the cashier created, the
+// catalog level discounts and the automatic promotions.
+const hasAppliedDiscounts = computed(() => {
+    return manualDiscount.value > 0 || itemsDiscount.value > 0 || cartLevelDiscounts.value.length > 0;
+});
 
 const handlePaymentSubmit = (paymentData) => {
     emit('checkout', {
@@ -175,6 +238,50 @@ const handlePaymentSubmit = (paymentData) => {
 const formatCurrency = (value) => {
     return new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN' }).format(value || 0);
 };
+
+// --- Shortcuts API (F12, F8, F10 and F3) ---
+//
+// The POS page calls these through a template ref, so every shortcut runs the
+// exact same code path as the button next to it.
+
+const hasItems = computed(() => (props.items?.length ?? 0) > 0);
+
+/** F12: opens the payment modal, never over an empty cart. */
+const requestCheckout = () => {
+    if (!hasItems.value) return;
+    emit('open-payment-modal');
+};
+
+/** F8: holds the current sale using the same payload as the clock button. */
+const requestHoldSale = () => {
+    if (!hasItems.value) return;
+    emit('saveCart', { total: total.value });
+};
+
+/** F10: asks for confirmation before wiping the cart. */
+const requestClearCart = () => {
+    if (!hasItems.value) return;
+    requireConfirmation(clearCartButton.value?.$el ?? null);
+};
+
+/**
+ * F3: focuses the customer selector. When a customer is already attached the
+ * search box is not rendered, so it focuses the button that removes it.
+ */
+const focusCustomerSelector = () => {
+    const searchInput = customerSearch.value?.querySelector('input');
+
+    if (searchInput) {
+        searchInput.focus();
+        searchInput.select?.();
+
+        return;
+    }
+
+    clearCustomerButton.value?.$el?.focus?.();
+};
+
+defineExpose({ requestCheckout, requestHoldSale, requestClearCart, focusCustomerSelector });
 </script>
 
 <template>
@@ -193,20 +300,21 @@ const formatCurrency = (value) => {
                         <h2 class="text-lg font-light tracking-tight text-gray-900 dark:text-white m-0 leading-tight">
                             {{ posMode === 'retail' ? 'Carrito' : 'Comanda' }}
                         </h2>
-                        <p class="text-[8px] text-gray-400 uppercase tracking-widest m-0 flex items-center gap-1 cursor-pointer hover:text-primary-500 transition-colors" @click="isModeHelpVisible = true">
-                            Modo activo <i class="pi pi-question-circle !text-[8px]"></i>
+                        <p class="text-3xs text-gray-400 uppercase tracking-widest m-0 flex items-center gap-1 cursor-pointer hover:text-primary-500 transition-colors" @click="isModeHelpVisible = true">
+                            Modo activo <i class="pi pi-question-circle !text-3xs"></i>
                         </p>
                     </div>
                 </div>
 
                 <div class="flex items-center gap-2">
                     <Button @click="$emit('saveCart', { total: total })" :disabled="items.length === 0"
-                        icon="pi pi-bookmark" rounded severity="secondary"
-                        v-tooltip.bottom="'Poner en espera'"
+                        icon="pi pi-clock" rounded severity="secondary"
+                        v-tooltip.bottom="'Poner venta en espera (F8)'"
                         class="!bg-gray-50 dark:!bg-[#1a1a1a] !border-gray-200 dark:!border-[#3a3a3a] !text-gray-600 dark:!text-gray-300 hover:!border-primary-500 !w-8 !h-8" />
-                    <Button @click="requireConfirmation($event)" :disabled="items.length === 0" 
+                    <Button @click="requireConfirmation($event.currentTarget)" :disabled="items.length === 0" 
+                        ref="clearCartButton"
                         icon="pi pi-trash" rounded severity="danger" 
-                        v-tooltip.bottom="'Limpiar carrito'"
+                        v-tooltip.bottom="'Limpiar carrito (F10)'"
                         class="!bg-red-50 dark:!bg-red-900/20 !border-red-200 dark:!border-red-900/50 !text-red-500 hover:!bg-red-500 hover:!text-white !w-8 !h-8" />
                 </div>
             </div>
@@ -216,7 +324,7 @@ const formatCurrency = (value) => {
                 <template v-if="posMode === 'retail'">
                     
                     <!-- Búsqueda si no hay cliente seleccionado -->
-                    <div v-if="!client" class="flex items-center gap-2 mb-1">
+                    <div v-if="!client" ref="customerSearch" class="flex items-center gap-2 mb-1">
                         <IconField iconPosition="left" class="w-full">
                             <InputIcon v-if="!isSearchingCustomer" class="pi pi-search text-gray-400"></InputIcon>
                             <InputIcon v-else class="pi pi-spin pi-spinner text-primary-500 font-bold"></InputIcon>
@@ -232,7 +340,7 @@ const formatCurrency = (value) => {
                                 <template #option="slotProps">
                                     <div class="flex flex-col py-1">
                                         <span class="font-medium text-sm text-gray-900 dark:text-gray-100 m-0">{{ slotProps.option.name }}</span>
-                                        <span class="text-[10px] text-gray-500 font-mono mt-0.5">{{ slotProps.option.phone }}</span>
+                                        <span class="text-2xs text-gray-500 font-mono mt-0.5">{{ slotProps.option.phone }}</span>
                                     </div>
                                 </template>
                             </AutoComplete>
@@ -253,12 +361,12 @@ const formatCurrency = (value) => {
                         
                         <div class="flex items-center gap-1 flex-shrink-0">
                             <!-- Botón para ver información detallada (Popover) -->
-                            <button @click="toggleCustomerInfo" class="text-[10px] font-bold uppercase tracking-widest text-purple-600 dark:text-purple-400 bg-purple-100 dark:bg-purple-900/40 px-2 py-1.5 rounded-xl hover:bg-purple-200 dark:hover:bg-purple-900/60 transition-colors flex items-center gap-1">
-                                Info <i class="pi pi-angle-down !text-[8px]"></i>
+                            <button @click="toggleCustomerInfo" class="text-2xs font-bold uppercase tracking-widest text-purple-600 dark:text-purple-400 bg-purple-100 dark:bg-purple-900/40 px-2 py-1.5 rounded-xl hover:bg-purple-200 dark:hover:bg-purple-900/60 transition-colors flex items-center gap-1">
+                                Info <i class="pi pi-angle-down !text-3xs"></i>
                             </button>
                             <!-- Botón para remover cliente -->
-                            <button @click="clearCustomer" class="w-7 h-7 rounded-full bg-white dark:bg-[#232323] text-gray-400 hover:text-red-500 border border-transparent group-hover:border-gray-200 dark:group-hover:border-[#3a3a3a] flex items-center justify-center transition-colors">
-                                <i class="pi pi-times !text-[10px]"></i>
+                            <button @click="clearCustomer" ref="clearCustomerButton" class="w-7 h-7 rounded-full bg-white dark:bg-[#232323] text-gray-400 hover:text-red-500 border border-transparent group-hover:border-gray-200 dark:group-hover:border-[#3a3a3a] flex items-center justify-center transition-colors">
+                                <i class="pi pi-times !text-2xs"></i>
                             </button>
                         </div>
 
@@ -267,17 +375,17 @@ const formatCurrency = (value) => {
                             <div class="p-4 w-64">
                                 <div class="mb-3 pb-2 border-b border-gray-100 dark:border-[#3a3a3a]">
                                     <p class="font-medium text-base text-gray-900 dark:text-white m-0">{{ displayedCustomer.name }}</p>
-                                    <p class="text-xs text-gray-500 font-mono m-0 mt-0.5"><i class="pi pi-phone !text-[10px] mr-1"></i>{{ displayedCustomer.phone }}</p>
+                                    <p class="text-xs text-gray-500 font-mono m-0 mt-0.5"><i class="pi pi-phone !text-2xs mr-1"></i>{{ displayedCustomer.phone }}</p>
                                 </div>
                                 <div class="space-y-3">
                                     <div class="flex justify-between items-end">
-                                        <span class="text-[10px] uppercase tracking-widest text-gray-500">Saldo a favor</span>
+                                        <span class="text-2xs uppercase tracking-widest text-gray-500">Saldo a favor</span>
                                         <span class="font-light tracking-tight text-xl leading-none" :class="(client.balance || 0) >= 0 ? 'text-green-500' : 'text-red-500'">
                                             {{ formatCurrency(client.balance || 0) }}
                                         </span>
                                     </div>
                                     <div class="flex justify-between items-end">
-                                        <span class="text-[10px] uppercase tracking-widest text-gray-500">Crédito disp.</span>
+                                        <span class="text-2xs uppercase tracking-widest text-gray-500">Crédito disp.</span>
                                         <span class="font-light tracking-tight text-xl leading-none text-blue-500">
                                             {{ formatCurrency(client.available_credit || 0) }}
                                         </span>
@@ -285,8 +393,8 @@ const formatCurrency = (value) => {
                                 </div>
                                 <div class="mt-4 pt-3 border-t border-gray-100 dark:border-[#3a3a3a]">
                                     <a :href="route('customers.show', client.id)" target="_blank" rel="noopener noreferrer"
-                                        class="text-[10px] text-primary-500 uppercase tracking-widest font-bold flex items-center gap-1 hover:underline w-fit">
-                                        Ver perfil completo <i class="pi pi-arrow-up-right !text-[8px]"></i>
+                                        class="text-2xs text-primary-500 uppercase tracking-widest font-bold flex items-center gap-1 hover:underline w-fit">
+                                        Ver perfil completo <i class="pi pi-arrow-up-right !text-3xs"></i>
                                     </a>
                                 </div>
                             </div>
@@ -316,7 +424,7 @@ const formatCurrency = (value) => {
                             <span class="font-medium text-sm text-gray-900 dark:text-gray-100 truncate m-0">{{ guestName }}</span>
                         </div>
                         <button @click.stop="guestName = ''; isEditingGuestName = false" class="w-7 h-7 flex-shrink-0 rounded-full bg-white dark:bg-[#232323] text-gray-400 hover:text-red-500 border border-transparent group-hover:border-gray-200 dark:group-hover:border-[#3a3a3a] flex items-center justify-center transition-colors">
-                            <i class="pi pi-times !text-[10px]"></i>
+                            <i class="pi pi-times !text-2xs"></i>
                         </button>
                     </div>
                 </template>
@@ -324,8 +432,8 @@ const formatCurrency = (value) => {
 
             <!-- LISTA DE ITEMS (Ahora toma más espacio visual) -->
             <div class="flex items-center justify-between mb-2">
-                <span class="text-[10px] font-bold text-gray-400 uppercase tracking-widest m-0">Artículos en orden</span>
-                <Badge v-if="items.length > 0" :value="items.length" class="!bg-gray-200 dark:!bg-[#3a3a3a] !text-gray-700 dark:!text-gray-300 !text-[10px]"></Badge>
+                <span class="text-2xs font-bold text-gray-400 uppercase tracking-widest m-0">Artículos en orden</span>
+                <Badge v-if="items.length > 0" :value="items.length" class="!bg-gray-200 dark:!bg-[#3a3a3a] !text-gray-700 dark:!text-gray-300 !text-2xs"></Badge>
             </div>
             
             <div class="flex-grow overflow-y-auto custom-scrollbar space-y-2 pr-1 -mr-1">
@@ -343,24 +451,83 @@ const formatCurrency = (value) => {
             <div class="mt-3 pt-3 border-t border-gray-100 dark:border-[#3a3a3a] flex flex-col gap-1">
                 
                 <div class="flex justify-between items-center">
-                    <span class="text-[10px] uppercase tracking-widest text-gray-500">Subtotal</span>
+                    <span class="text-2xs uppercase tracking-widest text-gray-500">Subtotal</span>
                     <span class="font-mono text-sm text-gray-700 dark:text-gray-300">{{ formatCurrency(subtotal) }}</span>
                 </div>
-                
-                <div v-if="totalDiscount > 0" class="flex flex-col gap-1">
-                    <div class="flex justify-between items-center text-red-500">
-                        <span class="text-[10px] uppercase tracking-widest font-bold">Descuentos</span>
-                        <span class="font-mono text-sm font-bold">-{{ formatCurrency(totalDiscount) }}</span>
+
+                <!--
+                    Applied discounts: every concept is one bounded card, printed once,
+                    so the cashier can tell what was added on purpose. The cart discount
+                    is created by the modal (editable, removable); the rest come from the
+                    catalog and are read only.
+                -->
+                <div v-if="hasAppliedDiscounts" class="flex flex-col gap-1.5">
+
+                    <!-- Cart discount: click the label to edit it, the x removes it -->
+                    <div v-if="manualDiscount > 0"
+                        class="flex items-center justify-between gap-2 rounded-2xl border border-red-200 bg-red-50/60 pl-3 pr-1.5 py-1.5 dark:border-red-900/50 dark:bg-red-900/10">
+                        <button type="button" @click="openDiscountModal" v-tooltip.right="'Editar descuento'"
+                            class="flex min-w-0 items-center gap-2 text-left">
+                            <i class="pi pi-percentage !text-2xs text-red-500"></i>
+                            <span class="min-w-0">
+                                <span class="block truncate text-2xs font-bold uppercase tracking-widest text-red-600 dark:text-red-400 m-0">
+                                    Descuento{{ discountLabel ? ` (${discountLabel})` : '' }}
+                                </span>
+                                <span class="block text-3xs uppercase tracking-widest text-gray-500 dark:text-gray-400 m-0">Del carrito</span>
+                            </span>
+                        </button>
+
+                        <div class="flex shrink-0 items-center gap-1">
+                            <span class="font-mono text-sm font-bold text-red-500">-{{ formatCurrency(manualDiscount) }}</span>
+                            <button type="button" @click="resetDiscount" aria-label="Quitar descuento"
+                                v-tooltip.left="'Quitar descuento'"
+                                class="flex h-6 w-6 items-center justify-center rounded-full text-gray-400 transition-colors hover:bg-red-100 hover:text-red-500 dark:hover:bg-red-900/30">
+                                <i class="pi pi-times !text-3xs"></i>
+                            </button>
+                        </div>
                     </div>
-                    <div v-for="promo in cartLevelDiscounts" :key="promo.name" class="flex justify-between items-center pl-2 text-red-400/80">
-                        <span class="text-[9px]"><i class="pi pi-tag !text-[8px] mr-1"></i>{{ promo.name }}</span>
-                        <span class="font-mono text-[10px]">-{{ formatCurrency(promo.amount) }}</span>
+
+                    <!-- Line level discounts (volume prices, edited prices) -->
+                    <div v-if="itemsDiscount > 0"
+                        class="flex items-center justify-between gap-2 rounded-2xl border border-gray-100 bg-gray-50 px-3 py-1.5 dark:border-[#3a3a3a] dark:bg-[#1a1a1a]">
+                        <span class="flex min-w-0 items-center gap-1.5 text-3xs uppercase tracking-widest text-gray-500 dark:text-gray-400">
+                            <i class="pi pi-tag !text-3xs"></i>
+                            <span class="truncate">Descuento en artículos</span>
+                        </span>
+                        <span class="shrink-0 font-mono text-xs font-bold text-red-500">-{{ formatCurrency(itemsDiscount) }}</span>
+                    </div>
+
+                    <!-- Automatic promotions applied to the whole cart -->
+                    <div v-for="promo in cartLevelDiscounts" :key="promo.name"
+                        class="flex items-center justify-between gap-2 rounded-2xl border border-gray-100 bg-gray-50 px-3 py-1.5 dark:border-[#3a3a3a] dark:bg-[#1a1a1a]">
+                        <span class="flex min-w-0 items-center gap-1.5 text-3xs uppercase tracking-widest text-gray-500 dark:text-gray-400">
+                            <i class="pi pi-sparkles !text-3xs"></i>
+                            <span class="truncate">{{ promo.name }}</span>
+                        </span>
+                        <span class="shrink-0 font-mono text-xs font-bold text-red-500">-{{ formatCurrency(promo.amount) }}</span>
                     </div>
                 </div>
+
+                <!-- Entry point: hidden once the cart discount exists, its card replaces it -->
+                <Button v-if="manualDiscount <= 0" type="button" severity="secondary" outlined @click="openDiscountModal"
+                    :disabled="items.length === 0"
+                    v-tooltip.top="'Agregar un descuento al carrito'"
+                    class="group !flex !w-full !items-center !justify-between !gap-2 !rounded-2xl !border-dashed !border-gray-200 !bg-gray-50 !px-3 !py-2 !text-gray-600 transition-colors hover:!border-primary-400 hover:!bg-primary-50 hover:!text-primary-500 disabled:!cursor-not-allowed disabled:!opacity-40 dark:!border-[#3a3a3a] dark:!bg-[#1a1a1a] dark:!text-gray-300 dark:hover:!border-primary-500 dark:hover:!bg-primary-900/20">
+                    <span class="m-0 flex items-center gap-2 text-2xs font-bold uppercase tracking-widest">
+                        <i class="pi pi-percentage !text-2xs"></i>
+                        Descuento
+                    </span>
+                    <span class="flex items-center gap-1 rounded-full bg-white px-2.5 py-1 text-3xs font-bold uppercase tracking-widest text-primary-500 shadow-sm transition-colors group-hover:bg-primary-500 group-hover:text-white dark:bg-[#232323]">
+                        <i class="pi pi-plus !text-3xs"></i>
+                        Agregar
+                    </span>
+                </Button>
                 
-                <div v-else-if="totalDiscount < 0" class="flex justify-between items-center text-orange-500">
-                    <span class="text-[10px] uppercase tracking-widest font-bold">Ajuste manual</span>
-                    <span class="font-mono text-sm font-bold">+{{ formatCurrency(-totalDiscount) }}</span>
+                <!-- Manual adjustment: a line ended up priced above its list price -->
+                <div v-if="totalDiscount < 0"
+                    class="flex items-center justify-between gap-2 rounded-2xl border border-orange-200 bg-orange-50/60 px-3 py-1.5 dark:border-orange-900/50 dark:bg-orange-900/10">
+                    <span class="text-2xs uppercase tracking-widest font-bold text-orange-500">Ajuste manual</span>
+                    <span class="font-mono text-sm font-bold text-orange-500">+{{ formatCurrency(-totalDiscount) }}</span>
                 </div>
 
                 <div class="flex justify-between items-end mt-1 pt-2 border-t border-gray-100 dark:border-[#3a3a3a]">
@@ -376,9 +543,9 @@ const formatCurrency = (value) => {
                         label="Pedido" 
                         icon="pi pi-truck" 
                         severity="secondary" 
-                        class="flex-1 !rounded-2xl !bg-gray-50 dark:!bg-[#1a1a1a] !border-gray-200 dark:!border-[#3a3a3a] !text-gray-700 dark:!text-gray-300 hover:!border-primary-500 transition-colors !text-[11px] !uppercase !tracking-widest !font-bold !py-3"
+                        class="flex-1 !rounded-2xl !bg-gray-50 dark:!bg-[#1a1a1a] !border-gray-200 dark:!border-[#3a3a3a] !text-gray-700 dark:!text-gray-300 hover:!border-primary-500 transition-colors !text-xs !uppercase !tracking-widest !font-bold !py-3"
                         :disabled="items.length === 0"
-                        @click="$emit('open-order-modal')"
+                        @click="$emit('open-order-modal', { manualDiscount: manualDiscount })"
                     />
                     
                     <Button 
@@ -393,6 +560,8 @@ const formatCurrency = (value) => {
         </div>
 
         <!-- MODALES EXTRAS -->
+        <CartDiscountModal v-model:visible="isDiscountModalVisible" :subtotal="subtotal" :discount="discount"
+            @apply="applyDiscount" />
         <CreateCustomerModal v-model:visible="isCreateCustomerModalVisible" @created="handleCustomerCreated" />
         <PaymentModal :visible="props.paymentModalVisible" @update:visible="$emit('close-payment-modal')"
             :total-amount="total" :client="client" :customers="customers" :allow-credit="true" :allow-layaway="true"
@@ -421,7 +590,7 @@ const formatCurrency = (value) => {
                         <h3 class="font-medium text-lg text-gray-900 dark:text-white m-0 tracking-tight">Modo tienda (Retail)</h3>
                     </div>
                     <p class="text-xs text-gray-500 dark:text-gray-400 m-0 mb-3 leading-relaxed">Configuración robusta ideal para tiendas físicas, boutiques o inventarios controlados.</p>
-                    <ul class="text-[11px] uppercase tracking-wide space-y-2 text-gray-600 dark:text-gray-400 m-0 p-0 list-none">
+                    <ul class="text-xs uppercase tracking-wide space-y-2 text-gray-600 dark:text-gray-400 m-0 p-0 list-none">
                         <li class="flex items-center gap-2"><i class="pi pi-check-circle text-purple-500"></i> Búsqueda de perfiles de clientes</li>
                         <li class="flex items-center gap-2"><i class="pi pi-check-circle text-purple-500"></i> Uso de saldos a favor y créditos</li>
                         <li class="flex items-center gap-2"><i class="pi pi-check-circle text-purple-500"></i> Sistema de apartados activo</li>
@@ -437,7 +606,7 @@ const formatCurrency = (value) => {
                         <h3 class="font-medium text-lg text-gray-900 dark:text-white m-0 tracking-tight">Modo comandas (Fast Food)</h3>
                     </div>
                     <p class="text-xs text-gray-500 dark:text-gray-400 m-0 mb-3 leading-relaxed">Flujo de alta velocidad diseñado para comida rápida, cafeterías y servicios al paso.</p>
-                    <ul class="text-[11px] uppercase tracking-wide space-y-2 text-gray-600 dark:text-gray-400 m-0 p-0 list-none">
+                    <ul class="text-xs uppercase tracking-wide space-y-2 text-gray-600 dark:text-gray-400 m-0 p-0 list-none">
                         <li class="flex items-center gap-2"><i class="pi pi-check-circle text-orange-500"></i> Sin registro obligatorio de datos</li>
                         <li class="flex items-center gap-2"><i class="pi pi-check-circle text-orange-500"></i> Uso de identificadores rápidos (Ej. "Mesa 3")</li>
                         <li class="flex items-center gap-2"><i class="pi pi-check-circle text-orange-500"></i> Impresión directa del identificador</li>

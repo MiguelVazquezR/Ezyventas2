@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Actions\User\StoreUserAction;
 use App\Actions\User\UpdateUserAction;
+use App\Http\Requests\Users\IndexUserRequest;
 use App\Models\Role;
 use App\Models\User;
 use Illuminate\Http\Request;
@@ -29,31 +30,37 @@ class UserController extends Controller implements HasMiddleware
         ];
     }
 
-    public function index(Request $request): Response
+    public function index(IndexUserRequest $request): Response
     {
         $user = Auth::user();
         $subscription = $user->branch->subscription;
 
+        $validated = $request->validated();
+        $searchTerm = $validated['search'] ?? null;
+        $sortField = $validated['sortField'] ?? 'created_at';
+        $sortOrder = $validated['sortOrder'] ?? 'desc';
+
         $query = User::where('branch_id', $user->branch_id)
             ->with('roles:id,name');
 
-        if ($request->has('search')) {
-            $searchTerm = $request->input('search');
+        if (! empty($searchTerm)) {
             $query->where(function ($q) use ($searchTerm) {
                 $q->where('name', 'LIKE', "%{$searchTerm}%")
                     ->orWhere('email', 'LIKE', "%{$searchTerm}%");
             });
         }
 
-        $sortField = $request->input('sortField', 'created_at');
-        $sortOrder = $request->input('sortOrder', 'desc');
         $query->orderBy($sortField, $sortOrder);
 
         $limitData = $subscription->getUserLimitData();
 
         return Inertia::render('User/Index', [
-            'users' => $query->paginate($request->input('rows', 20))->withQueryString(),
-            'filters' => $request->only(['search', 'sortField', 'sortOrder']),
+            'users' => $query->paginate($validated['rows'] ?? 20)->withQueryString(),
+            'filters' => [
+                'search' => $searchTerm ?? '',
+                'sortField' => $sortField,
+                'sortOrder' => $sortOrder,
+            ],
             'userLimit' => $limitData['limit'],
             'userUsage' => $limitData['usage'],
         ]);

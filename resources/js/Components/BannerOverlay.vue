@@ -65,7 +65,7 @@ const goToDetails = () => {
                         />
                         <!-- Fallback si no hay imagen: mostrar solo el texto -->
                         <div v-else class="text-center px-6">
-                            <span class="text-[10px] uppercase tracking-widest font-bold text-purple-300 mb-4 block">
+                            <span class="text-2xs uppercase tracking-widest font-bold text-purple-300 mb-4 block">
                                 {{ banner.version ? 'v' + banner.version : 'Novedad' }}
                             </span>
                             <h2 class="text-3xl md:text-5xl font-light tracking-tight text-white m-0 max-w-2xl">
@@ -80,9 +80,9 @@ const goToDetails = () => {
                     <!-- Indicador de zoom -->
                     <span
                         v-if="banner.banner_image_url"
-                        class="text-[10px] uppercase tracking-widest font-bold text-white/40 mt-3"
+                        class="text-2xs uppercase tracking-widest font-bold text-white/40 mt-3"
                     >
-                        <i class="pi pi-search-plus !text-[10px] mr-1"></i>
+                        <i class="pi pi-search-plus !text-2xs mr-1"></i>
                         {{ isZoomed ? 'clic para reducir' : 'clic en la imagen para ampliar' }}
                     </span>
 

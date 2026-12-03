@@ -49,7 +49,7 @@ const dialogPt = {
 };
 
 const tagPt = {
-    root: { class: '!rounded-full !px-3 !py-1 !text-[10px] !uppercase !tracking-widest !font-bold' },
+    root: { class: '!rounded-full !px-3 !py-1 !text-2xs !uppercase !tracking-widest !font-bold' },
 };
 </script>
 
@@ -75,7 +75,7 @@ const tagPt = {
                     <h2 class="text-xl font-light tracking-tight text-gray-900 dark:text-white m-0 leading-tight">
                         {{ profile?.certificate_number && !isUpdating ? 'Certificado activo' : 'Cargar certificado (CSD)' }}
                     </h2>
-                    <p class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0 mt-1">
+                    <p class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0 mt-1">
                         {{ profile?.certificate_number && !isUpdating ? 'Datos del CSD registrado' : 'Archivos .cer y .key del SAT' }}
                     </p>
                 </div>
@@ -90,11 +90,11 @@ const tagPt = {
             </div>
             <div class="bg-gray-50 dark:bg-[#1a1a1a] rounded-2xl p-5 space-y-4 border border-gray-100 dark:border-[#3a3a3a]">
                 <div class="flex flex-col gap-1">
-                    <span class="text-[10px] uppercase tracking-widest font-bold text-gray-500">Número de serie</span>
+                    <span class="text-2xs uppercase tracking-widest font-bold text-gray-500">Número de serie</span>
                     <span class="text-sm font-mono text-gray-900 dark:text-white break-all">{{ profile.certificate_number }}</span>
                 </div>
                 <div class="flex flex-col gap-1">
-                    <span class="text-[10px] uppercase tracking-widest font-bold text-gray-500">Vigencia</span>
+                    <span class="text-2xs uppercase tracking-widest font-bold text-gray-500">Vigencia</span>
                     <span class="text-sm text-gray-700 dark:text-gray-300">{{ profile.valid_from }} — {{ profile.valid_to }}</span>
                 </div>
             </div>
@@ -103,7 +103,7 @@ const tagPt = {
         <!-- Upload mode -->
         <form v-if="!profile?.certificate_number || isUpdating" @submit.prevent="submitCsd" class="flex flex-col gap-5 pt-2">
             <div class="flex flex-col gap-1.5">
-                <label class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Certificado (.cer) *</label>
+                <label class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Certificado (.cer) *</label>
                 <input
                     type="file"
                     accept=".cer"
@@ -111,7 +111,7 @@ const tagPt = {
                     class="w-full text-sm text-gray-600 dark:text-gray-400
                            file:mr-4 file:py-2.5 file:px-5
                            file:rounded-xl file:border-0
-                           file:text-[10px] file:uppercase file:tracking-widest file:font-bold
+                           file:text-2xs file:uppercase file:tracking-widest file:font-bold
                            file:bg-gray-100 dark:file:bg-[#1a1a1a]
                            file:text-gray-700 dark:file:text-gray-300
                            hover:file:bg-primary-50 dark:hover:file:bg-primary-900/20
@@ -122,7 +122,7 @@ const tagPt = {
                 </Message>
             </div>
             <div class="flex flex-col gap-1.5">
-                <label class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Llave privada (.key) *</label>
+                <label class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Llave privada (.key) *</label>
                 <input
                     type="file"
                     accept=".key"
@@ -130,7 +130,7 @@ const tagPt = {
                     class="w-full text-sm text-gray-600 dark:text-gray-400
                            file:mr-4 file:py-2.5 file:px-5
                            file:rounded-xl file:border-0
-                           file:text-[10px] file:uppercase file:tracking-widest file:font-bold
+                           file:text-2xs file:uppercase file:tracking-widest file:font-bold
                            file:bg-gray-100 dark:file:bg-[#1a1a1a]
                            file:text-gray-700 dark:file:text-gray-300
                            hover:file:bg-primary-50 dark:hover:file:bg-primary-900/20
@@ -141,7 +141,7 @@ const tagPt = {
                 </Message>
             </div>
             <div class="flex flex-col gap-1.5">
-                <label class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Contraseña del CSD *</label>
+                <label class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Contraseña del CSD *</label>
                 <div class="relative w-full">
                     <InputText
                         v-model="csdForm.password"
@@ -169,8 +169,8 @@ const tagPt = {
                     <i class="pi pi-shield !text-sm text-amber-500 mt-0.5"></i>
                     <div>
                         <h1 class="text-sm font-semibold text-amber-700 dark:text-amber-400 m-0 mb-1">{{ profile?.requires_manifest ? 'Paso 2 de 3' : 'Paso 2 de 2' }}</h1>
-                        <p class="text-[12px] font-medium text-amber-700 dark:text-amber-400 m-0 mb-0.5">Certificados oficiales del SAT</p>
-                        <p class="text-[12px] text-amber-600/90 dark:text-amber-400/70 m-0 leading-relaxed">
+                        <p class="text-xs font-medium text-amber-700 dark:text-amber-400 m-0 mb-0.5">Certificados oficiales del SAT</p>
+                        <p class="text-xs text-amber-600/90 dark:text-amber-400/70 m-0 leading-relaxed">
                             Los archivos .cer y .key son emitidos por el SAT. Se enviarán de forma segura al PAC (Proveedor de Timbrado). Estos archivos se requieren para la generación de comprobantes fiscales.
                         </p>
                     </div>

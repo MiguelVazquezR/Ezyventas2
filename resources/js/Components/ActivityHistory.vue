@@ -548,22 +548,22 @@ const getActivityColor = (activity) => {
                                 </span>
                                 <Link v-if="getMovement(activity)?.folio && getMovementLink(activity)"
                                     :href="getMovementLink(activity).href"
-                                    class="shrink-0 inline-flex items-center gap-1 text-[10px] font-mono text-primary-600 dark:text-primary-400 bg-primary-50 dark:bg-primary-900/30 px-1.5 py-0.5 rounded-md border border-primary-100 dark:border-primary-800 hover:border-primary-300 dark:hover:border-primary-600 transition-colors"
+                                    class="shrink-0 inline-flex items-center gap-1 text-2xs font-mono text-primary-600 dark:text-primary-400 bg-primary-50 dark:bg-primary-900/30 px-1.5 py-0.5 rounded-md border border-primary-100 dark:border-primary-800 hover:border-primary-300 dark:hover:border-primary-600 transition-colors"
                                     :title="getMovementLink(activity).tooltip">
-                                    {{ getMovement(activity).folio }} <i class="pi pi-external-link !text-[8px]"></i>
+                                    {{ getMovement(activity).folio }} <i class="pi pi-external-link !text-3xs"></i>
                                 </Link>
-                                <span v-else-if="getMovement(activity)?.folio" class="shrink-0 text-[10px] font-mono text-gray-500 bg-gray-100 dark:bg-gray-700/50 px-1.5 py-0.5 rounded-md border border-gray-100 dark:border-gray-600">
+                                <span v-else-if="getMovement(activity)?.folio" class="shrink-0 text-2xs font-mono text-gray-500 bg-gray-100 dark:bg-gray-700/50 px-1.5 py-0.5 rounded-md border border-gray-100 dark:border-gray-600">
                                     {{ getMovement(activity).folio }}
                                 </span>
                             </div>
                             <span class="shrink-0 text-xs text-gray-500 bg-gray-100 dark:bg-gray-700/50 px-2 py-0.5 rounded-full flex items-center gap-1 border dark:border-gray-600">
-                                <i class="pi pi-clock !text-[10px]"></i>
+                                <i class="pi pi-clock !text-2xs"></i>
                                 {{ formatDateTime(activity.created_at || activity.timestamp) }}
                             </span>
                         </div>
                         
                         <div class="text-xs text-gray-600 dark:text-gray-400 mb-3 flex items-center gap-1.5">
-                            <i class="pi pi-user text-gray-400 !text-[11px]"></i>
+                            <i class="pi pi-user text-gray-400 !text-xs"></i>
                             Por <span class="font-medium text-gray-700 dark:text-gray-300">{{ activity.causer }}</span>
                             <template v-if="getMovement(activity)?.detail">
                                 <span class="text-gray-300 dark:text-gray-600 mx-0.5">·</span>
@@ -574,35 +574,35 @@ const getActivityColor = (activity) => {
                         <!-- Desglose de stock: Stock anterior / Movimiento / Stock actual -->
                         <template v-if="getMovement(activity)">
                             <div v-for="(row, index) in getStockRows(activity)" :key="index" class="mb-2 last:mb-0">
-                                <div v-if="row.label" class="text-[9px] uppercase tracking-widest font-bold text-gray-400 mb-1 m-0">{{ row.label }}</div>
+                                <div v-if="row.label" class="text-3xs uppercase tracking-widest font-bold text-gray-400 mb-1 m-0">{{ row.label }}</div>
                                 <div class="grid grid-cols-3 gap-2">
                                     <!-- Stock anterior -->
                                     <div class="flex flex-col items-center justify-center gap-1 bg-gray-50 dark:bg-[#1a1a1a] border border-gray-100 dark:border-gray-700 rounded-xl px-2 py-2">
-                                        <span class="text-[9px] uppercase tracking-widest font-bold text-gray-400 m-0">Stock anterior</span>
+                                        <span class="text-3xs uppercase tracking-widest font-bold text-gray-400 m-0">Stock anterior</span>
                                         <span class="text-base font-medium text-gray-600 dark:text-gray-300 font-mono tabular-nums leading-none">{{ formatQty(row.before) }}</span>
                                     </div>
                                     <!-- Movimiento -->
                                     <div class="flex flex-col items-center justify-center gap-1 rounded-xl px-2 py-2 border"
                                         :class="getMovementCellClass(row)">
-                                        <span class="text-[9px] uppercase tracking-widest font-bold m-0"
+                                        <span class="text-3xs uppercase tracking-widest font-bold m-0"
                                             :class="getMovementLabelClass(row)">Movimiento</span>
                                         <span class="text-base font-semibold font-mono tabular-nums leading-none flex items-center gap-1"
                                             :class="getMovementTextClass(row)">
-                                            <i :class="getMovementRowIcon(row)" class="!text-[10px]"></i>
+                                            <i :class="getMovementRowIcon(row)" class="!text-2xs"></i>
                                             {{ formatMovementValue(row) }}
                                         </span>
                                     </div>
                                     <!-- Stock actual -->
                                     <div class="flex flex-col items-center justify-center gap-1 bg-gray-50 dark:bg-[#1a1a1a] border border-gray-100 dark:border-gray-700 rounded-xl px-2 py-2">
-                                        <span class="text-[9px] uppercase tracking-widest font-bold text-gray-800 m-0">Stock actual</span>
+                                        <span class="text-3xs uppercase tracking-widest font-bold text-gray-800 m-0">Stock actual</span>
                                         <span class="text-base font-bold text-gray-900 dark:text-white font-mono tabular-nums leading-none">{{ formatQty(row.after) }}</span>
                                     </div>
                                 </div>
                             </div>
 
                             <!-- Nota breve: cuando un apartado no toca el stock físico -->
-                            <div v-if="getReservationNote(activity)" class="mt-1 flex items-center gap-1.5 text-[10px] text-gray-500 dark:text-gray-400">
-                                <i class="pi pi-info-circle !text-[10px]"></i>
+                            <div v-if="getReservationNote(activity)" class="mt-1 flex items-center gap-1.5 text-2xs text-gray-500 dark:text-gray-400">
+                                <i class="pi pi-info-circle !text-2xs"></i>
                                 <span>{{ getReservationNote(activity) }}</span>
                             </div>
 
@@ -610,8 +610,8 @@ const getActivityColor = (activity) => {
                             <div v-if="getStockRows(activity).length === 0 && activity.properties?.quantity_changed !== undefined"
                                 class="inline-flex items-center gap-1 px-2 py-1 rounded-md text-xs font-bold border"
                                 :class="activity.properties.quantity_changed > 0 ? 'bg-green-50 text-green-700 border-green-200 dark:bg-green-900/20 dark:text-green-400 dark:border-green-800' : 'bg-red-50 text-red-700 border-red-200 dark:bg-red-900/20 dark:text-red-400 dark:border-red-800'">
-                                <i :class="activity.properties.quantity_changed > 0 ? 'pi pi-arrow-up' : 'pi pi-arrow-down'" class="!text-[10px]"></i>
-                                {{ activity.properties.quantity_changed > 0 ? '+' : '' }}{{ activity.properties.quantity_changed }} <span class="text-[10px] uppercase font-semibold ml-0.5 opacity-80">Uds</span>
+                                <i :class="activity.properties.quantity_changed > 0 ? 'pi pi-arrow-up' : 'pi pi-arrow-down'" class="!text-2xs"></i>
+                                {{ activity.properties.quantity_changed > 0 ? '+' : '' }}{{ activity.properties.quantity_changed }} <span class="text-2xs uppercase font-semibold ml-0.5 opacity-80">Uds</span>
                             </div>
                         </template>
 
@@ -628,7 +628,7 @@ const getActivityColor = (activity) => {
                                         <div v-if="activity.changes.before && activity.changes.before[key] !== undefined" class="flex-1 bg-red-50 text-red-700 dark:bg-red-900/20 dark:text-red-400 px-2 py-0.5 rounded border border-red-100 dark:border-red-900/20 line-through truncate max-w-[150px]" :title="formatFieldValue(activity.changes.before[key])">
                                             {{ formatFieldValue(activity.changes.before[key]) }}
                                         </div>
-                                        <i v-if="activity.changes.before && activity.changes.before[key] !== undefined" class="pi pi-arrow-right text-gray-400 !text-[10px]"></i>
+                                        <i v-if="activity.changes.before && activity.changes.before[key] !== undefined" class="pi pi-arrow-right text-gray-400 !text-2xs"></i>
                                         <div class="flex-1 bg-green-50 text-green-700 dark:bg-green-900/20 dark:text-green-400 px-2 py-0.5 rounded border border-green-100 dark:border-green-900/20 font-medium truncate max-w-[150px]" :title="formatFieldValue(value)">
                                             {{ formatFieldValue(value) }}
                                         </div>

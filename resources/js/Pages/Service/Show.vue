@@ -90,7 +90,7 @@ const menuPt = {
 const dataTablePt = {
     root: { class: 'border border-gray-100 dark:border-[#3a3a3a] rounded-2xl overflow-hidden' },
     headerRow: { class: 'bg-gray-50 dark:bg-[#1a1a1a]' },
-    headerCell: { class: 'bg-transparent text-[10px] uppercase tracking-widest text-gray-500 font-bold py-4 px-4 border-b border-gray-100 dark:border-[#3a3a3a]' },
+    headerCell: { class: 'bg-transparent text-2xs uppercase tracking-widest text-gray-500 font-bold py-4 px-4 border-b border-gray-100 dark:border-[#3a3a3a]' },
     bodyRow: { class: 'dark:bg-[#232323] hover:bg-gray-50 dark:hover:bg-[#1a1a1a] transition-colors text-sm text-gray-700 dark:text-gray-300 group' },
     bodyCell: { class: 'py-4 px-4 border-b border-gray-50 dark:border-[#2a2a2a]' },
     paginator: { root: { class: 'dark:bg-[#1a1a1a] border-t border-gray-100 dark:border-[#3a3a3a] p-3' } }
@@ -101,7 +101,7 @@ const inputPt = {
 };
 
 const tagPt = {
-    root: { class: '!rounded-full !px-3 !py-1 !text-[10px] !uppercase !tracking-widest !font-bold' }
+    root: { class: '!rounded-full !px-3 !py-1 !text-2xs !uppercase !tracking-widest !font-bold' }
 };
 </script>
 
@@ -112,8 +112,8 @@ const tagPt = {
             
             <!-- Breadcrumb / Botón de regreso -->
             <div class="flex items-center">
-                <Link :href="route('services.index')" class="inline-flex items-center gap-2 text-[10px] uppercase tracking-widest font-bold text-gray-500 hover:text-gray-900 dark:hover:text-white transition-colors">
-                    <i class="pi pi-arrow-left !text-[10px]"></i> Volver al catálogo de servicios
+                <Link :href="route('services.index')" class="inline-flex items-center gap-2 text-2xs uppercase tracking-widest font-bold text-gray-500 hover:text-gray-900 dark:hover:text-white transition-colors">
+                    <i class="pi pi-arrow-left !text-2xs"></i> Volver al catálogo de servicios
                 </Link>
             </div>
 
@@ -127,8 +127,8 @@ const tagPt = {
                         <h1 class="text-3xl md:text-4xl font-light tracking-tight text-gray-900 dark:text-white m-0 leading-tight">
                             {{ service.name }}
                         </h1>
-                        <p class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0 mt-2 flex items-center gap-1.5">
-                            <i class="pi pi-tag !text-[10px]"></i> {{ service.category?.name || 'General' }}
+                        <p class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0 mt-2 flex items-center gap-1.5">
+                            <i class="pi pi-tag !text-2xs"></i> {{ service.category?.name || 'General' }}
                         </p>
                     </div>
                 </div>
@@ -152,7 +152,7 @@ const tagPt = {
                         </div>
                         <div v-else class="flex flex-col items-center justify-center text-center py-16 opacity-60 bg-gray-50 dark:bg-[#1a1a1a] rounded-2xl border border-gray-100 dark:border-[#3a3a3a]">
                             <i class="pi pi-image !text-4xl text-gray-400 mb-3"></i>
-                            <p class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Sin imagen</p>
+                            <p class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Sin imagen</p>
                             <p class="text-xs text-gray-400 mt-1 max-w-[200px]">No se ha subido una imagen para este servicio.</p>
                         </div>
                     </div>
@@ -166,15 +166,15 @@ const tagPt = {
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
                             <!-- Parámetros operativos -->
                             <div>
-                                <h2 class="text-[10px] font-bold text-gray-400 dark:text-gray-500 tracking-widest uppercase m-0 mb-5">Parámetros operativos</h2>
+                                <h2 class="text-2xs font-bold text-gray-400 dark:text-gray-500 tracking-widest uppercase m-0 mb-5">Parámetros operativos</h2>
                                 <ul class="m-0 p-0 list-none space-y-4">
                                     <li class="flex items-center justify-between border-b border-gray-100 dark:border-[#2a2a2a] pb-4">
-                                        <span class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Categoría</span> 
+                                        <span class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Categoría</span> 
                                         <Tag v-if="service.category" :value="service.category.name" severity="info" :pt="tagPt" />
                                         <span v-else class="text-xs font-medium text-gray-400 italic">Sin categoría</span>
                                     </li>
                                     <li class="flex items-center justify-between border-b border-gray-100 dark:border-[#2a2a2a] pb-4">
-                                        <span class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Duración estimada</span>
+                                        <span class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Duración estimada</span>
                                         <span class="font-medium text-sm text-gray-900 dark:text-white flex items-center gap-1.5">
                                             <i v-if="service.duration_estimate" class="pi pi-clock !text-xs text-gray-400"></i>
                                             {{ service.duration_estimate || 'No especificada' }}
@@ -182,7 +182,7 @@ const tagPt = {
                                     </li>
                                     <!-- SECCIÓN SUCURSALES -->
                                     <li class="flex flex-col pt-1">
-                                        <span class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0 mb-3">Disponible en sucursales:</span>
+                                        <span class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0 mb-3">Disponible en sucursales:</span>
                                         <div class="flex flex-wrap gap-2">
                                             <Tag 
                                                 v-for="branch in service.branches" 
@@ -198,11 +198,11 @@ const tagPt = {
                                     <!-- SAT fiscal codes (only when billing module is active and service has codes) -->
                                     <template v-if="hasBilling && (service.sat_product_code || service.sat_unit_code)">
                                         <li class="flex items-center justify-between border-b border-gray-100 dark:border-[#2a2a2a] pb-4">
-                                            <span class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Clave de Servicio (SAT)</span>
+                                            <span class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Clave de Servicio (SAT)</span>
                                             <span class="font-mono text-sm font-medium text-gray-900 dark:text-white">{{ service.sat_product_code || '—' }}</span>
                                         </li>
                                         <li class="flex items-center justify-between border-b border-gray-100 dark:border-[#2a2a2a] pb-4">
-                                            <span class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Clave Unidad (SAT)</span>
+                                            <span class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Clave Unidad (SAT)</span>
                                             <span class="font-mono text-sm font-medium text-gray-900 dark:text-white">{{ service.sat_unit_code || '—' }}</span>
                                         </li>
                                     </template>
@@ -211,9 +211,9 @@ const tagPt = {
                             
                             <!-- Estructura de Precios -->
                             <div>
-                                <h2 class="text-[10px] font-bold text-gray-400 dark:text-gray-500 tracking-widest uppercase m-0 mb-5">Estructura de precios</h2>
+                                <h2 class="text-2xs font-bold text-gray-400 dark:text-gray-500 tracking-widest uppercase m-0 mb-5">Estructura de precios</h2>
                                 <div class="bg-gray-50 dark:bg-[#1a1a1a] p-5 rounded-2xl border border-gray-100 dark:border-[#3a3a3a]">
-                                    <span class="text-[10px] uppercase tracking-widest font-bold text-gray-500 block mb-2">Costo base general</span>
+                                    <span class="text-2xs uppercase tracking-widest font-bold text-gray-500 block mb-2">Costo base general</span>
                                     
                                     <span v-if="parseFloat(service.base_price) > 0" class="font-light tracking-tight text-4xl text-green-600 dark:text-green-400 leading-none">
                                         {{ formatCurrency(service.base_price) }}
@@ -232,7 +232,7 @@ const tagPt = {
                         </div>
                         
                         <div v-if="service.description" class="mt-8 pt-6 border-t border-gray-100 dark:border-[#3a3a3a]">
-                            <h2 class="text-[10px] font-bold text-gray-400 dark:text-gray-500 tracking-widest uppercase m-0 mb-4">Descripción del servicio</h2>
+                            <h2 class="text-2xs font-bold text-gray-400 dark:text-gray-500 tracking-widest uppercase m-0 mb-4">Descripción del servicio</h2>
                             <div class="prose prose-sm dark:prose-invert max-w-none text-gray-700 dark:text-gray-300 leading-relaxed m-0" v-html="service.description"></div>
                         </div>
                     </div>
@@ -245,7 +245,7 @@ const tagPt = {
                                 <h2 class="text-xs font-bold text-gray-400 dark:text-gray-500 tracking-widest uppercase m-0 flex items-center gap-2">
                                     <i class="pi pi-sitemap"></i> Variantes y Modelos
                                 </h2>
-                                <p class="text-[10px] text-gray-500 uppercase tracking-widest mt-1 m-0">{{ filteredVariants.length }} opciones registradas</p>
+                                <p class="text-2xs text-gray-500 uppercase tracking-widest mt-1 m-0">{{ filteredVariants.length }} opciones registradas</p>
                             </div>
                             
                             <!-- Buscador Inteligente -->
@@ -298,7 +298,7 @@ const tagPt = {
                             </div>
                             <div>
                                 <h2 class="text-xs font-bold text-gray-400 dark:text-gray-500 tracking-widest uppercase m-0">Historial de actividad</h2>
-                                <p class="text-[10px] text-gray-500 uppercase tracking-widest mt-1 m-0">Registro de cambios en el catálogo</p>
+                                <p class="text-2xs text-gray-500 uppercase tracking-widest mt-1 m-0">Registro de cambios en el catálogo</p>
                             </div>
                         </div>
                         

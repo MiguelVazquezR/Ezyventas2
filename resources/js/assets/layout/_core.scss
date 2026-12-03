@@ -1,11 +1,13 @@
 html {
     height: 100%;
     font-size: 14px;
-    line-height: 1.2;
+    /* 1.5 keeps long labels and table cells easy to scan. */
+    line-height: 1.5;
 }
 
 body {
-    font-family: 'Lato', sans-serif;
+    /* Figtree is the only sans loaded in app.blade.php. */
+    font-family: 'Figtree', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
     color: var(--text-color);
     background-color: var(--surface-ground);
     margin: 0;

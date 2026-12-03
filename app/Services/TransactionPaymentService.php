@@ -198,6 +198,19 @@ class TransactionPaymentService
 
             $this->createTransactionItems($transaction, $data['cartItems'], TransactionStatus::TO_DELIVER);
 
+            // A "pago inmediato" order collects its money at the counter, so the
+            // payments travel with the request and are booked inside this same
+            // transaction. The delivery status stays pending: paying in advance
+            // does not deliver the order, it only settles what it owes.
+            $paymentsToProcess = $this->paymentsWithinBalance(
+                $data['payments'] ?? [],
+                (float) $transaction->remaining_due,
+            )['payments'];
+
+            if (!empty($paymentsToProcess)) {
+                $this->applyDirectPayments($transaction, $paymentsToProcess, $sessionId);
+            }
+
             return $transaction;
         });
     }

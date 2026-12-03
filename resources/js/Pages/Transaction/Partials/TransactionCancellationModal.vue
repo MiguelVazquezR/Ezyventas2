@@ -128,7 +128,7 @@ const selectPt = {
                 </div>
                 <div>
                     <h2 class="text-xl font-light tracking-tight text-gray-900 dark:text-white m-0 leading-tight">Anular transacción</h2>
-                    <p class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0 mt-1">
+                    <p class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0 mt-1">
                         Cancelación o reembolso
                     </p>
                 </div>
@@ -140,7 +140,7 @@ const selectPt = {
             <div class="bg-blue-50 dark:bg-blue-900/10 p-4 rounded-2xl flex items-start gap-3 border border-blue-100 dark:border-blue-900/30 mb-6">
                 <i class="pi pi-info-circle mt-0.5 !text-lg text-blue-500"></i>
                 <div>
-                    <p class="text-[10px] font-bold text-blue-500 dark:text-blue-400 uppercase tracking-widest m-0 mb-1">Información de pagos</p>
+                    <p class="text-2xs font-bold text-blue-500 dark:text-blue-400 uppercase tracking-widest m-0 mb-1">Información de pagos</p>
                     <p class="text-xs text-blue-800 dark:text-blue-300 m-0 leading-relaxed">
                         Esta venta (Folio <strong class="font-bold">#{{ transaction.folio }}</strong>) tiene pagos registrados por <strong class="font-bold">{{ formatCurrency(totalPaid) }}</strong>.
                     </p>
@@ -148,7 +148,7 @@ const selectPt = {
             </div>
 
             <div class="flex flex-col gap-4">
-                <span class="text-[10px] uppercase tracking-widest font-bold text-gray-400 dark:text-gray-500 block mb-1">
+                <span class="text-2xs uppercase tracking-widest font-bold text-gray-400 dark:text-gray-500 block mb-1">
                     ¿Qué deseas hacer con el dinero recibido?
                 </span>
                 
@@ -169,7 +169,7 @@ const selectPt = {
                             <RadioButton v-model="cancellationRefundMethod" inputId="methodCash" value="cash" />
                             <label for="methodCash" class="ml-3 text-sm text-gray-700 dark:text-gray-300 cursor-pointer m-0">Entregar efectivo de caja</label>
                         </div>
-                        <div v-else class="text-[11px] text-orange-600 dark:text-orange-400 flex items-center gap-1.5 bg-orange-50 dark:bg-orange-900/10 p-2.5 rounded-xl border border-orange-100 dark:border-orange-900/30">
+                        <div v-else class="text-xs text-orange-600 dark:text-orange-400 flex items-center gap-1.5 bg-orange-50 dark:bg-orange-900/10 p-2.5 rounded-xl border border-orange-100 dark:border-orange-900/30">
                             <i class="pi pi-exclamation-triangle"></i> No hay caja abierta para devolver efectivo.
                         </div>
 
@@ -202,7 +202,7 @@ const selectPt = {
                             <RadioButton v-model="cancellationRefundMethod" inputId="methodBalance" value="balance" />
                             <label for="methodBalance" class="ml-3 text-sm text-gray-700 dark:text-gray-300 cursor-pointer m-0">Abonar a su saldo a favor</label>
                         </div>
-                        <div v-else class="text-[11px] text-orange-600 dark:text-orange-400 flex items-center gap-1.5 bg-orange-50 dark:bg-orange-900/10 p-2.5 rounded-xl border border-orange-100 dark:border-orange-900/30">
+                        <div v-else class="text-xs text-orange-600 dark:text-orange-400 flex items-center gap-1.5 bg-orange-50 dark:bg-orange-900/10 p-2.5 rounded-xl border border-orange-100 dark:border-orange-900/30">
                             <i class="pi pi-exclamation-triangle"></i> No se puede abonar a saldo (Venta sin cliente).
                         </div>
                     </div>

@@ -66,7 +66,7 @@ const onMouseMove = (e) => {
                     :class="selectedCategoryId === category.id 
                         ? 'bg-gray-700 dark:bg-gray-200 text-gray-200 dark:text-gray-700' 
                         : 'bg-gray-100 dark:bg-[#2a2a2a] text-gray-500 dark:text-gray-400 group-hover:bg-gray-200 dark:group-hover:bg-[#3a3a3a]'"
-                    class="px-2 py-0.5 rounded-full text-[10px] font-bold transition-colors tracking-widest">
+                    class="px-2 py-0.5 rounded-full text-2xs font-bold transition-colors tracking-widest">
                     {{ category.products_count }}
                 </span>
             </button>

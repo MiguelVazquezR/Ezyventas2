@@ -255,7 +255,7 @@ const dialogPt = {
 };
 
 const tagPt = {
-    root: { class: '!rounded-full !px-3 !py-1 !text-[10px] !uppercase !tracking-widest !font-bold' },
+    root: { class: '!rounded-full !px-3 !py-1 !text-2xs !uppercase !tracking-widest !font-bold' },
 };
 
 const rejectionPopoverPt = {
@@ -269,8 +269,8 @@ const rejectionPopoverPt = {
         <div class="max-w-5xl mx-auto space-y-6 pt-6">
             <!-- Breadcrumb / Back link -->
             <div class="flex items-center">
-                <Link :href="route('billing.settings.index')" class="inline-flex items-center gap-2 text-[10px] uppercase tracking-widest font-bold text-gray-500 hover:text-gray-900 dark:hover:text-white transition-colors">
-                    <i class="pi pi-arrow-left !text-[10px]"></i> Volver a configuración fiscal
+                <Link :href="route('billing.settings.index')" class="inline-flex items-center gap-2 text-2xs uppercase tracking-widest font-bold text-gray-500 hover:text-gray-900 dark:hover:text-white transition-colors">
+                    <i class="pi pi-arrow-left !text-2xs"></i> Volver a configuración fiscal
                 </Link>
             </div>
 
@@ -285,7 +285,7 @@ const rejectionPopoverPt = {
                         <img v-if="fiscalProfile.logo_url" :src="fiscalProfile.logo_url" alt="Logotipo" class="w-full h-full object-contain p-2" />
                         <div v-else class="flex flex-col items-center gap-1 text-gray-300 dark:text-gray-600">
                             <i class="pi pi-image !text-xl" />
-                            <span class="text-[8px] uppercase tracking-widest font-bold">Logo</span>
+                            <span class="text-3xs uppercase tracking-widest font-bold">Logo</span>
                         </div>
                         <div class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center rounded-2xl">
                             <i class="pi pi-pencil !text-white !text-lg"></i>
@@ -386,7 +386,7 @@ const rejectionPopoverPt = {
                                     <i class="pi pi-key !text-sm !text-white"></i>
                                 </div>
                                 <div>
-                                    <p class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Paso {{ fiscalProfile.requires_manifest ? '2 de 3' : '2 de 2' }}</p>
+                                    <p class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Paso {{ fiscalProfile.requires_manifest ? '2 de 3' : '2 de 2' }}</p>
                                     <p class="text-sm font-semibold text-gray-900 dark:text-white m-0 leading-tight">Configurar CSD</p>
                                 </div>
                             </div>
@@ -396,11 +396,11 @@ const rejectionPopoverPt = {
                             </p>
 
                             <div class="mt-6 flex items-center justify-between gap-3">
-                                <button @click="dismissTutorial" class="text-[11px] font-medium text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 transition-colors">
+                                <button @click="dismissTutorial" class="text-xs font-medium text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 transition-colors">
                                     Saltar tutorial
                                 </button>
                                 <div class="flex items-center gap-2">
-                                    <span class="text-[10px] text-gray-400">{{ fiscalProfile.requires_manifest ? '2/3' : '2/2' }}</span>
+                                    <span class="text-2xs text-gray-400">{{ fiscalProfile.requires_manifest ? '2/3' : '2/2' }}</span>
                                     <Button
                                         v-if="!fiscalProfile.requires_manifest"
                                         label="Entendido"
@@ -437,7 +437,7 @@ const rejectionPopoverPt = {
                                     <i class="pi pi-file !text-sm !text-white"></i>
                                 </div>
                                 <div>
-                                    <p class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Paso 3 de 3</p>
+                                    <p class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Paso 3 de 3</p>
                                     <p class="text-sm font-semibold text-gray-900 dark:text-white m-0 leading-tight">Firmar manifiesto SAT</p>
                                 </div>
                             </div>
@@ -447,11 +447,11 @@ const rejectionPopoverPt = {
                             </p>
 
                             <div class="mt-6 flex items-center justify-between gap-3">
-                                <button @click="dismissTutorial" class="text-[11px] font-medium text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 transition-colors">
+                                <button @click="dismissTutorial" class="text-xs font-medium text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 transition-colors">
                                     Saltar tutorial
                                 </button>
                                 <div class="flex items-center gap-2">
-                                    <span class="text-[10px] text-gray-400">3/3</span>
+                                    <span class="text-2xs text-gray-400">3/3</span>
                                     <Button
                                         icon="pi pi-arrow-left"
                                         class="!rounded-full !w-8 !h-8 !p-0"
@@ -475,7 +475,7 @@ const rejectionPopoverPt = {
 
             <!-- ═══════════════════════════════ MANIFEST SAT (solo subcuentas) ═══════════════════════════════ -->
             <div v-if="fiscalProfile.requires_manifest" class="rounded-3xl bg-white dark:bg-[#232323] border border-gray-100 dark:border-[#3a3a3a] p-6">
-                <h2 class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0 mb-4">Manifiesto SAT</h2>
+                <h2 class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0 mb-4">Manifiesto SAT</h2>
 
                 <div v-if="fiscalProfile.manifest_signed_at" class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                     <div class="flex items-center gap-3">
@@ -540,11 +540,11 @@ const rejectionPopoverPt = {
                         <div class="w-8 h-8 rounded-full bg-blue-50 dark:bg-blue-900/20 flex items-center justify-center flex-shrink-0 border border-blue-100 dark:border-blue-900/30">
                             <i class="pi pi-receipt !text-xs text-blue-500"></i>
                         </div>
-                        <span class="text-[10px] uppercase tracking-widest font-bold text-gray-500">Pre-facturas</span>
+                        <span class="text-2xs uppercase tracking-widest font-bold text-gray-500">Pre-facturas</span>
                     </div>
                     <span class="text-2xl font-light tracking-tight text-blue-600 dark:text-blue-400">{{ formatNumber(invoiceStats.draftCount) }}</span>
                     <div class="flex items-center justify-between mt-1">
-                        <span class="text-[11px] text-gray-500 dark:text-gray-400">
+                        <span class="text-xs text-gray-500 dark:text-gray-400">
                             Total por facturar: <span class="font-semibold text-gray-700 dark:text-gray-200">{{ formatCurrency(invoiceStats.draftAmount) }}</span>
                         </span>
                     </div>  
@@ -557,11 +557,11 @@ const rejectionPopoverPt = {
                         <div class="w-8 h-8 rounded-full bg-emerald-50 dark:bg-emerald-900/20 flex items-center justify-center flex-shrink-0 border border-emerald-100 dark:border-emerald-900/30">
                             <i class="pi pi-check-circle !text-xs text-emerald-500"></i>
                         </div>
-                        <span class="text-[10px] uppercase tracking-widest font-bold text-gray-500">Facturas timbradas</span>
+                        <span class="text-2xs uppercase tracking-widest font-bold text-gray-500">Facturas timbradas</span>
                     </div>
                     <span class="text-2xl font-light tracking-tight text-emerald-600 dark:text-emerald-400">{{ formatNumber(invoiceStats.certifiedCount) }}</span>
                     <div class="flex items-center justify-between mt-1">
-                        <span class="text-[11px] text-gray-500 dark:text-gray-400">
+                        <span class="text-xs text-gray-500 dark:text-gray-400">
                             Total facturado: <span class="font-semibold text-gray-700 dark:text-gray-200">{{ formatCurrency(invoiceStats.certifiedAmount) }}</span>
                         </span>
                     </div>
@@ -574,7 +574,7 @@ const rejectionPopoverPt = {
                         <div class="w-8 h-8 rounded-full bg-amber-50 dark:bg-amber-900/20 flex items-center justify-center flex-shrink-0 border border-amber-100 dark:border-amber-900/30">
                             <i class="pi pi-clock !text-xs text-amber-500"></i>
                         </div>
-                        <span class="text-[10px] uppercase tracking-widest font-bold text-gray-500">Pendientes de cancelación</span>
+                        <span class="text-2xs uppercase tracking-widest font-bold text-gray-500">Pendientes de cancelación</span>
                     </div>
                     <span class="text-2xl font-light tracking-tight text-amber-600 dark:text-amber-400">{{ formatNumber(invoiceStats.cancelPendingCount) }}</span>
                     <div class="flex items-center justify-end mt-1">
@@ -588,7 +588,7 @@ const rejectionPopoverPt = {
                         <div class="w-8 h-8 rounded-full bg-red-50 dark:bg-red-900/20 flex items-center justify-center flex-shrink-0 border border-red-100 dark:border-red-900/30">
                             <i class="pi pi-times-circle !text-xs text-red-500"></i>
                         </div>
-                        <span class="text-[10px] uppercase tracking-widest font-bold text-gray-500">Facturas canceladas</span>
+                        <span class="text-2xs uppercase tracking-widest font-bold text-gray-500">Facturas canceladas</span>
                     </div>
                     <span class="text-2xl font-light tracking-tight text-red-500">{{ formatNumber(invoiceStats.canceledCount) }}</span>
                     <div class="flex items-center justify-end mt-1">
@@ -600,16 +600,16 @@ const rejectionPopoverPt = {
             <div class="rounded-3xl bg-white dark:bg-[#232323] border border-gray-100 dark:border-[#3a3a3a] p-6">
                 <div class="flex items-center justify-between mb-4">
                     <div class="flex items-center gap-2">
-                        <h2 class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Saldo de timbres</h2>
+                        <h2 class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Saldo de timbres</h2>
                     </div>
                     <Link
                         v-if="$page.props.auth.user?.is_super_admin"
                         :href="route('admin.stamps.index')"
-                        class="text-[10px] uppercase tracking-widest font-bold text-gray-400 hover:text-primary-500 transition-colors"
+                        class="text-2xs uppercase tracking-widest font-bold text-gray-400 hover:text-primary-500 transition-colors"
                         v-tooltip.top="'Estos precios aplican a todos los suscriptores, no solo a este.'"
                     >
                         Gestionar timbres y precios
-                        <i class="pi pi-arrow-up-right !text-[8px] ml-1" />
+                        <i class="pi pi-arrow-up-right !text-3xs ml-1" />
                     </Link>
                 </div>
 
@@ -630,17 +630,17 @@ const rejectionPopoverPt = {
                 </div>
                 <div v-else class="flex flex-wrap items-center gap-x-5 gap-y-4">
                     <div class="flex flex-col gap-1">
-                        <span class="text-[10px] uppercase tracking-widest font-bold text-gray-500">Adquiridos</span>
+                        <span class="text-2xs uppercase tracking-widest font-bold text-gray-500">Adquiridos</span>
                         <span class="text-3xl font-bold tracking-tight text-gray-900 dark:text-white">{{ balance?.stampsAssigned ?? '—' }}</span>
                     </div>
                     <span class="text-3xl font-light text-gray-400 select-none pb-1">−</span>
                     <div class="flex flex-col gap-1">
-                        <span class="text-[10px] uppercase tracking-widest font-bold text-gray-500">Usados</span>
+                        <span class="text-2xs uppercase tracking-widest font-bold text-gray-500">Usados</span>
                         <span class="text-3xl font-bold tracking-tight text-gray-900 dark:text-white">{{ balance?.stampsUsed ?? '—' }}</span>
                     </div>
                     <span class="text-3xl font-light text-gray-400 select-none pb-1">=</span>
                     <div class="flex flex-col gap-1">
-                        <span class="text-[10px] uppercase tracking-widest font-bold text-gray-500">Disponibles</span>
+                        <span class="text-2xs uppercase tracking-widest font-bold text-gray-500">Disponibles</span>
                         <span class="text-3xl font-bold tracking-tight text-gray-900 dark:text-white">{{ balance?.stampsBalance ?? '—' }}</span>
                     </div>
                 </div>
@@ -648,7 +648,7 @@ const rejectionPopoverPt = {
 
             <!-- ═══════════════════════════════ STAMP MOVEMENT LEDGER ═══════════════════════════════ -->
             <div class="rounded-3xl bg-white dark:bg-[#232323] border border-gray-100 dark:border-[#3a3a3a] p-6">
-                <h2 class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0 mb-4">Historial de timbres</h2>
+                <h2 class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0 mb-4">Historial de timbres</h2>
                 <div class="overflow-x-auto">
                 <DataTable
                     :value="movements.data"
@@ -675,16 +675,16 @@ const rejectionPopoverPt = {
                         <template #body="{ data }">
                             <div class="flex flex-col">
                                 <span class="text-sm text-gray-900 dark:text-white">{{ data.description }}</span>
-                                <span v-if="data.metadata?.payment_method && data.type === 'entry'" class="text-[10px] text-gray-400 uppercase tracking-widest">
+                                <span v-if="data.metadata?.payment_method && data.type === 'entry'" class="text-2xs text-gray-400 uppercase tracking-widest">
                                     {{ paymentMethodLabel(data.metadata.payment_method) }}
                                     <Tag
                                         v-if="data.metadata.status"
                                         :value="statusLabel(data.metadata.status)"
                                         :severity="statusSeverity(data.metadata.status)"
-                                        class="!rounded-full !ml-2 !text-[9px] !uppercase !tracking-widest !font-bold"
+                                        class="!rounded-full !ml-2 !text-3xs !uppercase !tracking-widest !font-bold"
                                     />
                                     <i v-if="data.metadata.rejection_reason"
-                                       class="pi pi-comment !text-[12px] text-gray-400 ml-1 cursor-pointer hover:text-primary-500 dark:hover:text-primary-400 transition-colors"
+                                       class="pi pi-comment !text-xs text-gray-400 ml-1 cursor-pointer hover:text-primary-500 dark:hover:text-primary-400 transition-colors"
                                        @click="openRejectionPopover($event, data.metadata.rejection_reason)">
                                     </i>
                                 </span>
@@ -764,7 +764,7 @@ const rejectionPopoverPt = {
             <div class="flex flex-col">
                 <div class="flex items-center gap-2 px-5 py-3.5 border-b border-gray-100 dark:border-[#3a3a3a]">
                     <i class="pi pi-info-circle !text-sm text-red-400"></i>
-                    <h3 class="text-[10px] uppercase tracking-widest font-bold text-gray-500 dark:text-gray-400 m-0">Motivo del rechazo</h3>
+                    <h3 class="text-2xs uppercase tracking-widest font-bold text-gray-500 dark:text-gray-400 m-0">Motivo del rechazo</h3>
                 </div>
                 <div class="px-5 py-4">
                     <p class="text-sm text-gray-700 dark:text-gray-300 m-0 leading-relaxed">{{ selectedRejectionReason }}</p>

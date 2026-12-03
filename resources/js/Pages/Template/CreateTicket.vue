@@ -417,7 +417,7 @@ const barcodeTypeOptions = ['CODE128', 'CODE39', 'EAN13', 'UPC-A'];
                         <div class="flex items-center justify-between pt-2">
                             <div class="flex flex-col">
                                 <span class="font-bold text-sm text-gray-700 dark:text-gray-300">Selección automática</span>
-                                <span class="text-[10px] text-gray-500">Se seleccionará sola al imprimir.</span>
+                                <span class="text-2xs text-gray-500">Se seleccionará sola al imprimir.</span>
                             </div>
                             <InputSwitch v-model="form.is_default" />
                         </div>
@@ -510,16 +510,16 @@ const barcodeTypeOptions = ['CODE128', 'CODE39', 'EAN13', 'UPC-A'];
                                 <div v-if="element.type === 'separator'" class="w-full border-t border-dashed border-black my-1"></div>
                                 
                                 <!-- Salto -->
-                                <div v-if="element.type === 'line_break'" class="h-4 text-[10px] text-gray-300 flex items-center justify-center border border-dashed border-gray-200 my-1">
+                                <div v-if="element.type === 'line_break'" class="h-4 text-2xs text-gray-300 flex items-center justify-center border border-dashed border-gray-200 my-1">
                                     [Espacio]
                                 </div>
 
                                 <!-- Barcode -->
                                 <div v-if="element.type === 'barcode'" class="inline-flex flex-col items-center">
                                     <div class="bg-gray-200 w-full min-w-[100px] flex items-center justify-center" :style="{ height: (element.data.height || 50) + 'px' }">
-                                        <span class="font-mono text-[10px] tracking-widest">|| ||| || |||</span>
+                                        <span class="font-mono text-2xs tracking-widest">|| ||| || |||</span>
                                     </div>
-                                    <span class="text-[10px] font-mono">{{ element.data.value }}</span>
+                                    <span class="text-2xs font-mono">{{ element.data.value }}</span>
                                 </div>
 
                                 <!-- QR -->

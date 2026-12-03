@@ -110,7 +110,7 @@ const textareaPt = {
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <!-- Module -->
                 <div class="flex flex-col gap-1.5">
-                    <label class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Módulo *</label>
+                    <label class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Módulo *</label>
                     <Select
                         v-model="form.module"
                         :options="moduleSelectOptions"
@@ -125,7 +125,7 @@ const textareaPt = {
 
                 <!-- Published -->
                 <div class="flex flex-col gap-1.5">
-                    <label class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Visibilidad</label>
+                    <label class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Visibilidad</label>
                     <div class="flex items-center gap-3 h-full">
                         <ToggleSwitch v-model="form.is_published" />
                         <span class="text-sm text-gray-600 dark:text-gray-400">
@@ -137,14 +137,14 @@ const textareaPt = {
 
             <!-- Title -->
             <div class="flex flex-col gap-1.5">
-                <label class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Título *</label>
+                <label class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Título *</label>
                 <InputText v-model="form.title" placeholder="Ej. Cómo registrar una venta" :pt="inputPt" />
                 <Message v-if="form.errors.title" severity="error" variant="simple" size="small">{{ form.errors.title }}</Message>
             </div>
 
             <!-- Excerpt -->
             <div class="flex flex-col gap-1.5">
-                <label class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Resumen</label>
+                <label class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Resumen</label>
                 <InputText v-model="form.excerpt" placeholder="Una frase que explique de qué trata la guía" :pt="inputPt" />
                 <Message v-if="form.errors.excerpt" severity="error" variant="simple" size="small">{{ form.errors.excerpt }}</Message>
             </div>
@@ -152,13 +152,13 @@ const textareaPt = {
             <!-- Content -->
             <div class="flex flex-col gap-1.5">
                 <div class="flex items-center justify-between gap-2">
-                    <label class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Contenido *</label>
+                    <label class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Contenido *</label>
                     <Button
                         :label="showPreview ? 'Editar' : 'Vista previa'"
                         :icon="showPreview ? 'pi pi-pencil' : 'pi pi-eye'"
                         text
                         size="small"
-                        class="!text-[10px] !uppercase !tracking-widest !font-bold"
+                        class="!text-2xs !uppercase !tracking-widest !font-bold"
                         @click="showPreview = !showPreview"
                     />
                 </div>
@@ -178,7 +178,7 @@ const textareaPt = {
                 />
 
                 <Message v-if="form.errors.content" severity="error" variant="simple" size="small">{{ form.errors.content }}</Message>
-                <span class="text-[10px] text-gray-400 dark:text-gray-500">
+                <span class="text-2xs text-gray-400 dark:text-gray-500">
                     Acepta HTML básico: párrafos, listas, negritas, enlaces e imágenes.
                 </span>
             </div>

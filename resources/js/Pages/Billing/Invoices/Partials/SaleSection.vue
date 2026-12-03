@@ -143,7 +143,7 @@ const removeSale = () => {
                     </div>
                     <div class="flex flex-col min-w-0">
                         <span class="text-sm font-semibold text-slate-900 dark:text-neutral-100">{{ selectedSale.folio }}</span>
-                        <span class="text-[11px] text-slate-500 dark:text-neutral-400 truncate">
+                        <span class="text-xs text-slate-500 dark:text-neutral-400 truncate">
                             {{ selectedSale.customer?.name || 'Sin cliente' }} · {{ formatDateShort(selectedSale.created_at) }}
                         </span>
                     </div>
@@ -174,7 +174,7 @@ const removeSale = () => {
 
         <!-- Sale search -->
         <div v-else class="flex flex-col gap-1.5">
-            <label class="text-[10px] uppercase tracking-widest font-bold text-slate-500 dark:text-neutral-500 m-0">Buscar venta (Opcional)</label>
+            <label class="text-2xs uppercase tracking-widest font-bold text-slate-500 dark:text-neutral-500 m-0">Buscar venta (Opcional)</label>
             <AutoComplete
                 v-model="searchText"
                 :suggestions="suggestions"
@@ -193,14 +193,14 @@ const removeSale = () => {
                     <div class="flex items-center justify-between gap-3 py-1 w-full">
                         <div class="flex flex-col gap-0.5 min-w-0">
                             <span class="text-sm font-medium text-slate-900 dark:text-neutral-100 truncate">{{ slotProps.option.folio }}</span>
-                            <span class="text-[11px] text-slate-500 dark:text-neutral-400 truncate">{{ slotProps.option.customer_name || 'Sin cliente' }}</span>
+                            <span class="text-xs text-slate-500 dark:text-neutral-400 truncate">{{ slotProps.option.customer_name || 'Sin cliente' }}</span>
                         </div>
                         <span class="text-xs font-light text-slate-700 dark:text-neutral-300 shrink-0">{{ formatCurrency(slotProps.option.total) }}</span>
                     </div>
                 </template>
             </AutoComplete>
             <Message v-if="errorMessage" severity="error" variant="simple" size="small">{{ errorMessage }}</Message>
-            <p class="text-[11px] text-slate-500 dark:text-neutral-400 m-0">
+            <p class="text-xs text-slate-500 dark:text-neutral-400 m-0">
                 Se muestran ventas completadas, entregadas por pagar o a crédito que aún no tienen factura.
                 Las ventas a crédito se facturan como PPD con forma de pago "Por definir".
             </p>

@@ -59,12 +59,12 @@ const getItemTypeBadge = (type) => {
 const dataTablePt = {
     root: { class: 'border border-gray-100 dark:border-[#3a3a3a] rounded-2xl overflow-hidden' },
     headerRow: { class: 'bg-gray-50 dark:bg-[#1a1a1a]' },
-    headerCell: { class: 'bg-transparent text-[10px] uppercase tracking-widest text-gray-500 font-bold py-3 px-4 border-b border-gray-100 dark:border-[#3a3a3a]' },
+    headerCell: { class: 'bg-transparent text-2xs uppercase tracking-widest text-gray-500 font-bold py-3 px-4 border-b border-gray-100 dark:border-[#3a3a3a]' },
     bodyRow: { class: 'dark:bg-[#232323] hover:bg-gray-50 dark:hover:bg-[#1a1a1a] transition-colors text-sm text-gray-700 dark:text-gray-300' },
     bodyCell: { class: 'py-3 px-4 border-b border-gray-50 dark:border-[#2a2a2a]' },
 };
 
-const tagPt = { root: { class: '!rounded-full !px-2 !py-0.5 !text-[9px] !font-bold border' } };
+const tagPt = { root: { class: '!rounded-full !px-2 !py-0.5 !text-3xs !font-bold border' } };
 </script>
 
 <template>
@@ -92,7 +92,7 @@ const tagPt = { root: { class: '!rounded-full !px-2 !py-0.5 !text-[9px] !font-bo
                         <p class="text-sm font-medium text-gray-900 dark:text-white m-0">
                             {{ formatDate(data.start_date) }} → {{ formatDate(data.end_date) }}
                         </p>
-                        <p class="text-[9px] uppercase tracking-widest text-gray-500 m-0">
+                        <p class="text-3xs uppercase tracking-widest text-gray-500 m-0">
                             {{ data.items?.length || 0 }} items
                         </p>
                     </div>
@@ -105,16 +105,16 @@ const tagPt = { root: { class: '!rounded-full !px-2 !py-0.5 !text-[9px] !font-bo
                     <div v-if="data.payments && data.payments.length > 0" class="space-y-2">
                         <div v-for="payment in data.payments" :key="payment.id" class="flex items-center gap-2 flex-wrap">
                             <i
-                                :class="[getPaymentStatusIcon(payment.status).icon, getPaymentStatusIcon(payment.status).class, '!text-[10px]']"
+                                :class="[getPaymentStatusIcon(payment.status).icon, getPaymentStatusIcon(payment.status).class, '!text-2xs']"
                             ></i>
                             <div v-if="payment.referral_discount_pct" class="flex items-baseline gap-1">
-                                <span class="text-[10px] text-gray-400 line-through font-mono">{{ formatCurrency(parseFloat(payment.amount) + parseFloat(payment.referral_discount_amount || 0)) }}</span>
-                                <i class="pi pi-arrow-right !text-[8px] text-gray-500"></i>
+                                <span class="text-2xs text-gray-400 line-through font-mono">{{ formatCurrency(parseFloat(payment.amount) + parseFloat(payment.referral_discount_amount || 0)) }}</span>
+                                <i class="pi pi-arrow-right !text-3xs text-gray-500"></i>
                                 <span class="font-mono text-sm dark:text-white">{{ formatCurrency(payment.amount) }}</span>
-                                <span class="text-[9px] text-green-600 dark:text-green-400 font-bold">-{{ payment.referral_discount_pct }}% ref.</span>
+                                <span class="text-3xs text-green-600 dark:text-green-400 font-bold">-{{ payment.referral_discount_pct }}% ref.</span>
                             </div>
                             <span v-else class="font-mono text-sm dark:text-white">{{ formatCurrency(payment.amount) }}</span>
-                            <span class="text-[9px] uppercase tracking-widest text-gray-500">{{ payment.payment_method }}</span>
+                            <span class="text-3xs uppercase tracking-widest text-gray-500">{{ payment.payment_method }}</span>
                             <Tag
                                 :value="payment.status"
                                 :pt="tagPt"
@@ -126,7 +126,7 @@ const tagPt = { root: { class: '!rounded-full !px-2 !py-0.5 !text-[9px] !font-bo
                             />
                         </div>
                     </div>
-                    <span v-else class="text-[10px] text-gray-400 uppercase tracking-widest">Sin pagos</span>
+                    <span v-else class="text-2xs text-gray-400 uppercase tracking-widest">Sin pagos</span>
                 </template>
             </Column>
 
@@ -160,7 +160,7 @@ const tagPt = { root: { class: '!rounded-full !px-2 !py-0.5 !text-[9px] !font-bo
             <!-- Row expansion: Items de la versión -->
             <template #expansion="{ data }">
                 <div class="p-4 bg-gray-50/50 dark:bg-[#1a1a1a]/50">
-                    <p class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0 mb-3">Items del plan en esta versión</p>
+                    <p class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0 mb-3">Items del plan en esta versión</p>
                     <div v-if="data.processed_items && data.processed_items.length > 0" class="space-y-2">
                         <div
                             v-for="item in data.processed_items"
@@ -188,7 +188,7 @@ const tagPt = { root: { class: '!rounded-full !px-2 !py-0.5 !text-[9px] !font-bo
                                 <span class="text-sm font-mono text-gray-500">
                                     ${{ Number(item.unit_price).toFixed(2) }}<template v-if="item.package_size > 1">/paq.</template>
                                 </span>
-                                <span v-if="item.package_size > 1" class="text-[10px] text-gray-400">
+                                <span v-if="item.package_size > 1" class="text-2xs text-gray-400">
                                     (${{ Number(item.price_per_unit).toFixed(2) }}/und.)
                                 </span>
                                 <span class="text-xs text-gray-400">=</span>

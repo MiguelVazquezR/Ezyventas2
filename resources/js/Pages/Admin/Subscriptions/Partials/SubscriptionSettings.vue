@@ -100,12 +100,12 @@ const selectPt = {
 
 const tabsPt = {
     tablist: { class: 'bg-gray-50 dark:bg-[#1a1a1a] border-b border-gray-100 dark:border-[#3a3a3a] px-4' },
-    tab: { root: { class: '!text-[11px] !uppercase !tracking-widest !font-bold' } },
+    tab: { root: { class: '!text-xs !uppercase !tracking-widest !font-bold' } },
     activebar: { class: '!bg-primary-500' },
 };
 
 const tagPt = {
-    root: { class: '!rounded-full !px-2 !py-0.5 !text-[9px] !uppercase !tracking-widest !font-bold' },
+    root: { class: '!rounded-full !px-2 !py-0.5 !text-3xs !uppercase !tracking-widest !font-bold' },
 };
 </script>
 
@@ -118,7 +118,7 @@ const tagPt = {
                 <h2 class="text-xs uppercase tracking-widest font-bold text-gray-500 m-0 mb-1 flex items-center gap-2">
                     <i class="pi pi-cog text-gray-400"></i> Configuraciones del sistema
                 </h2>
-                <p class="text-[10px] text-gray-400 m-0">Selecciona una entidad para ver y editar sus configuraciones</p>
+                <p class="text-2xs text-gray-400 m-0">Selecciona una entidad para ver y editar sus configuraciones</p>
             </div>
             <Button
                 label="Guardar cambios"
@@ -133,7 +133,7 @@ const tagPt = {
         <!-- Selector de entidad -->
         <div class="px-5 lg:px-6 pt-5">
             <div class="flex flex-col gap-1.5 max-w-lg">
-                <label class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Entidad a gestionar</label>
+                <label class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Entidad a gestionar</label>
                 <Select
                     v-model="selectedEntity"
                     :options="settingsData.entities"
@@ -180,7 +180,7 @@ const tagPt = {
                                     <div class="flex justify-between items-start gap-2">
                                         <div class="flex flex-col flex-1 min-w-0">
                                             <label class="text-sm font-medium text-gray-800 dark:text-gray-200 m-0 leading-snug">{{ setting.name }}</label>
-                                            <span class="text-[10px] text-gray-500 dark:text-gray-400 mt-0.5 leading-snug line-clamp-2">{{ setting.description }}</span>
+                                            <span class="text-2xs text-gray-500 dark:text-gray-400 mt-0.5 leading-snug line-clamp-2">{{ setting.description }}</span>
                                         </div>
                                         <Tag :value="getLevelLabel(setting.level)" :severity="getLevelSeverity(setting.level)" :pt="tagPt" />
                                     </div>
@@ -237,7 +237,7 @@ const tagPt = {
                                                 class="flex items-center gap-2 mb-2 bg-gray-200 dark:bg-[#2a2a2a] p-2 rounded-xl"
                                             >
                                                 <a :href="form.settings[setting.key]" target="_blank" class="text-blue-500 hover:text-blue-400 text-xs truncate max-w-full font-medium">
-                                                    <i class="pi pi-external-link mr-1 !text-[10px]"></i> Ver archivo actual
+                                                    <i class="pi pi-external-link mr-1 !text-2xs"></i> Ver archivo actual
                                                 </a>
                                             </div>
                                             <FileUpload

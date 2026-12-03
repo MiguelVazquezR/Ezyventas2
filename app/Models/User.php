@@ -34,6 +34,18 @@ class User extends Authenticatable implements MustVerifyEmail
     use HasRoles;
 
     /**
+     * Columns allowed as ordering targets for the users listing.
+     *
+     * @var array<int, string>
+     */
+    public const SORTABLE_COLUMNS = [
+        'name',
+        'email',
+        'is_active',
+        'created_at',
+    ];
+
+    /**
      * The attributes that are mass assignable.
      *
      * @var array<int, string>

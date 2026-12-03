@@ -33,22 +33,22 @@ defineProps({
                 <ToggleSwitch v-model="form.allow_out_of_stock_purchases" />
             </div>
             <div v-if="form.allow_out_of_stock_purchases" class="flex flex-col gap-1.5">
-                <label class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Tiempo extra por resurtimiento</label>
+                <label class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Tiempo extra por resurtimiento</label>
                 <div class="grid grid-cols-3 gap-3">
                     <div class="flex flex-col gap-1">
-                        <span class="text-[9px] text-gray-400">Días</span>
+                        <span class="text-3xs text-gray-400">Días</span>
                         <InputNumber v-model="form.restock_days" :min="0" :max="30" :pt="{ input: { root: { class: '!rounded-xl !bg-white dark:!bg-[#1a1a1a] !border-gray-200 dark:!border-[#3a3a3a] !text-sm !text-center' } } }" />
                     </div>
                     <div class="flex flex-col gap-1">
-                        <span class="text-[9px] text-gray-400">Horas</span>
+                        <span class="text-3xs text-gray-400">Horas</span>
                         <InputNumber v-model="form.restock_hours" :min="0" :max="23" :pt="{ input: { root: { class: '!rounded-xl !bg-white dark:!bg-[#1a1a1a] !border-gray-200 dark:!border-[#3a3a3a] !text-sm !text-center' } } }" />
                     </div>
                     <div class="flex flex-col gap-1">
-                        <span class="text-[9px] text-gray-400">Minutos</span>
+                        <span class="text-3xs text-gray-400">Minutos</span>
                         <InputNumber v-model="form.restock_minutes" :min="0" :max="59" :pt="{ input: { root: { class: '!rounded-xl !bg-white dark:!bg-[#1a1a1a] !border-gray-200 dark:!border-[#3a3a3a] !text-sm !text-center' } } }" />
                     </div>
                 </div>
-                <p class="text-[11px] text-gray-400 dark:text-gray-500 m-0 leading-relaxed">
+                <p class="text-xs text-gray-400 dark:text-gray-500 m-0 leading-relaxed">
                     <i class="pi pi-info-circle !text-xs mr-1" />
                     Tiempo adicional de preparación cuando un producto requiere resurtimiento.
                 </p>
@@ -56,14 +56,14 @@ defineProps({
             </div>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div class="flex flex-col gap-1.5">
-                    <label class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Costo de envío</label>
+                    <label class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Costo de envío</label>
                     <InputNumber v-model="form.delivery_fee" mode="currency" currency="MXN" :pt="{ input: { root: { class: 'w-full !rounded-xl !bg-white dark:!bg-[#1a1a1a] !border-gray-200 dark:!border-[#3a3a3a] !text-sm' } } }" />
                     <Message v-if="form.errors.delivery_fee" severity="error" variant="simple" size="small">{{ form.errors.delivery_fee }}</Message>
                 </div>
                 <div class="flex flex-col gap-1.5">
-                    <label class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Envío gratis a partir de</label>
+                    <label class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Envío gratis a partir de</label>
                     <InputNumber v-model="form.free_shipping_minimum" mode="currency" currency="MXN" :pt="{ input: { root: { class: 'w-full !rounded-xl !bg-white dark:!bg-[#1a1a1a] !border-gray-200 dark:!border-[#3a3a3a] !text-sm' } } }" />
-                    <p class="text-[11px] text-gray-400 dark:text-gray-500 m-0 leading-relaxed">
+                    <p class="text-xs text-gray-400 dark:text-gray-500 m-0 leading-relaxed">
                         <i class="pi pi-info-circle !text-xs mr-1" />
                         Si el total del pedido alcanza este monto, el envío será gratis. Deja en 0 para cobrar envío siempre.
                     </p>
@@ -71,28 +71,28 @@ defineProps({
                 </div>
             </div>
             <div class="flex flex-col gap-1.5">
-                <label class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Tiempo de preparación</label>
+                <label class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Tiempo de preparación</label>
                 <div class="grid grid-cols-3 gap-3">
                     <div class="flex flex-col gap-1">
-                        <span class="text-[9px] text-gray-400">Días</span>
+                        <span class="text-3xs text-gray-400">Días</span>
                         <InputNumber fluid v-model="form.prep_days" :min="0" :max="30" :pt="{ input: { root: { class: '!rounded-xl !bg-white dark:!bg-[#1a1a1a] !border-gray-200 dark:!border-[#3a3a3a] !text-sm !text-center' } } }" />
                     </div>
                     <div class="flex flex-col gap-1">
-                        <span class="text-[9px] text-gray-400">Horas</span>
+                        <span class="text-3xs text-gray-400">Horas</span>
                         <InputNumber fluid v-model="form.prep_hours" :min="0" :max="23" :pt="{ input: { root: { class: '!rounded-xl !bg-white dark:!bg-[#1a1a1a] !border-gray-200 dark:!border-[#3a3a3a] !text-sm !text-center' } } }" />
                     </div>
                     <div class="flex flex-col gap-1">
-                        <span class="text-[9px] text-gray-400">Minutos</span>
+                        <span class="text-3xs text-gray-400">Minutos</span>
                         <InputNumber fluid v-model="form.prep_minutes" :min="0" :max="59" :pt="{ input: { root: { class: '!rounded-xl !bg-white dark:!bg-[#1a1a1a] !border-gray-200 dark:!border-[#3a3a3a] !text-sm !text-center' } } }" />
                     </div>
                 </div>
-                <p class="text-[11px] text-gray-400 dark:text-gray-500 m-0 leading-relaxed">
+                <p class="text-xs text-gray-400 dark:text-gray-500 m-0 leading-relaxed">
                     <i class="pi pi-info-circle !text-xs mr-1" />
                     Tiempo estimado que tardas en preparar un pedido.
                 </p>
             </div>
             <div class="flex flex-col gap-1.5">
-                <label class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Política de envío</label>
+                <label class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Política de envío</label>
                 <Textarea v-model="form.delivery_policy" :pt="inputPt" rows="3" class="w-full" />
             </div>
         </template>

@@ -147,7 +147,7 @@ const isEmpty = computed(() => cartItems.value.length === 0);
                     'inline-flex items-center gap-1.5 text-xs font-medium transition-colors mb-6',
                     isDarkTheme ? 'text-gray-500 hover:text-gray-300' : 'text-gray-400 hover:text-gray-600'
                 ]">
-                <i class="pi pi-arrow-left !text-[10px]" />
+                <i class="pi pi-arrow-left !text-2xs" />
                 Volver a la tienda
             </Link>
 
@@ -179,7 +179,7 @@ const isEmpty = computed(() => cartItems.value.length === 0);
             <div v-else class="grid grid-cols-1 lg:grid-cols-5 gap-6">
                 <!-- Cart items -->
                 <div class="lg:col-span-3 space-y-3">
-                    <p class="text-[10px] uppercase tracking-widest font-bold m-0 mb-2"
+                    <p class="text-2xs uppercase tracking-widest font-bold m-0 mb-2"
                         :class="isDarkTheme ? 'text-gray-500' : 'text-gray-400'">
                         {{ cartItems.length }} {{ cartItems.length === 1 ? 'producto' : 'productos' }}
                     </p>
@@ -201,7 +201,7 @@ const isEmpty = computed(() => cartItems.value.length === 0);
                                 :class="isDarkTheme ? 'text-white' : 'text-gray-900'">{{ item.name }}</h3>
                             <p class="text-sm font-light tracking-tight mt-0.5 m-0" :style="{ color: 'var(--store-primary)' }">
                                 {{ formatCurrency(item.price) }}
-                                <span v-if="item.is_bulk" class="text-[10px]"
+                                <span v-if="item.is_bulk" class="text-2xs"
                                     :class="isDarkTheme ? 'text-gray-500' : 'text-gray-400'">/ {{ item.measure_unit || 'unidad' }}</span>
                             </p>
                         </div>
@@ -240,7 +240,7 @@ const isEmpty = computed(() => cartItems.value.length === 0);
                         'rounded-2xl border p-4',
                         isDarkTheme ? 'bg-[#232323] border-[#3a3a3a]' : 'bg-white border-gray-100'
                     ]">
-                        <label class="text-[10px] uppercase tracking-widest font-bold m-0 mb-3 block"
+                        <label class="text-2xs uppercase tracking-widest font-bold m-0 mb-3 block"
                             :class="isDarkTheme ? 'text-gray-500' : 'text-gray-400'">Tipo de entrega</label>
                         <SelectButton v-model="deliveryType" :options="deliveryTypes" optionLabel="label" optionValue="value" class="w-full"
                             :pt="{
@@ -259,7 +259,7 @@ const isEmpty = computed(() => cartItems.value.length === 0);
                         'rounded-2xl border p-4 space-y-3',
                         isDarkTheme ? 'bg-[#232323] border-[#3a3a3a]' : 'bg-white border-gray-100'
                     ]">
-                        <label class="text-[10px] uppercase tracking-widest font-bold m-0 block"
+                        <label class="text-2xs uppercase tracking-widest font-bold m-0 block"
                             :class="isDarkTheme ? 'text-gray-500' : 'text-gray-400'">Tu información</label>
                         <div>
                             <InputText v-model="form.customer_name" placeholder="Nombre completo *" :pt="inputPt" class="w-full" />
@@ -324,7 +324,7 @@ const isEmpty = computed(() => cartItems.value.length === 0);
                         'rounded-2xl border p-4 space-y-3',
                         isDarkTheme ? 'bg-[#232323] border-[#3a3a3a]' : 'bg-white border-gray-100'
                     ]">
-                        <label class="text-[10px] uppercase tracking-widest font-bold m-0 block"
+                        <label class="text-2xs uppercase tracking-widest font-bold m-0 block"
                             :class="isDarkTheme ? 'text-gray-500' : 'text-gray-400'">Método de pago</label>
 
                         <div v-if="mpEnabled" class="flex items-center gap-3 p-3 rounded-xl border cursor-pointer transition-all"
@@ -339,11 +339,11 @@ const isEmpty = computed(() => cartItems.value.length === 0);
                                 <div class="flex items-center gap-2">
                                     <p class="text-sm font-medium m-0"
                                         :class="isDarkTheme ? 'text-white' : 'text-gray-900'">Mercado Pago</p>
-                                    <span v-if="mpTestMode" class="text-[9px] px-1.5 py-0.5 rounded-full font-medium bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400">
+                                    <span v-if="mpTestMode" class="text-3xs px-1.5 py-0.5 rounded-full font-medium bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400">
                                         Modo prueba
                                     </span>
                                 </div>
-                                <p class="text-[11px] m-0"
+                                <p class="text-xs m-0"
                                     :class="isDarkTheme ? 'text-gray-500' : 'text-gray-400'">Tarjeta de crédito, débito o saldo de MP.</p>
                             </div>
                             <i v-if="paymentMethod === 'mercadopago'" class="pi pi-check-circle !text-sm text-blue-500" />
@@ -361,7 +361,7 @@ const isEmpty = computed(() => cartItems.value.length === 0);
                             <div class="flex-1">
                                 <p class="text-sm font-medium m-0"
                                     :class="isDarkTheme ? 'text-white' : 'text-gray-900'">Pago en efectivo</p>
-                                <p class="text-[11px] m-0"
+                                <p class="text-xs m-0"
                                     :class="isDarkTheme ? 'text-gray-500' : 'text-gray-400'">{{ cashInstructions }}</p>
                             </div>
                             <i v-if="paymentMethod === 'cash'" class="pi pi-check-circle !text-sm text-green-500" />

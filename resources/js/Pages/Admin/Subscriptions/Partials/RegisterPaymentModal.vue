@@ -116,7 +116,7 @@ const togglePt = {
                 </div>
                 <div>
                     <h2 class="text-lg font-medium text-gray-900 dark:text-white tracking-tight m-0 mb-0.5">Registrar pago con nueva versión</h2>
-                    <p class="text-[9px] uppercase tracking-widest text-gray-500 m-0">Crear versión y pago manualmente</p>
+                    <p class="text-3xs uppercase tracking-widest text-gray-500 m-0">Crear versión y pago manualmente</p>
                 </div>
             </div>
         </template>
@@ -129,7 +129,7 @@ const togglePt = {
                 </h3>
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
                     <div class="flex flex-col gap-1.5">
-                        <label class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Monto *</label>
+                        <label class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Monto *</label>
                         <InputNumber
                             v-model="registerForm.payment_amount"
                             mode="currency"
@@ -140,7 +140,7 @@ const togglePt = {
                         />
                     </div>
                     <div class="flex flex-col gap-1.5">
-                        <label class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Método de pago *</label>
+                        <label class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Método de pago *</label>
                         <Select
                             v-model="registerForm.payment_method"
                             :options="paymentMethods"
@@ -151,7 +151,7 @@ const togglePt = {
                         />
                     </div>
                     <div class="flex flex-col gap-1.5">
-                        <label class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Estado *</label>
+                        <label class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Estado *</label>
                         <Select
                             v-model="registerForm.payment_status"
                             :options="paymentStatuses"
@@ -171,11 +171,11 @@ const togglePt = {
                 </h3>
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div class="flex flex-col gap-1.5">
-                        <label class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Fecha de inicio *</label>
+                        <label class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Fecha de inicio *</label>
                         <input type="date" v-model="registerForm.start_date" :class="inputDatePt" required />
                     </div>
                     <div class="flex flex-col gap-1.5">
-                        <label class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Fecha de vencimiento *</label>
+                        <label class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Fecha de vencimiento *</label>
                         <input type="date" v-model="registerForm.end_date" :class="inputDatePt" required />
                     </div>
                 </div>
@@ -215,11 +215,11 @@ const togglePt = {
                         :key="limItem.key"
                         class="flex flex-col gap-1.5"
                     >
-                        <label class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0 truncate" :title="limItem.name">
+                        <label class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0 truncate" :title="limItem.name">
                             {{ limItem.name }}
                         </label>
                         <InputNumber v-model="registerForm.limits[limItem.key]" fluid :pt="inputNumberPt" />
-                        <small class="text-[9px] text-gray-400">(-1 = Ilimitado)</small>
+                        <small class="text-3xs text-gray-400">(-1 = Ilimitado)</small>
                     </div>
                 </div>
             </div>

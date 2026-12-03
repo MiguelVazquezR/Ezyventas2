@@ -3,7 +3,7 @@
 namespace App\Services;
 
 use App\Enums\CustomerBalanceMovementType;
-use App\Enums\ServiceOrderStatus;
+use App\Enums\PaymentMethod;
 use App\Enums\TransactionStatus;
 use App\Models\Customer;
 use App\Models\ServiceOrder;
@@ -46,14 +46,7 @@ class WhatsAppTicketService
 
     private function methodLabel(string $method): string
     {
-        return match ($method) {
-            'efectivo' => 'Efectivo',
-            'tarjeta' => 'Tarjeta',
-            'transferencia' => 'Transferencia',
-            'saldo' => 'Saldo a favor',
-            'intercambio' => 'Intercambio',
-            default => ucfirst($method),
-        };
+        return PaymentMethod::tryFrom($method)?->label() ?? ucfirst($method);
     }
 
     /**
@@ -268,7 +261,7 @@ class WhatsAppTicketService
             'title' => 'ORDEN DE SERVICIO',
             'date' => Carbon::parse($serviceOrder->received_at)->format('d/m/Y - H:i'),
             'folio' => $serviceOrder->folio,
-            'statusLabel' => $this->serviceOrderStatusLabel($serviceOrder->status),
+            'statusLabel' => $serviceOrder->status->label(),
             'customer' => $customer?->name ?: ($serviceOrder->customer_name ?: 'Público en General'),
             'equipment' => $serviceOrder->item_description,
             'reportedProblems' => $serviceOrder->reported_problems,
@@ -284,21 +277,6 @@ class WhatsAppTicketService
             'promisedAt' => $serviceOrder->promised_at?->format('d/m/Y'),
             'finalMessage' => '¡Gracias por tu preferencia!',
         ];
-    }
-
-    /**
-     * Etiqueta del estatus de una orden de servicio para el cliente final.
-     */
-    private function serviceOrderStatusLabel(ServiceOrderStatus $status): string
-    {
-        return match ($status) {
-            ServiceOrderStatus::PENDING => 'Recibido',
-            ServiceOrderStatus::IN_PROGRESS => 'En reparación',
-            ServiceOrderStatus::WAITING_FOR_PARTS => 'Esperando refacciones',
-            ServiceOrderStatus::FINISHED => 'Listo para entregar',
-            ServiceOrderStatus::DELIVERED => 'Entregado',
-            ServiceOrderStatus::CANCELLED => 'Cancelado',
-        };
     }
 
     /**
@@ -427,16 +405,7 @@ class WhatsAppTicketService
         }
 
         return $groups->map(function ($group, $method) {
-            $label = match ($method) {
-                'efectivo' => 'Efectivo',
-                'tarjeta' => 'Tarjeta',
-                'transferencia' => 'Transferencia',
-                'saldo' => 'Saldo a favor',
-                'intercambio' => 'Intercambio',
-                default => ucfirst($method),
-            };
-
-            return $label . ': $' . number_format((float) $group->sum('amount'), 2);
+            return $this->methodLabel($method) . ': $' . number_format((float) $group->sum('amount'), 2);
         })->values()->implode(', ');
     }
 }

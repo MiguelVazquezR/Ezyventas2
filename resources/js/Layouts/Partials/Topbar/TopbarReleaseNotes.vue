@@ -66,7 +66,7 @@ const drawerPt = {
         <!-- Badge minimalista (Telemetría) -->
         <span v-if="notifications.unread_updates > 0" class="absolute top-1 right-1 flex h-3 w-3 z-20">
             <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-blue-400 opacity-75"></span>
-            <span class="relative inline-flex rounded-full h-3 w-3 bg-blue-500 text-[8px] font-bold text-white items-center justify-center">{{ notifications.unread_updates }}</span>
+            <span class="relative inline-flex rounded-full h-3 w-3 bg-blue-500 text-3xs font-bold text-white items-center justify-center">{{ notifications.unread_updates }}</span>
         </span>
     </button>
 
@@ -83,12 +83,12 @@ const drawerPt = {
         <div class="h-full flex flex-col">
             <!-- Botón Marcar todo como leído -->
             <div class="px-6 py-4 flex justify-between items-center border-b border-gray-100 dark:border-[#3a3a3a] bg-gray-50/50 dark:bg-[#1a1a1a]/50 sticky top-0 z-10" v-if="notifications.unread_updates > 0">
-                <p class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0 flex items-center gap-2">
+                <p class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0 flex items-center gap-2">
                     <span class="w-1.5 h-1.5 rounded-full bg-blue-500 shadow-[0_0_8px_rgba(59,130,246,0.8)] animate-pulse"></span>
                     {{ notifications.unread_updates }} pendientes
                 </p>
                 <Button label="Marcar como leídos" icon="pi pi-check" size="small" text @click="markAllAsReadDirectly" :loading="isMarkingRead" 
-                    class="!rounded-full !text-[10px] !uppercase !tracking-widest !font-bold !px-3 !py-1.5" />
+                    class="!rounded-full !text-2xs !uppercase !tracking-widest !font-bold !px-3 !py-1.5" />
             </div>
 
             <!-- Loading Skeletons -->
@@ -105,15 +105,15 @@ const drawerPt = {
                     <div v-if="!note.is_read" class="absolute top-6 right-6 w-2 h-2 bg-blue-500 rounded-full shadow-[0_0_8px_rgba(59,130,246,0.8)]"></div>
                     
                     <div class="flex items-center gap-3 mb-4">
-                        <span v-if="note.version" class="bg-gray-100 dark:bg-[#2a2a2a] text-gray-700 dark:text-gray-300 rounded-full px-2 py-0.5 text-[10px] font-bold font-mono tracking-widest border border-gray-200 dark:border-[#3a3a3a]">{{ note.version }}</span>
-                        <span class="text-[10px] uppercase tracking-widest font-bold text-gray-400 m-0">{{ formatNoteDate(note.published_at) }}</span>
+                        <span v-if="note.version" class="bg-gray-100 dark:bg-[#2a2a2a] text-gray-700 dark:text-gray-300 rounded-full px-2 py-0.5 text-2xs font-bold font-mono tracking-widest border border-gray-200 dark:border-[#3a3a3a]">{{ note.version }}</span>
+                        <span class="text-2xs uppercase tracking-widest font-bold text-gray-400 m-0">{{ formatNoteDate(note.published_at) }}</span>
                     </div>
                     
                     <h3 class="text-base font-medium text-gray-900 dark:text-white m-0 mb-2 tracking-tight pr-6">{{ note.title }}</h3>
                     <p class="text-sm text-gray-600 dark:text-gray-400 mb-5 line-clamp-2 leading-relaxed m-0">{{ note.excerpt }}</p>
                     
-                    <Link :href="route('release-notes.show', note.id)" class="text-[10px] font-bold uppercase tracking-widest text-primary-500 hover:text-primary-400 flex items-center gap-1.5 transition-colors w-max group/link" @click="isReleaseNotesDrawerVisible = false">
-                        Saber más detalles <i class="pi pi-arrow-right !text-[10px] group-hover/link:translate-x-1 transition-transform"></i>
+                    <Link :href="route('release-notes.show', note.id)" class="text-2xs font-bold uppercase tracking-widest text-primary-500 hover:text-primary-400 flex items-center gap-1.5 transition-colors w-max group/link" @click="isReleaseNotesDrawerVisible = false">
+                        Saber más detalles <i class="pi pi-arrow-right !text-2xs group-hover/link:translate-x-1 transition-transform"></i>
                     </Link>
                 </div>
             </div>
@@ -122,7 +122,7 @@ const drawerPt = {
             <div class="p-6 flex flex-col items-center justify-center text-center flex-grow opacity-60" v-else>
                 <i class="pi pi-megaphone !text-4xl text-gray-400 mb-4"></i>
                 <p class="text-sm font-medium text-gray-900 dark:text-white m-0 mb-1 tracking-tight">Sin novedades recientes</p>
-                <p class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Te avisaremos cuando haya actualizaciones.</p>
+                <p class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Te avisaremos cuando haya actualizaciones.</p>
             </div>
         </div>
     </Drawer>

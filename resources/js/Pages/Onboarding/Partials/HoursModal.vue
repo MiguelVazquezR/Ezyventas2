@@ -36,7 +36,7 @@ const inputMaskPt = {
                 </div>
                 <div>
                     <h3 class="text-sm font-medium text-gray-900 dark:text-white m-0">Establecer horario semanal</h3>
-                    <p class="text-[9px] uppercase tracking-wider text-gray-500 m-0">Define los días y horas de operación</p>
+                    <p class="text-3xs uppercase tracking-wider text-gray-500 m-0">Define los días y horas de operación</p>
                 </div>
             </div>
         </template>
@@ -44,10 +44,10 @@ const inputMaskPt = {
         <div v-if="operatingHours" class="space-y-2">
             <!-- Cabecera de la tabla -->
             <div class="grid grid-cols-[auto_1fr_auto_1fr] gap-3 items-center px-2 mb-1">
-                <span class="text-[9px] uppercase tracking-widest font-bold text-gray-400 col-span-1"></span>
-                <span class="text-[9px] uppercase tracking-widest font-bold text-gray-400 text-center">Apertura</span>
-                <span class="text-[9px] uppercase tracking-widest font-bold text-gray-400 text-center"></span>
-                <span class="text-[9px] uppercase tracking-widest font-bold text-gray-400 text-center">Cierre</span>
+                <span class="text-3xs uppercase tracking-widest font-bold text-gray-400 col-span-1"></span>
+                <span class="text-3xs uppercase tracking-widest font-bold text-gray-400 text-center">Apertura</span>
+                <span class="text-3xs uppercase tracking-widest font-bold text-gray-400 text-center"></span>
+                <span class="text-3xs uppercase tracking-widest font-bold text-gray-400 text-center">Cierre</span>
             </div>
 
             <div v-for="(day, dayIndex) in operatingHours" :key="day.day"

@@ -91,7 +91,7 @@ const getOriginLabel = (expense) => {
 
 // --- TESLA UI PASS-THROUGH (PT) CONFIGURATIONS ---
 const tagPt = {
-    root: { class: '!rounded-full !px-3 !py-1 !text-[10px] !uppercase !tracking-widest !font-bold' }
+    root: { class: '!rounded-full !px-3 !py-1 !text-2xs !uppercase !tracking-widest !font-bold' }
 };
 
 const menuPt = {
@@ -115,12 +115,12 @@ const menuPt = {
                 <div>
                     <h1 class="text-3xl md:text-4xl font-light tracking-tight text-gray-900 dark:text-white m-0">Detalle del gasto</h1>
                     <div class="flex items-center gap-4 mt-3 flex-wrap">
-                        <p class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0 flex items-center gap-2">
+                        <p class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0 flex items-center gap-2">
                             <span class="w-1.5 h-1.5 rounded-full bg-red-500 shadow-[0_0_8px_rgba(239,68,68,0.8)] animate-pulse"></span>
                             Egreso operativo
                         </p>
                         <span class="text-gray-300 dark:text-gray-700 hidden sm:block">|</span>
-                        <span class="text-[10px] uppercase tracking-widest font-bold text-gray-400 m-0">Concepto: {{ expense.folio || 'N/A' }}</span>
+                        <span class="text-2xs uppercase tracking-widest font-bold text-gray-400 m-0">Concepto: {{ expense.folio || 'N/A' }}</span>
                     </div>
                 </div>
                 <div class="w-full md:w-auto shrink-0 flex gap-2">
@@ -141,29 +141,29 @@ const menuPt = {
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                             <div class="bg-gray-50 dark:bg-[#1a1a1a] p-5 rounded-2xl border border-gray-100 dark:border-[#3a3a3a] space-y-4">
                                 <div class="flex justify-between items-center">
-                                    <span class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Monto</span>
+                                    <span class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Monto</span>
                                     <span class="text-2xl font-light tracking-tight text-gray-900 dark:text-white m-0">{{ new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN' }).format(expense.amount) }}</span>
                                 </div>
                                 <div class="pt-2 border-t border-gray-200 dark:border-[#2a2a2a] flex justify-between items-center">
-                                    <span class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Fecha del gasto</span>
+                                    <span class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Fecha del gasto</span>
                                     <span class="text-sm font-medium text-gray-900 dark:text-gray-100">{{ formatDate(expense.expense_date) }}</span>
                                 </div>
                                 <div class="pt-2 border-t border-gray-200 dark:border-[#2a2a2a] flex justify-between items-center">
-                                    <span class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Categoría</span>
+                                    <span class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Categoría</span>
                                     <span class="text-sm font-medium text-gray-900 dark:text-gray-100">{{ expense.category.name }}</span>
                                 </div>
                             </div>
                             <div class="bg-gray-50 dark:bg-[#1a1a1a] p-5 rounded-2xl border border-gray-100 dark:border-[#3a3a3a] space-y-4">
                                 <div class="flex justify-between items-center">
-                                    <span class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Estatus</span>
+                                    <span class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Estatus</span>
                                     <Tag :value="expense.status" :severity="getStatusSeverity(expense.status)" :pt="tagPt" class="capitalize" />
                                 </div>
                                 <div class="pt-2 border-t border-gray-200 dark:border-[#2a2a2a] flex justify-between items-center">
-                                    <span class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Registrado por</span>
+                                    <span class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Registrado por</span>
                                     <span class="text-sm font-medium text-gray-900 dark:text-gray-100">{{ expense.user.name }}</span>
                                 </div>
                                 <div class="pt-2 border-t border-gray-200 dark:border-[#2a2a2a] flex justify-between items-center">
-                                    <span class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Sucursal</span>
+                                    <span class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Sucursal</span>
                                     <span class="text-sm font-medium text-gray-900 dark:text-gray-100">{{ expense.branch.name }}</span>
                                 </div>
                             </div>
@@ -175,24 +175,24 @@ const menuPt = {
                         <h2 class="text-xs font-bold text-gray-400 dark:text-gray-500 tracking-widest uppercase m-0 mb-6">Información de pago</h2>
                         <div class="bg-gray-50 dark:bg-[#1a1a1a] p-5 rounded-2xl border border-gray-100 dark:border-[#3a3a3a] space-y-4">
                             <div class="flex justify-between items-center">
-                                <span class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Método de pago</span>
+                                <span class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Método de pago</span>
                                 <Tag class="capitalize" :pt="tagPt">
                                     <i :class="getPaymentMethodIcon(expense.payment_method)" class="mr-1.5"></i>
                                     {{ expense.payment_method }}
                                 </Tag>
                             </div>
                             <div class="pt-2 border-t border-gray-200 dark:border-[#2a2a2a] flex justify-between items-center">
-                                <span class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Origen del dinero</span>
+                                <span class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Origen del dinero</span>
                                 <Tag :severity="getOriginLabel(expense).severity" :pt="tagPt" class="capitalize" v-tooltip.top="getOriginLabel(expense).tooltip">
                                     <i :class="getOriginLabel(expense).icon" class="mr-1.5"></i>
                                     {{ getOriginLabel(expense).label }}
                                 </Tag>
                             </div>
                             <div v-if="expense.bank_account" class="pt-2 border-t border-gray-200 dark:border-[#2a2a2a] flex justify-between items-center">
-                                <span class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Cuenta de origen</span>
+                                <span class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Cuenta de origen</span>
                                 <div class="text-right">
                                     <span class="text-sm font-medium text-gray-900 dark:text-gray-100 block">{{ expense.bank_account.account_name }} ({{ expense.bank_account.bank_name }})</span>
-                                    <span class="text-[10px] uppercase tracking-widest text-gray-400 block mt-0.5">{{ expense.bank_account.account_number }}</span>
+                                    <span class="text-2xs uppercase tracking-widest text-gray-400 block mt-0.5">{{ expense.bank_account.account_number }}</span>
                                 </div>
                             </div>
                         </div>
@@ -214,7 +214,7 @@ const menuPt = {
                         <!-- El historial está comentado en la versión actual -->
                         <!-- <div class="flex flex-col items-center justify-center text-center py-10 opacity-60">
                             <i class="pi pi-history !text-2xl text-gray-400 mb-3"></i>
-                            <p class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Sin actividad</p>
+                            <p class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Sin actividad</p>
                             <p class="text-xs text-gray-400 mt-1">No hay cambios registrados en este gasto.</p>
                         </div> -->
                     <!-- </div>

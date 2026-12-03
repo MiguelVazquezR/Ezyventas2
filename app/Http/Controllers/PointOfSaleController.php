@@ -36,7 +36,7 @@ class PointOfSaleController extends Controller implements HasMiddleware
     public static function middleware(): array
     {
         return [
-            new Middleware('can:pos.access', only: ['index', 'searchCustomers', 'checkEntity', 'getOnlineOrders', 'updateOnlineOrderStatus']),
+            new Middleware('can:pos.access', only: ['index', 'searchCustomers', 'checkEntity', 'getOnlineOrders', 'getCounterOrders', 'updateOnlineOrderStatus']),
             new Middleware('can:pos.create_sale', only: ['checkout']),
         ];
     }
@@ -122,7 +122,6 @@ class PointOfSaleController extends Controller implements HasMiddleware
         // One read of the row feeds the whole prop (flags + settings).
         $smartPosRow = $this->smartPosSettings->forSubscription((int) $user->branch->subscription_id);
         $scaleEnabled = (bool) $smartPosRow->scale_enabled;
-        $smartCheckoutEnabled = (bool) $smartPosRow->smart_checkout_enabled;
 
         $props = [
             'products' => $this->getProductsData($search, $categoryId),
@@ -153,15 +152,6 @@ class PointOfSaleController extends Controller implements HasMiddleware
                     'smart_checkout' => (bool) $smartPosRow->smart_checkout_enabled,
                 ],
             ],
-            // "Modo Caja Inteligente": the business preference decides whether the
-            // cashier can turn the mode on at all. Reuses the row read above, so
-            // the POS page still issues one single query for the module.
-            'smartCheckout' => [
-                'enabled' => $smartCheckoutEnabled,
-                'settings' => $smartCheckoutEnabled
-                    ? $this->smartPosSettings->normalizeSmartCheckoutSettings($smartPosRow->smart_checkout_settings)
-                    : null,
-            ],
         ];
 
         $agent = new Agent();
@@ -185,13 +175,14 @@ class PointOfSaleController extends Controller implements HasMiddleware
                     ->orWhere('phone', 'like', "%{$query}%");
             })
             ->limit(20)
-            ->select('id', 'name', 'phone', 'balance', 'credit_limit')
+            ->select('id', 'name', 'phone', 'address', 'balance', 'credit_limit')
             ->orderBy('name')
             ->get()
             ->map(fn($c) => [
                 'id' => $c->id,
                 'name' => $c->name,
                 'phone' => $c->phone,
+                'address' => $c->address,
                 'balance' => (float) $c->balance,
                 'credit_limit' => (float) $c->credit_limit,
                 'available_credit' => (float) $c->available_credit,
@@ -382,13 +373,14 @@ class PointOfSaleController extends Controller implements HasMiddleware
         $branchId = Auth::user()->branch_id;
         return Customer::where('branch_id', $branchId)
             ->limit(20)
-            ->select('id', 'name', 'phone', 'balance', 'credit_limit')
+            ->select('id', 'name', 'phone', 'address', 'balance', 'credit_limit')
             ->orderBy('name')
             ->get()
             ->map(fn($c) => [
                 'id' => $c->id,
                 'name' => $c->name,
                 'phone' => $c->phone,
+                'address' => $c->address,
                 'balance' => (float) $c->balance,
                 'credit_limit' => (float) $c->credit_limit,
                 'available_credit' => (float) $c->available_credit,
@@ -397,7 +389,15 @@ class PointOfSaleController extends Controller implements HasMiddleware
 
     private function getDefaultCustomerData()
     {
-        return ['id' => null, 'name' => 'Público en General', 'phone' => '', 'balance' => 0.0, 'credit_limit' => 0.0, 'available_credit' => 0.0];
+        return [
+            'id' => null,
+            'name' => 'Público en General',
+            'phone' => '',
+            'address' => null,
+            'balance' => 0.0,
+            'credit_limit' => 0.0,
+            'available_credit' => 0.0,
+        ];
     }
 
     /**
@@ -460,6 +460,75 @@ class PointOfSaleController extends Controller implements HasMiddleware
                 'value' => $s->value,
                 'label' => $s->label(),
                 'color' => $s->color(),
+            ]),
+        ]);
+    }
+
+    /**
+     * Counter (POS) orders waiting to be delivered, for the unified orders modal.
+     *
+     * Read only: the delivery itself is confirmed from the transaction detail, so
+     * this endpoint never moves stock nor money.
+     */
+    public function getCounterOrders(Request $request): \Illuminate\Http\JsonResponse
+    {
+        $user = Auth::user();
+        $statusFilter = $request->input('status');
+
+        $flowStatuses = TransactionStatus::deliveryFlow();
+        $flowValues = array_map(fn (TransactionStatus $status) => $status->value, $flowStatuses);
+
+        $base = Transaction::query()
+            ->where('branch_id', $user->branch_id)
+            ->whereIn('status', $statusFilter ? [$statusFilter] : $flowValues);
+
+        $orders = $base->with(['items', 'customer:id,name,phone'])
+            ->orderBy('delivery_date')
+            ->paginate(15)
+            ->withQueryString();
+
+        // Count by status for the filter chips of the modal.
+        $counts = Transaction::query()
+            ->where('branch_id', $user->branch_id)
+            ->whereIn('status', $flowValues)
+            ->selectRaw('status, COUNT(*) as count')
+            ->groupBy('status')
+            ->pluck('count', 'status')
+            ->toArray();
+
+        return response()->json([
+            'orders' => $orders->through(fn (Transaction $order) => [
+                'id' => $order->id,
+                'order_number' => $order->folio,
+                'customer_name' => $order->contact_info['name'] ?? $order->customer?->name ?? 'Público en general',
+                'customer_phone' => $order->contact_info['phone'] ?? $order->customer?->phone ?? '',
+                'delivery_type' => ($order->contact_info['fulfillment'] ?? 'delivery') === 'pickup' ? 'pickup' : 'delivery',
+                'payment_method' => null,
+                'status' => [
+                    'value' => $order->status->value,
+                    'label' => $order->status->label(),
+                    'color' => $order->status->color(),
+                ],
+                'all_statuses' => [],
+                'total' => (float) $order->total,
+                'remaining_due' => (float) $order->remaining_due,
+                'items_count' => $order->items->count(),
+                'items' => $order->items->map(fn ($item) => [
+                    'product_name' => $item->description,
+                    'quantity' => (float) $item->quantity,
+                    'unit_price' => (float) $item->unit_price,
+                    'subtotal' => (float) $item->line_total,
+                ]),
+                'order_detail_url' => route('transactions.show', $order->id),
+                'created_at' => $order->created_at->toISOString(),
+                'scheduled_at' => $order->delivery_date?->toISOString(),
+                'whats_app_link' => null,
+            ]),
+            'counts' => $counts,
+            'statuses' => collect($flowStatuses)->map(fn (TransactionStatus $status) => [
+                'value' => $status->value,
+                'label' => $status->label(),
+                'color' => $status->color(),
             ]),
         ]);
     }

@@ -6,43 +6,114 @@
     display: none;
 }
 
+/* ==========================================================================
+   EZYVENTAS DESIGN TOKENS — high contrast cool gray scale
+   --------------------------------------------------------------------------
+   Single source of truth for the neutral palette.
+
+   * Values are "R G B" triples so Tailwind can still apply opacity
+     modifiers (e.g. bg-gray-900/60) and so PrimeVue tokens can reference
+     them through rgb(var(--ez-gray-N)).
+   * Only the dark block changes: any component using text-gray-400,
+     bg-gray-50 or border-gray-200 becomes readable in both themes without
+     extra dark: classes.
+   * Contrast targets against white: gray-400 = 4.5:1, gray-500 = 7:1.
+   * Keep in sync with resources/js/presets/ezyventas.js (surface tokens).
+   ========================================================================== */
+:root {
+    /* Neutrals — light theme */
+    --ez-gray-0: 255 255 255;
+    --ez-gray-50: 243 246 251;
+    --ez-gray-100: 226 232 240;
+    --ez-gray-200: 209 217 227;
+    --ez-gray-300: 150 161 176;
+    --ez-gray-400: 107 119 137;
+    --ez-gray-500: 79 90 107;
+    --ez-gray-600: 60 69 83;
+    --ez-gray-700: 44 52 65;
+    --ez-gray-800: 30 37 48;
+    --ez-gray-900: 16 24 40;
+    --ez-gray-950: 10 15 24;
+
+    /* Accents taken from the reference UI */
+    --ez-accent-orange: 249 115 22;
+    --ez-accent-orange-soft: 255 243 230;
+    --ez-accent-orange-strong: 180 83 9;
+    --ez-accent-blue: 37 99 235;
+    --ez-accent-blue-soft: 234 241 255;
+    --ez-accent-blue-strong: 29 78 216;
+    --ez-accent-green: 22 163 74;
+    --ez-accent-green-soft: 231 247 238;
+    --ez-accent-green-strong: 21 128 61;
+    --ez-accent-purple: 124 58 237;
+    --ez-accent-purple-soft: 242 236 255;
+    --ez-accent-purple-strong: 109 40 217;
+
+    /* Page and surface helpers */
+    --ez-page-background: 247 249 252;
+    --ez-surface-background: 255 255 255;
+    --ez-surface-inner: 237 240 245;
+}
+
+[class*="app-dark"] {
+    /* Neutrals — dark theme (higher indexes are darker surfaces) */
+    --ez-gray-0: 255 255 255;
+    --ez-gray-50: 242 245 248;
+    --ez-gray-100: 228 233 239;
+    --ez-gray-200: 211 218 227;
+    --ez-gray-300: 176 186 199;
+    --ez-gray-400: 154 165 179;
+    --ez-gray-500: 133 145 161;
+    --ez-gray-600: 110 121 136;
+    --ez-gray-700: 58 58 58;
+    --ez-gray-800: 46 46 46;
+    --ez-gray-900: 35 35 35;
+    --ez-gray-950: 26 26 26;
+
+    --ez-accent-orange-soft: 60 33 9;
+    --ez-accent-orange-strong: 253 186 116;
+    --ez-accent-blue-soft: 21 32 66;
+    --ez-accent-blue-strong: 147 178 255;
+    --ez-accent-green-soft: 15 46 30;
+    --ez-accent-green-strong: 134 239 172;
+    --ez-accent-purple-soft: 41 24 71;
+    --ez-accent-purple-strong: 196 168 255;
+
+    --ez-page-background: 26 26 26;
+    --ez-surface-background: 35 35 35;
+    --ez-surface-inner: 26 26 26;
+}
+
 @layer base {
-    /* Estándar para Firefox */
+    /* Firefox scrollbars */
     * {
         scrollbar-width: thin;
-        scrollbar-color: #9ca3af transparent; /* gray-400 y transparente */
+        scrollbar-color: rgb(var(--ez-gray-300)) transparent;
     }
 
-    /* Estilos para navegadores WebKit (Chrome, Edge, Safari) */
+    /* WebKit scrollbars (Chrome, Edge, Safari) */
     ::-webkit-scrollbar {
-        width: 6px;  /* Scroll vertical muy delgado */
-        height: 6px; /* Scroll horizontal muy delgado */
+        width: 8px;
+        height: 8px;
     }
 
     ::-webkit-scrollbar-track {
-        background: transparent; /* Fondo invisible para que no rompa el diseño */
+        background: transparent;
         border-radius: 10px;
     }
 
     ::-webkit-scrollbar-thumb {
-        background-color: #d1d5db; /* gray-300 en modo claro */
-        border-radius: 10px;       /* Totalmente redondeado */
+        background-color: rgb(var(--ez-gray-300));
+        border-radius: 10px;
     }
 
     ::-webkit-scrollbar-thumb:hover {
-        background-color: #9ca3af; /* gray-400 al pasar el ratón */
+        background-color: rgb(var(--ez-gray-400));
     }
 
-    /* Adaptación automática para el Modo Oscuro */
-    .dark * {
-        scrollbar-color: #3f3f46 transparent; /* zinc-700 y transparente */
-    }
-
-    .dark ::-webkit-scrollbar-thumb {
-        background-color: #3f3f46; /* zinc-700 - combina perfecto con tu #232323 */
-    }
-
-    .dark ::-webkit-scrollbar-thumb:hover {
-        background-color: #52525b; /* zinc-600 */
+    /* Selection stays readable on top of the brand orange */
+    ::selection {
+        background-color: rgb(var(--ez-accent-orange) / 0.25);
+        color: rgb(var(--ez-gray-900));
     }
 }

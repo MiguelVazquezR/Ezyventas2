@@ -98,7 +98,7 @@ const menuPt = {
 const dataTablePt = {
     root: { class: 'border border-gray-100 dark:border-[#3a3a3a] rounded-2xl overflow-hidden' },
     headerRow: { class: 'bg-gray-50 dark:bg-[#1a1a1a]' },
-    headerCell: { class: 'bg-transparent text-[10px] uppercase tracking-widest text-gray-500 font-bold py-4 px-4 border-b border-gray-100 dark:border-[#3a3a3a]' },
+    headerCell: { class: 'bg-transparent text-2xs uppercase tracking-widest text-gray-500 font-bold py-4 px-4 border-b border-gray-100 dark:border-[#3a3a3a]' },
     bodyRow: { class: 'dark:bg-[#232323] hover:bg-gray-50 dark:hover:bg-[#1a1a1a] transition-colors text-sm text-gray-700 dark:text-gray-300 group' },
     bodyCell: { class: 'py-4 px-4 border-b border-gray-50 dark:border-[#2a2a2a]' },
     paginator: { root: { class: 'dark:bg-[#1a1a1a] border-t border-gray-100 dark:border-[#3a3a3a] p-3' } }
@@ -109,8 +109,8 @@ const inputPt = {
 };
 
 const tagPt = {
-    root: { class: '!rounded-full !px-3 !py-1 !text-[10px] !uppercase !tracking-widest !font-bold' },
-    icon: { class: '!text-[10px] !mr-1.5' }
+    root: { class: '!rounded-full !px-3 !py-1 !text-2xs !uppercase !tracking-widest !font-bold' },
+    icon: { class: '!text-2xs !mr-1.5' }
 };
 </script>
 
@@ -123,7 +123,7 @@ const tagPt = {
                 <!-- Header con Título (Tesla UI) -->
                 <div class="mb-8">
                     <h1 class="text-3xl md:text-4xl font-light tracking-tight text-gray-900 dark:text-white m-0">Ítems de planes</h1>
-                    <p class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0 mt-2 flex items-center gap-2">
+                    <p class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0 mt-2 flex items-center gap-2">
                         <span class="w-1.5 h-1.5 rounded-full bg-blue-500 shadow-[0_0_8px_rgba(59,130,246,0.8)] animate-pulse"></span>
                         Gestión de módulos y límites del sistema
                     </p>
@@ -164,7 +164,7 @@ const tagPt = {
                         <template #body="{ data }">
                             <div class="flex flex-col gap-0.5 justify-center">
                                 <span class="font-medium text-gray-900 dark:text-gray-100">{{ data.name }}</span>
-                                <span class="text-[10px] font-mono text-gray-500">{{ data.key }}</span>
+                                <span class="text-2xs font-mono text-gray-500">{{ data.key }}</span>
                             </div>
                         </template>
                     </Column>
@@ -218,7 +218,7 @@ const tagPt = {
                     <template #empty>
                         <div class="flex flex-col items-center justify-center text-center py-12">
                             <i class="pi pi-box !text-4xl text-gray-300 dark:text-gray-600 mb-4"></i>
-                            <p class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Sin resultados</p>
+                            <p class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Sin resultados</p>
                             <p class="text-sm text-gray-400 mt-2">No hay ítems configurados en el sistema.</p>
                         </div>
                     </template>

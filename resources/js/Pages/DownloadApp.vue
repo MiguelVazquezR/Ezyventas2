@@ -44,7 +44,7 @@ const steps = [
             <div class="absolute -bottom-48 -right-24 w-[460px] h-[460px] bg-[#F68C0F] opacity-[0.08] blur-[140px] rounded-full pointer-events-none"></div>
 
             <div class="relative z-10 w-full max-w-3xl mx-auto text-center space-y-6">
-                <span class="inline-flex items-center gap-2 bg-white/5 border border-white/10 px-4 py-2 rounded-full text-[11px] font-bold uppercase tracking-widest">
+                <span class="inline-flex items-center gap-2 bg-white/5 border border-white/10 px-4 py-2 rounded-full text-xs font-bold uppercase tracking-widest">
                     <span class="w-2 h-2 rounded-full bg-[#F68C0F] animate-pulse"></span>
                     Disponible para Android
                 </span>
@@ -86,7 +86,7 @@ const steps = [
                             </div>
                         </li>
                     </ul>
-                    <p class="text-[11px] text-gray-500 m-0 pt-3 border-t border-white/10">
+                    <p class="text-xs text-gray-500 m-0 pt-3 border-t border-white/10">
                         La app se instala directo desde el APK, sin pasar por Google Play. Muy pronto también estará en la tienda.
                     </p>
                 </div>

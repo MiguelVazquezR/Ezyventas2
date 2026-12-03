@@ -54,7 +54,7 @@ const formatCurrency = (value) => new Intl.NumberFormat('es-MX', { style: 'curre
             
             <!-- Origen (Estilo Read-Only Panel) -->
             <div>
-                <InputLabel value="Cuenta de origen" class="!text-[10px] !uppercase !tracking-widest !text-gray-500 mb-2" />
+                <InputLabel value="Cuenta de origen" class="!text-2xs !uppercase !tracking-widest !text-gray-500 mb-2" />
                 <div class="bg-gray-50 dark:bg-[#1a1a1a] p-4 rounded-2xl border border-gray-100 dark:border-[#3a3a3a] flex justify-between items-center group">
                     <div class="flex items-center gap-3">
                         <div class="w-8 h-8 rounded-full bg-gray-200 dark:bg-[#2a2a2a] flex items-center justify-center">
@@ -62,12 +62,12 @@ const formatCurrency = (value) => new Intl.NumberFormat('es-MX', { style: 'curre
                         </div>
                         <div>
                             <p class="font-medium text-sm text-gray-900 dark:text-gray-100">{{ account.account_name }}</p>
-                            <p class="text-[10px] text-gray-500 uppercase tracking-widest mt-0.5">{{ account.bank_name }}</p>
+                            <p class="text-2xs text-gray-500 uppercase tracking-widest mt-0.5">{{ account.bank_name }}</p>
                         </div>
                     </div>
                     <div class="text-right">
                         <p class="text-lg font-light text-gray-900 dark:text-white">{{ formatCurrency(account.balance) }}</p>
-                        <p class="text-[9px] text-gray-500 uppercase tracking-widest">Disponible</p>
+                        <p class="text-3xs text-gray-500 uppercase tracking-widest">Disponible</p>
                     </div>
                 </div>
             </div>
@@ -81,7 +81,7 @@ const formatCurrency = (value) => new Intl.NumberFormat('es-MX', { style: 'curre
 
             <!-- Destino -->
             <div>
-                <InputLabel for="to_account" value="Cuenta destino *" class="!text-[10px] !uppercase !tracking-widest !text-gray-500 mb-2" />
+                <InputLabel for="to_account" value="Cuenta destino *" class="!text-2xs !uppercase !tracking-widest !text-gray-500 mb-2" />
                 <Select v-model="form.to_account_id" :options="destinationAccounts" optionLabel="account_name"
                     optionValue="id" placeholder="Seleccionar cuenta..." class="w-full" 
                     :pt="{
@@ -92,7 +92,7 @@ const formatCurrency = (value) => new Intl.NumberFormat('es-MX', { style: 'curre
 
             <!-- Monto -->
             <div>
-                <InputLabel for="amount" value="Monto a transferir *" class="!text-[10px] !uppercase !tracking-widest !text-gray-500 mb-2" />
+                <InputLabel for="amount" value="Monto a transferir *" class="!text-2xs !uppercase !tracking-widest !text-gray-500 mb-2" />
                 <div class="relative">
                     <InputNumber v-model="form.amount" inputId="amount" mode="currency" currency="MXN" locale="es-MX" 
                         class="w-full"
@@ -106,7 +106,7 @@ const formatCurrency = (value) => new Intl.NumberFormat('es-MX', { style: 'curre
             
             <!-- Notas -->
             <div>
-                <InputLabel for="notes" value="Concepto / notas (opcional)" class="!text-[10px] !uppercase !tracking-widest !text-gray-500 mb-2" />
+                <InputLabel for="notes" value="Concepto / notas (opcional)" class="!text-2xs !uppercase !tracking-widest !text-gray-500 mb-2" />
                 <Textarea v-model="form.notes" id="notes" rows="2" 
                     class="w-full !rounded-2xl dark:!bg-[#1a1a1a] dark:!border-[#3a3a3a] focus:dark:!border-primary-500 transition-colors resize-none !text-sm" />
                 <InputError :message="form.errors.notes" class="mt-1" />

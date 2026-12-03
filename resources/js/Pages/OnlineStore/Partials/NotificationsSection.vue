@@ -17,8 +17,8 @@ defineProps({
         </div>
         <template v-if="form.notify_email_enabled">
             <div class="flex flex-col gap-1.5">
-                <label class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Correos para notificar (máximo 3)</label>
-                <p class="text-[11px] text-gray-400 dark:text-gray-500 m-0 leading-relaxed">
+                <label class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Correos para notificar (máximo 3)</label>
+                <p class="text-xs text-gray-400 dark:text-gray-500 m-0 leading-relaxed">
                     <i class="pi pi-info-circle !text-xs mr-1" />
                     Los correos recibirán los detalles del pedido: productos, total, datos del cliente.
                 </p>

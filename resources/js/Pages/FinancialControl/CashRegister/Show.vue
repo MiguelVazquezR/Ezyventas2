@@ -126,14 +126,14 @@ const menuPt = {
 const dataTablePt = {
     root: { class: 'border border-gray-100 dark:border-[#3a3a3a] rounded-2xl overflow-hidden' },
     headerRow: { class: 'bg-gray-50 dark:bg-[#1a1a1a]' },
-    headerCell: { class: 'bg-transparent text-[10px] uppercase tracking-widest text-gray-500 font-bold py-4 px-4 border-b border-gray-100 dark:border-[#3a3a3a]' },
+    headerCell: { class: 'bg-transparent text-2xs uppercase tracking-widest text-gray-500 font-bold py-4 px-4 border-b border-gray-100 dark:border-[#3a3a3a]' },
     bodyRow: { class: 'dark:bg-[#232323] hover:bg-gray-50 dark:hover:bg-[#1a1a1a] transition-colors text-sm text-gray-700 dark:text-gray-300 group' },
     bodyCell: { class: 'py-4 px-4 border-b border-gray-50 dark:border-[#2a2a2a]' },
     paginator: { root: { class: 'dark:bg-[#1a1a1a] border-t border-gray-100 dark:border-[#3a3a3a] p-3' } }
 };
 
 const tagPt = {
-    root: { class: '!rounded-full !px-3 !py-1 !text-[10px] !uppercase !tracking-widest !font-bold' }
+    root: { class: '!rounded-full !px-3 !py-1 !text-2xs !uppercase !tracking-widest !font-bold' }
 };
 </script>
 
@@ -145,8 +145,8 @@ const tagPt = {
             
             <!-- Breadcrumb / Botón de regreso -->
             <div class="flex items-center">
-                <Link :href="route('cash-registers.index')" class="inline-flex items-center gap-2 text-[10px] uppercase tracking-widest font-bold text-gray-500 hover:text-gray-900 dark:hover:text-white transition-colors">
-                    <i class="pi pi-arrow-left !text-[10px]"></i> Volver a cajas registradoras
+                <Link :href="route('cash-registers.index')" class="inline-flex items-center gap-2 text-2xs uppercase tracking-widest font-bold text-gray-500 hover:text-gray-900 dark:hover:text-white transition-colors">
+                    <i class="pi pi-arrow-left !text-2xs"></i> Volver a cajas registradoras
                 </Link>
             </div>
 
@@ -157,7 +157,7 @@ const tagPt = {
                         {{ cashRegister.name }}
                     </h1>
                     <div class="flex items-center gap-4 mt-3 flex-wrap">
-                        <p class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0 flex items-center gap-2">
+                        <p class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0 flex items-center gap-2">
                             <span class="w-1.5 h-1.5 rounded-full" :class="cashRegister.is_active ? 'bg-blue-500 shadow-[0_0_8px_rgba(59,130,246,0.8)] animate-pulse' : 'bg-gray-400 dark:bg-gray-600'"></span>
                             {{ cashRegister.is_active ? 'Activa' : 'Inactiva' }}
                         </p>
@@ -165,9 +165,9 @@ const tagPt = {
                         <span class="text-gray-300 dark:text-gray-700 hidden sm:block">|</span>
                         
                         <div class="flex items-center gap-2">
-                            <span class="text-[10px] uppercase tracking-widest font-bold text-gray-400 m-0">Sucursal:</span>
+                            <span class="text-2xs uppercase tracking-widest font-bold text-gray-400 m-0">Sucursal:</span>
                             <span class="text-xs font-medium text-gray-900 dark:text-gray-100 flex items-center gap-1.5">
-                                <i class="pi pi-building !text-[10px] text-gray-400"></i>
+                                <i class="pi pi-building !text-2xs text-gray-400"></i>
                                 {{ cashRegister.branch.name }}
                             </span>
                         </div>
@@ -199,28 +199,28 @@ const tagPt = {
 
                             <div class="space-y-4 flex-grow">
                                 <div>
-                                    <span class="text-[10px] uppercase tracking-widest font-bold text-gray-400 m-0 block mb-2">Operadores en turno</span>
+                                    <span class="text-2xs uppercase tracking-widest font-bold text-gray-400 m-0 block mb-2">Operadores en turno</span>
                                     <div class="flex items-center gap-3 bg-gray-50 dark:bg-[#1a1a1a] p-3 rounded-2xl border border-gray-100 dark:border-[#3a3a3a]">
                                         <div class="flex items-center gap-2 w-full">
                                             <AvatarGroup v-if="currentSession.users && currentSession.users.length > 0">
                                                 <Avatar v-for="user in currentSession.users" :key="user.id" :label="user.name.charAt(0).toUpperCase()" shape="circle" class="!w-8 !h-8 !text-xs border-2 border-white dark:border-[#1a1a1a]" v-tooltip.bottom="user.name" />
                                             </AvatarGroup>
                                             <div v-if="!isCurrentUserInSession" class="ml-auto">
-                                                <Button @click="joinSession" label="Unirse" icon="pi pi-sign-in" severity="success" text class="!rounded-xl !text-[10px] !uppercase !tracking-widest !font-bold !py-1 !px-3 bg-green-50 dark:bg-green-900/20" />
+                                                <Button @click="joinSession" label="Unirse" icon="pi pi-sign-in" severity="success" text class="!rounded-xl !text-2xs !uppercase !tracking-widest !font-bold !py-1 !px-3 bg-green-50 dark:bg-green-900/20" />
                                             </div>
                                         </div>
                                     </div>
                                 </div>
 
                                 <div>
-                                    <span class="text-[10px] uppercase tracking-widest font-bold text-gray-400 m-0 block mb-2">Balance Financiero</span>
+                                    <span class="text-2xs uppercase tracking-widest font-bold text-gray-400 m-0 block mb-2">Balance Financiero</span>
                                     <div class="bg-gray-50 dark:bg-[#1a1a1a] p-4 rounded-2xl border border-gray-100 dark:border-[#3a3a3a] space-y-3">
                                         <div class="flex justify-between items-center text-sm text-gray-600 dark:text-gray-400">
                                             <span>Fondo inicial</span>
                                             <span class="font-mono">{{ formatCurrency(currentSession.opening_cash_balance) }}</span>
                                         </div>
                                         <div class="flex justify-between items-center pt-3 border-t border-gray-200 dark:border-[#2a2a2a]">
-                                            <span class="text-[10px] uppercase tracking-widest font-bold text-gray-500">Balance actual en caja</span>
+                                            <span class="text-2xs uppercase tracking-widest font-bold text-gray-500">Balance actual en caja</span>
                                             <span class="font-light tracking-tight text-xl text-gray-900 dark:text-white">{{ formatCurrency(currentCashBalance) }}</span>
                                         </div>
                                     </div>
@@ -228,8 +228,8 @@ const tagPt = {
 
                                 <div class="flex-grow flex flex-col">
                                     <div class="flex justify-between items-center mb-3">
-                                        <span class="text-[10px] uppercase tracking-widest font-bold text-gray-400 m-0 block">Movimientos manuales</span>
-                                        <Button v-if="hasPermission('cash_registers.sessions.create_movements')" @click="openAddMovement" label="Agregar" icon="pi pi-plus" size="small" text class="!p-0 !text-[10px] !uppercase !tracking-widest !font-bold" />
+                                        <span class="text-2xs uppercase tracking-widest font-bold text-gray-400 m-0 block">Movimientos manuales</span>
+                                        <Button v-if="hasPermission('cash_registers.sessions.create_movements')" @click="openAddMovement" label="Agregar" icon="pi pi-plus" size="small" text class="!p-0 !text-2xs !uppercase !tracking-widest !font-bold" />
                                     </div>
                                     
                                     <div class="bg-gray-50 dark:bg-[#1a1a1a] rounded-2xl border border-gray-100 dark:border-[#3a3a3a] overflow-hidden flex flex-col min-h-[120px]">
@@ -239,7 +239,7 @@ const tagPt = {
                                                 
                                                 <div class="flex flex-col min-w-0 pr-2">
                                                     <span class="text-xs font-medium text-gray-900 dark:text-gray-100 truncate" :title="movement.description">{{ movement.description }}</span>
-                                                    <span class="text-[9px] uppercase tracking-widest text-gray-500 mt-0.5" :class="movement.type === 'ingreso' ? 'text-green-500' : 'text-red-500'">
+                                                    <span class="text-3xs uppercase tracking-widest text-gray-500 mt-0.5" :class="movement.type === 'ingreso' ? 'text-green-500' : 'text-red-500'">
                                                         {{ movement.type === 'ingreso' ? 'Ingreso' : 'Retiro' }}
                                                     </span>
                                                 </div>
@@ -265,15 +265,15 @@ const tagPt = {
                                         </ul>
                                         <div v-else class="flex flex-col items-center justify-center flex-grow py-6 opacity-50">
                                             <i class="pi pi-book !text-xl text-gray-400 mb-2"></i>
-                                            <span class="text-[9px] uppercase tracking-widest font-bold text-gray-500 m-0">Sin movimientos</span>
+                                            <span class="text-3xs uppercase tracking-widest font-bold text-gray-500 m-0">Sin movimientos</span>
                                         </div>
                                     </div>
                                 </div>
                             </div>
 
                             <div class="mt-6 pt-6 border-t border-gray-100 dark:border-[#3a3a3a] grid grid-cols-2 gap-3">
-                                <Button @click="showHistoryModal = true" label="Auditoría" icon="pi pi-history" severity="secondary" outlined class="!rounded-xl !text-[10px] !uppercase !tracking-widest !font-bold" />
-                                <Button v-if="isCurrentUserInSession" severity="contrast" @click="showCloseModal = true" label="Cerrar caja" icon="pi pi-lock" class="!rounded-xl !text-[10px] !uppercase !tracking-widest !font-bold border-none" />
+                                <Button @click="showHistoryModal = true" label="Auditoría" icon="pi pi-history" severity="secondary" outlined class="!rounded-xl !text-2xs !uppercase !tracking-widest !font-bold" />
+                                <Button v-if="isCurrentUserInSession" severity="contrast" @click="showCloseModal = true" label="Cerrar caja" icon="pi pi-lock" class="!rounded-xl !text-2xs !uppercase !tracking-widest !font-bold border-none" />
                             </div>
                         </div>
                         
@@ -306,7 +306,7 @@ const tagPt = {
                             <Column field="opener.name" header="Abrió sesión" sortable>
                                 <template #body="{ data }">
                                     <div class="flex items-center gap-2">
-                                        <Avatar :label="data.opener.name.charAt(0).toUpperCase()" shape="circle" class="!w-6 !h-6 !text-[10px]" />
+                                        <Avatar :label="data.opener.name.charAt(0).toUpperCase()" shape="circle" class="!w-6 !h-6 !text-2xs" />
                                         <span class="font-medium">{{ data.opener.name }}</span>
                                     </div>
                                 </template>
@@ -337,7 +337,7 @@ const tagPt = {
                             <template #empty>
                                 <div class="flex flex-col items-center justify-center text-center py-10 opacity-60">
                                     <i class="pi pi-calculator !text-3xl text-gray-400 mb-3"></i>
-                                    <p class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Sin historial</p>
+                                    <p class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Sin historial</p>
                                     <p class="text-xs text-gray-400 mt-1">No se han realizado cortes en esta caja registradora.</p>
                                 </div>
                             </template>

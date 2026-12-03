@@ -61,15 +61,15 @@ const formatAddress = (address) => {
                 />
                 <div>
                     <h2 class="text-xl font-light tracking-tight text-gray-900 dark:text-white m-0 leading-tight">{{ customer.name }}</h2>
-                    <p v-if="customer.company_name" class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0 mt-1.5 flex items-center gap-1">
-                        <i class="pi pi-building !text-[9px]"></i> {{ customer.company_name }}
+                    <p v-if="customer.company_name" class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0 mt-1.5 flex items-center gap-1">
+                        <i class="pi pi-building !text-3xs"></i> {{ customer.company_name }}
                     </p>
                 </div>
             </div>
 
             <!-- Contact Info -->
             <div class="space-y-4 bg-gray-50 dark:bg-[#1a1a1a] p-5 rounded-2xl border border-gray-100 dark:border-[#3a3a3a]">
-                <h3 class="text-[10px] font-bold text-gray-400 dark:text-gray-500 uppercase tracking-widest m-0 mb-4">Información de contacto</h3>
+                <h3 class="text-2xs font-bold text-gray-400 dark:text-gray-500 uppercase tracking-widest m-0 mb-4">Información de contacto</h3>
                 
                 <div class="flex items-start gap-4">
                     <div class="w-8 h-8 rounded-full bg-white dark:bg-[#232323] flex items-center justify-center flex-shrink-0 border border-gray-100 dark:border-[#3a3a3a]">
@@ -79,7 +79,7 @@ const formatAddress = (address) => {
                         <p class="text-sm font-medium text-gray-900 dark:text-gray-100 m-0 tracking-tight">
                             {{ customer.phone || 'No registrado' }}
                         </p>
-                        <span class="text-[10px] uppercase tracking-widest text-gray-500 m-0 mt-0.5 block">Teléfono principal</span>
+                        <span class="text-2xs uppercase tracking-widest text-gray-500 m-0 mt-0.5 block">Teléfono principal</span>
                     </div>
                 </div>
                 
@@ -91,7 +91,7 @@ const formatAddress = (address) => {
                         <p class="text-sm font-medium text-gray-900 dark:text-gray-100 m-0 tracking-tight">
                             {{ customer.email || 'No registrado' }}
                         </p>
-                        <span class="text-[10px] uppercase tracking-widest text-gray-500 m-0 mt-0.5 block">Correo electrónico</span>
+                        <span class="text-2xs uppercase tracking-widest text-gray-500 m-0 mt-0.5 block">Correo electrónico</span>
                     </div>
                 </div>
                 
@@ -103,29 +103,29 @@ const formatAddress = (address) => {
                         <p class="text-sm font-medium text-gray-900 dark:text-gray-100 m-0 tracking-tight leading-snug">
                             {{ formatAddress(customer.address) }}
                         </p>
-                        <span class="text-[10px] uppercase tracking-widest text-gray-500 m-0 mt-0.5 block">Dirección</span>
+                        <span class="text-2xs uppercase tracking-widest text-gray-500 m-0 mt-0.5 block">Dirección</span>
                     </div>
                 </div>
             </div>
 
             <!-- Financial Info -->
             <div v-if="canSeeFinancials" class="space-y-4 bg-cyan-50 dark:bg-cyan-900/10 p-5 rounded-2xl border border-cyan-100 dark:border-cyan-900/30">
-                <h3 class="text-[10px] font-bold text-cyan-800 dark:text-cyan-500 uppercase tracking-widest m-0 mb-4">Estado financiero</h3>
+                <h3 class="text-2xs font-bold text-cyan-800 dark:text-cyan-500 uppercase tracking-widest m-0 mb-4">Estado financiero</h3>
                 
                 <div class="flex justify-between items-end border-b border-cyan-100 dark:border-cyan-900/40 pb-3">
-                    <span class="text-[10px] uppercase tracking-widest font-bold text-cyan-700 dark:text-cyan-400 m-0">Saldo actual</span>
+                    <span class="text-2xs uppercase tracking-widest font-bold text-cyan-700 dark:text-cyan-400 m-0">Saldo actual</span>
                     <span class="font-light tracking-tight text-3xl leading-none m-0" :class="getBalanceClass(customer.balance)">
                         {{ formatCurrency(customer.balance) }}
                     </span>
                 </div>
                 <div class="flex justify-between items-end pt-1">
-                    <span class="text-[10px] uppercase tracking-widest text-cyan-600 dark:text-cyan-500 m-0">Límite de crédito</span>
+                    <span class="text-2xs uppercase tracking-widest text-cyan-600 dark:text-cyan-500 m-0">Límite de crédito</span>
                     <span class="font-mono text-sm text-cyan-900 dark:text-cyan-100 m-0">
                         {{ formatCurrency(customer.credit_limit) }}
                     </span>
                 </div>
                 <div class="flex justify-between items-end pt-1">
-                    <span class="text-[10px] uppercase tracking-widest font-bold text-cyan-700 dark:text-cyan-400 m-0">Crédito disponible</span>
+                    <span class="text-2xs uppercase tracking-widest font-bold text-cyan-700 dark:text-cyan-400 m-0">Crédito disponible</span>
                     <span class="font-mono font-bold text-sm text-cyan-600 dark:text-cyan-400 m-0">
                         {{ formatCurrency(customer.available_credit || 0) }}
                     </span>

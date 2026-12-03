@@ -109,15 +109,15 @@ Pre-launch email capture on the landing page. Simple: validate email uniqueness,
 | `app/Services/HelpCenter/HelpCenterContentService.php` | Modules with published guides + active videos |
 | `app/Models/HelpArticle.php` | Written guide (`help_center_articles` table) |
 | `resources/js/Pages/HelpCenter/Index.vue` | Module grid with search |
-| `resources/js/Pages/HelpCenter/Show.vue` | Guides plus videos of one module |
+| `resources/js/Pages/HelpCenter/Show.vue` | Videos plus guides of one module |
 | `resources/js/Pages/Admin/HelpCenter/Index.vue` | Admin panel for the written guides |
 | `app/Http/Controllers/Admin/AdminHelpArticleController.php` | Admin CRUD, reorder and publish toggle |
 
 ### What It Does
 Authenticated help center reachable from the topbar ("Centro de ayuda") and from the
-support modal. Each module (keys from `config/tutorials.php`) shows its written guides
-(HTML, `help_center_articles`) next to its active videos (`tutorial_videos`). Modules
-without published content are hidden from the landing page.
+support modal. Each module (keys from `config/tutorials.php`) shows its active videos
+(`tutorial_videos`) first and then its written guides (HTML, `help_center_articles`).
+Modules without published content are hidden from the landing page.
 
 Guides are authored in Admin → Centro de ayuda, grouped by module, ordered with
 `sort_order` and published/unpublished per article. The legacy static `Pages/HelpCenter.vue`

@@ -59,54 +59,54 @@ const checkSlug = useDebounceFn(async () => {
         <h2 class="text-sm font-semibold text-gray-700 dark:text-gray-300 m-0 pb-2 border-b border-gray-100 dark:border-[#3a3a3a]">Información básica</h2>
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div class="flex flex-col gap-1.5">
-                <label class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Nombre de tienda *</label>
+                <label class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Nombre de tienda *</label>
                 <InputText v-model="form.store_name" :pt="inputPt" class="w-full" />
                 <Message v-if="form.errors.store_name" severity="error" variant="simple" size="small">{{ form.errors.store_name }}</Message>
             </div>
             <div class="flex flex-col gap-1.5">
-                <label class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Eslogan</label>
+                <label class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Eslogan</label>
                 <InputText v-model="form.tagline" :pt="inputPt" class="w-full" placeholder="Calidad y confianza" maxlength="120" />
-                <p class="text-[11px] text-gray-400 dark:text-gray-500 m-0 leading-relaxed">
+                <p class="text-xs text-gray-400 dark:text-gray-500 m-0 leading-relaxed">
                     <i class="pi pi-info-circle !text-xs mr-1" />
                     Frase corta que aparece debajo del nombre de tu tienda. Máximo 120 caracteres.
                 </p>
             </div>
             <div class="flex flex-col gap-1.5">
-                <label class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Slug de URL *</label>
+                <label class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Slug de URL *</label>
                 <InputText v-model="form.slug" :pt="inputPt" class="w-full" placeholder="mi-tienda"
                     @focus="slugManuallyEdited = true"
                     :class="{
                         '!border-green-500 dark:!border-green-600': slugAvailable === true,
                         '!border-red-400 dark:!border-red-600': slugAvailable === false,
                     }" />
-                <p class="text-[11px] text-gray-400 dark:text-gray-500 m-0 leading-relaxed">
+                <p class="text-xs text-gray-400 dark:text-gray-500 m-0 leading-relaxed">
                     <i class="pi pi-info-circle !text-xs mr-1" />
                     Identificador único de tu tienda en la URL. Solo letras minúsculas, números y guiones. Se genera automáticamente del nombre.
                 </p>
-                <div v-if="checkingSlug" class="flex items-center gap-1.5 text-[11px] text-gray-400 m-0">
+                <div v-if="checkingSlug" class="flex items-center gap-1.5 text-xs text-gray-400 m-0">
                     <i class="pi pi-spin pi-spinner !text-xs" /> Verificando disponibilidad...
                 </div>
-                <div v-else-if="slugAvailable === true && form.slug !== existingSlug" class="flex items-center gap-1.5 text-[11px] text-green-600 dark:text-green-500 m-0">
+                <div v-else-if="slugAvailable === true && form.slug !== existingSlug" class="flex items-center gap-1.5 text-xs text-green-600 dark:text-green-500 m-0">
                     <i class="pi pi-check-circle !text-xs" /> Slug disponible
                 </div>
-                <div v-else-if="slugAvailable === false" class="flex items-center gap-1.5 text-[11px] text-red-500 m-0">
+                <div v-else-if="slugAvailable === false" class="flex items-center gap-1.5 text-xs text-red-500 m-0">
                     <i class="pi pi-times-circle !text-xs" /> Este slug ya está en uso. Cambia el nombre de tu tienda o edítalo manualmente.
                 </div>
                 <Message v-if="form.errors.slug" severity="error" variant="simple" size="small">{{ form.errors.slug }}</Message>
             </div>
         </div>
         <div class="flex flex-col gap-1.5">
-            <label class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Descripción</label>
+            <label class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Descripción</label>
             <Textarea v-model="form.description" :pt="inputPt" rows="3" class="w-full" />
         </div>
         <div class="flex flex-col gap-1.5">
-            <label class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Mensaje de bienvenida</label>
+            <label class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Mensaje de bienvenida</label>
             <InputText v-model="form.welcome_message" :pt="inputPt" class="w-full" placeholder="¡Bienvenido a nuestra tienda!" />
         </div>
         <div class="flex flex-col gap-1.5">
-            <label class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">WhatsApp de contacto</label>
+            <label class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">WhatsApp de contacto</label>
             <InputText v-model="form.whatsapp_number" :pt="inputPt" class="w-full" placeholder="+521234567890" maxlength="20" />
-            <p class="text-[11px] text-gray-400 dark:text-gray-500 m-0 leading-relaxed">
+            <p class="text-xs text-gray-400 dark:text-gray-500 m-0 leading-relaxed">
                 <i class="pi pi-info-circle !text-xs mr-1" />
                 Número de WhatsApp para que tus clientes te contacten. Se mostrará un botón flotante en tu tienda.
             </p>

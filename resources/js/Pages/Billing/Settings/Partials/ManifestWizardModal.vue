@@ -163,7 +163,7 @@ const dialogPt = {
                 </div>
                 <div>
                     <h2 class="text-xl font-light tracking-tight text-gray-900 dark:text-white m-0 leading-tight">Firmar Manifiesto SAT</h2>
-                    <p class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0 mt-1">Paso {{ step }} de 3</p>
+                    <p class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0 mt-1">Paso {{ step }} de 3</p>
                 </div>
             </div>
         </template>
@@ -173,20 +173,20 @@ const dialogPt = {
             <div class="flex flex-col gap-3 p-4 rounded-2xl bg-blue-50 dark:bg-blue-900/20 border border-blue-100 dark:border-blue-800">
                 <div class="flex items-center gap-2">
                     <i class="pi pi-info-circle !text-sm text-blue-500"></i>
-                    <h2 class="text-[13px] text-blue-700 dark:text-blue-300 m-0 leading-relaxed">Carga tu certificado de e.firma (.cer)</h2>
+                    <h2 class="text-sm text-blue-700 dark:text-blue-300 m-0 leading-relaxed">Carga tu certificado de e.firma (.cer)</h2>
                 </div>
-                <p class="text-[12px] text-blue-700 dark:text-blue-300 m-0 leading-relaxed">
+                <p class="text-xs text-blue-700 dark:text-blue-300 m-0 leading-relaxed">
                     Selecciona el archivo .cer de tu e.firma (FIEL) para consultar el documento exacto que vas a autorizar.</p>
-                <p class="text-[12px] font-semibold text-blue-700 dark:text-blue-300 m-0 leading-relaxed">
+                <p class="text-xs font-semibold text-blue-700 dark:text-blue-300 m-0 leading-relaxed">
                     Es totalmente seguro: <span class="font-normal">El archivo .cer es público. Tu llave privada (.key) y contraseña se pedirán únicamente al momento de firmar en el siguiente paso.</span>
                 </p>
             </div>
             <div class="flex flex-col gap-1.5">
-                <label class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Certificado FIEL (.cer) *</label>
+                <label class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Certificado FIEL (.cer) *</label>
                 <input
                     type="file" accept=".cer"
                     @input="legendCerFile = $event.target.files[0]"
-                    class="w-full text-sm text-gray-600 dark:text-gray-400 file:mr-4 file:py-2.5 file:px-5 file:rounded-xl file:border-0 file:text-[10px] file:uppercase file:tracking-widest file:font-bold file:bg-gray-100 dark:file:bg-[#1a1a1a] file:text-gray-700 dark:file:text-gray-300 hover:file:bg-primary-50 dark:hover:file:bg-primary-900/20 file:transition-colors file:cursor-pointer"
+                    class="w-full text-sm text-gray-600 dark:text-gray-400 file:mr-4 file:py-2.5 file:px-5 file:rounded-xl file:border-0 file:text-2xs file:uppercase file:tracking-widest file:font-bold file:bg-gray-100 dark:file:bg-[#1a1a1a] file:text-gray-700 dark:file:text-gray-300 hover:file:bg-primary-50 dark:hover:file:bg-primary-900/20 file:transition-colors file:cursor-pointer"
                 />
                 <Message v-if="legendForm.errors.cer_file" severity="error" variant="simple" size="small">{{ legendForm.errors.cer_file }}</Message>
             </div>
@@ -197,11 +197,11 @@ const dialogPt = {
             <div class="flex flex-col p-4 rounded-2xl bg-blue-50 dark:bg-blue-900/20 border border-blue-100 dark:border-blue-800/30">
                 <div class="flex items-center gap-2">
                     <i class="pi pi-eye !text-sm text-blue-500"></i>
-                    <h2 class="text-[13px] text-blue-700 dark:text-blue-300 m-0 leading-relaxed">Lee el manifiesto del SAT</h2>
+                    <h2 class="text-sm text-blue-700 dark:text-blue-300 m-0 leading-relaxed">Lee el manifiesto del SAT</h2>
                 </div>
-                <p class="text-[12px] text-blue-700 dark:text-blue-300 m-0 leading-relaxed">
+                <p class="text-xs text-blue-700 dark:text-blue-300 m-0 leading-relaxed">
                     Para que podamos generar y enviar tus facturas al SAT, la autoridad exige que autorices a Luna Soft S.A. de C.V. como tu proveedor de facturación.</p>
-                <p class="text-[12px] text-blue-700 dark:text-blue-300 m-0 leading-relaxed">
+                <p class="text-xs text-blue-700 dark:text-blue-300 m-0 leading-relaxed">
                     Este trámite se realiza una sola vez usando tu e.firma (FIEL). Esto solo nos da permiso para timbrar las facturas que tú generes en la plataforma.
                 </p>
             </div>
@@ -219,35 +219,35 @@ const dialogPt = {
             <div class="flex flex-col gap-3 p-4 rounded-2xl bg-green-50 dark:bg-green-900/20 border border-green-100 dark:border-green-800">
                 <div class="flex items-center gap-2">
                     <i class="pi pi-shield !text-sm text-green-500"></i>
-                    <h2 class="text-[13px] text-green-700 dark:text-green-300 m-0 leading-relaxed">Asegúrate de usar tu e.firma (FIEL)</h2>
+                    <h2 class="text-sm text-green-700 dark:text-green-300 m-0 leading-relaxed">Asegúrate de usar tu e.firma (FIEL)</h2>
                 </div>
-                <p class="text-[12px] text-green-700 dark:text-green-300 m-0 leading-relaxed">
+                <p class="text-xs text-green-700 dark:text-green-300 m-0 leading-relaxed">
                     Para esta autorización debes subir la FIEL / e.firma. (Los Certificados de Sello Digital - CSD no son válidos para este paso).
                 </p>
-                <p class="text-[12px] font-semibold text-green-700 dark:text-green-300 m-0 leading-relaxed">
+                <p class="text-xs font-semibold text-green-700 dark:text-green-300 m-0 leading-relaxed">
                     100% Seguro: <span class="font-normal">Tu llave privada y contraseña se procesan en memoria en el instante y jamás se almacenan en nuestros servidores.</span>
                 </p>
             </div>
             <div class="flex flex-col gap-1.5">
-                <label class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Certificado FIEL (.cer) *</label>
+                <label class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Certificado FIEL (.cer) *</label>
                 <input
                     type="file" accept=".cer"
                     @input="signCerFile = $event.target.files[0]"
-                    class="w-full text-sm text-gray-600 dark:text-gray-400 file:mr-4 file:py-2.5 file:px-5 file:rounded-xl file:border-0 file:text-[10px] file:uppercase file:tracking-widest file:font-bold file:bg-gray-100 dark:file:bg-[#1a1a1a] file:text-gray-700 dark:file:text-gray-300 hover:file:bg-primary-50 dark:hover:file:bg-primary-900/20 file:transition-colors file:cursor-pointer"
+                    class="w-full text-sm text-gray-600 dark:text-gray-400 file:mr-4 file:py-2.5 file:px-5 file:rounded-xl file:border-0 file:text-2xs file:uppercase file:tracking-widest file:font-bold file:bg-gray-100 dark:file:bg-[#1a1a1a] file:text-gray-700 dark:file:text-gray-300 hover:file:bg-primary-50 dark:hover:file:bg-primary-900/20 file:transition-colors file:cursor-pointer"
                 />
                 <Message v-if="manifestForm.errors.cer_file" severity="error" variant="simple" size="small">{{ manifestForm.errors.cer_file }}</Message>
             </div>
             <div class="flex flex-col gap-1.5">
-                <label class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Llave privada FIEL (.key) *</label>
+                <label class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Llave privada FIEL (.key) *</label>
                 <input
                     type="file" accept=".key"
                     @input="signKeyFile = $event.target.files[0]"
-                    class="w-full text-sm text-gray-600 dark:text-gray-400 file:mr-4 file:py-2.5 file:px-5 file:rounded-xl file:border-0 file:text-[10px] file:uppercase file:tracking-widest file:font-bold file:bg-gray-100 dark:file:bg-[#1a1a1a] file:text-gray-700 dark:file:text-gray-300 hover:file:bg-primary-50 dark:hover:file:bg-primary-900/20 file:transition-colors file:cursor-pointer"
+                    class="w-full text-sm text-gray-600 dark:text-gray-400 file:mr-4 file:py-2.5 file:px-5 file:rounded-xl file:border-0 file:text-2xs file:uppercase file:tracking-widest file:font-bold file:bg-gray-100 dark:file:bg-[#1a1a1a] file:text-gray-700 dark:file:text-gray-300 hover:file:bg-primary-50 dark:hover:file:bg-primary-900/20 file:transition-colors file:cursor-pointer"
                 />
                 <Message v-if="manifestForm.errors.key_file" severity="error" variant="simple" size="small">{{ manifestForm.errors.key_file }}</Message>
             </div>
             <div class="flex flex-col gap-1.5">
-                <label class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Contraseña de la FIEL *</label>
+                <label class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Contraseña de la FIEL *</label>
                 <Password
                     v-model="manifestForm.password"
                     placeholder="Contraseña de tu e.firma"
@@ -259,7 +259,7 @@ const dialogPt = {
                 <Message v-if="manifestForm.errors.password" severity="error" variant="simple" size="small">{{ manifestForm.errors.password }}</Message>
             </div>
             <div class="flex flex-col gap-1.5">
-                <label class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Correo para recibir copia</label>
+                <label class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Correo para recibir copia</label>
                 <InputText
                     v-model="manifestForm.email"
                     placeholder="correo@ejemplo.com"

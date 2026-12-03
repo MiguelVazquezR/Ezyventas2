@@ -144,9 +144,19 @@ function submit() {
   })
 }
 </script>
-PrimeVue & Tesla UI usageDark Mode Base: Use absolute matte #232323 for panels/modals (dark:bg-[#232323]) and #1a1a1a for internal cards/inputs (dark:bg-[#1a1a1a]).Borders & Glows: Use ultra-thin borders (border-gray-100 dark:border-[#3a3a3a]) instead of shadows. Use pulsing dots for active/status indicators (e.g., animate-pulse).Shapes: Apply rounded-3xl for main containers, dialogs, and popovers. Use rounded-2xl for internal cards and inputs. Use rounded-full or rounded-xl for buttons/badges.Typography (Micro-copy & Telemetry): Input labels must be technical: text-[10px] uppercase tracking-widest font-bold text-gray-500. Money/Totals must be large and thin: text-3xl font-light tracking-tight.PrimeVue Overrides (:pt): Force Tailwind classes into complex PrimeVue components using :pt to remove native borders, enforce #232323 backgrounds, and rounded-3xl borders.Icons: Always use the ! modifier for sizing PrimeIcons (e.g., pi pi-search !text-sm).Validation: Use <Message severity="error" variant="simple" size="small"> for form errors.<!-- ✅ Correct: using PrimeVue and Tesla UI styling -->
+PrimeVue & Tesla UI usage
+Design tokens (single source of truth): the neutral scale, accents and surface colors live in resources/css/app.css as RGB triples (--ez-gray-*, --ez-accent-*, --ez-page-background, --ez-surface-*). Light values are declared in :root and dark values in [class*="app-dark"], so one utility works in both themes. Tailwind exposes them through tailwind.config.js (gray, ink, page, panel, accent) and PrimeVue reads the same variables from resources/js/presets/ezyventas.js. Never hardcode a gray hex in a component — use the tokens.
+Typography scale (14px root): text-3xs 10.5px, text-2xs 11.5px, text-xs 13px, text-sm 14px, text-base 15px, text-lg 16.5px, text-xl 18px, text-2xl 22px, text-3xl 26px, text-4xl 32px, text-5xl 40px. Never use arbitrary sizes such as text-[10px] or text-[11px]. Body copy is text-sm or text-base; text-2xs is reserved for uppercase micro-labels and telemetry chips and text-3xs is the absolute minimum.
+Input labels must be technical: text-2xs uppercase tracking-widest font-bold text-gray-500. Money/Totals must be large and thin: text-3xl font-light tracking-tight.
+Contrast rules: titles text-gray-900, body text text-gray-700 or text-gray-600, secondary text and captions text-gray-500 (7:1 on white). text-gray-400 is the floor and only for icons or disabled states — never for information the user must read. Never use text-gray-300/200/100 for text; those steps are for borders and backgrounds only. In dark mode use dark:text-white for titles, dark:text-gray-400 for secondary text and dark:text-gray-500 for decorative icons only.
+Surfaces & borders (dark Mode Base): use absolute matte #232323 for panels/modals (dark:bg-[#232323]) and #1a1a1a for internal cards/inputs (dark:bg-[#1a1a1a]). Borders are ultra-thin but always visible: border-gray-200 dark:border-[#3a3a3a] — never border-gray-100 as the only border of an input or card. Use pulsing dots for active/status indicators (e.g., animate-pulse).
+Shapes: apply rounded-3xl for main containers, dialogs and popovers; rounded-2xl for internal cards and inputs; rounded-full or rounded-xl for buttons and badges.
+Accents: accent-orange is the brand action color, accent-blue informational, accent-green success and accent-purple secondary highlights. For badges pair the soft tone as background with the strong tone as text (bg-accent-green-soft text-accent-green-strong).
+PrimeVue Overrides (:pt): force Tailwind classes into complex PrimeVue components using :pt to remove native borders, enforce #232323 backgrounds and rounded-3xl borders. The preset already maps text, content, formField and border semantic tokens to the design tokens, so do not re-declare colors it already handles.
+Icons: always use the ! modifier for sizing PrimeIcons (e.g., pi pi-search !text-sm).
+Validation: use <Message severity="error" variant="simple" size="small"> for form errors.<!-- ✅ Correct: using PrimeVue and Tesla UI styling -->
 <div class="flex flex-col gap-1.5 mb-4">
-    <label class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Customer *</label>
+    <label class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Customer *</label>
     <Select v-model="form.customer_id" :options="customers" optionLabel="name" optionValue="id" placeholder="Select a customer"
         class="w-full"
         :pt="{ root: { class: '!rounded-2xl !bg-gray-50 dark:!bg-[#1a1a1a] !border-gray-100 dark:!border-[#3a3a3a]' } }" 
@@ -154,7 +164,7 @@ PrimeVue & Tesla UI usageDark Mode Base: Use absolute matte #232323 for panels/m
 </div>
 
 <div class="flex flex-col gap-1.5 mb-4">
-    <label class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Total amount</label>
+    <label class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Total amount</label>
     <InputNumber v-model="form.amount" mode="currency" currency="MXN" 
         class="w-full"
         :pt="{ 
@@ -205,4 +215,4 @@ routes/web/
 ├── service-orders.php
 ├── customers.php
 └── invoices.php
-What to avoid❌ Business logic inside controllers❌ $request->validate() inside controllers — always use Form Requests❌ $guarded = [] in models — always define $fillable❌ Raw queries when Eloquent scopes can do the job❌ Options API in Vue — always use <script setup>❌ Custom modal or form components when PrimeVue provides them❌ Title Case in user-facing text — always sentence case❌ Checking roles directly — always check permissions❌ Spanish variable names, method names, or comments — all code in English ❌ English ui facing text - all useres speak spanish
+What to avoid❌ Business logic inside controllers❌ $request->validate() inside controllers — always use Form Requests❌ $guarded = [] in models — always define $fillable❌ Raw queries when Eloquent scopes can do the job❌ Options API in Vue — always use <script setup>❌ Custom modal or form components when PrimeVue provides them❌ Title Case in user-facing text — always sentence case❌ Checking roles directly — always check permissions❌ Spanish variable names, method names, or comments — all code in English ❌ English ui facing text - all useres speak spanish ❌ Arbitrary font sizes such as text-[10px] or text-[11px] — use the text-3xs/text-2xs scale ❌ body text below text-sm or in text-gray-400/300 — text must stay readable in both themes ❌ hardcoded gray hex values in components — use the --ez-* design tokens

@@ -115,14 +115,14 @@ const visitsChartData = computed(() => ({
                 <div class="mb-8 flex flex-col xl:flex-row xl:items-end justify-between gap-6 border-b border-gray-100 dark:border-[#3a3a3a] pb-6">
                     <div>
                         <h1 class="text-3xl md:text-4xl font-light tracking-tight text-gray-900 dark:text-white m-0">Visitas del sitio</h1>
-                        <p class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0 mt-2 flex items-center gap-2">
+                        <p class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0 mt-2 flex items-center gap-2">
                             <span class="w-1.5 h-1.5 rounded-full bg-green-500 shadow-[0_0_8px_rgba(34,197,94,0.8)] animate-pulse"></span>
                             Tráfico del sitio público · {{ metrics.periodLabel }}
                         </p>
                     </div>
 
                     <div class="flex flex-col gap-1.5 w-full sm:w-72 shrink-0">
-                        <label class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Periodo</label>
+                        <label class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Periodo</label>
                         <SelectButton v-model="selectedPeriod" :options="periodOptions" optionLabel="label" optionValue="value"
                             :allowEmpty="false" @change="applyPeriod"
                             :pt="{ root: { class: '!rounded-full' } }" />
@@ -136,11 +136,11 @@ const visitsChartData = computed(() => ({
                         <div class="absolute top-0 right-0 p-6 opacity-10 group-hover:opacity-20 transition-opacity">
                             <i :class="[kpi.icon, '!text-6xl', kpi.color]"></i>
                         </div>
-                        <h2 class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">{{ kpi.label }}</h2>
+                        <h2 class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">{{ kpi.label }}</h2>
                         <span class="text-4xl font-light tracking-tight text-gray-900 dark:text-white mt-4 mb-1">
                             {{ kpi.value.toLocaleString() }}
                         </span>
-                        <p class="text-[9px] text-gray-400 uppercase tracking-widest m-0">{{ kpi.hint }}</p>
+                        <p class="text-3xs text-gray-400 uppercase tracking-widest m-0">{{ kpi.hint }}</p>
                     </div>
                 </div>
 

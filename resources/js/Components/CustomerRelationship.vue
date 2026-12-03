@@ -60,7 +60,7 @@ const cards = ref([
                 <div class="flex-1 min-w-0 flex flex-col justify-center">
                     <div class="flex items-center justify-between mb-0.5">
                         <h3 class="text-sm font-bold text-gray-900 truncate mr-2">{{ card.name }}</h3>
-                        <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ring-1 ring-inset uppercase tracking-wider" :class="card.badgeColor">
+                        <span class="text-2xs font-bold px-2 py-0.5 rounded-full ring-1 ring-inset uppercase tracking-wider" :class="card.badgeColor">
                             {{ card.badge }}
                         </span>
                     </div>

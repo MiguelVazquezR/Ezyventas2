@@ -65,13 +65,13 @@ const stockTone = computed(() => {
             <div v-else class="absolute inset-0 flex flex-col items-center justify-center gap-2"
                 :class="dark ? 'text-gray-600' : 'text-gray-300'">
                 <i class="pi pi-box !text-2xl" />
-                <span class="text-[9px] font-bold uppercase tracking-[0.2em]">Sin imagen</span>
+                <span class="text-3xs font-bold uppercase tracking-[0.2em]">Sin imagen</span>
             </div>
 
             <!-- Stock state -->
             <div v-if="isOutOfStock" class="absolute left-3 top-3">
                 <span :class="[
-                    'inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[9px] font-bold uppercase tracking-[0.14em] backdrop-blur',
+                    'inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-3xs font-bold uppercase tracking-[0.14em] backdrop-blur',
                     allowOutOfStock
                         ? 'bg-amber-500/15 text-amber-700 dark:text-amber-400'
                         : dark
@@ -85,7 +85,7 @@ const stockTone = computed(() => {
 
             <!-- Quantity in cart -->
             <span v-if="cartQuantity > 0"
-                class="absolute right-3 top-3 flex h-5 min-w-[20px] items-center justify-center rounded-full px-1.5 text-[10px] font-bold text-white shadow-sm"
+                class="absolute right-3 top-3 flex h-5 min-w-[20px] items-center justify-center rounded-full px-1.5 text-2xs font-bold text-white shadow-sm"
                 :style="{ background: 'var(--store-primary)' }">
                 {{ cartQuantity }}
             </span>
@@ -102,13 +102,13 @@ const stockTone = computed(() => {
 
         <!-- Product info -->
         <div class="flex flex-1 flex-col p-3.5 md:p-4">
-            <p class="m-0 mb-1 truncate text-[9px] font-bold uppercase tracking-[0.18em]"
+            <p class="m-0 mb-1 truncate text-3xs font-bold uppercase tracking-[0.18em]"
                 :class="dark ? 'text-gray-600' : 'text-gray-400'">
                 {{ product.category?.name || 'General' }}
             </p>
 
             <h3 :class="[
-                'm-0 min-h-[36px] text-[13px] font-medium leading-snug line-clamp-2',
+                'm-0 min-h-[36px] text-sm font-medium leading-snug line-clamp-2',
                 dark ? 'text-gray-100' : 'text-gray-800'
             ]">
                 {{ product.name }}
@@ -119,7 +119,7 @@ const stockTone = computed(() => {
                     :style="{ color: 'var(--store-primary)' }">
                     {{ formattedPrice }}
                 </p>
-                <span v-if="unitLabel" class="text-[10px] font-medium"
+                <span v-if="unitLabel" class="text-2xs font-medium"
                     :class="dark ? 'text-gray-600' : 'text-gray-400'">
                     {{ unitLabel }}
                 </span>
@@ -128,7 +128,7 @@ const stockTone = computed(() => {
             <div class="mt-2.5 flex items-center gap-1.5 border-t pt-2"
                 :class="dark ? 'border-[#2c2c2c]' : 'border-[#f4f0ea]'">
                 <span class="h-1.5 w-1.5 rounded-full" :class="stockTone.dot" />
-                <span class="text-[10px] font-medium" :class="stockTone.text">{{ stockLabel }}</span>
+                <span class="text-2xs font-medium" :class="stockTone.text">{{ stockLabel }}</span>
             </div>
         </div>
     </article>

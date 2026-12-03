@@ -99,7 +99,7 @@ const fetchData = (options = {}) => {
         page: options.page || 1,
         rows: options.rows || props.services.per_page,
         sortField: options.sortField || props.filters.sortField,
-        sortOrder: options.sortOrder === 1 ? 'asc' : 'desc',
+        sortOrder: options.sortOrder === 1 ? 'asc' : (options.sortOrder === -1 ? 'desc' : (props.filters.sortOrder || 'desc')),
         search: searchTerm.value,
     };
     router.get(route('services.index'), queryParams, { preserveState: true, replace: true });
@@ -108,6 +108,31 @@ const fetchData = (options = {}) => {
 const onPage = (event) => fetchData({ page: event.page + 1, rows: event.rows });
 const onSort = (event) => fetchData({ sortField: event.sortField, sortOrder: event.sortOrder });
 watch(searchTerm, () => fetchData());
+
+// --- ORDEN EN MÓVIL (la tabla no se muestra en pantallas pequeñas) ---
+const MOBILE_SORT_OPTIONS = [
+    { label: 'Más recientes', value: 'created_at:desc' },
+    { label: 'Nombre (A-Z)', value: 'name:asc' },
+    { label: 'Categoría (A-Z)', value: 'category.name:asc' },
+    { label: 'Precio mayor', value: 'base_price:desc' },
+    { label: 'Precio menor', value: 'base_price:asc' },
+];
+
+const mobileSort = ref(`${props.filters.sortField || 'created_at'}:${props.filters.sortOrder || 'desc'}`);
+
+watch(mobileSort, (value) => {
+    if (!value) return;
+    const [sortField, sortOrder] = value.split(':');
+    fetchData({ sortField, sortOrder: sortOrder === 'asc' ? 1 : -1 });
+});
+
+// Mantiene el selector sincronizado cuando se ordena desde la tabla de escritorio.
+watch(() => [props.filters.sortField, props.filters.sortOrder], ([sortField, sortOrder]) => {
+    const next = `${sortField || 'created_at'}:${sortOrder || 'desc'}`;
+    if (MOBILE_SORT_OPTIONS.some((option) => option.value === next) && next !== mobileSort.value) {
+        mobileSort.value = next;
+    }
+});
 
 const formatCurrency = (value) => {
     const num = Number(value);
@@ -121,12 +146,17 @@ const onRowClick = (event) => {
         return;
     }
 
+    openService(event.data);
+};
+
+// Abre el servicio respetando la preferencia de navegación del usuario.
+const openService = (service) => {
     const clickAction = page.props.auth.preferences?.service_table_row_click_action || 'Vista lateral con algunos detalles';
 
     if (clickAction === 'Redirección a vista de detalles') {
-        router.get(route('services.show', event.data.id));
+        router.get(route('services.show', service.id));
     } else {
-        drawerService.value = event.data;
+        drawerService.value = service;
         isDrawerVisible.value = true;
     }
 };
@@ -150,7 +180,7 @@ const menuPt = {
 const dataTablePt = {
     root: { class: 'border border-gray-100 dark:border-[#3a3a3a] rounded-2xl overflow-hidden' },
     headerRow: { class: 'bg-gray-50 dark:bg-[#1a1a1a]' },
-    headerCell: { class: 'bg-transparent text-[10px] uppercase tracking-widest text-gray-500 font-bold py-4 px-4 border-b border-gray-100 dark:border-[#3a3a3a]' },
+    headerCell: { class: 'bg-transparent text-2xs uppercase tracking-widest text-gray-500 font-bold py-4 px-4 border-b border-gray-100 dark:border-[#3a3a3a]' },
     bodyRow: { class: 'dark:bg-[#232323] hover:bg-gray-50 dark:hover:bg-[#1a1a1a] transition-colors text-sm text-gray-700 dark:text-gray-300 group' },
     bodyCell: { class: 'py-4 px-4 border-b border-gray-50 dark:border-[#2a2a2a]' },
     paginator: { root: { class: 'dark:bg-[#1a1a1a] border-t border-gray-100 dark:border-[#3a3a3a] p-3' } }
@@ -161,8 +191,16 @@ const inputPt = {
 };
 
 const tagPt = {
-    root: { class: '!rounded-full !px-3 !py-1 !text-[10px] !uppercase !tracking-widest !font-bold' },
-    icon: { class: '!text-[10px] !mr-1.5' }
+    root: { class: '!rounded-full !px-3 !py-1 !text-2xs !uppercase !tracking-widest !font-bold' },
+    icon: { class: '!text-2xs !mr-1.5' }
+};
+
+const selectPt = {
+    root: { class: '!rounded-xl !bg-white dark:!bg-[#232323] !border-gray-200 dark:!border-[#3a3a3a] focus:dark:!border-primary-500 transition-colors !text-sm w-full' },
+    label: { class: '!text-sm !text-gray-700 dark:!text-gray-300 !py-2' },
+    dropdown: { class: '!text-gray-400 !text-sm' },
+    panel: { class: 'dark:!bg-[#232323] !border-gray-200 dark:!border-[#3a3a3a] !rounded-2xl !p-2' },
+    item: { class: 'dark:!text-gray-300 !rounded-xl !text-sm' }
 };
 
 const drawerPt = {
@@ -179,7 +217,7 @@ const drawerPt = {
 <template>
     <Head title="Catálogo de servicios" />
     <AppLayout>
-        <div class="p-4 md:p-6 lg:p-8 max-w-[1600px] mx-auto space-y-6">
+        <div class="w-full px-3 sm:px-4 lg:px-6 py-4 md:py-6 space-y-4 md:space-y-6">
             
             <!-- Banner de Alerta de Límite (Estilo Tesla UI) -->
             <div v-if="serviceLimitReached" class="bg-orange-50 dark:bg-orange-900/10 border border-orange-200 dark:border-orange-800 rounded-2xl p-4 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
@@ -191,29 +229,34 @@ const drawerPt = {
                     </div>
                 </div>
                 <Link :href="route('subscription.manage')">
-                    <Button label="Mejorar plan" size="small" severity="warning" class="!rounded-xl !uppercase !tracking-widest !text-[10px] !font-bold" />
+                    <Button label="Mejorar plan" size="small" severity="warning" class="!rounded-xl !uppercase !tracking-widest !text-2xs !font-bold" />
                 </Link>
             </div>
 
-            <div class="bg-white dark:bg-[#232323] p-6 lg:p-8 rounded-3xl border border-gray-100 dark:border-[#3a3a3a]">
+            <div class="md:bg-white md:dark:bg-[#232323] md:p-6 lg:p-8 md:rounded-3xl md:border md:border-gray-100 md:dark:border-[#3a3a3a]">
                 
                 <!-- Header con Título -->
-                <div class="mb-8">
-                    <h1 class="text-3xl md:text-4xl font-light tracking-tight text-gray-900 dark:text-white m-0">Catálogo de servicios</h1>
-                    <p class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0 mt-2 flex items-center gap-2">
-                        <span class="w-1.5 h-1.5 rounded-full bg-blue-500 shadow-[0_0_8px_rgba(59,130,246,0.8)] animate-pulse"></span>
-                        Gestión de ofertas y mano de obra
+                <div class="mb-4 md:mb-8">
+                    <h1 class="text-2xl md:text-4xl font-light tracking-tight text-gray-900 dark:text-white m-0">Catálogo de servicios</h1>
+                    <p class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0 mt-2 flex items-center gap-2">
+                        <span class="w-1.5 h-1.5 rounded-full bg-blue-500 shadow-[0_0_8px_rgba(59,130,246,0.8)] animate-pulse shrink-0"></span>
+                        {{ services.total }} servicios · Gestión de ofertas y mano de obra
                     </p>
                 </div>
 
                 <!-- Barra de Herramientas de Filtros (Estilo Panel de Control) -->
-                <div class="flex flex-col md:flex-row gap-4 items-center justify-between bg-gray-50 dark:bg-[#1a1a1a] p-3 rounded-2xl border border-gray-100 dark:border-[#3a3a3a] mb-6">
-                    <IconField iconPosition="left" class="w-full md:w-1/2 lg:w-1/3">
-                        <InputIcon class="pi pi-search !text-sm text-gray-400 dark:text-gray-500"></InputIcon>
-                        <InputText v-model="searchTerm" placeholder="Buscar servicio..." :pt="inputPt" class="!pl-10" />
-                    </IconField>
+                <div class="flex flex-col md:flex-row gap-3 md:gap-4 items-center justify-between bg-gray-50 dark:bg-[#1a1a1a] p-3 rounded-2xl border border-gray-100 dark:border-[#3a3a3a] mb-4 md:mb-6">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 w-full md:flex md:items-center md:w-1/2 lg:w-2/3">
+                        <IconField iconPosition="left" class="w-full sm:col-span-2 md:flex-1">
+                            <InputIcon class="pi pi-search !text-sm text-gray-400 dark:text-gray-500"></InputIcon>
+                            <InputText v-model="searchTerm" placeholder="Buscar servicio..." :pt="inputPt" class="!pl-10" />
+                        </IconField>
+                        <Select v-model="mobileSort" :options="MOBILE_SORT_OPTIONS" optionLabel="label"
+                            optionValue="value" class="w-full md:hidden" :pt="selectPt"
+                            v-tooltip.top="'Ordenar servicios'" />
+                    </div>
                     
-                    <div class="flex items-center gap-2 w-full md:w-auto">
+                    <div class="flex flex-wrap items-center gap-2 w-full md:w-auto">
                         <span v-tooltip.bottom="serviceLimitReached ? 'Límite alcanzado' : ''" class="flex-grow md:flex-none">
                             <Button v-if="hasPermission('services.catalog.create')" label="Nuevo servicio"
                                 icon="pi pi-plus" @click="router.get(route('services.create'))"
@@ -230,7 +273,7 @@ const drawerPt = {
                 </div>
 
                 <!-- Barra de Acciones Masivas Contextual -->
-                <div v-if="selectedServices.length > 0" class="bg-blue-50 dark:bg-blue-900/10 border border-blue-100 dark:border-blue-900/30 rounded-2xl p-3 mb-6 flex flex-col md:flex-row justify-between items-center gap-4 transition-all duration-300">
+                <div v-if="selectedServices.length > 0" class="bg-blue-50 dark:bg-blue-900/10 border border-blue-100 dark:border-blue-900/30 rounded-2xl p-3 mb-4 md:mb-6 flex flex-col md:flex-row justify-between items-center gap-4 transition-all duration-300">
                     <span class="font-bold text-xs uppercase tracking-widest text-blue-700 dark:text-blue-300 m-0">
                         <i class="pi pi-check-square mr-1"></i> {{ selectedServices.length }} seleccionados
                     </span>
@@ -241,7 +284,87 @@ const drawerPt = {
                     </div>
                 </div>
 
-                <!-- Tabla de Servicios -->
+                <!-- Tarjetas de servicios (móvil) -->
+                <div class="md:hidden space-y-3">
+                    <div v-for="service in services.data" :key="service.id"
+                        class="bg-white dark:bg-[#232323] rounded-3xl border border-gray-100 dark:border-[#3a3a3a] p-4 transition-colors active:bg-gray-50 dark:active:bg-[#1a1a1a]"
+                        @click="openService(service)">
+
+                        <div class="flex items-start justify-between gap-2">
+                            <div class="min-w-0 w-full">
+                                <div class="flex items-center gap-1.5 min-w-0">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-blue-500 shadow-[0_0_8px_rgba(59,130,246,0.8)] animate-pulse shrink-0"></span>
+                                    <span class="text-sm font-medium text-gray-900 dark:text-white truncate">{{ service.name }}</span>
+                                </div>
+                                <div class="flex flex-wrap items-center gap-1.5 mt-2">
+                                    <Tag v-if="service.category" :value="service.category.name" severity="info" :pt="tagPt" />
+                                    <span v-else class="text-xs text-gray-400 italic">Sin categoría</span>
+                                    <Tag :value="`${service.variants ? service.variants.length : 0} variantes`"
+                                        :severity="service.variants && service.variants.length > 0 ? 'info' : 'secondary'"
+                                        :pt="tagPt"
+                                        v-tooltip.top="service.variants && service.variants.length > 0 ? 'Ver variantes en el detalle' : 'Servicio único sin variantes'" />
+                                </div>
+                            </div>
+                            <Checkbox v-model="selectedServices" :value="service" @click.stop class="shrink-0 mt-0.5" />
+                        </div>
+
+                        <div class="mt-3 flex items-end justify-between gap-3">
+                            <div class="flex flex-col shrink-0">
+                                <span class="text-2xs uppercase tracking-widest font-bold text-gray-500">Precio base</span>
+                                <span v-if="parseFloat(service.base_price) === 0" class="text-sm font-medium text-gray-500 italic">Variable</span>
+                                <span v-else class="text-2xl font-light tracking-tight text-gray-900 dark:text-white">
+                                    {{ formatCurrency(service.base_price) }}
+                                </span>
+                            </div>
+                            <span class="flex items-center gap-1 text-xs text-gray-500 dark:text-gray-400 min-w-0">
+                                <i class="pi pi-clock !text-2xs shrink-0"></i>
+                                <span class="truncate">{{ service.duration_estimate || 'Duración variable' }}</span>
+                            </span>
+                        </div>
+
+                        <div class="mt-3 flex flex-wrap items-center gap-1.5 min-h-[1.25rem]">
+                            <Tag v-for="branch in service.branches?.slice(0, 2)" :key="branch.id"
+                                :value="branch.name" severity="secondary" :pt="tagPt" />
+                            <Tag v-if="service.branches?.length > 2" :value="`+${service.branches.length - 2}`"
+                                severity="secondary" :pt="tagPt" class="cursor-help"
+                                v-tooltip.top="service.branches.slice(2).map(b => b.name).join(', ')" />
+                            <span v-if="!service.branches || service.branches.length === 0"
+                                class="text-xs text-gray-400 italic flex items-center gap-1">
+                                <i class="pi pi-map-marker !text-2xs"></i>Sin sucursales
+                            </span>
+                        </div>
+
+                        <div class="mt-3 pt-3 border-t border-gray-100 dark:border-[#2a2a2a] flex items-center justify-end gap-1">
+                            <Button v-if="hasPermission('services.catalog.see_details')" @click.stop="openService(service)"
+                                icon="pi pi-eye" text rounded size="small"
+                                class="!w-8 !h-8 !text-gray-400 hover:!bg-gray-200 dark:hover:!bg-[#2a2a2a] !transition-colors"
+                                v-tooltip.top="'Ver detalle'" />
+                            <Button v-if="hasPermission('services.catalog.edit')" @click.stop="goToEdit(service.id)"
+                                icon="pi pi-pencil" text rounded size="small"
+                                class="!w-8 !h-8 !text-gray-400 hover:!bg-gray-200 dark:hover:!bg-[#2a2a2a] !transition-colors"
+                                v-tooltip.top="'Editar servicio'" />
+                            <Button @click.stop="toggleMenu($event, service)" icon="pi pi-ellipsis-v" text rounded size="small"
+                                class="!w-8 !h-8 !text-gray-400 hover:!bg-gray-200 dark:hover:!bg-[#2a2a2a] !transition-colors"
+                                v-tooltip.top="'Más acciones'" aria-haspopup="true" aria-controls="overlay_menu" />
+                        </div>
+                    </div>
+
+                    <div v-if="!services.data.length"
+                        class="flex flex-col items-center justify-center text-center py-12 bg-white dark:bg-[#232323] rounded-3xl border border-gray-100 dark:border-[#3a3a3a]">
+                        <i class="pi pi-wrench !text-3xl text-gray-400 mb-3"></i>
+                        <p class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Sin resultados</p>
+                        <p class="text-xs text-gray-400 mt-1">No hay servicios registrados o que coincidan con la búsqueda.</p>
+                    </div>
+
+                    <Paginator v-if="services.data.length" :rows="services.per_page" :totalRecords="services.total"
+                        :first="(services.current_page - 1) * services.per_page" @page="onPage"
+                        template="FirstPageLink PrevPageLink CurrentPageReport NextPageLink LastPageLink"
+                        currentPageReportTemplate="{first}-{last} de {totalRecords}"
+                        class="!bg-transparent !border-0 !p-0" />
+                </div>
+
+                <!-- Tabla de Servicios (escritorio) -->
+                <div class="hidden md:block">
                 <DataTable :value="services.data" v-model:selection="selectedServices" lazy paginator
                     :totalRecords="services.total" :rows="services.per_page" :rowsPerPageOptions="[20, 50, 100, 200]"
                     dataKey="id" @page="onPage" @sort="onSort" removableSort tableStyle="min-width: 60rem"
@@ -316,11 +439,12 @@ const drawerPt = {
                     <template #empty>
                         <div class="flex flex-col items-center justify-center text-center py-10">
                             <i class="pi pi-wrench !text-3xl text-gray-400 mb-3"></i>
-                            <p class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Sin resultados</p>
+                            <p class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Sin resultados</p>
                             <p class="text-xs text-gray-400 mt-1">No hay servicios registrados o que coincidan con la búsqueda.</p>
                         </div>
                     </template>
                 </DataTable>
+                </div>
 
                 <Menu ref="menu" id="overlay_menu" :model="menuItems" :popup="true" :pt="menuPt" />
             </div>

@@ -448,7 +448,7 @@ const closeBusinessModal = () => { isModalOpen.value = false; setTimeout(() => {
                         <div class="premium-widget p-3 flex items-center gap-4 w-[180px]">
                             <div class="w-12 h-12 rounded-full bg-green-50 flex items-center justify-center text-green-600 text-2xl font-bold">$</div>
                             <div>
-                                <p class="text-[14px] text-gray-400 font-bold uppercase tracking-wider">VENTAS HOY</p>
+                                <p class="text-base text-gray-400 font-bold uppercase tracking-wider">VENTAS HOY</p>
                                 <p class="text-xl font-black text-gray-800">$12,450</p>
                             </div>
                         </div>
@@ -456,13 +456,13 @@ const closeBusinessModal = () => { isModalOpen.value = false; setTimeout(() => {
                      <div class="absolute top-20 -right-16 md:-right-24 hidden md:block" :style="floatingWidgetStyle(25, -20)" data-aos="fade-left" data-aos-delay="400">
                         <div class="premium-widget p-4 w-[180px]">
                             <div class="flex justify-between items-start mb-1">
-                                <span class="text-[14px] font-bold text-gray-400">PERSONAL</span>
+                                <span class="text-base font-bold text-gray-400">PERSONAL</span>
                                 <span class="w-2 h-2 bg-green-500 rounded-full animate-pulse"></span>
                             </div>
                             <div class="flex -space-x-2 items-center">
-                                <div class="w-10 h-10 rounded-full border border-white bg-gray-200 flex items-center justify-center text-[10px] font-bold">JD</div>
-                                <div class="w-10 h-10 rounded-full border border-white bg-[#F68C0F] text-white flex items-center justify-center text-[10px] font-bold">MR</div>
-                                <div class="w-10 h-10 rounded-full border border-white bg-white text-gray-500 flex items-center justify-center text-[10px] font-bold">+3</div>
+                                <div class="w-10 h-10 rounded-full border border-white bg-gray-200 flex items-center justify-center text-2xs font-bold">JD</div>
+                                <div class="w-10 h-10 rounded-full border border-white bg-[#F68C0F] text-white flex items-center justify-center text-2xs font-bold">MR</div>
+                                <div class="w-10 h-10 rounded-full border border-white bg-white text-gray-500 flex items-center justify-center text-2xs font-bold">+3</div>
                             </div>
                         </div>
                     </div>
@@ -473,7 +473,7 @@ const closeBusinessModal = () => { isModalOpen.value = false; setTimeout(() => {
                             </div>
                             <div>
                                 <p class="text-lg font-bold text-gray-800">Escáner</p>
-                                <p class="text-[14px] font-bold text-green-600">CONECTADO</p>
+                                <p class="text-base font-bold text-green-600">CONECTADO</p>
                             </div>
                         </div>
                     </div>
@@ -676,7 +676,7 @@ const closeBusinessModal = () => { isModalOpen.value = false; setTimeout(() => {
                                 :class="!isAnnual ? 'text-gray-900' : 'text-gray-500'">Mensual</div>
                             <div class="relative z-10 w-1/2 text-center py-2 text-sm font-semibold transition-colors duration-300 flex items-center justify-center gap-1"
                                 :class="isAnnual ? 'text-gray-900' : 'text-gray-500'">
-                                Anual <span class="text-[10px] bg-red-100 text-red-600 px-1.5 rounded-full">-20%</span>
+                                Anual <span class="text-2xs bg-red-100 text-red-600 px-1.5 rounded-full">-20%</span>
                             </div>
                         </div>
                     </div>
@@ -757,7 +757,7 @@ const closeBusinessModal = () => { isModalOpen.value = false; setTimeout(() => {
                                         <div class="flex-1 pr-4">
                                             <div class="flex items-center gap-2 mb-1">
                                                 <span class="font-bold text-gray-900 text-base">{{ module.name }}</span>
-                                                <span v-if="module.active" class="hidden md:inline-block bg-orange-100 text-[#F68C0F] text-[10px] font-bold px-2 py-0.5 rounded-full">ACTIVADO</span>
+                                                <span v-if="module.active" class="hidden md:inline-block bg-orange-100 text-[#F68C0F] text-2xs font-bold px-2 py-0.5 rounded-full">ACTIVADO</span>
                                             </div>
                                             <p class="text-md text-gray-500 leading-snug">{{ module.description }}</p>
                                         </div>
@@ -828,7 +828,7 @@ const closeBusinessModal = () => { isModalOpen.value = false; setTimeout(() => {
                                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="w-5 h-5"><path fill-rule="evenodd" d="M3 10a.75.75 0 01.75-.75h10.638L10.23 5.29a.75.75 0 111.04-1.08l5.5 5.25a.75.75 0 010 1.08l-5.5 5.25a.75.75 0 11-1.04-1.08l4.158-3.96H3.75A.75.75 0 013 10z" clip-rule="evenodd" /></svg>
                             </Link>
                             <div class="text-center">
-                                <span class="text-[11px] text-gray-500 font-medium tracking-wide uppercase">30 días sin costo</span>
+                                <span class="text-xs text-gray-500 font-medium tracking-wide uppercase">30 días sin costo</span>
                             </div>
                         </div>
                     </div>
@@ -846,7 +846,7 @@ const closeBusinessModal = () => { isModalOpen.value = false; setTimeout(() => {
                         <div class="flex justify-center">
                             <img src="/imagesLanding/hero-phone.webp" alt="Ezy Ventas en tu celular" loading="lazy" decoding="async" class="w-full max-w-[220px] object-contain drop-shadow-2xl">
                         </div>
-                        <span class="inline-flex items-center gap-2 bg-white/5 border border-white/10 text-white px-4 py-2 rounded-full text-[11px] font-bold uppercase tracking-widest">
+                        <span class="inline-flex items-center gap-2 bg-white/5 border border-white/10 text-white px-4 py-2 rounded-full text-xs font-bold uppercase tracking-widest">
                             <i class="pi pi-android !text-xs text-[#F68C0F]"></i>
                             App móvil Android
                         </span>

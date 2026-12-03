@@ -72,7 +72,7 @@ function saveClosingCash() {
         <!-- Header -->
         <div class="mb-6">
             <h2 class="text-xs font-bold text-gray-400 dark:text-gray-500 tracking-widest uppercase m-0">Resumen financiero y movimientos</h2>
-            <p class="text-[10px] text-gray-500 uppercase tracking-widest mt-1 m-0">Balance de efectivo y auditoría</p>
+            <p class="text-2xs text-gray-500 uppercase tracking-widest mt-1 m-0">Balance de efectivo y auditoría</p>
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8">
@@ -87,7 +87,7 @@ function saveClosingCash() {
                          :class="session.cash_difference < 0 ? 'bg-red-500' : (session.cash_difference > 0 ? 'bg-green-500' : 'bg-transparent')">
                     </div>
 
-                    <span class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0 mb-3 relative z-10">Diferencia de caja (Sobrante/Faltante)</span>
+                    <span class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0 mb-3 relative z-10">Diferencia de caja (Sobrante/Faltante)</span>
                     <span class="text-5xl font-light tracking-tight m-0 leading-none relative z-10" 
                           :class="session.cash_difference < 0 ? 'text-red-500' : (session.cash_difference > 0 ? 'text-green-500' : 'text-gray-900 dark:text-white')">
                         {{ session.cash_difference > 0 ? '+' : '' }}{{ formatCurrency(session.cash_difference) }}
@@ -95,11 +95,11 @@ function saveClosingCash() {
                     
                     <div class="grid grid-cols-2 gap-4 w-full mt-6 pt-5 border-t border-gray-200 dark:border-[#2a2a2a] relative z-10">
                         <div class="text-center border-r border-gray-200 dark:border-[#2a2a2a]">
-                            <span class="text-[9px] uppercase tracking-widest text-gray-400 block m-0 mb-1">Esperado sistema</span>
+                            <span class="text-3xs uppercase tracking-widest text-gray-400 block m-0 mb-1">Esperado sistema</span>
                             <span class="font-mono text-sm text-gray-700 dark:text-gray-300 m-0">{{ formatCurrency(session.calculated_cash_total) }}</span>
                         </div>
                         <div class="text-center">
-                            <span class="text-[9px] uppercase tracking-widest text-gray-400 block m-0 mb-1">Contado físico</span>
+                            <span class="text-3xs uppercase tracking-widest text-gray-400 block m-0 mb-1">Contado físico</span>
 
                             <!-- Modo edición -->
                             <div v-if="isEditingClosingCash" class="flex flex-col items-center gap-2">
@@ -120,14 +120,14 @@ function saveClosingCash() {
                                         class="w-7 h-7 rounded-full bg-green-500 hover:bg-green-600 text-white flex items-center justify-center transition-colors"
                                         title="Guardar"
                                     >
-                                        <i class="pi pi-check !text-[10px]"></i>
+                                        <i class="pi pi-check !text-2xs"></i>
                                     </button>
                                     <button
                                         @click="cancelEditingClosingCash"
                                         class="w-7 h-7 rounded-full bg-gray-300 dark:bg-gray-600 hover:bg-gray-400 dark:hover:bg-gray-500 text-white flex items-center justify-center transition-colors"
                                         title="Cancelar"
                                     >
-                                        <i class="pi pi-times !text-[10px]"></i>
+                                        <i class="pi pi-times !text-2xs"></i>
                                     </button>
                                 </div>
                             </div>
@@ -135,7 +135,7 @@ function saveClosingCash() {
                             <!-- Modo lectura -->
                             <div v-else class="group inline-flex items-center gap-1.5 cursor-pointer" @click="startEditingClosingCash" title="Haz clic para editar el contado físico">
                                 <span class="font-mono text-sm text-gray-900 dark:text-white font-bold m-0">{{ formatCurrency(session.closing_cash_balance) }}</span>
-                                <i class="pi pi-pencil !text-[10px] text-gray-400 opacity-0 group-hover:opacity-100 transition-opacity"></i>
+                                <i class="pi pi-pencil !text-2xs text-gray-400 opacity-0 group-hover:opacity-100 transition-opacity"></i>
                             </div>
                         </div>
                     </div>
@@ -143,7 +143,7 @@ function saveClosingCash() {
 
                 <!-- Desglose Matemático -->
                 <div class="space-y-3">
-                    <h3 class="text-[10px] font-bold text-gray-400 dark:text-gray-500 uppercase tracking-widest m-0 mb-2">Desglose de cálculo</h3>
+                    <h3 class="text-2xs font-bold text-gray-400 dark:text-gray-500 uppercase tracking-widest m-0 mb-2">Desglose de cálculo</h3>
                     
                     <div class="flex justify-between items-center text-sm py-1 border-b border-gray-50 dark:border-[#2a2a2a]/50">
                         <span class="text-gray-600 dark:text-gray-400 font-medium">Fondo inicial en caja</span>
@@ -165,7 +165,7 @@ function saveClosingCash() {
 
                 <!-- Notas del Cajero -->
                 <div v-if="session.notes" class="bg-blue-50 dark:bg-blue-900/10 p-4 rounded-2xl border border-blue-100 dark:border-blue-900/30 mt-auto">
-                    <span class="text-[9px] font-bold text-blue-500 dark:text-blue-400 uppercase tracking-widest block m-0 mb-2 flex items-center gap-1.5"><i class="pi pi-comment !text-[10px]"></i> Notas del cajero</span>
+                    <span class="text-3xs font-bold text-blue-500 dark:text-blue-400 uppercase tracking-widest block m-0 mb-2 flex items-center gap-1.5"><i class="pi pi-comment !text-2xs"></i> Notas del cajero</span>
                     <p class="text-sm text-blue-900 dark:text-blue-200 italic m-0 leading-relaxed">"{{ session.notes }}"</p>
                 </div>
             </div>
@@ -173,8 +173,8 @@ function saveClosingCash() {
             <!-- Columna 2: Lista de Movimientos Estilo Tesla -->
             <div class="bg-gray-50 dark:bg-[#1a1a1a] rounded-2xl border border-gray-100 dark:border-[#3a3a3a] flex flex-col h-full overflow-hidden min-h-[300px]">
                 <div class="p-4 border-b border-gray-200 dark:border-[#2a2a2a] flex justify-between items-center bg-gray-100/50 dark:bg-[#232323]">
-                    <span class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Registro de movimientos de caja</span>
-                    <span class="bg-gray-200 dark:bg-[#3a3a3a] text-gray-600 dark:text-gray-400 px-2 py-0.5 rounded-full text-[9px] font-bold">{{ safeCashMovements.length }}</span>
+                    <span class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Registro de movimientos de caja</span>
+                    <span class="bg-gray-200 dark:bg-[#3a3a3a] text-gray-600 dark:text-gray-400 px-2 py-0.5 rounded-full text-3xs font-bold">{{ safeCashMovements.length }}</span>
                 </div>
                 
                 <div class="overflow-y-auto custom-scrollbar flex-grow p-4 space-y-3">
@@ -187,8 +187,8 @@ function saveClosingCash() {
                                 <div class="flex flex-col gap-1 mt-0.5">
                                     <span class="text-sm font-medium text-gray-900 dark:text-gray-100 leading-tight m-0">{{ mov.description }}</span>
                                     <div class="flex items-center gap-2">
-                                        <span class="text-[9px] uppercase tracking-widest text-gray-500 m-0"><i class="pi pi-user !text-[8px] mr-0.5"></i> {{ mov.user?.name || 'Sistema' }}</span>
-                                        <span class="text-[9px] text-gray-400 m-0">• {{ formatFriendlyTime(mov.created_at) }}</span>
+                                        <span class="text-3xs uppercase tracking-widest text-gray-500 m-0"><i class="pi pi-user !text-3xs mr-0.5"></i> {{ mov.user?.name || 'Sistema' }}</span>
+                                        <span class="text-3xs text-gray-400 m-0">• {{ formatFriendlyTime(mov.created_at) }}</span>
                                     </div>
                                 </div>
                             </div>
@@ -199,7 +199,7 @@ function saveClosingCash() {
                     </ul>
                     <div v-else class="h-full flex flex-col items-center justify-center text-center py-12 opacity-60">
                         <i class="pi pi-book !text-3xl text-gray-400 mb-3"></i>
-                        <span class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Sin movimientos</span>
+                        <span class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Sin movimientos</span>
                         <span class="text-xs text-gray-400 mt-1 max-w-[200px]">No se registraron ingresos o retiros manuales durante esta sesión.</span>
                     </div>
                 </div>

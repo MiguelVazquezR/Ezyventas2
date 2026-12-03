@@ -159,7 +159,7 @@ const inputPt = {
         <div class="p-4 md:p-6 lg:p-8 max-w-7xl mx-auto space-y-6">
             <div class="mb-4">
                 <h1 class="text-2xl font-bold text-gray-800 dark:text-gray-200 m-0">Configuración de tienda</h1>
-                <p class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0 mt-1 flex items-center gap-2">
+                <p class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0 mt-1 flex items-center gap-2">
                     <span class="w-1.5 h-1.5 rounded-full" :class="storeConfig.is_active ? 'bg-teal-500 shadow-[0_0_8px_rgba(20,184,166,0.8)] animate-pulse' : 'bg-gray-400'" />
                     {{ storeConfig.is_active ? 'Tu tienda está en línea' : 'Tu tienda está inactiva' }}
                 </p>

@@ -152,7 +152,7 @@ const currentVersion = computed(() => {
 });
 
 // --- TESLA UI PT ---
-const tagPt = { root: { class: '!rounded-full !px-3 !py-1 !text-[10px] !uppercase !tracking-widest !font-bold border' } };
+const tagPt = { root: { class: '!rounded-full !px-3 !py-1 !text-2xs !uppercase !tracking-widest !font-bold border' } };
 
 // ──────────────────────────────────────
 // Stamp adjustment modal
@@ -228,7 +228,7 @@ function accountStatusLabel(status) {
             
             <!-- Botón Volver -->
             <button @click="router.get(route('admin.subscriptions.index'))" class="flex items-center gap-2 text-xs uppercase tracking-widest font-bold text-gray-500 hover:text-gray-800 dark:hover:text-white transition-colors mb-4 bg-transparent border-none cursor-pointer p-0">
-                <i class="pi pi-arrow-left !text-[10px]"></i> Volver al directorio
+                <i class="pi pi-arrow-left !text-2xs"></i> Volver al directorio
             </button>
 
             <!-- CONTENEDOR PRINCIPAL -->
@@ -246,7 +246,7 @@ function accountStatusLabel(status) {
                                 <!-- Carga dinámica de estado -->
                                 <span :class="['w-2 h-2 rounded-full', getStatusColor(subscription)]" v-tooltip.top="getStatusLabel(subscription)"></span>
                             </h1>
-                            <p class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0 mt-1">
+                            <p class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0 mt-1">
                                 {{ subscription.business_name || 'Sin razón social' }} • ID: {{ subscription.id }} • Registro: {{ formatDate(subscription.created_at) }}
                             </p>
                         </div>
@@ -295,19 +295,19 @@ function accountStatusLabel(status) {
                                 <div v-for="user in subscription.users" :key="user.id" class="flex items-center justify-between p-3 bg-white dark:bg-[#232323] rounded-xl border border-gray-100 dark:border-[#3a3a3a] transition-colors hover:border-gray-200 dark:hover:border-[#4a4a4a]">
                                     <div class="flex items-center gap-3 min-w-0">
                                         <div class="w-8 h-8 rounded-full bg-gray-200 dark:bg-[#1a1a1a] flex items-center justify-center shrink-0">
-                                            <span class="text-[10px] font-bold text-gray-500 uppercase">{{ user.name?.charAt(0) }}</span>
+                                            <span class="text-2xs font-bold text-gray-500 uppercase">{{ user.name?.charAt(0) }}</span>
                                         </div>
                                         <div class="min-w-0">
                                             <p class="text-sm font-medium text-gray-900 dark:text-gray-100 m-0 truncate">{{ user.name }}</p>
-                                            <p class="text-[10px] text-gray-500 m-0 truncate">{{ user.email }}</p>
+                                            <p class="text-2xs text-gray-500 m-0 truncate">{{ user.email }}</p>
                                         </div>
                                     </div>
                                     <div class="text-right shrink-0 ml-3">
-                                        <p class="text-[9px] uppercase tracking-widest font-bold text-gray-400 m-0 mb-0.5">Último ingreso</p>
-                                        <p v-if="user.last_login_at" class="text-[10px] font-mono text-gray-500 dark:text-gray-400 m-0">
+                                        <p class="text-3xs uppercase tracking-widest font-bold text-gray-400 m-0 mb-0.5">Último ingreso</p>
+                                        <p v-if="user.last_login_at" class="text-2xs font-mono text-gray-500 dark:text-gray-400 m-0">
                                             {{ formatDateTime(user.last_login_at) }}
                                         </p>
-                                        <p v-else class="text-[10px] text-gray-400 dark:text-gray-600 m-0 italic">
+                                        <p v-else class="text-2xs text-gray-400 dark:text-gray-600 m-0 italic">
                                             Nunca
                                         </p>
                                     </div>
@@ -329,7 +329,7 @@ function accountStatusLabel(status) {
                                 <div v-for="lim in dynamicLimits" :key="lim.key">
                                     <div class="flex justify-between text-xs mb-1">
                                         <span class="text-gray-700 dark:text-gray-300 flex items-center gap-1.5">
-                                            <i :class="lim.icon + ' text-[10px] text-gray-500'"></i> {{ lim.label }}
+                                            <i :class="lim.icon + ' text-2xs text-gray-500'"></i> {{ lim.label }}
                                         </span>
                                         <span class="font-mono" :class="lim.limit !== -1 && lim.usage >= lim.limit ? 'text-red-500' : 'text-gray-500'">
                                             {{ lim.usage }} / {{ lim.limit === -1 ? '∞' : lim.limit }}
@@ -354,7 +354,7 @@ function accountStatusLabel(status) {
                             <div v-if="hasAiAgentModule">
                                 <div class="flex justify-between text-xs mb-1">
                                     <span class="text-gray-700 dark:text-gray-300 flex items-center gap-1.5">
-                                        <i class="pi pi-database text-[10px] text-gray-500"></i> Tokens usados este mes
+                                        <i class="pi pi-database text-2xs text-gray-500"></i> Tokens usados este mes
                                     </span>
                                     <span class="font-mono text-gray-500">
                                         {{ aiUsage.toLocaleString() }}
@@ -366,7 +366,7 @@ function accountStatusLabel(status) {
                                         :style="`width: ${Math.min(aiPercentage, 100)}%`">
                                     </div>
                                 </div>
-                                <Link :href="route('admin.ai-agent.index')" class="text-[10px] uppercase tracking-widest font-bold text-purple-500 hover:text-purple-400 transition-colors">
+                                <Link :href="route('admin.ai-agent.index')" class="text-2xs uppercase tracking-widest font-bold text-purple-500 hover:text-purple-400 transition-colors">
                                     Gestionar límite global →
                                 </Link>
                             </div>
@@ -385,27 +385,27 @@ function accountStatusLabel(status) {
                         <div v-if="currentVersion" class="bg-gray-50 dark:bg-[#1a1a1a] p-6 rounded-2xl border border-gray-100 dark:border-[#3a3a3a]">
                             <div class="flex justify-between items-start mb-6">
                                 <div>
-                                    <h2 class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0 mb-1">Plan activo actualmente</h2>
+                                    <h2 class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0 mb-1">Plan activo actualmente</h2>
                                     <p class="text-gray-900 dark:text-white text-sm m-0">
                                         Vigencia: <span class="font-bold text-primary-400">{{ formatDate(currentVersion.start_date) }}</span> al <span class="font-bold text-primary-400">{{ formatDate(currentVersion.end_date) }}</span>
                                     </p>
                                     
                                     <!-- Validación dinámica usando el estado computado -->
                                     <div v-if="getComputedStatus(subscription) === 'expirado' || getComputedStatus(subscription) === 'expired'" class="mt-2 inline-flex items-center gap-1.5 px-2 py-1 rounded bg-red-500/30 border border-red-600 text-red-500 text-xs font-bold uppercase tracking-widest">
-                                        <i class="pi pi-exclamation-triangle !text-[10px]"></i> Suscripción vencida
+                                        <i class="pi pi-exclamation-triangle !text-2xs"></i> Suscripción vencida
                                     </div>
                                     <div v-else-if="subscriptionStatus.daysUntilExpiry <= 5" class="mt-2 inline-flex items-center gap-1.5 px-2 py-1 rounded bg-orange-900/30 border border-orange-800 text-orange-400 text-xs font-bold uppercase tracking-widest">
-                                        <i class="pi pi-clock !text-[10px]"></i> Vence en {{ subscriptionStatus.daysUntilExpiry }} días
+                                        <i class="pi pi-clock !text-2xs"></i> Vence en {{ subscriptionStatus.daysUntilExpiry }} días
                                     </div>
                                 </div>
                                 <div class="text-right">
-                                    <p class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0 mb-1">Valor del plan</p>
+                                    <p class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0 mb-1">Valor del plan</p>
                                     <div v-if="referrerActiveDiscountPct > 0" class="flex flex-col items-end">
                                         <span class="text-lg text-gray-400 line-through font-mono">{{ formatCurrency(subscriptionCost) }}</span>
                                         <span class="text-4xl font-light tracking-tight text-purple-600 dark:text-purple-400">
                                             {{ formatCurrency(subscriptionCost * (1 - referrerActiveDiscountPct / 100)) }}
                                         </span>
-                                        <span class="text-[9px] text-purple-500 font-bold uppercase tracking-widest mt-0.5">-{{ referrerActiveDiscountPct }}% desc. ref.</span>
+                                        <span class="text-3xs text-purple-500 font-bold uppercase tracking-widest mt-0.5">-{{ referrerActiveDiscountPct }}% desc. ref.</span>
                                     </div>
                                     <span v-else class="text-4xl font-light tracking-tight text-gray-900 dark:text-white">
                                         {{ formatCurrency(planValue) }}
@@ -415,7 +415,7 @@ function accountStatusLabel(status) {
 
                             <!-- Listado de Módulos Dinámicos -->
                             <div class="mt-6">
-                                <p class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0 mb-3">Módulos del sistema</p>
+                                <p class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0 mb-3">Módulos del sistema</p>
                                 <div class="flex flex-wrap gap-2">
                                     <Tag v-for="mod in dynamicModules" :key="mod.key"
                                         :value="mod.label" 
@@ -448,15 +448,15 @@ function accountStatusLabel(status) {
                 <!-- ── Timbres / Facturación ──────────── -->
                 <div class="mt-8 pt-8 border-t border-gray-100 dark:border-[#3a3a3a]">
                     <div class="flex items-center justify-between mb-4">
-                        <h2 class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">
+                        <h2 class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">
                             Facturación
                         </h2>
                         <Link
                             :href="route('admin.stamps.index')"
-                            class="text-[10px] uppercase tracking-widest font-bold text-purple-500 hover:text-primary-500 transition-colors"
+                            class="text-2xs uppercase tracking-widest font-bold text-purple-500 hover:text-primary-500 transition-colors"
                         >
                             Panel global de timbres
-                            <i class="pi pi-arrow-up-right !text-[8px] ml-1" />
+                            <i class="pi pi-arrow-up-right !text-3xs ml-1" />
                         </Link>
                     </div>
 
@@ -466,23 +466,23 @@ function accountStatusLabel(status) {
                         class="mb-6 p-5 rounded-2xl bg-gray-50 dark:bg-[#1a1a1a] border border-gray-100 dark:border-[#3a3a3a]"
                     >
                         <div class="flex items-center justify-between mb-3">
-                            <p class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">
+                            <p class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">
                                 Cuenta compartida
                             </p>
-                            <span class="text-[9px] uppercase tracking-widest text-gray-400">
+                            <span class="text-3xs uppercase tracking-widest text-gray-400">
                                 {{ sharedAccount.rfc_count }} RFCs compartidos
                             </span>
                         </div>
                         <div class="flex flex-wrap gap-6">
                             <div>
-                                <p class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Timbres disponibles en el PAC</p>
+                                <p class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Timbres disponibles en el PAC</p>
                                 <p v-if="sharedAccount.balance_error" class="text-sm text-red-500 m-0">No se pudo consultar</p>
                                 <p v-else class="text-2xl font-light tracking-tight text-gray-900 dark:text-white m-0">
                                     {{ (sharedAccount.real_balance?.stampsBalance ?? 0).toLocaleString() }}
                                 </p>
                             </div>
                             <div class="flex-1 min-w-[14rem]">
-                                <p class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0 mb-2">RFCs vinculados</p>
+                                <p class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0 mb-2">RFCs vinculados</p>
                                 <div v-if="sharedAccount.rfcs?.length" class="space-y-1.5">
                                     <div v-for="rfc in sharedAccount.rfcs" :key="rfc.id" class="flex items-center justify-between text-xs">
                                         <span class="text-gray-600 dark:text-gray-300">
@@ -536,15 +536,15 @@ function accountStatusLabel(status) {
                             </div>
                             <div v-else-if="profile.balance" class="grid grid-cols-3 gap-3 mb-3">
                                 <div class="text-center">
-                                    <p class="text-[9px] uppercase tracking-wider text-gray-400 m-0">Disponibles</p>
+                                    <p class="text-3xs uppercase tracking-wider text-gray-400 m-0">Disponibles</p>
                                     <p class="text-lg font-light text-gray-900 dark:text-white m-0">{{ profile.balance.stampsBalance ?? '—' }}</p>
                                 </div>
                                 <div class="text-center">
-                                    <p class="text-[9px] uppercase tracking-wider text-gray-400 m-0">Usados</p>
+                                    <p class="text-3xs uppercase tracking-wider text-gray-400 m-0">Usados</p>
                                     <p class="text-lg font-light text-gray-900 dark:text-white m-0">{{ profile.balance.stampsUsed ?? '—' }}</p>
                                 </div>
                                 <div class="text-center">
-                                    <p class="text-[9px] uppercase tracking-wider text-gray-400 m-0">Asignados</p>
+                                    <p class="text-3xs uppercase tracking-wider text-gray-400 m-0">Asignados</p>
                                     <p class="text-lg font-light text-gray-900 dark:text-white m-0">{{ profile.balance.stampsAssigned ?? '—' }}</p>
                                 </div>
                             </div>

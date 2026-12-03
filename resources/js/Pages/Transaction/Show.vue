@@ -308,8 +308,8 @@ const menuPt = {
             
             <!-- Breadcrumb / Botón de regreso -->
             <div class="flex items-center">
-                <Link :href="route('transactions.index')" class="inline-flex items-center gap-2 text-[10px] uppercase tracking-widest font-bold text-gray-500 hover:text-gray-900 dark:hover:text-white transition-colors">
-                    <i class="pi pi-arrow-left !text-[10px]"></i> Volver al historial
+                <Link :href="route('transactions.index')" class="inline-flex items-center gap-2 text-2xs uppercase tracking-widest font-bold text-gray-500 hover:text-gray-900 dark:hover:text-white transition-colors">
+                    <i class="pi pi-arrow-left !text-2xs"></i> Volver al historial
                 </Link>
             </div>
 
@@ -320,7 +320,7 @@ const menuPt = {
                         {{ transaction.status === 'por_entregar' ? `Pedido #${transaction.folio}` : `Venta #${transaction.folio}` }}
                     </h1>
                     <div class="flex items-center gap-4 mt-3 flex-wrap">
-                        <p class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0 flex items-center gap-2">
+                        <p class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0 flex items-center gap-2">
                             <span class="w-1.5 h-1.5 rounded-full" :class="['cancelado', 'reembolsado'].includes(transaction.status) ? 'bg-red-500 shadow-[0_0_8px_rgba(239,68,68,0.8)] animate-pulse' : 'bg-green-500 shadow-[0_0_8px_rgba(34,197,94,0.8)] animate-pulse'"></span>
                             <span class="capitalize">{{ (transaction.status || '').replace('_', ' ') }}</span>
                         </p>
@@ -328,9 +328,9 @@ const menuPt = {
                         <span class="text-gray-300 dark:text-gray-700 hidden sm:block">|</span>
                         
                         <div class="flex items-center gap-2">
-                            <span class="text-[10px] uppercase tracking-widest font-bold text-gray-400 m-0">Fecha:</span>
+                            <span class="text-2xs uppercase tracking-widest font-bold text-gray-400 m-0">Fecha:</span>
                             <span class="text-xs font-medium text-gray-900 dark:text-gray-100 flex items-center gap-1.5">
-                                <i class="pi pi-calendar !text-[10px] text-gray-400"></i>
+                                <i class="pi pi-calendar !text-2xs text-gray-400"></i>
                                 {{ formatDate(transaction.created_at) }}
                             </span>
                             <Button 
@@ -361,7 +361,7 @@ const menuPt = {
                         <span class="text-sm font-semibold text-gray-900 dark:text-white m-0">
                             {{ localTransaction.invoice.series ? `${localTransaction.invoice.series}-${localTransaction.invoice.folio}` : localTransaction.invoice.folio }}
                         </span>
-                        <span class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">
+                        <span class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">
                             {{ invoiceLinkInfo(localTransaction.invoice)?.label }}
                         </span>
                     </div>

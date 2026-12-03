@@ -253,7 +253,7 @@ const getExpirationSeverity = (days) => {
                         </div>
                         <div class="mt-4 pt-4 border-t border-gray-100 dark:border-[#3a3a3a] relative z-10">
                             <span class="text-xs font-medium text-gray-500 dark:text-gray-400 flex items-center gap-2">
-                                <i class="pi pi-info-circle !text-[10px]"></i> Apartados y créditos próximos
+                                <i class="pi pi-info-circle !text-2xs"></i> Apartados y créditos próximos
                             </span>
                         </div>
                     </div>
@@ -274,7 +274,7 @@ const getExpirationSeverity = (days) => {
                         </div>
                         <div class="mt-4 pt-4 border-t border-gray-100 dark:border-[#3a3a3a] relative z-10">
                             <span class="text-xs font-medium text-gray-500 dark:text-gray-400 flex items-center gap-2">
-                                <i class="pi pi-box !text-[10px]"></i> Pendientes de envío
+                                <i class="pi pi-box !text-2xs"></i> Pendientes de envío
                             </span>
                         </div>
                     </div>
@@ -294,7 +294,7 @@ const getExpirationSeverity = (days) => {
                         </div>
                         <div class="mt-4 pt-4 border-t border-gray-100 dark:border-[#3a3a3a] relative z-10">
                             <span class="text-xs font-medium text-gray-500 dark:text-gray-400 flex items-center gap-2">
-                                <i class="pi pi-users !text-[10px]"></i> Deuda total de clientes
+                                <i class="pi pi-users !text-2xs"></i> Deuda total de clientes
                             </span>
                         </div>
                     </Link>
@@ -315,7 +315,7 @@ const getExpirationSeverity = (days) => {
                                 <div v-tooltip.top="formatCurrency(day.total)"
                                     class="bg-primary-500/80 dark:bg-primary-500/60 w-full max-w-[40px] rounded-t-lg mx-auto transition-all duration-500 group-hover:bg-primary-500 group-hover:shadow-[0_0_15px_rgba(246,140,15,0.5)] cursor-pointer relative"
                                     :style="{ height: `${(day.total / maxWeeklySale) * 100}%`, minHeight: '4px' }">
-                                    <div class="absolute -top-6 left-1/2 -translate-x-1/2 opacity-0 group-hover:opacity-100 transition-opacity text-[10px] font-bold text-gray-700 dark:text-gray-200 pointer-events-none">
+                                    <div class="absolute -top-6 left-1/2 -translate-x-1/2 opacity-0 group-hover:opacity-100 transition-opacity text-2xs font-bold text-gray-700 dark:text-gray-200 pointer-events-none">
                                         {{ formatCurrency(day.total).split('.')[0] }}
                                     </div>
                                 </div>
@@ -359,19 +359,19 @@ const getExpirationSeverity = (days) => {
                             <div class="grid grid-cols-4 gap-2 text-center">
                                 <div>
                                     <p class="text-2xl font-light text-gray-900 dark:text-white">{{ getServiceOrderStatus('pendiente') }}</p>
-                                    <p class="text-[10px] text-gray-500 uppercase mt-1">Pend</p>
+                                    <p class="text-2xs text-gray-500 uppercase mt-1">Pend</p>
                                 </div>
                                 <div>
                                     <p class="text-2xl font-light text-blue-500">{{ getServiceOrderStatus('en_proceso') }}</p>
-                                    <p class="text-[10px] text-gray-500 uppercase mt-1">Proc</p>
+                                    <p class="text-2xs text-gray-500 uppercase mt-1">Proc</p>
                                 </div>
                                 <div>
                                     <p class="text-2xl font-light text-purple-500">{{ getServiceOrderStatus('completado') }}</p>
-                                    <p class="text-[10px] text-gray-500 uppercase mt-1">Lista</p>
+                                    <p class="text-2xs text-gray-500 uppercase mt-1">Lista</p>
                                 </div>
                                 <div>
                                     <p class="text-2xl font-light text-green-500">{{ getServiceOrderStatus('entregado') }}</p>
-                                    <p class="text-[10px] text-gray-500 uppercase mt-1">Entr</p>
+                                    <p class="text-2xs text-gray-500 uppercase mt-1">Entr</p>
                                 </div>
                             </div>
                         </Link>
@@ -435,13 +435,13 @@ const getExpirationSeverity = (days) => {
                                         <img v-if="product.image" :src="product.image" :alt="product.name"
                                             class="w-12 h-12 rounded-xl object-cover shadow-sm group-hover:shadow-md transition-shadow">
                                         <Avatar v-else :label="getInitials(product.name)" shape="circle" size="large" class="!rounded-xl !bg-gray-100 dark:!bg-[#3a3a3a] !text-gray-600 dark:!text-gray-300" />
-                                        <div class="absolute -top-2 -right-2 w-5 h-5 bg-gray-900 dark:bg-white text-white dark:text-gray-900 rounded-full flex items-center justify-center text-[10px] font-bold shadow-sm">
+                                        <div class="absolute -top-2 -right-2 w-5 h-5 bg-gray-900 dark:bg-white text-white dark:text-gray-900 rounded-full flex items-center justify-center text-2xs font-bold shadow-sm">
                                             {{ index + 1 }}
                                         </div>
                                     </div>
                                     <div class="flex-grow">
                                         <p class="font-medium text-sm text-gray-900 dark:text-gray-100">{{ product.name }}</p>
-                                        <p v-if="product.variant_description" class="text-[10px] text-primary-500 font-medium uppercase mt-0.5">
+                                        <p v-if="product.variant_description" class="text-2xs text-primary-500 font-medium uppercase mt-0.5">
                                             {{ product.variant_description }}
                                         </p>
                                         <p class="text-xs text-gray-500 mt-0.5">{{ product.total_sold }} unidades</p>
@@ -462,7 +462,7 @@ const getExpirationSeverity = (days) => {
                             <h2 class="text-xs font-bold text-gray-400 dark:text-gray-500 tracking-widest uppercase">Baja Rotación</h2>
                             <i class="pi pi-exclamation-triangle text-orange-500 !text-sm"></i>
                         </div>
-                        <p class="text-[11px] text-gray-400 mb-4">+15 días sin movimiento</p>
+                        <p class="text-xs text-gray-400 mb-4">+15 días sin movimiento</p>
                         <ul v-if="stats.low_turnover_products.length > 0" class="space-y-2 flex-grow">
                             <li v-for="product in stats.low_turnover_products" :key="product.id">
                                 <Link :href="route('products.show', product.id)"
@@ -473,11 +473,11 @@ const getExpirationSeverity = (days) => {
                                     <div class="flex-grow overflow-hidden">
                                         <p class="font-medium text-sm text-gray-900 dark:text-gray-300 truncate">{{ product.name }}</p>
                                         <div class="flex items-center gap-2 mt-1">
-                                            <span class="text-[10px] bg-gray-100 dark:bg-[#3a3a3a] text-gray-600 dark:text-gray-400 px-2 py-0.5 rounded-full">
+                                            <span class="text-2xs bg-gray-100 dark:bg-[#3a3a3a] text-gray-600 dark:text-gray-400 px-2 py-0.5 rounded-full">
                                                 Stock: {{ product.current_stock }}
                                             </span>
-                                            <span class="text-[10px] text-red-500/80 font-medium">
-                                                <i class="pi pi-clock !text-[9px] mr-1"></i>
+                                            <span class="text-2xs text-red-500/80 font-medium">
+                                                <i class="pi pi-clock !text-3xs mr-1"></i>
                                                 {{ product.days_since_last_sale !== null ? `${product.days_since_last_sale} d` : 'Nunca' }}
                                             </span>
                                         </div>
@@ -491,7 +491,7 @@ const getExpirationSeverity = (days) => {
                                 <i class="pi pi-check text-green-500 !text-xl"></i>
                             </div>
                             <p class="text-sm font-medium text-gray-700 dark:text-gray-300">¡Inventario Sano!</p>
-                            <p class="text-[11px] text-gray-500 mt-1 max-w-[200px]">Todos tus productos en stock han tenido movimiento en los últimos 15 días.</p>
+                            <p class="text-xs text-gray-500 mt-1 max-w-[200px]">Todos tus productos en stock han tenido movimiento en los últimos 15 días.</p>
                         </div>
                     </div>
                 </div>
@@ -504,7 +504,7 @@ const getExpirationSeverity = (days) => {
                         <h2 class="text-xs font-bold text-gray-400 dark:text-gray-500 tracking-widest uppercase mb-6">Radar de Clientes</h2>
                         
                         <div class="mb-6">
-                            <h3 class="text-[10px] uppercase tracking-wider text-gray-500 mb-3 border-b border-gray-100 dark:border-[#3a3a3a] pb-1">Nuevos Registros</h3>
+                            <h3 class="text-2xs uppercase tracking-wider text-gray-500 mb-3 border-b border-gray-100 dark:border-[#3a3a3a] pb-1">Nuevos Registros</h3>
                             <div class="flex flex-wrap gap-2">
                                 <Link v-for="customer in stats.recent_customers" :key="customer.id"
                                     :href="route('customers.show', customer.id)"
@@ -516,7 +516,7 @@ const getExpirationSeverity = (days) => {
                         </div>
 
                         <div>
-                            <h3 class="text-[10px] uppercase tracking-wider text-gray-500 mb-3 border-b border-gray-100 dark:border-[#3a3a3a] pb-1">Frecuentes (Mes)</h3>
+                            <h3 class="text-2xs uppercase tracking-wider text-gray-500 mb-3 border-b border-gray-100 dark:border-[#3a3a3a] pb-1">Frecuentes (Mes)</h3>
                             <div class="space-y-2">
                                 <Link v-for="customer in stats.frequent_customers" :key="customer.id"
                                     :href="route('customers.show', customer.id)"
@@ -527,7 +527,7 @@ const getExpirationSeverity = (days) => {
                                     </div>
                                     <div class="flex flex-col items-end">
                                         <span class="text-lg font-light text-gray-900 dark:text-white">{{ customer.transactions_count }}</span>
-                                        <span class="text-[9px] text-gray-500 uppercase tracking-widest">compras</span>
+                                        <span class="text-3xs text-gray-500 uppercase tracking-widest">compras</span>
                                     </div>
                                 </Link>
                             </div>
@@ -545,11 +545,11 @@ const getExpirationSeverity = (days) => {
                             
                             <div class="grid grid-cols-2 gap-4 mb-8">
                                 <div>
-                                    <p class="text-[10px] text-gray-500 uppercase tracking-widest mb-1">Valor Venta</p>
+                                    <p class="text-2xs text-gray-500 uppercase tracking-widest mb-1">Valor Venta</p>
                                     <p class="text-3xl font-light text-gray-900 dark:text-white">{{ formatCurrency(stats.inventory_summary.total_sale_value) }}</p>
                                 </div>
                                 <div>
-                                    <p class="text-[10px] text-gray-500 uppercase tracking-widest mb-1">Costo Inversión</p>
+                                    <p class="text-2xs text-gray-500 uppercase tracking-widest mb-1">Costo Inversión</p>
                                     <p class="text-2xl font-light text-gray-500">{{ formatCurrency(stats.inventory_summary.total_cost) }}</p>
                                 </div>
                             </div>
@@ -557,7 +557,7 @@ const getExpirationSeverity = (days) => {
                             <div class="space-y-3">
                                 <div class="flex justify-between items-end mb-1">
                                     <span class="text-xs font-medium text-gray-700 dark:text-gray-300">Niveles de Stock</span>
-                                    <span class="text-[10px] text-gray-500">{{ stats.inventory_summary.total_products }} ítems totales</span>
+                                    <span class="text-2xs text-gray-500">{{ stats.inventory_summary.total_products }} ítems totales</span>
                                 </div>
                                 <!-- Barra continua estilo Tesla UI -->
                                 <div class="w-full bg-gray-100 dark:bg-[#1a1a1a] rounded-full h-3 flex overflow-hidden shadow-inner border border-gray-200 dark:border-[#3a3a3a]">
@@ -570,21 +570,21 @@ const getExpirationSeverity = (days) => {
                                     <div class="text-center">
                                         <div class="flex items-center justify-center gap-1.5 mb-1">
                                             <span class="w-2 h-2 rounded-full bg-green-500 shadow-[0_0_5px_rgba(34,197,94,0.5)]"></span>
-                                            <span class="text-[10px] text-gray-500 uppercase">Óptimo</span>
+                                            <span class="text-2xs text-gray-500 uppercase">Óptimo</span>
                                         </div>
                                         <span class="text-lg font-light text-gray-900 dark:text-white">{{ stats.inventory_summary.in_stock_count }}</span>
                                     </div>
                                     <div class="text-center">
                                         <div class="flex items-center justify-center gap-1.5 mb-1">
                                             <span class="w-2 h-2 rounded-full bg-yellow-500 shadow-[0_0_5px_rgba(234,179,8,0.5)]"></span>
-                                            <span class="text-[10px] text-gray-500 uppercase">Bajo</span>
+                                            <span class="text-2xs text-gray-500 uppercase">Bajo</span>
                                         </div>
                                         <span class="text-lg font-light text-gray-900 dark:text-white">{{ stats.inventory_summary.low_stock_count }}</span>
                                     </div>
                                     <div class="text-center">
                                         <div class="flex items-center justify-center gap-1.5 mb-1">
                                             <span class="w-2 h-2 rounded-full bg-red-500 shadow-[0_0_5px_rgba(239,68,68,0.5)]"></span>
-                                            <span class="text-[10px] text-gray-500 uppercase">Agotado</span>
+                                            <span class="text-2xs text-gray-500 uppercase">Agotado</span>
                                         </div>
                                         <span class="text-lg font-light text-gray-900 dark:text-white">{{ stats.inventory_summary.out_of_stock_count }}</span>
                                     </div>
@@ -648,7 +648,7 @@ const getExpirationSeverity = (days) => {
                             root: { class: 'bg-gray-50 dark:bg-[#1a1a1a] rounded-full p-1 border border-gray-100 dark:border-[#3a3a3a] flex' },
                             button: ({ context }) => ({
                                 class: [
-                                    'rounded-full px-4 py-1.5 transition-colors focus:ring-0 !border-none text-[11px] font-bold uppercase tracking-widest flex-1 justify-center',
+                                    'rounded-full px-4 py-1.5 transition-colors focus:ring-0 !border-none text-xs font-bold uppercase tracking-widest flex-1 justify-center',
                                     context.active ? '!bg-primary-500 !text-white' : '!bg-transparent !text-gray-500 dark:!text-gray-400 hover:!text-gray-700 dark:hover:!text-gray-200'
                                 ]
                             })
@@ -681,7 +681,7 @@ const getExpirationSeverity = (days) => {
                                 </Link>
                                 <Tag :value="data.type === 'apartado' ? 'Apartado' : 'Crédito'" 
                                      :severity="data.type === 'apartado' ? 'info' : 'warn'" 
-                                     class="!text-[9px] !px-2 !py-0.5 !rounded-full !uppercase !tracking-wider" />
+                                     class="!text-3xs !px-2 !py-0.5 !rounded-full !uppercase !tracking-wider" />
                             </div>
                         </template>
                     </Column>
@@ -692,8 +692,8 @@ const getExpirationSeverity = (days) => {
                                 {{ data.customer_name }}
                             </Link>
                             <span v-else class="font-medium text-gray-900 dark:text-white">{{ data.customer_name }}</span>
-                            <div v-if="data.customer_phone" class="text-[11px] text-gray-500 mt-1 flex items-center gap-1">
-                                <i class="pi pi-phone !text-[9px]"></i> {{ data.customer_phone }}
+                            <div v-if="data.customer_phone" class="text-xs text-gray-500 mt-1 flex items-center gap-1">
+                                <i class="pi pi-phone !text-3xs"></i> {{ data.customer_phone }}
                             </div>
                         </template>
                     </Column>
@@ -701,7 +701,7 @@ const getExpirationSeverity = (days) => {
                     <Column v-if="activeModalType === 'layaways'" field="expiration_date" header="Estado" sortable>
                         <template #body="{ data }">
                             <Tag :value="data.expiration_date" :severity="getExpirationSeverity(data.days_remaining)" class="!rounded-md !font-mono !text-xs" />
-                            <div class="text-[11px] font-medium mt-1" :class="data.days_remaining < 0 ? 'text-red-500' : 'text-gray-500'">
+                            <div class="text-xs font-medium mt-1" :class="data.days_remaining < 0 ? 'text-red-500' : 'text-gray-500'">
                                 {{ data.days_remaining < 0 ? `Venció hace ${Math.abs(data.days_remaining)} d` : (data.days_remaining == 0 ? 'Vence hoy' : `En ${data.days_remaining} d`) }}
                             </div>
                         </template>
@@ -710,7 +710,7 @@ const getExpirationSeverity = (days) => {
                     <Column v-else field="delivery_date" header="Logística" sortable>
                         <template #body="{ data }">
                             <span class="font-mono text-sm block text-gray-900 dark:text-white">{{ data.delivery_date }}</span>
-                            <div class="text-[11px] mt-1 font-medium">
+                            <div class="text-xs mt-1 font-medium">
                                 <span v-if="data.is_today" class="text-green-500 flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse"></span> Hoy</span>
                                 <span v-else :class="data.days_remaining < 0 ? 'text-red-500' : 'text-gray-500'">
                                     {{ data.days_remaining < 0 ? `Retraso: ${Math.abs(data.days_remaining)} d` : `Programado: ${data.days_remaining} d` }}
@@ -729,9 +729,9 @@ const getExpirationSeverity = (days) => {
                     
                     <Column v-else header="Destino">
                         <template #body="{ data }">
-                            <div class="text-[11px] max-w-[180px] text-gray-600 dark:text-gray-400 leading-tight">
-                                <span v-if="data.shipping_address" class="line-clamp-2" :title="data.shipping_address"><i class="pi pi-map-marker !text-[9px] mr-1"></i>{{ data.shipping_address }}</span>
-                                <span v-else-if="data.notes" class="line-clamp-2" :title="data.notes"><i class="pi pi-comment !text-[9px] mr-1"></i>{{ data.notes }}</span>
+                            <div class="text-xs max-w-[180px] text-gray-600 dark:text-gray-400 leading-tight">
+                                <span v-if="data.shipping_address" class="line-clamp-2" :title="data.shipping_address"><i class="pi pi-map-marker !text-3xs mr-1"></i>{{ data.shipping_address }}</span>
+                                <span v-else-if="data.notes" class="line-clamp-2" :title="data.notes"><i class="pi pi-comment !text-3xs mr-1"></i>{{ data.notes }}</span>
                                 <span v-else class="italic opacity-50">Sin ruta asignada</span>
                             </div>
                         </template>

@@ -185,12 +185,12 @@ const confirmRemoveItem = (event, itemId) => {
             
             <div class="pr-6">
                 <!-- Nombre -->
-                <p class="font-medium text-[13px] leading-tight text-gray-900 dark:text-white m-0 line-clamp-2" :title="item.name">
+                <p class="font-medium text-sm leading-tight text-gray-900 dark:text-white m-0 line-clamp-2" :title="item.name">
                     {{ item.name }}
                 </p>
 
                 <!-- Mostrar Variantes Seleccionadas (Oculto si no tiene) -->
-                <p class="text-[9px] uppercase tracking-widest text-gray-400 dark:text-gray-500 m-0 mt-0.5 truncate"
+                <p class="text-3xs uppercase tracking-widest text-gray-400 dark:text-gray-500 m-0 mt-0.5 truncate"
                     v-if="item.selectedVariant && Object.keys(item.selectedVariant).length > 0">
                     <span v-for="(value, key, index) in item.selectedVariant" :key="key">
                         <span class="font-bold">{{ key }}</span>: {{ value }}{{ index <
@@ -210,16 +210,16 @@ const confirmRemoveItem = (event, itemId) => {
                 
                 <!-- Visualización Normal de Precio Unitario -->
                 <div v-else class="flex items-center gap-2 mt-1">
-                     <p v-if="!isItemDiscountApplied && !isTierPriceActive" class="font-mono text-[11px] text-gray-600 dark:text-gray-400 m-0">
+                     <p v-if="!isItemDiscountApplied && !isTierPriceActive" class="font-mono text-xs text-gray-600 dark:text-gray-400 m-0">
                         {{ formatCurrency(item.price) }}
                         <!-- Texto de unidad si es a granel -->
-                        <span v-if="item.is_bulk" class="text-[9px] text-gray-400 ml-0.5">/ {{ item.measure_unit || 'Ud' }}</span>
+                        <span v-if="item.is_bulk" class="text-3xs text-gray-400 ml-0.5">/ {{ item.measure_unit || 'Ud' }}</span>
                      </p>
                      <div v-else class="flex items-center gap-1.5">
-                         <del v-if="item.original_price && item.price < item.original_price" class="text-[9px] text-gray-400">{{ formatCurrency(item.original_price) }}</del>
-                         <p class="font-mono text-[11px] font-bold text-gray-900 dark:text-gray-200 m-0">
+                         <del v-if="item.original_price && item.price < item.original_price" class="text-3xs text-gray-400">{{ formatCurrency(item.original_price) }}</del>
+                         <p class="font-mono text-xs font-bold text-gray-900 dark:text-gray-200 m-0">
                             {{ formatCurrency(item.price) }}
-                            <span v-if="item.is_bulk" class="text-[9px] font-normal text-gray-400 ml-0.5">/ {{ item.measure_unit || 'Ud' }}</span>
+                            <span v-if="item.is_bulk" class="text-3xs font-normal text-gray-400 ml-0.5">/ {{ item.measure_unit || 'Ud' }}</span>
                          </p>
                          <StarIcon v-if="isTierPriceActive" class="size-3.5 text-amber-500" v-tooltip.bottom="'Precio de mayoreo aplicado'"/>
                      </div>
@@ -228,7 +228,7 @@ const confirmRemoveItem = (event, itemId) => {
                          class="text-gray-400 hover:text-primary-500 transition-colors bg-transparent border-none p-0 cursor-pointer flex items-center justify-center disabled:opacity-30 disabled:cursor-not-allowed"
                          v-tooltip.bottom="isTierPriceActive ? 'Editar precio (anula mayoreo)' : 'Editar precio unitario'"
                          :disabled="isTierPriceActive && !props.item.isManualPrice">
-                         <i class="pi pi-pencil !text-[9px]"></i>
+                         <i class="pi pi-pencil !text-3xs"></i>
                      </button>
                 </div>
             </div>
@@ -241,16 +241,16 @@ const confirmRemoveItem = (event, itemId) => {
                         :min="item.is_bulk ? 0.001 : 1"
                         :maxFractionDigits="item.is_bulk ? 3 : 0"
                         :step="item.is_bulk ? 0.25 : 1"
-                        incrementButtonIcon="pi pi-plus !text-[10px]" 
-                        decrementButtonIcon="pi pi-minus !text-[10px]"
+                        incrementButtonIcon="pi pi-plus !text-2xs" 
+                        decrementButtonIcon="pi pi-minus !text-2xs"
                         :pt="{
                             root: { class: 'h-7 max-w-[8.5rem] flex-shrink-0' },
-                            input: { root: { class: 'min-w-0 !w-8 md:!w-10 !h-7 !text-center !text-[10px] !font-bold dark:!bg-[#232323] dark:!border-[#3a3a3a] dark:!text-white !p-0 shadow-inner' } },
+                            input: { root: { class: 'min-w-0 !w-8 md:!w-10 !h-7 !text-center !text-2xs !font-bold dark:!bg-[#232323] dark:!border-[#3a3a3a] dark:!text-white !p-0 shadow-inner' } },
                             incrementButton: { root: { class: '!w-7 !h-7 !px-0 !rounded-r-md dark:!bg-[#2a2a2a] dark:!border-[#3a3a3a] dark:!text-gray-300 hover:dark:!bg-primary-500 hover:dark:!border-primary-500 hover:!text-white transition-colors' } },
                             decrementButton: { root: { class: '!w-7 !h-7 !px-0 !rounded-l-md dark:!bg-[#2a2a2a] dark:!border-[#3a3a3a] dark:!text-gray-300 hover:dark:!bg-primary-500 hover:dark:!border-primary-500 hover:!text-white transition-colors' } }
                         }"
                     />
-                    <span v-if="item.is_bulk" class="text-[9px] font-bold text-gray-500 uppercase tracking-widest">
+                    <span v-if="item.is_bulk" class="text-3xs font-bold text-gray-500 uppercase tracking-widest">
                         {{ item.measure_unit || 'UD' }}
                     </span>
                 </div>
@@ -267,8 +267,8 @@ const confirmRemoveItem = (event, itemId) => {
                                 <h4 class="font-medium text-sm mb-3 border-b border-gray-100 dark:border-[#3a3a3a] pb-2 m-0 text-gray-900 dark:text-white tracking-tight">Promociones disponibles</h4>
                                 <div class="space-y-3 max-h-48 overflow-y-auto custom-scrollbar pr-1">
                                     <div v-for="promo in item.promotions" :key="promo.name">
-                                        <p class="text-[10px] font-bold uppercase tracking-widest text-gray-800 dark:text-gray-200 m-0 mb-1">{{ promo.name }}</p>
-                                        <p class="text-[11px] text-gray-600 dark:text-gray-400 m-0 leading-tight">{{ getPromotionSummary(promo) }}</p>
+                                        <p class="text-2xs font-bold uppercase tracking-widest text-gray-800 dark:text-gray-200 m-0 mb-1">{{ promo.name }}</p>
+                                        <p class="text-xs text-gray-600 dark:text-gray-400 m-0 leading-tight">{{ getPromotionSummary(promo) }}</p>
                                     </div>
                                 </div>
                             </div>
@@ -286,7 +286,7 @@ const confirmRemoveItem = (event, itemId) => {
         <button @click="confirmRemoveItem($event, item.cartItemId)" 
             class="absolute top-2 right-2 w-7 h-7 rounded-full bg-white dark:bg-[#232323] border border-gray-100 dark:border-[#3a3a3a] text-gray-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 hover:border-red-200 dark:hover:border-red-900/50 transition-all duration-300 flex items-center justify-center shadow-sm"
             aria-label="Eliminar artículo" v-tooltip.left="'Quitar'">
-            <i class="pi pi-times !text-[10px]"></i>
+            <i class="pi pi-times !text-2xs"></i>
         </button>
     </div>
 
@@ -315,7 +315,7 @@ const confirmRemoveItem = (event, itemId) => {
         </p>
 
         <div class="flex flex-col gap-3">
-            <Button label="Solo para esta venta" icon="pi pi-receipt" severity="primary" @click="confirmPriceForThisSaleOnly" class="!rounded-xl !uppercase !tracking-widest !text-[10px] !font-bold !py-3" />
+            <Button label="Solo para esta venta" icon="pi pi-receipt" severity="primary" @click="confirmPriceForThisSaleOnly" class="!rounded-xl !uppercase !tracking-widest !text-2xs !font-bold !py-3" />
             
             <Button 
                 v-if="hasPermission('products.edit')" 
@@ -324,14 +324,14 @@ const confirmRemoveItem = (event, itemId) => {
                 severity="secondary" 
                 @click="confirmPricePermanent" 
                 :loading="isUpdatingPricePermanent"
-                class="!rounded-xl !uppercase !tracking-widest !text-[10px] !font-bold !py-3 !bg-gray-100 dark:!bg-[#1a1a1a] !text-gray-700 dark:!text-gray-300 !border-gray-200 dark:!border-[#3a3a3a]"
+                class="!rounded-xl !uppercase !tracking-widest !text-2xs !font-bold !py-3 !bg-gray-100 dark:!bg-[#1a1a1a] !text-gray-700 dark:!text-gray-300 !border-gray-200 dark:!border-[#3a3a3a]"
             />
             
-            <Button label="Cancelar" severity="secondary" text @click="cancelPriceEdit" class="!rounded-xl !uppercase !tracking-widest !text-[10px] !font-bold" />
+            <Button label="Cancelar" severity="secondary" text @click="cancelPriceEdit" class="!rounded-xl !uppercase !tracking-widest !text-2xs !font-bold" />
         </div>
 
-        <p v-if="!hasPermission('products.edit')" class="text-[10px] uppercase tracking-widest text-orange-500 text-center mt-4 mb-0 flex items-center justify-center gap-1">
-            <i class="pi pi-lock !text-[9px]"></i> Sin permisos de edición maestra
+        <p v-if="!hasPermission('products.edit')" class="text-2xs uppercase tracking-widest text-orange-500 text-center mt-4 mb-0 flex items-center justify-center gap-1">
+            <i class="pi pi-lock !text-3xs"></i> Sin permisos de edición maestra
         </p>
     </Dialog>
 </template>

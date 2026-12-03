@@ -120,7 +120,7 @@ const submit = () => {
             <!-- Vencimiento: solo si la venta es apartado o crédito -->
             <div v-if="hasExpiration" class="border-t border-gray-100 dark:border-[#3a3a3a] pt-4 flex flex-col gap-3">
                 <div class="flex flex-col gap-1">
-                    <span class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">{{ expirationLabel }} actual</span>
+                    <span class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">{{ expirationLabel }} actual</span>
                     <span class="text-sm font-medium text-gray-900 dark:text-gray-100 m-0">
                         {{ currentExpirationDate ? formatDateOnly(currentExpirationDate) : '—' }}
                     </span>

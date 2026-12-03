@@ -215,14 +215,14 @@ const dialogPt = {
 const dataTablePt = {
     root: { class: 'border border-gray-100 dark:border-[#3a3a3a] rounded-2xl overflow-hidden' },
     headerRow: { class: 'bg-gray-50 dark:bg-[#1a1a1a]' },
-    headerCell: { class: 'bg-transparent text-[10px] uppercase tracking-widest text-gray-500 font-bold py-4 px-4 border-b border-gray-100 dark:border-[#3a3a3a]' },
+    headerCell: { class: 'bg-transparent text-2xs uppercase tracking-widest text-gray-500 font-bold py-4 px-4 border-b border-gray-100 dark:border-[#3a3a3a]' },
     bodyRow: { class: 'dark:bg-[#232323] hover:bg-gray-50 dark:hover:bg-[#1a1a1a] transition-colors text-sm text-gray-700 dark:text-gray-300 group' },
     bodyCell: { class: 'py-4 px-4 border-b border-gray-50 dark:border-[#2a2a2a]' },
 };
 
 const tagPt = {
-    root: { class: '!rounded-full !px-3 !py-1 !text-[9px] !uppercase !tracking-widest !font-bold' },
-    icon: { class: '!text-[9px] !mr-1.5' }
+    root: { class: '!rounded-full !px-3 !py-1 !text-3xs !uppercase !tracking-widest !font-bold' },
+    icon: { class: '!text-3xs !mr-1.5' }
 };
 
 const stepperPt = { root: { class: 'w-full' } };
@@ -237,8 +237,8 @@ const stepPt = { root: { class: 'flex-1 first:flex-initial last:flex-initial !bg
             
             <!-- Breadcrumb / Botón de regreso -->
             <div class="flex items-center">
-                <Link :href="route('quotes.index')" class="inline-flex items-center gap-2 text-[10px] uppercase tracking-widest font-bold text-gray-500 hover:text-gray-900 dark:hover:text-white transition-colors">
-                    <i class="pi pi-arrow-left !text-[10px]"></i> Volver al catálogo de cotizaciones
+                <Link :href="route('quotes.index')" class="inline-flex items-center gap-2 text-2xs uppercase tracking-widest font-bold text-gray-500 hover:text-gray-900 dark:hover:text-white transition-colors">
+                    <i class="pi pi-arrow-left !text-2xs"></i> Volver al catálogo de cotizaciones
                 </Link>
             </div>
 
@@ -254,9 +254,9 @@ const stepPt = { root: { class: 'flex-1 first:flex-initial last:flex-initial !bg
                         <span class="text-gray-300 dark:text-gray-700 hidden sm:block">|</span>
                         
                         <div class="flex items-center gap-2">
-                            <span class="text-[10px] uppercase tracking-widest font-bold text-gray-400 m-0">Cliente:</span>
+                            <span class="text-2xs uppercase tracking-widest font-bold text-gray-400 m-0">Cliente:</span>
                             <span class="text-xs font-medium text-gray-900 dark:text-gray-100 flex items-center gap-1.5">
-                                <i class="pi pi-user !text-[10px] text-gray-400"></i>
+                                <i class="pi pi-user !text-2xs text-gray-400"></i>
                                 {{ quote.customer?.name || quote.recipient_name || 'Público general' }}
                             </span>
                         </div>
@@ -283,7 +283,7 @@ const stepPt = { root: { class: 'flex-1 first:flex-initial last:flex-initial !bg
                             </div>
                             <div>
                                 <h2 class="text-xs font-bold text-gray-400 dark:text-gray-500 tracking-widest uppercase m-0">Flujo de estatus</h2>
-                                <p class="text-[10px] text-gray-500 uppercase tracking-widest mt-1 m-0">Seguimiento de la cotización</p>
+                                <p class="text-2xs text-gray-500 uppercase tracking-widest mt-1 m-0">Seguimiento de la cotización</p>
                             </div>
                         </div>
 
@@ -327,7 +327,7 @@ const stepPt = { root: { class: 'flex-1 first:flex-initial last:flex-initial !bg
                                                 </span>
                                                 
                                                 <span :class="[
-                                                    'text-[10px] uppercase tracking-widest text-center leading-tight m-0', 
+                                                    'text-2xs uppercase tracking-widest text-center leading-tight m-0', 
                                                     { 
                                                         'text-blue-600 dark:text-blue-400 font-bold': value <= activeIndex, 
                                                         'text-gray-500 font-medium': value > activeIndex 
@@ -354,7 +354,7 @@ const stepPt = { root: { class: 'flex-1 first:flex-initial last:flex-initial !bg
                         <div class="mb-6 flex justify-between items-start gap-4">
                             <div>
                                 <h2 class="text-xs font-bold text-gray-400 dark:text-gray-500 tracking-widest uppercase m-0">Conceptos cotizados</h2>
-                                <p class="text-[10px] text-gray-500 uppercase tracking-widest mt-1 m-0">Desglose de productos y servicios</p>
+                                <p class="text-2xs text-gray-500 uppercase tracking-widest mt-1 m-0">Desglose de productos y servicios</p>
                             </div>
                             <div class="w-10 h-10 rounded-full bg-cyan-50 dark:bg-cyan-900/20 flex items-center justify-center flex-shrink-0 border border-cyan-100 dark:border-cyan-900/30">
                                 <i class="pi pi-box !text-sm text-cyan-500"></i>
@@ -375,7 +375,7 @@ const stepPt = { root: { class: 'flex-1 first:flex-initial last:flex-initial !bg
                             <Column field="description" header="Descripción">
                                 <template #body="{ data }">
                                     <span class="font-medium text-gray-900 dark:text-gray-100 leading-tight m-0 block">{{ data.description }}</span>
-                                    <span v-if="data.variant_details" class="text-[10px] text-gray-500 mt-1 block">
+                                    <span v-if="data.variant_details" class="text-2xs text-gray-500 mt-1 block">
                                         ({{ Object.values(data.variant_details).join(', ') }})
                                     </span>
                                 </template>
@@ -395,19 +395,19 @@ const stepPt = { root: { class: 'flex-1 first:flex-initial last:flex-initial !bg
                         <div class="flex justify-end mt-6">
                             <div class="w-full sm:w-80 bg-gray-50 dark:bg-[#1a1a1a] p-4 lg:p-5 rounded-2xl border border-gray-100 dark:border-[#3a3a3a] flex flex-col gap-3">
                                 <div class="flex justify-between items-center">
-                                    <span class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Subtotal</span>
+                                    <span class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Subtotal</span>
                                     <span class="font-mono text-sm text-gray-900 dark:text-gray-300 m-0">{{ formatCurrency(quote.subtotal) }}</span>
                                 </div>
                                 
                                 <div v-if="quote.total_discount > 0" class="flex justify-between items-center">
-                                    <span class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0 flex items-center gap-1">
-                                        <i class="pi pi-tag !text-[9px]"></i> Descuento
+                                    <span class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0 flex items-center gap-1">
+                                        <i class="pi pi-tag !text-3xs"></i> Descuento
                                     </span>
                                     <span class="font-mono text-sm text-red-500 m-0">- {{ formatCurrency(quote.total_discount) }}</span>
                                 </div>
 
                                 <div class="flex justify-between items-center">
-                                    <span class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">
+                                    <span class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">
                                         Impuestos {{ quote.tax_type === 'included' ? '(Incluidos)' : '' }}
                                     </span>
                                     <span class="font-mono text-sm text-gray-900 dark:text-gray-300 m-0">
@@ -416,14 +416,14 @@ const stepPt = { root: { class: 'flex-1 first:flex-initial last:flex-initial !bg
                                 </div>
 
                                 <div v-if="quote.shipping_cost > 0" class="flex justify-between items-center">
-                                    <span class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0">Envío / Visita</span>
+                                    <span class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Envío / Visita</span>
                                     <span class="font-mono text-sm text-gray-900 dark:text-gray-300 m-0">+ {{ formatCurrency(quote.shipping_cost) }}</span>
                                 </div>
                                 
                                 <div class="border-t border-gray-200 dark:border-[#2a2a2a] my-1"></div>
                                 
                                 <div class="flex justify-between items-center">
-                                    <span class="text-[10px] uppercase tracking-widest font-bold text-gray-900 dark:text-gray-100 m-0">Total neto</span>
+                                    <span class="text-2xs uppercase tracking-widest font-bold text-gray-900 dark:text-gray-100 m-0">Total neto</span>
                                     <span class="font-light tracking-tight text-xl text-primary-600 dark:text-primary-400 m-0">{{ formatCurrency(quote.total_amount) }}</span>
                                 </div>
                             </div>
@@ -438,14 +438,14 @@ const stepPt = { root: { class: 'flex-1 first:flex-initial last:flex-initial !bg
                             </div>
                             <div>
                                 <h2 class="text-xs font-bold text-gray-400 dark:text-gray-500 tracking-widest uppercase m-0">Detalles adicionales</h2>
-                                <p class="text-[10px] text-gray-500 uppercase tracking-widest mt-1 m-0">Información personalizada de la cotización</p>
+                                <p class="text-2xs text-gray-500 uppercase tracking-widest mt-1 m-0">Información personalizada de la cotización</p>
                             </div>
                         </div>
 
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                             <template v-for="def in customFieldDefinitions" :key="def.id">
                                 <div v-if="quote.custom_fields && quote.custom_fields[def.key]" class="bg-gray-50 dark:bg-[#1a1a1a] p-4 rounded-2xl border border-gray-100 dark:border-[#3a3a3a]">
-                                    <span class="text-[10px] uppercase tracking-widest font-bold text-gray-500 block mb-2">{{ def.name }}</span>
+                                    <span class="text-2xs uppercase tracking-widest font-bold text-gray-500 block mb-2">{{ def.name }}</span>
                                     <div class="text-sm font-medium text-gray-900 dark:text-white">
                                         <PatternLock v-if="def.type === 'pattern'" v-model="quote.custom_fields[def.key]" read-only class="transform scale-75 origin-top-left" />
                                         <span v-else>{{ getFormattedCustomValue(def, quote.custom_fields[def.key]) }}</span>
@@ -463,7 +463,7 @@ const stepPt = { root: { class: 'flex-1 first:flex-initial last:flex-initial !bg
                             </div>
                             <div>
                                 <h2 class="text-xs font-bold text-gray-400 dark:text-gray-500 tracking-widest uppercase m-0">Historial de actividad</h2>
-                                <p class="text-[10px] text-gray-500 uppercase tracking-widest mt-1 m-0">Auditoría y registro de cambios</p>
+                                <p class="text-2xs text-gray-500 uppercase tracking-widest mt-1 m-0">Auditoría y registro de cambios</p>
                             </div>
                         </div>
                         
@@ -482,27 +482,27 @@ const stepPt = { root: { class: 'flex-1 first:flex-initial last:flex-initial !bg
                         
                         <ul v-if="hasDetails" class="m-0 p-0 list-none space-y-4">
                             <li v-if="quote.recipient_name" class="flex flex-col border-b border-gray-100 dark:border-[#2a2a2a] pb-3">
-                                <span class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0 mb-1">Atención a:</span>
+                                <span class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0 mb-1">Atención a:</span>
                                 <span class="font-medium text-sm text-gray-900 dark:text-gray-100">{{ quote.recipient_name }}</span>
                             </li>
                             <li v-if="quote.recipient_email" class="flex flex-col border-b border-gray-100 dark:border-[#2a2a2a] pb-3">
-                                <span class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0 mb-1">Email:</span>
+                                <span class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0 mb-1">Email:</span>
                                 <span class="font-medium text-sm text-gray-900 dark:text-gray-100 break-all">{{ quote.recipient_email }}</span>
                             </li>
                             <li v-if="quote.recipient_phone" class="flex flex-col border-b border-gray-100 dark:border-[#2a2a2a] pb-3">
-                                <span class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0 mb-1">Teléfono:</span>
+                                <span class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0 mb-1">Teléfono:</span>
                                 <span class="font-medium text-sm text-gray-900 dark:text-gray-100">{{ quote.recipient_phone }}</span>
                             </li>
                             <li v-if="quote.expiry_date" class="flex flex-col border-b border-gray-100 dark:border-[#2a2a2a] pb-3">
-                                <span class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0 mb-1">Válida hasta:</span>
+                                <span class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0 mb-1">Válida hasta:</span>
                                 <span class="font-medium text-sm text-gray-900 dark:text-gray-100">{{ formatDate(quote.expiry_date) }}</span>
                             </li>
                             <li v-if="quote.shipping_address" class="flex flex-col border-b border-gray-100 dark:border-[#2a2a2a] pb-3">
-                                <span class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0 mb-1">Dirección de envío:</span>
+                                <span class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0 mb-1">Dirección de envío:</span>
                                 <p class="text-sm font-medium text-gray-900 dark:text-gray-200 m-0 leading-relaxed whitespace-pre-wrap">{{ quote.shipping_address }}</p>
                             </li>
                             <li v-if="quote.notes" class="flex flex-col pt-1">
-                                <span class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0 mb-2">Notas adicionales:</span>
+                                <span class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0 mb-2">Notas adicionales:</span>
                                 <div class="bg-gray-50 dark:bg-[#1a1a1a] p-4 rounded-2xl border border-gray-100 dark:border-[#3a3a3a]">
                                     <p class="text-sm m-0 italic text-gray-700 dark:text-gray-300 leading-relaxed whitespace-pre-wrap">{{ quote.notes }}</p>
                                 </div>
@@ -537,7 +537,7 @@ const stepPt = { root: { class: 'flex-1 first:flex-initial last:flex-initial !bg
                                             {{ formatCurrency(version.total_amount) }}
                                         </span>
                                     </div>
-                                    <div class="text-[10px] uppercase tracking-widest" :class="version.id === quote.id ? 'text-primary-500/80' : 'text-gray-500'">
+                                    <div class="text-2xs uppercase tracking-widest" :class="version.id === quote.id ? 'text-primary-500/80' : 'text-gray-500'">
                                         Creada: {{ formatDate(version.created_at) }}
                                     </div>
                                 </Link>
@@ -557,7 +557,7 @@ const stepPt = { root: { class: 'flex-1 first:flex-initial last:flex-initial !bg
                     </div>
                     <div>
                         <h2 class="text-xl font-light tracking-tight text-gray-900 dark:text-white m-0 leading-tight">Formato de impresión</h2>
-                        <p class="text-[10px] uppercase tracking-widest font-bold text-gray-500 m-0 mt-1">Selecciona la plantilla PDF</p>
+                        <p class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0 mt-1">Selecciona la plantilla PDF</p>
                     </div>
                 </div>
             </template>
@@ -588,8 +588,8 @@ const stepPt = { root: { class: 'flex-1 first:flex-initial last:flex-initial !bg
 
             <template #footer>
                 <div class="flex flex-col sm:flex-row justify-between items-center gap-4 w-full mt-4 pt-6 border-t border-gray-100 dark:border-[#3a3a3a]">
-                    <Link :href="route('print-templates.create', { type: 'cotizacion' })" class="text-[10px] text-primary-500 uppercase tracking-widest font-bold flex items-center gap-1 hover:underline order-2 sm:order-1">
-                        <i class="pi pi-plus !text-[9px]"></i> Crear diseño nuevo
+                    <Link :href="route('print-templates.create', { type: 'cotizacion' })" class="text-2xs text-primary-500 uppercase tracking-widest font-bold flex items-center gap-1 hover:underline order-2 sm:order-1">
+                        <i class="pi pi-plus !text-3xs"></i> Crear diseño nuevo
                     </Link>
                     <div class="flex justify-end gap-3 order-1 sm:order-2 w-full sm:w-auto">
                         <Button label="Cancelar" text @click="showTemplateDialog = false" class="!rounded-xl !uppercase !tracking-widest !text-xs !font-bold" />

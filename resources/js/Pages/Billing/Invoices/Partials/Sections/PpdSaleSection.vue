@@ -111,7 +111,7 @@ const removePpd = () => {
                         <span class="text-sm font-semibold text-slate-900 dark:text-neutral-100">
                             {{ selectedPpd.sale_folio ? `Venta ${selectedPpd.sale_folio}` : pagoInvoiceLabel(selectedPpd) }}
                         </span>
-                        <span class="text-[11px] text-slate-500 dark:text-neutral-400 truncate">
+                        <span class="text-xs text-slate-500 dark:text-neutral-400 truncate">
                             Factura {{ pagoInvoiceLabel(selectedPpd) }} · {{ formatDateShort(selectedPpd.issued_at) }}
                         </span>
                     </div>
@@ -136,7 +136,7 @@ const removePpd = () => {
 
         <!-- PPD sale search -->
         <div v-else class="flex flex-col gap-1.5">
-            <label class="text-[10px] uppercase tracking-widest font-bold text-slate-500 dark:text-neutral-500 m-0">Buscar venta a crédito (factura PPD)</label>
+            <label class="text-2xs uppercase tracking-widest font-bold text-slate-500 dark:text-neutral-500 m-0">Buscar venta a crédito (factura PPD)</label>
             <AutoComplete
                 v-model="searchText"
                 :suggestions="suggestions"
@@ -159,15 +159,15 @@ const removePpd = () => {
                             <span class="text-xs font-semibold text-slate-700 dark:text-neutral-300 shrink-0">{{ formatCurrency(parseFloat(slotProps.option.total) || 0) }}</span>
                         </div>
                         <div class="flex items-center justify-between gap-3">
-                            <span class="text-[11px] text-slate-500 dark:text-neutral-400 truncate">{{ slotProps.option.receiver_legal_name }}</span>
-                            <span class="text-[10px] font-semibold text-amber-600 dark:text-amber-400 shrink-0">Resta: {{ formatCurrency(parseFloat(slotProps.option.remaining) || 0) }}</span>
+                            <span class="text-xs text-slate-500 dark:text-neutral-400 truncate">{{ slotProps.option.receiver_legal_name }}</span>
+                            <span class="text-2xs font-semibold text-amber-600 dark:text-amber-400 shrink-0">Resta: {{ formatCurrency(parseFloat(slotProps.option.remaining) || 0) }}</span>
                         </div>
                     </div>
                 </template>
             </AutoComplete>
             <Message v-if="needsEmitter" severity="info" variant="simple" size="small">Primero selecciona el emisor para cargar sus facturas.</Message>
             <Message v-if="!needsEmitter && ppdInvoicesList.length > 0 && availablePpdInvoices.length === 0" severity="info" variant="simple" size="small">No hay facturas PPD timbradas para este emisor y cliente.</Message>
-            <p class="text-[11px] text-slate-500 dark:text-neutral-400 m-0">
+            <p class="text-xs text-slate-500 dark:text-neutral-400 m-0">
                 Solo se muestran ventas facturadas como PPD. Al seleccionarla se llenarán el receptor y el documento relacionado automáticamente.
             </p>
         </div>

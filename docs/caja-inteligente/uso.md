@@ -33,25 +33,23 @@ producto en tu mostrador, y con esas muestras reconoce mejor la próxima vez.
 - No guarda video ni el fotograma completo. Guarda contadores del día y, sólo si está activado `save_crops`, recortes
   del producto de 224×224 px.
 - No pide permisos nuevos: lo usa cualquier usuario que pueda entrar al Punto de venta.
-- No enciende nada por su cuenta: el negocio tiene que habilitarlo desde «Preferencias de caja».
+- No enciende nada por su cuenta: el modo arranca apagado en cada terminal y lo enciende el cajero desde «Más opciones».
 
 ---
 
 ## 2. Antes de empezar
 
 **Quién puede usarlo.** Cualquier usuario que pueda entrar al Punto de venta (permiso `pos.access`, el que ya existía).
-No se crearon permisos nuevos para el modo ni para la báscula. El interruptor del negocio lo ve y lo cambia cualquier
-usuario del POS, así que lo normal es que lo encienda el administrador una vez y no se vuelva a tocar.
+No se crearon permisos nuevos para el modo ni para la báscula.
 
-**La preferencia es del negocio, no de la caja.** Se guarda por suscripción y aplica a todas las sucursales y terminales.
-Si la apagas, el botón del modo desaparece en todas las cajas (al recargar la página). El encendido/apagado del modo en
-cada terminal sí es local: una caja puede tenerlo encendido y otra apagado.
+**El menú «Más opciones» es la puerta de entrada.** La barra del POS ya no tiene botones sueltos para el modo ni para la
+báscula: ambos viven en «Más opciones», junto al cambio de modo de venta, el teclado virtual y los atajos. El encendido y
+apagado del modo es local a cada terminal: una caja puede tenerlo encendido y otra apagado.
 
-| Interruptor | Dónde está | Qué controla |
+| Acción | Dónde está | Qué controla |
 |---|---|---|
-| «Modo Caja Inteligente» | Preferencias de caja | Muestra el botón del modo en la barra del POS de todas las cajas |
-| «Báscula para productos a granel» | Preferencias de caja | Muestra el panel de pesado y el acceso a «Productos a granel» |
-| Botón del chip | Barra del POS, en cada caja | Enciende o apaga la cámara en esa terminal |
+| «Activar caja inteligente» / «Apagar caja inteligente» | «Más opciones», en cada caja | Enciende o apaga la cámara en esa terminal |
+| «Productos a granel» | «Más opciones», en cada caja | Abre el panel de pesado de esa terminal |
 | Tipo de báscula | Panel de la báscula, en cada caja | Recuerda si esa terminal usa simulador, captura manual o Web Serial |
 
 **Lo que necesitas para que funcione de verdad:**
@@ -67,15 +65,12 @@ cada terminal sí es local: una caja puede tenerlo encendido y otra apagado.
 ## 3. Encender el modo
 
 1. Entra al Punto de venta con una sesión de caja abierta.
-2. Pulsa **«Preferencias de caja»** (icono de controles deslizantes) en la barra superior.
-3. Activa el interruptor **«Modo Caja Inteligente»**.
-4. Pulsa **«Guardar»**. Verás el aviso «Preferencias guardadas».
-5. En la barra del POS aparece el botón del chip. Su tooltip dice **«Activar el Modo Caja Inteligente»**. Púlsalo.
-6. Abajo a la izquierda se abre el panel **«Modo Caja Inteligente»** con el estado y la versión del modelo.
+2. Abre **«Más opciones»** (icono de tres puntos) en la barra superior.
+3. Elige **«Activar caja inteligente»**.
+4. Abajo a la izquierda se abre el panel **«Modo Caja Inteligente»** con el estado y la versión del modelo.
 
-Para apagarlo en esa caja, pulsa el botón de encendido del panel (tooltip **«Apagar el Modo Caja Inteligente»**) o el
-mismo botón del chip, cuyo tooltip pasa a **«Apagar el Modo Caja Inteligente»**. La terminal recuerda el estado al salir
-y volver al POS.
+Para apagarlo en esa caja, elige **«Apagar caja inteligente»** en el mismo menú o pulsa el botón de encendido del
+panel. La terminal recuerda el estado al salir y volver al POS.
 
 ### Los estados del panel
 
@@ -256,10 +251,9 @@ porque son la señal más valiosa. En la lista nunca verás más de 10 por produ
 
 ### Encenderla
 
-1. Abre **«Preferencias de caja»**.
-2. Activa **«Báscula para productos a granel»** y pulsa **«Guardar»**.
-3. En la barra del POS aparece **«Productos a granel»** (icono de caja). También puedes tocar un producto a granel del
-   catálogo y el panel de pesado se abre solo.
+1. Abre **«Más opciones»** en la barra del POS.
+2. Elige **«Productos a granel»**: se abre el panel de pesado de esa terminal. También puedes tocar un producto a granel
+   del catálogo y el panel se abre solo.
 
 La báscula funciona con o sin el Modo Caja Inteligente. Cada cajero conserva el tipo de conexión elegido en esa terminal;
 los perfiles y la estabilidad se guardan por negocio.
@@ -328,7 +322,7 @@ kilos, la cantidad se convierte a gramos antes de multiplicar.
 | Reconoce los productos de antes, pero no los nuevos | Las muestras viejas son de otra versión del modelo y no se usan. Vuelve a sembrar el catálogo y resuelve los productos nuevos. |
 | No aparece la cámara y sale una franja ámbar | Revisa el permiso de cámara en el candado de la barra de direcciones, que no la use otro programa y que entres por HTTPS. El mensaje de la franja dice la causa. |
 | La báscula no conecta | Elige «Báscula por cable USB (Web Serial)», usa Chrome o Edge sobre HTTPS y revisa el perfil (baudios, terminador y patrón). El «Modo diagnóstico» muestra las líneas crudas. |
-| Sale «El Modo Caja Inteligente no está habilitado para este negocio.» | La preferencia del negocio está apagada. Entra a «Preferencias de caja», enciende «Modo Caja Inteligente», guarda y recarga el POS. |
+| Sale «El Modo Caja Inteligente no está habilitado para este negocio.» | Falta encender la preferencia del negocio para esa suscripción (`smart_checkout_enabled`): el POS ya no la expone en la barra, así que sólo puede activarla el administrador de la plataforma. Mientras siga en `false`, la API responde 403. |
 | «No se guardaron los ajustes» | Revisa los umbrales: deben estar entre 0 y 1 y el amarillo no puede ser mayor que el verde. |
 | El sembrado dice que necesita modelos | No hay modelos publicados en `/models`. Que los publique quien instala el sistema y vuelve a activar el modo. |
 | El sembrado no baja el contador de pendientes | Un producto con cuatro variantes con foto consume cuatro muestras. Revisa «Productos con muestras» y el contador de cada producto. |
