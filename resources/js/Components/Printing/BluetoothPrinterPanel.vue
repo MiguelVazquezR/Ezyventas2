@@ -66,9 +66,9 @@ defineEmits(['scan', 'disconnect', 'use-plugin']);
             </span>
         </Message>
 
-        <InlineMessage v-if="error" severity="error" class="!text-xs">
+        <Message v-if="error" severity="error" class="!text-xs">
             {{ error }}
-        </InlineMessage>
+        </Message>
 
         <p v-if="allowPlugin" class="m-0 text-center text-2xs text-gray-400">
             ¿Tienes el plugin instalado?

@@ -317,7 +317,7 @@ const removeCompositeItem = (index) => {
                         v-model="selectedItemSearch" 
                         :suggestions="searchResults" 
                         @complete="searchProductsForKit" 
-                        @item-select="onComponentSelect"
+                        @option-select="onComponentSelect"
                         optionLabel="name" 
                         placeholder="Escribe el nombre o SKU de un producto..." 
                         class="w-full" 

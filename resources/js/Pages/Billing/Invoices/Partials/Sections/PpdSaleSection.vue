@@ -141,7 +141,7 @@ const removePpd = () => {
                 v-model="searchText"
                 :suggestions="suggestions"
                 @complete="searchPpd"
-                @item-select="onPpdSelect"
+                @option-select="onPpdSelect"
                 field="folio"
                 optionLabel="folio"
                 placeholder="Busca por folio de venta, factura o cliente..."

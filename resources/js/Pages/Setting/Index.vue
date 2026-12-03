@@ -232,7 +232,7 @@ const activeTab = ref('0');
                                             <span class="text-sm font-medium" :class="form.settings[setting.key] ? 'text-green-600' : 'text-gray-500'">
                                                 {{ form.settings[setting.key] ? 'Activado' : 'Desactivado' }}
                                             </span>
-                                            <InputSwitch v-model="form.settings[setting.key]" :disabled="!canEditSetting(setting)" />
+                                            <ToggleSwitch v-model="form.settings[setting.key]" :disabled="!canEditSetting(setting)" />
                                         </div>
                                         
                                         <Select v-else-if="setting.type === 'select'" 
@@ -241,11 +241,11 @@ const activeTab = ref('0');
                                             :disabled="!canEditSetting(setting)" 
                                             class="w-full" />
                                         
-                                        <Chips v-else-if="setting.type === 'list'" 
+                                        <InputTags v-else-if="setting.type === 'list'" 
                                             v-model="form.settings[setting.key]" 
                                             :disabled="!canEditSetting(setting)" 
                                             class="w-full" 
-                                            separator="," />
+                                            delimiter="," />
 
                                         <div v-else-if="setting.type === 'file'">
                                             <div v-if="typeof form.settings[setting.key] === 'string' && form.settings[setting.key]" class="flex items-center gap-2 mb-2 bg-gray-100 dark:bg-gray-700 p-2 rounded">
@@ -322,7 +322,7 @@ const activeTab = ref('0');
                 <div class="field">
                     <InputLabel
                         :value="['list', 'select'].includes((isEditModalVisible ? editForm : createForm).type) ? 'Opciones (una por una en JSON o comas)' : 'Valor por Defecto Inicial'" />
-                    <Chips v-if="['list', 'select'].includes((isEditModalVisible ? editForm : createForm).type)"
+                    <InputTags v-if="['list', 'select'].includes((isEditModalVisible ? editForm : createForm).type)"
                         v-model="(isEditModalVisible ? editForm : createForm).default_value" />
                     <InputText fluid v-else v-model="(isEditModalVisible ? editForm : createForm).default_value" />
                     <InputError :message="(isEditModalVisible ? editForm : createForm).errors.default_value" />

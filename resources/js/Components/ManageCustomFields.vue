@@ -101,7 +101,7 @@ const deleteCustomField = (id) => {
                     </div>
                     <div>
                         <InputLabel for="cf-type" value="Tipo de campo" />
-                        <Dropdown id="cf-type" v-model="customFieldForm.type" :options="fieldTypes" optionLabel="label"
+                        <Select id="cf-type" v-model="customFieldForm.type" :options="fieldTypes" optionLabel="label"
                             optionValue="value" class="w-full mt-1" />
                         <InputError :message="customFieldForm.errors.type" class="mt-1" />
                     </div>

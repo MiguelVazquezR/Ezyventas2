@@ -184,7 +184,7 @@ watch(activeSession, (newSession) => {
                 </div>
                 <div>
                     <InputLabel for="expense_date" value="Fecha del gasto *" />
-                    <Calendar id="expense_date" v-model="form.expense_date" class="w-full mt-1" dateFormat="dd/mm/yy" />
+                    <DatePicker id="expense_date" v-model="form.expense_date" class="w-full mt-1" dateFormat="dd/mm/yy" />
                     <InputError :message="form.errors.expense_date" class="mt-2" />
                 </div>
                 <div class="md:col-span-2">

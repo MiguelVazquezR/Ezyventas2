@@ -495,9 +495,9 @@ const nextStep3 = (activateCallback) => { if (validateStep3()) activateCallback(
                                                 <InputNumber v-model="item.return_quantity" showButtons :min="0"
                                                     :max="item.max_quantity" buttonLayout="horizontal"
                                                     inputClass="w-12 text-center !p-1" class="h-8 w-full">
-                                                    <template #incrementbuttonicon> <span class="pi pi-plus" />
+                                                    <template #incrementicon> <span class="pi pi-plus" />
                                                     </template>
-                                                    <template #decrementbuttonicon> <span class="pi pi-minus" />
+                                                    <template #decrementicon> <span class="pi pi-minus" />
                                                     </template>
                                                 </InputNumber>
                                             </td>
@@ -530,7 +530,7 @@ const nextStep3 = (activateCallback) => { if (validateStep3()) activateCallback(
                                 <IconField iconPosition="left" class="w-full md:w-2/3">
                                      <InputIcon class="pi pi-search"></InputIcon>
                                     <AutoComplete v-model="productSearchQuery" :suggestions="productSuggestions"
-                                        @complete="searchProducts" @item-select="addProduct" optionLabel="name"
+                                        @complete="searchProducts" @option-select="addProduct" optionLabel="name"
                                         placeholder="Buscar producto por nombre o SKU..." class="w-full" :delay="400"
                                         inputClass="pl-10" fluid>
                                         <template #option="slotProps">
@@ -571,9 +571,9 @@ const nextStep3 = (activateCallback) => { if (validateStep3()) activateCallback(
                                                 <InputNumber v-model="item.quantity" :min="1"
                                                     inputClass="w-12 text-center !p-1" class="h-8 w-full" showButtons
                                                     buttonLayout="horizontal">
-                                                    <template #incrementbuttonicon> <span class="pi pi-plus" />
+                                                    <template #incrementicon> <span class="pi pi-plus" />
                                                     </template>
-                                                    <template #decrementbuttonicon> <span class="pi pi-minus" />
+                                                    <template #decrementicon> <span class="pi pi-minus" />
                                                     </template>
                                                 </InputNumber>
                                             </td>

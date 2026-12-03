@@ -375,7 +375,7 @@ defineExpose({ requestCheckout, requestHoldSale, requestClearCart, focusCustomer
                             <InputIcon v-else class="pi pi-spin pi-spinner text-primary-500 font-bold"></InputIcon>
                             
                             <AutoComplete v-model="selectedCustomerModel" :suggestions="filteredCustomers"
-                                @complete="searchCustomer" @item-select="onCustomerSelect" optionLabel="name" forceSelection
+                                @complete="searchCustomer" @option-select="onCustomerSelect" optionLabel="name" forceSelection
                                 placeholder="Buscar cliente..." class="w-full" :delay="400"
                                 emptyMessage="No se encontraron clientes" fluid
                                 :pt="{

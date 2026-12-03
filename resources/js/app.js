@@ -18,6 +18,17 @@ import { initEcho } from './bootstrap';
 
 const appName = import.meta.env.VITE_APP_NAME || 'Ezy Ventas';
 
+// PrimeVue v5 ships under the PrimeUI license and requires a key. The free
+// Community key is inlined into the bundle, which the license explicitly allows.
+const primeuiLicense = (import.meta.env.VITE_PRIMEUI_LICENSE || '').trim();
+
+if (!primeuiLicense) {
+    console.warn(
+        '[ezyventas] VITE_PRIMEUI_LICENSE is empty, so PrimeVue renders the "Invalid PrimeUI License" notice. ' +
+            'Apply for the free Community key at https://primeui.dev/licenses/community, add it to .env and rebuild.',
+    );
+}
+
 createInertiaApp({
     // When a page has no <Head title>, fall back to the app name only so the
     // browser tab never shows a stray " - " prefix.
@@ -33,37 +44,40 @@ createInertiaApp({
             .use(plugin)
             .use(ZiggyVue)
             .use(PrimeVue, {
-                            locale: {
-                                selectionMessage: '{0} elementos seleccionados',
-                                choose: 'Seleccionar',
-                                cancel: 'Cancelar',
-                                accept: 'Si',
-                                reject: 'No',
-                                dateFormat: 'dd/mm/yy',
-                                dayNames: ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'],
-                                dayNamesShort: ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'],
-                                dayNamesMin: ['Do', 'Lu', 'Ma', 'Mi', 'Ju', 'Vi', 'Sá'],
-                                monthNames: ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'],
-                                monthNamesShort: ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'],
-                                today: 'Hoy',
-                                weekHeader: 'Sm',
-                                weak: 'Débil',
-                                medium: 'Medio',
-                                strong: 'Fuerte',
-                                passwordPrompt: 'Ingrese una contraseña',
-                                emptyMessage: 'No se encontraron resultados',
-                                pending: 'Pendiente',
-                                emptySearchMessage: 'No se encontraron resultados',
-                            },
-                            theme: {
-                                preset: Ezyventas,
-                                options: {
-                                    darkModeSelector: '.app-dark'
-                                }
-                            }
-                        })
-                        .use(ToastService)
-                        .use(ConfirmationService)
+                // Spread the key only when it exists, so a missing key is reported
+                // as "unconfigured" instead of "malformed".
+                ...(primeuiLicense ? { license: primeuiLicense } : {}),
+                locale: {
+                    selectionMessage: '{0} elementos seleccionados',
+                    choose: 'Seleccionar',
+                    cancel: 'Cancelar',
+                    accept: 'Si',
+                    reject: 'No',
+                    dateFormat: 'dd/mm/yy',
+                    dayNames: ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'],
+                    dayNamesShort: ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'],
+                    dayNamesMin: ['Do', 'Lu', 'Ma', 'Mi', 'Ju', 'Vi', 'Sá'],
+                    monthNames: ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'],
+                    monthNamesShort: ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'],
+                    today: 'Hoy',
+                    weekHeader: 'Sm',
+                    weak: 'Débil',
+                    medium: 'Medio',
+                    strong: 'Fuerte',
+                    passwordPrompt: 'Ingrese una contraseña',
+                    emptyMessage: 'No se encontraron resultados',
+                    pending: 'Pendiente',
+                    emptySearchMessage: 'No se encontraron resultados',
+                },
+                theme: {
+                    preset: Ezyventas,
+                    options: {
+                        darkModeSelector: '.app-dark'
+                    }
+                }
+            })
+            .use(ToastService)
+            .use(ConfirmationService)
             .mount(el);
     },
     progress: {

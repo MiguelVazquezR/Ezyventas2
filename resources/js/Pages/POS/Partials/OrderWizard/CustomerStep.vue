@@ -56,7 +56,7 @@ const handleCustomerCreated = (customer) => emit('customer-created', customer);
                     <AutoComplete v-model="selectedCustomer" :suggestions="customerSuggestions" optionLabel="name"
                         forceSelection fluid :delay="400" emptyMessage="No se encontraron clientes"
                         placeholder="Buscar por nombre o teléfono" class="w-full"
-                        @complete="searchCustomers" @item-select="selectCustomer"
+                        @complete="searchCustomers" @option-select="selectCustomer"
                         :pt="{
                             input: { root: { class: '!rounded-2xl !bg-gray-50 dark:!bg-[#1a1a1a] !border-gray-100 dark:!border-[#3a3a3a] focus:dark:!border-primary-500 transition-colors !py-3' } },
                             panel: { class: 'dark:!bg-[#232323] !border-gray-100 dark:!border-[#3a3a3a] !rounded-2xl' }

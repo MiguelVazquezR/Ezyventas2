@@ -137,13 +137,13 @@ const submit = () => {
                     <div class="grid grid-cols-2 gap-4">
                         <div>
                             <InputLabel for="start_date" value="Inicio programado" />
-                            <Calendar id="start_date" v-model="form.start_date" showTime hourFormat="12"
+                            <DatePicker id="start_date" v-model="form.start_date" showTime hourFormat="12"
                                 class="w-full mt-1" />
                             <small class="text-2xs text-gray-400 dark:text-gray-500 mt-1 block">Programa la activación automática. Déjalo vacío si no quieres programarla.</small>
                         </div>
                         <div>
                             <InputLabel for="end_date" value="Fin programado" />
-                            <Calendar id="end_date" v-model="form.end_date" showTime hourFormat="12"
+                            <DatePicker id="end_date" v-model="form.end_date" showTime hourFormat="12"
                                 class="w-full mt-1" />
                             <small class="text-2xs text-gray-400 dark:text-gray-500 mt-1 block">Programa la desactivación automática. Déjalo vacío si no quieres programarla.</small>
                         </div>

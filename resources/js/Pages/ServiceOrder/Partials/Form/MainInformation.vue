@@ -66,7 +66,7 @@ watch(() => props.form.create_customer, (newValue) => {
             <div>
                 <InputLabel for="customer_name" value="Nombre del cliente *" />
                 <AutoComplete v-model="form.customer_name" :suggestions="filteredCustomers"
-                    @complete="searchCustomer" field="name" @item-select="onCustomerSelect" inputClass="w-full"
+                    @complete="searchCustomer" field="name" @option-select="onCustomerSelect" inputClass="w-full"
                     class="w-full mt-1" inputId="customer_name">
                     <template #option="slotProps">
                         <div>{{ slotProps.option.name }}</div>

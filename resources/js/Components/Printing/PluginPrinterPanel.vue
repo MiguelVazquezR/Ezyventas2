@@ -91,7 +91,7 @@ const selectPt = {
             </p>
         </template>
 
-        <InlineMessage v-if="error" severity="error" class="!text-xs">
+        <Message v-if="error" severity="error" class="!text-xs">
             <div class="space-y-1">
                 <p class="m-0">{{ error }}</p>
                 <p class="m-0">
@@ -101,9 +101,9 @@ const selectPt = {
                     o revisa cómo activarlo.
                 </p>
             </div>
-        </InlineMessage>
+        </Message>
 
-        <InlineMessage
+        <Message
             v-else-if="!loading && printers.length === 0"
             severity="info"
             class="!text-xs"
@@ -121,6 +121,6 @@ const selectPt = {
                     </template>
                 </p>
             </div>
-        </InlineMessage>
+        </Message>
     </div>
 </template>

@@ -489,7 +489,7 @@ const formatCurrency = (value) => new Intl.NumberFormat('es-MX', { style: 'curre
                             v-model="form.custom_fields[field.key]" class="mt-1" />
                         <PatternLock v-if="field.type === 'pattern'" :id="field.key"
                             v-model="form.custom_fields[field.key]" class="mt-1" />
-                        <Dropdown v-if="field.type === 'select'" :id="field.key" v-model="form.custom_fields[field.key]"
+                        <Select v-if="field.type === 'select'" :id="field.key" v-model="form.custom_fields[field.key]"
                             :options="field.options" class="mt-1 w-full" placeholder="Selecciona una opción" />
                         <div v-if="field.type === 'checkbox'" class="flex flex-col gap-2 mt-2">
                             <div v-for="option in field.options" :key="option" class="flex items-center">

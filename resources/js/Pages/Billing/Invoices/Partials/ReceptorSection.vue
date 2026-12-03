@@ -117,7 +117,7 @@ const isCfdiUseLocked = computed(() => props.isPago || props.isTraslado);
                 v-model="customerSearchText"
                 :suggestions="customerSuggestions"
                 @complete="searchCustomers"
-                @item-select="onCustomerSelect"
+                @option-select="onCustomerSelect"
                 field="name"
                 optionLabel="name"
                 placeholder="Busca o escribe el nombre del cliente"

@@ -1,4 +1,6 @@
-import Aura from '@primeuix/themes/aura';
+// PrimeVue v5 assumes a 16px document root. This app keeps the 14px root, so the
+// compat variant keeps every component size identical to the v4 baseline.
+import Aura from '@primeuix/themes/aura-compat';
 import { definePreset } from '@primeuix/themes';
 
 /**

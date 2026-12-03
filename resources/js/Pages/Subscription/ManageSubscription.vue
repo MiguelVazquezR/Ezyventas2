@@ -461,8 +461,8 @@ const submit = () => {
                                         :step="limit.key === 'limit_products' ? 100 : (limit.key === 'limit_services' ? 100 : 1)" 
                                         showButtons
                                         buttonLayout="horizontal" decrementButtonClass="p-button-secondary"
-                                        incrementButtonClass="p-button-secondary" incrementButtonIcon="pi pi-plus"
-                                        decrementButtonIcon="pi pi-minus"
+                                        incrementButtonClass="p-button-secondary" incrementIcon="pi pi-plus"
+                                        decrementIcon="pi pi-minus"
                                         :inputStyle="{width: '5rem', textAlign: 'center'}"
                                         :disabled="hasPendingPayment"
                                         />

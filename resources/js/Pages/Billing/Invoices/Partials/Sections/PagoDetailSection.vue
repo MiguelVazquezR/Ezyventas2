@@ -232,7 +232,7 @@ const formatUuid = (value, doc) => {
                                 v-model="doc.folio"
                                 :suggestions="pagoInvoiceSuggestions[index] || []"
                                 @complete="(e) => searchPagoInvoices(e, index)"
-                                @item-select="(e) => onPagoInvoiceSelect(e, index)"
+                                @option-select="(e) => onPagoInvoiceSelect(e, index)"
                                 field="folio"
                                 optionLabel="folio"
                                 placeholder="Busca o escribe el folio de la factura timbrada PPD"

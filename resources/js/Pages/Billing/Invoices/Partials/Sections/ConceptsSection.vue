@@ -154,7 +154,7 @@ const needsZeroTaxWarning = (item) =>
                         v-model="item.description"
                         :suggestions="conceptSuggestions[index] || []"
                         @complete="(e) => searchConceptItems(e, index)"
-                        @item-select="(e) => onConceptSelect(e, index)"
+                        @option-select="(e) => onConceptSelect(e, index)"
                         field="name"
                         optionLabel="name"
                         placeholder="Busca o escribe un concepto..."

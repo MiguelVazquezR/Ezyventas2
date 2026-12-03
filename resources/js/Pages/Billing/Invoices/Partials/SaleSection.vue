@@ -179,7 +179,7 @@ const removeSale = () => {
                 v-model="searchText"
                 :suggestions="suggestions"
                 @complete="searchSales"
-                @item-select="onSaleSelect"
+                @option-select="onSaleSelect"
                 field="folio"
                 optionLabel="folio"
                 placeholder="Busca por folio o cliente..."

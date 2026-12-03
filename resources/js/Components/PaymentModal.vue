@@ -147,7 +147,7 @@ watch(() => props.visible, async (isVisible) => {
                             <IconField iconPosition="left" class="w-full">
                                 <InputIcon class="pi pi-search"></InputIcon>
                                 <AutoComplete v-model="selectedCustomerModel" :suggestions="filteredCustomers"
-                                @complete="searchCustomer" @item-select="onCustomerSelect" @clear="onCustomerClear"
+                                @complete="searchCustomer" @option-select="onCustomerSelect" @clear="onCustomerClear"
                                 optionLabel="name" forceSelection placeholder="Buscar cliente por nombre o teléfono..." class="w-full"
                                 :delay="400" emptyMessage="No se encontraron clientes" fluid>
                                 <template #option="slotProps">

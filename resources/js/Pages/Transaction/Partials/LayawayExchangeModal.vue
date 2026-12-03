@@ -429,7 +429,7 @@ const formatCurrency = (value) => {
 
                         <div v-if="form.payment_method !== 'efectivo'" class="flex flex-col gap-2">
                             <label class="font-bold text-sm">Cuenta de destino</label>
-                            <Dropdown v-model="form.bank_account_id" :options="userBankAccounts" optionLabel="bank_name"
+                            <Select v-model="form.bank_account_id" :options="userBankAccounts" optionLabel="bank_name"
                                 optionValue="id" placeholder="Selecciona cuenta" class="w-full text-sm" />
                         </div>
                     </div>

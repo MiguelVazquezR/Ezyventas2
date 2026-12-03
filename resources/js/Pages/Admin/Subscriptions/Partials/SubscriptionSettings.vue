@@ -209,7 +209,7 @@ const tagPt = {
                                             <span class="text-xs font-medium" :class="form.settings[setting.key] ? 'text-green-600' : 'text-gray-400'">
                                                 {{ form.settings[setting.key] ? 'Activado' : 'Desactivado' }}
                                             </span>
-                                            <InputSwitch v-model="form.settings[setting.key]" />
+                                            <ToggleSwitch v-model="form.settings[setting.key]" />
                                         </div>
 
                                         <!-- Select -->
@@ -221,12 +221,12 @@ const tagPt = {
                                             :pt="{ root: { class: '!rounded-xl !bg-white dark:!bg-[#232323] !border-gray-200 dark:!border-[#3a3a3a] !text-sm' } }"
                                         />
 
-                                        <!-- Lista (Chips) -->
-                                        <Chips
+                                        <!-- Lista (InputTags) -->
+                                        <InputTags
                                             v-else-if="setting.type === 'list'"
                                             v-model="form.settings[setting.key]"
                                             class="w-full"
-                                            separator=","
+                                            delimiter=","
                                             :pt="{ root: { class: '!rounded-xl !bg-white dark:!bg-[#232323] !border-gray-200 dark:!border-[#3a3a3a]' } }"
                                         />
 

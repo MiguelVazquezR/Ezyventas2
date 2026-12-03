@@ -156,7 +156,7 @@ watch(hasAtLeastOneRelated, (has) => {
                         @update:modelValue="(val) => formatUuid(val, index)"
                         :suggestions="relatedSuggestions[index] || []"
                         @complete="(e) => searchInvoices(e, index)"
-                        @item-select="(e) => onInvoiceSelect(e, index)"
+                        @option-select="(e) => onInvoiceSelect(e, index)"
                         field="uuid"
                         optionLabel="uuid"
                         placeholder="Busca la factura a relacionar o escribe el UUID"

@@ -514,7 +514,7 @@ const dpiOptions = [203, 300, 600];
                                 <span class="font-bold text-sm text-gray-700 dark:text-gray-300">Selección automática</span>
                                 <span class="text-2xs text-gray-500">Se seleccionará sola al imprimir.</span>
                             </div>
-                            <InputSwitch v-model="form.is_default" />
+                            <ToggleSwitch v-model="form.is_default" />
                         </div>
                     </div>
 
