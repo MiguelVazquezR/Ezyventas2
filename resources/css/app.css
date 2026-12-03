@@ -117,3 +117,20 @@
         color: rgb(var(--ez-gray-900));
     }
 }
+
+/* ==========================================================================
+   DIALOG / DRAWER CLOSE BUTTON — NO FOCUS RING
+   --------------------------------------------------------------------------
+   PrimeVue moves the focus to the header X whenever a dialog opens without an
+   element marked with autofocus. The themed focus-visible ring then paints a
+   hard dark circle around the X the moment the modal appears, which reads as a
+   stray border. The button keeps its hover and active states and stays
+   reachable with the keyboard, it just no longer draws the ring.
+   ========================================================================== */
+.p-dialog .p-dialog-close-button:focus,
+.p-dialog .p-dialog-close-button:focus-visible,
+.p-drawer .p-drawer-close-button:focus,
+.p-drawer .p-drawer-close-button:focus-visible {
+    outline: none;
+    box-shadow: none;
+}

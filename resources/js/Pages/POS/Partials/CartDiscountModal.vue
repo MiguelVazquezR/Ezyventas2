@@ -117,11 +117,11 @@ const removeDiscount = () => {
                 class="rounded-2xl bg-gray-50 dark:bg-[#1a1a1a] border border-gray-100 dark:border-[#3a3a3a] p-4 flex flex-col gap-2">
                 <div class="flex items-center justify-between">
                     <span class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Subtotal</span>
-                    <span class="font-mono text-sm text-gray-700 dark:text-gray-300">{{ formatCurrency(subtotal) }}</span>
+                    <span class="text-sm tabular-nums text-gray-700 dark:text-gray-300">{{ formatCurrency(subtotal) }}</span>
                 </div>
                 <div class="flex items-center justify-between">
                     <span class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Descuento</span>
-                    <span class="font-mono text-sm font-bold text-red-500">-{{ formatCurrency(amountPreview) }}</span>
+                    <span class="text-sm font-bold tabular-nums text-red-500">-{{ formatCurrency(amountPreview) }}</span>
                 </div>
                 <div class="flex items-end justify-between pt-2 border-t border-gray-200 dark:border-[#3a3a3a]">
                     <span class="text-2xs uppercase tracking-widest font-bold text-gray-400 m-0">Nuevo total</span>

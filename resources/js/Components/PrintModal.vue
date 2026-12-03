@@ -1,12 +1,13 @@
-<script setup>
-import { computed, ref, watch } from 'vue';
+﻿<script setup>
+import { computed, onBeforeUnmount, ref, watch } from 'vue';
 import axios from 'axios';
 import { router } from '@inertiajs/vue3';
 import { useToast } from 'primevue/usetoast';
 import PrintPluginGuideDialog from '@/Components/Printing/PrintPluginGuideDialog.vue';
 import PrinterSetupDialog from '@/Components/Printing/PrinterSetupDialog.vue';
-import PrinterTicketAnimation from '@/Components/Printing/PrinterTicketAnimation.vue';
-import PrintActionsRow from '@/Components/Printing/PrintActionsRow.vue';
+import PluginMissingNotice from '@/Components/Printing/PluginMissingNotice.vue';
+import PrinterPickerRow from '@/Components/Printing/PrinterPickerRow.vue';
+import ReceiptPaper from '@/Components/Printing/ReceiptPaper.vue';
 import TemplatePickerPopover from '@/Components/Printing/TemplatePickerPopover.vue';
 import TicketHtmlPreviewDialog from '@/Components/Printing/TicketHtmlPreviewDialog.vue';
 import WhatsAppShareRow from '@/Components/Printing/WhatsAppShareRow.vue';
@@ -14,7 +15,7 @@ import { useBluetoothPrinter } from '@/Composables/useBluetoothPrinter';
 import { usePermissions } from '@/Composables/usePermissions';
 import { usePrintPlugin } from '@/Composables/usePrintPlugin';
 import { usePrintPreview } from '@/Composables/usePrintPreview';
-import { useWhatsAppTicket } from '@/Composables/useWhatsAppTicket';
+import { useWhatsAppTicket, normalizeMexicanPhone } from '@/Composables/useWhatsAppTicket';
 
 const props = defineProps({
     visible: Boolean,
@@ -80,7 +81,8 @@ const ticketStatus = ref('idle');
 const hasPrinted = ref(false);
 const isPrinting = ref(false);
 const generalError = ref(null);
-const openDrawer = ref(false);
+// The cash drawer is part of the normal sale flow, so it opens by default.
+const openDrawer = ref(true);
 const openKey = ref(0);
 // Keep the version in sync with the installer in public/downloads.
 const pluginDownloadUrl = '/downloads/ezy_plugin_v1.1.0.exe';
@@ -96,13 +98,28 @@ const labelOffsetX = ref(0);
 const labelOffsetY = ref(0);
 
 // --- WhatsApp state ---
-const isWhatsAppModalVisible = ref(false);
 const isSendingWhatsApp = ref(false);
-const isSavingWhatsAppPhone = ref(false);
 const whatsappTicketData = ref(null);
 const whatsappCustomerId = ref(null);
 const whatsappPhone = ref('');
 const whatsappPhoneError = ref(null);
+// Number the document already has, used to skip an unnecessary save.
+const whatsappStoredPhone = ref('');
+
+/**
+ * Pasted numbers may arrive with the country code, so only the national part is
+ * kept: the row always shows ten digits next to the fixed +52.
+ */
+const normalizePhoneInput = normalizeMexicanPhone;
+
+// The row always shows a 10 digit national number, the country code is fixed.
+const whatsappPhoneDigits = computed({
+    get: () => normalizePhoneInput(whatsappPhone.value),
+    set: (value) => {
+        whatsappPhone.value = normalizePhoneInput(value);
+        whatsappPhoneError.value = null;
+    },
+});
 
 const isAbono = computed(() => props.dataSource?.type === 'abono');
 const isOrderPayment = computed(() => props.dataSource?.type === 'order_payment');
@@ -122,9 +139,19 @@ const printSource = computed(() => {
 const canSendWhatsApp = computed(() => !!context.value.canShareWhatsApp && !!props.dataSource);
 
 const whatsappHint = computed(() => {
-    const phone = preview.value?.customer?.phone;
+    const digits = whatsappPhoneDigits.value;
 
-    return phone ? `Se enviará al ${phone}` : 'Se pedirá el número del cliente.';
+    // No placeholder copy: the row stays clean until there is a number to show.
+    if (digits.length !== 10) return '';
+
+    return `Se enviará al +52 ${digits.slice(0, 2)} ${digits.slice(2, 6)} ${digits.slice(6)}`;
+});
+
+// The stored customer phone is the starting point of the WhatsApp row.
+watch(preview, (value) => {
+    if (whatsappPhone.value) return;
+
+    whatsappPhone.value = normalizePhoneInput(value?.customer?.phone);
 });
 
 // --- Print jobs ---
@@ -164,18 +191,68 @@ const printerTitle = computed(() => (printMode.value === 'bluetooth'
     ? 'Impresora Bluetooth'
     : 'Impresora del plugin'));
 
+// Name of the device that will actually receive the job (null when there is none).
+const printerTarget = computed(() => {
+    if (printMode.value === 'bluetooth') {
+        if (needsBtFallback.value) return 'Vista previa del navegador';
+
+        return btIsConnected() ? btDevice.value?.name ?? 'Bluetooth' : null;
+    }
+
+    if (isLoadingPluginPrinters.value) return null;
+
+    return selectedTicketPrinter.value ?? selectedLabelPrinter.value ?? null;
+});
+
 const printerSummary = computed(() => {
     if (printMode.value === 'bluetooth') {
-        if (btIsConnected()) return btDevice.value?.name ?? 'Conectada';
         if (needsBtFallback.value) return 'Se imprimirá desde la vista previa';
 
-        return 'Sin conectar';
+        return btIsConnected() ? (btDevice.value?.name ?? 'Conectada') : 'Sin conectar';
     }
 
     if (isLoadingPluginPrinters.value) return 'Buscando impresoras…';
 
-    return selectedTicketPrinter.value ?? selectedLabelPrinter.value ?? 'Sin impresoras detectadas';
+    return printerTarget.value ?? 'Sin impresoras detectadas';
 });
+
+// The illustration mirrors the job that is about to be printed: ticket first.
+const illustrationJob = computed(() => printJobs.value.find((job) => job.template.type === 'ticket_venta')
+    ?? printJobs.value[0]
+    ?? null);
+
+// Templates carry their own roll, so the deck repeats 58 mm or 80 mm for real.
+const paperWidth = computed(() => (illustrationJob.value?.template?.content?.config?.paperWidth === '58mm'
+    ? '58mm'
+    : '80mm'));
+
+// The deck names the printer that will receive the job, never a brand.
+const printerDeckName = computed(() => {
+    if (printMode.value === 'plugin' && isLoadingPluginPrinters.value) return 'Buscando impresoras…';
+
+    if (printerTarget.value) return printerTarget.value;
+
+    return printMode.value === 'bluetooth' ? 'Sin impresora conectada' : 'Sin impresora seleccionada';
+});
+
+// Status light of the printer row: green when ready, orange when it needs work.
+const printerLed = computed(() => {
+    if (printMode.value === 'bluetooth') {
+        if (needsBtFallback.value || btIsConnected()) return 'ready';
+
+        return 'warning';
+    }
+
+    if (isLoadingPluginPrinters.value) return 'idle';
+
+    return (pluginPrinters.value?.length ?? 0) > 0 ? 'ready' : 'warning';
+});
+
+// The plugin is installed but closed (or reports no printers at all).
+const showPluginNotice = computed(() => printMode.value === 'plugin'
+    && !isLoadingPluginPrinters.value
+    && ((pluginPrinters.value?.length ?? 0) === 0 || !!pluginError.value));
+
 
 // Grouped into two objects so the setup dialog keeps a small API.
 const bluetoothState = computed(() => ({
@@ -310,6 +387,8 @@ const print = async () => {
 
         ticketStatus.value = 'printed';
         hasPrinted.value = true;
+        // The dialog closes itself once the ticket has fed out.
+        scheduleAutoClose();
     } catch (e) {
         ticketStatus.value = 'error';
         generalError.value = e.message || 'No se pudo imprimir el ticket.';
@@ -418,32 +497,61 @@ const openCashDrawer = async () => {
     }
 };
 // --- WhatsApp ---
-const handleSendWhatsApp = async () => {
-    if (!props.dataSource) return;
+/**
+ * Remembers the number the document already has and only pre-fills the field
+ * when it is empty: a number the cashier just typed is never overwritten by the
+ * stored phone of the customer.
+ */
+const applyStoredPhone = (phone) => {
+    whatsappStoredPhone.value = normalizePhoneInput(phone);
 
-    isSendingWhatsApp.value = true;
+    if (whatsappPhone.value) return;
+
+    whatsappPhone.value = normalizePhoneInput(phone);
+};
+
+const fetchWhatsAppTicket = async () => {
+    if (whatsappTicketData.value) return whatsappTicketData.value;
+
+    if (['abono', 'order_payment'].includes(props.dataSource.type)) {
+        // The ticket payload already comes from the backend.
+        whatsappTicketData.value = props.dataSource.payload ?? null;
+        whatsappCustomerId.value = props.dataSource.customer_id || null;
+        applyStoredPhone(props.dataSource.customer_phone || preview.value?.customer?.phone);
+
+        return whatsappTicketData.value;
+    }
+
+    const { data } = await axios.post(route('print.whatsapp-ticket'), {
+        data_source_type: props.dataSource.type,
+        data_source_id: props.dataSource.id,
+    });
+
+    whatsappTicketData.value = data.ticket ?? null;
+    whatsappCustomerId.value = data.customer_id || null;
+    applyStoredPhone(data.customer_phone || preview.value?.customer?.phone);
+
+    return whatsappTicketData.value;
+};
+
+const handleSendWhatsApp = async () => {
+    if (!props.dataSource || isSendingWhatsApp.value) return;
+
     whatsappPhoneError.value = null;
 
+    // Validated before the request: the typed number cannot be lost meanwhile.
+    const phone = whatsappPhoneDigits.value;
+
+    if (phone.length !== 10) {
+        whatsappPhoneError.value = 'Ingresa un número de 10 dígitos.';
+
+        return;
+    }
+
+    isSendingWhatsApp.value = true;
+
     try {
-        let ticket = null;
-        let customerPhone = null;
-        let customerId = null;
-
-        if (['abono', 'order_payment'].includes(props.dataSource.type)) {
-            // The ticket payload already comes from the backend.
-            ticket = props.dataSource.payload;
-            customerPhone = props.dataSource.customer_phone || null;
-            customerId = props.dataSource.customer_id || null;
-        } else {
-            const { data } = await axios.post(route('print.whatsapp-ticket'), {
-                data_source_type: props.dataSource.type,
-                data_source_id: props.dataSource.id,
-            });
-
-            ticket = data.ticket;
-            customerPhone = data.customer_phone;
-            customerId = data.customer_id;
-        }
+        const ticket = await fetchWhatsAppTicket();
 
         if (!ticket) {
             toast.add({
@@ -456,24 +564,16 @@ const handleSendWhatsApp = async () => {
             return;
         }
 
-        whatsappTicketData.value = ticket;
-        whatsappCustomerId.value = customerId;
-
-        if (customerPhone) {
-            openWhatsAppWithTicket(customerPhone);
-
-            return;
+        // Only save the number when the sale has a customer and it really changed.
+        if (whatsappCustomerId.value && phone !== whatsappStoredPhone.value) {
+            await axios.post(route('customers.phone', whatsappCustomerId.value), { phone });
         }
 
-        whatsappPhone.value = preview.value?.customer?.phone ?? '';
-        isWhatsAppModalVisible.value = true;
+        openWhatsAppWithTicket(phone);
     } catch (e) {
-        toast.add({
-            severity: 'error',
-            summary: 'Error',
-            detail: 'No se pudo generar el ticket para WhatsApp.',
-            life: 5000,
-        });
+        whatsappPhoneError.value = e.response?.data?.errors?.phone?.[0]
+            ?? e.response?.data?.message
+            ?? 'No se pudo enviar el ticket por WhatsApp.';
     } finally {
         isSendingWhatsApp.value = false;
     }
@@ -504,31 +604,6 @@ const openWhatsAppWithTicket = (phone) => {
     }
 };
 
-const submitWhatsAppPhone = async () => {
-    if (!whatsappPhone.value.replace(/\D/g, '')) {
-        whatsappPhoneError.value = 'Ingresa un número de teléfono.';
-
-        return;
-    }
-
-    isSavingWhatsAppPhone.value = true;
-    whatsappPhoneError.value = null;
-
-    try {
-        if (whatsappCustomerId.value) {
-            await axios.post(route('customers.phone', whatsappCustomerId.value), {
-                phone: whatsappPhone.value,
-            });
-        }
-
-        isWhatsAppModalVisible.value = false;
-        openWhatsAppWithTicket(whatsappPhone.value);
-    } catch (e) {
-        whatsappPhoneError.value = e.response?.data?.message || 'No se pudo guardar el teléfono.';
-    } finally {
-        isSavingWhatsAppPhone.value = false;
-    }
-};
 // --- Templates ---
 const evaluateAutoSelection = () => {
     if (!props.visible || printJobs.value.length > 0) return;
@@ -563,29 +638,66 @@ const toggleDefaultTemplate = (template) => {
 };
 
 // --- Open / close ---
+// The dialog closes itself once the ticket is printed, so the cashier goes back
+// to the sale without an extra click. The delay lets the paper finish feeding.
+const AUTO_CLOSE_DELAY = 1800;
+let autoCloseTimer = null;
+
+const clearAutoClose = () => {
+    if (autoCloseTimer === null) return;
+
+    clearTimeout(autoCloseTimer);
+    autoCloseTimer = null;
+};
+
+const scheduleAutoClose = () => {
+    clearAutoClose();
+
+    autoCloseTimer = setTimeout(() => {
+        autoCloseTimer = null;
+        closeModal();
+    }, AUTO_CLOSE_DELAY);
+};
+
 const closeModal = () => {
+    // A pending auto close must not reach the next ticket.
+    clearAutoClose();
     emit('update:visible', false);
     printJobs.value = [];
     resetPreview();
     ticketStatus.value = 'idle';
     hasPrinted.value = false;
     generalError.value = null;
-    isWhatsAppModalVisible.value = false;
     whatsappPhoneError.value = null;
+    // A new sale always starts from the customer stored phone.
+    whatsappTicketData.value = null;
+    whatsappCustomerId.value = null;
+    whatsappStoredPhone.value = '';
+    whatsappPhone.value = '';
 };
+
+onBeforeUnmount(clearAutoClose);
 
 watch(() => props.visible, (isVisible) => {
     if (!isVisible) return;
 
+    clearAutoClose();
     generalError.value = null;
     pluginError.value = null;
     btError.value = null;
     ticketStatus.value = 'idle';
     hasPrinted.value = false;
-    openDrawer.value = false;
+    // Every new ticket starts with the drawer enabled.
+    openDrawer.value = true;
     isSetupVisible.value = false;
     isHtmlPreviewVisible.value = false;
     ticketHtml.value = '';
+    // WhatsApp always starts from the customer stored phone.
+    whatsappPhoneError.value = null;
+    whatsappTicketData.value = null;
+    whatsappCustomerId.value = null;
+    whatsappStoredPhone.value = '';
+    whatsappPhone.value = '';
     // Mobile devices always print over Bluetooth; desktop prefers the plugin.
     printMode.value = isMobile.value ? 'bluetooth' : 'plugin';
     // Restarts the ticket animation of the illustration.
@@ -627,6 +739,12 @@ const menuItems = computed(() => [
     },
 ]);
 
+// --- Printing modes ---
+const useBluetoothMode = () => {
+    printMode.value = 'bluetooth';
+    isSetupVisible.value = true;
+};
+
 // --- Footer actions ---
 const primaryAction = computed(() => {
     if (hasPrinted.value) {
@@ -634,7 +752,9 @@ const primaryAction = computed(() => {
             label: context.value.secondaryLabel,
             icon: 'pi pi-arrow-right',
             hint: 'Cerrar esta ventana',
+            kbd: 'Enter',
             disabled: false,
+            loading: false,
             run: closeModal,
         };
     }
@@ -642,8 +762,10 @@ const primaryAction = computed(() => {
     return {
         label: 'Imprimir ticket',
         icon: 'pi pi-print',
-        hint: canPrint.value ? 'También puedes usar Enter' : 'Revisa plantilla e impresora',
+        hint: canPrint.value ? 'Todo listo para imprimir' : 'Revisa la plantilla y la impresora',
+        kbd: canPrint.value ? 'Enter' : null,
         disabled: !canPrint.value,
+        loading: isPrinting.value,
         run: print,
     };
 });
@@ -652,25 +774,23 @@ const secondaryAction = computed(() => (hasPrinted.value
     ? {
         label: 'Reimprimir',
         icon: 'pi pi-replay',
-        hint: 'Enviar otra copia',
         disabled: !canPrint.value,
         run: reprint,
     }
     : {
         label: context.value.secondaryLabel,
         icon: context.value.secondaryIcon,
-        hint: 'Seguir en esta pantalla',
         disabled: false,
         run: closeModal,
     }));
 
-// Enter prints, except while typing in a field or after a finished print.
+// Enter runs the primary action, except while typing in the WhatsApp field.
 const onEnter = (event) => {
     const tag = event?.target?.tagName?.toLowerCase();
 
-    if (['input', 'textarea', 'select'].includes(tag) || hasPrinted.value) return;
+    if (['input', 'textarea', 'select', 'button', 'a'].includes(tag)) return;
 
-    print();
+    primaryAction.value.run();
 };
 </script>
 
@@ -679,12 +799,14 @@ const onEnter = (event) => {
         :visible="visible"
         modal
         :draggable="false"
-        :style="{ width: '30rem' }"
+        :closable="false"
+        :style="{ width: '34rem' }"
         :breakpoints="{ '640px': '95vw' }"
         :pt="{
-            header: { class: '!px-5 !pb-2 !pt-4' },
-            content: { class: '!px-5 !pb-3 !pt-0' },
-            footer: { class: '!px-5 !pb-5 !pt-2' },
+            root: { class: 'print-dialog-shell !overflow-hidden !rounded-3xl' },
+            header: { class: '!px-5 !pb-1 !pt-4' },
+            content: { class: '!px-5 !pb-2 !pt-0' },
+            footer: { class: '!flex !flex-col !px-5 !pb-4 !pt-2' },
         }"
         @update:visible="closeModal"
     >
@@ -717,91 +839,114 @@ const onEnter = (event) => {
             </div>
         </template>
 
-        <div class="space-y-3" @keydown.enter="onEnter">
-            <PrinterTicketAnimation
+        <div class="flex flex-col gap-3" @keydown.enter="onEnter">
+            <!-- The ticket leaves the printer slot as soon as the dialog opens -->
+            <ReceiptPaper
                 :key="openKey"
                 :preview="preview"
                 :context="context"
                 :status="ticketStatus"
                 :loading="previewLoading"
                 :error="previewError"
+                :printer-name="printerDeckName"
+                :paper-width="paperWidth"
             />
 
-            <div class="rounded-2xl border border-gray-100 dark:border-[#3a3a3a]">
-                <TemplatePickerPopover
-                    :templates="availableTemplates ?? []"
-                    :jobs="printJobs"
-                    :can-edit-favorites="canEditFavorites"
-                    @add="addJob"
-                    @remove="removeJob"
-                    @update-copies="updateCopies"
-                    @toggle-default="toggleDefaultTemplate"
+            <!-- Controls: templates, printer and WhatsApp delivery -->
+            <div class="print-controls flex flex-col gap-2.5">
+                <div
+                    class="overflow-hidden rounded-3xl border border-gray-200 bg-white dark:border-[#3a3a3a] dark:bg-[#232323]"
+                >
+                    <TemplatePickerPopover
+                        :templates="availableTemplates ?? []"
+                        :jobs="printJobs"
+                        :can-edit-favorites="canEditFavorites"
+                        @add="addJob"
+                        @remove="removeJob"
+                        @update-copies="updateCopies"
+                        @toggle-default="toggleDefaultTemplate"
+                    />
+
+                    <PluginMissingNotice
+                        v-if="showPluginNotice"
+                        class="m-2"
+                        :download-url="pluginDownloadUrl"
+                        :allow-bluetooth="btSupported && btSecure"
+                        @guide="isPluginGuideVisible = true"
+                        @use-bluetooth="useBluetoothMode"
+                    />
+
+                    <div class="mx-3 border-t border-gray-200 dark:border-[#3a3a3a]" />
+
+                    <PrinterPickerRow
+                        :title="printerTitle"
+                        :summary="printerSummary"
+                        :status="printerLed"
+                        @select="isSetupVisible = true"
+                    />
+                </div>
+
+                <WhatsAppShareRow
+                    v-if="canSendWhatsApp"
+                    v-model:phone="whatsappPhoneDigits"
+                    :hint="whatsappHint"
+                    :error="whatsappPhoneError"
+                    :loading="isSendingWhatsApp"
+                    @send="handleSendWhatsApp"
                 />
 
-                <div class="mx-3 border-t border-gray-100 dark:border-[#3a3a3a]" />
-
-                <Button
-                    severity="secondary"
-                    text
-                    class="w-full"
-                    :pt="{
-                        root: { class: '!w-full !justify-between !px-3 !py-2' },
-                        label: { class: '!w-full' },
-                    }"
-                    @click="isSetupVisible = true"
-                >
-                    <span class="flex w-full items-center gap-2">
-                        <i class="pi pi-cog !text-xs opacity-60" />
-                        <span class="flex min-w-0 flex-col items-start">
-                            <span class="text-xs font-semibold text-gray-700 dark:text-gray-200">
-                                {{ printerTitle }}
-                            </span>
-                            <span class="truncate text-2xs font-normal text-gray-400">
-                                {{ printerSummary }}
-                            </span>
-                        </span>
-                        <i class="pi pi-chevron-right ml-auto !text-2xs opacity-50" />
-                    </span>
-                </Button>
+                <Message v-if="generalError" severity="error" variant="simple" size="small">
+                    {{ generalError }}
+                </Message>
             </div>
 
-            <WhatsAppShareRow
-                v-if="canSendWhatsApp"
-                :hint="whatsappHint"
-                :loading="isSendingWhatsApp"
-                @send="handleSendWhatsApp"
-            />
-
-            <Message v-if="generalError" severity="error" variant="simple" size="small">
-                {{ generalError }}
-            </Message>
         </div>
 
         <template #footer>
-            <PrintActionsRow
-                :primary-label="primaryAction.label"
-                :primary-icon="primaryAction.icon"
-                :primary-hint="primaryAction.hint"
-                :primary-loading="isPrinting"
-                :primary-disabled="primaryAction.disabled"
-                :secondary-label="secondaryAction.label"
-                :secondary-icon="secondaryAction.icon"
-                :secondary-hint="secondaryAction.hint"
-                :secondary-disabled="secondaryAction.disabled"
-                @primary="primaryAction.run()"
-                @secondary="secondaryAction.run()"
-            />
+            <div class="flex w-full flex-col gap-1.5">
+                <Button
+                    autofocus
+                    :loading="primaryAction.loading"
+                    :disabled="primaryAction.disabled"
+                    :pt="{
+                        root: { class: '!w-full !justify-center !rounded-full !py-3' },
+                    }"
+                    @click="primaryAction.run()"
+                >
+                    <span class="flex items-center gap-2">
+                        <i :class="primaryAction.icon" class="!text-sm" />
+                        <span class="text-sm font-semibold">{{ primaryAction.label }}</span>
+                        <kbd
+                            v-if="primaryAction.kbd"
+                            class="rounded-md border border-white/30 bg-white/15 px-1.5 text-3xs font-bold uppercase tracking-wider"
+                        >
+                            {{ primaryAction.kbd }}
+                        </kbd>
+                    </span>
+                </Button>
+
+                <div class="flex items-center justify-between gap-2">
+                    <p class="m-0 text-2xs leading-snug text-gray-500">
+                        {{ primaryAction.hint }}
+                    </p>
+                    <Button
+                        :label="secondaryAction.label"
+                        :icon="secondaryAction.icon"
+                        text
+                        severity="secondary"
+                        :disabled="secondaryAction.disabled"
+                        :pt="{
+                            root: { class: '!shrink-0 !rounded-full !px-2' },
+                            label: { class: '!text-xs' },
+                        }"
+                        @click="secondaryAction.run()"
+                    />
+                </div>
+            </div>
         </template>
     </Dialog>
 
-    <Menu
-        ref="menu"
-        :model="menuItems"
-        popup
-        :pt="{
-            root: { class: '!p-1' },
-        }"
-    />
+    <Menu ref="menu" :model="menuItems" popup :pt="{ root: { class: '!p-1' } }" />
 
     <PrinterSetupDialog
         :visible="isSetupVisible"
@@ -837,59 +982,59 @@ const onEnter = (event) => {
         @download="downloadHtml"
     />
 
-    <!-- Phone of the customer, only when the sale has no number yet -->
-    <Dialog
-        v-model:visible="isWhatsAppModalVisible"
-        modal
-        header="Teléfono del cliente"
-        :style="{ width: '26rem' }"
-        :breakpoints="{ '640px': '95vw' }"
-        :pt="{
-            header: { class: '!px-5 !pb-2 !pt-5' },
-            content: { class: '!px-5 !pb-4 !pt-2' },
-            footer: { class: '!px-5 !pb-5 !pt-0' },
-        }"
-    >
-        <div class="flex flex-col gap-3">
-            <p class="m-0 text-sm text-gray-600 dark:text-gray-300">
-                <template v-if="whatsappCustomerId">
-                    Este cliente no tiene teléfono registrado. Agrégalo para enviarle el ticket; se guardará en su ficha.
-                </template>
-                <template v-else>
-                    Esta venta no tiene un cliente asociado. Ingresa el teléfono al que deseas enviar el ticket.
-                </template>
-            </p>
-
-            <div class="flex flex-col gap-1.5">
-                <label class="m-0 text-2xs font-bold uppercase tracking-widest text-gray-500">Teléfono *</label>
-                <InputText
-                    v-model="whatsappPhone"
-                    placeholder="Ej. 33 1234 5678"
-                    class="w-full"
-                />
-                <Message v-if="whatsappPhoneError" severity="error" variant="simple" size="small">
-                    {{ whatsappPhoneError }}
-                </Message>
-            </div>
-        </div>
-
-        <template #footer>
-            <Button
-                label="Cancelar"
-                text
-                severity="secondary"
-                @click="isWhatsAppModalVisible = false"
-            />
-            <Button
-                :label="whatsappCustomerId ? 'Guardar y enviar' : 'Enviar'"
-                icon="pi pi-whatsapp"
-                severity="success"
-                :loading="isSavingWhatsAppPhone"
-                @click="submitWhatsAppPhone"
-            />
-        </template>
-    </Dialog>
-
     <!-- Guided help: printing plugin installation -->
     <PrintPluginGuideDialog v-model:visible="isPluginGuideVisible" :download-url="pluginDownloadUrl" />
 </template>
+
+
+<style>
+/* The whole dialog rises while the ticket is still feeding out of the slot. */
+.print-dialog-shell {
+    animation: print-dialog-in 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes print-dialog-in {
+    from {
+        opacity: 0;
+        transform: scale(0.96) translateY(10px);
+    }
+
+    to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .print-dialog-shell {
+        animation: none;
+    }
+}
+</style>
+
+<style scoped>
+/* Controls fade in while the receipt is still feeding out of the slot. */
+.print-controls {
+    animation: print-controls-in 420ms ease-out both;
+    animation-delay: 520ms;
+}
+
+@keyframes print-controls-in {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .print-controls {
+        animation: none;
+    }
+}
+</style>
+

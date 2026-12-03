@@ -302,6 +302,40 @@ class CustomerControllerTest extends TestCase
     }
 
     #[Test]
+    public function it_stores_the_national_digits_when_the_phone_is_pasted_with_the_country_code(): void
+    {
+        $customer = Customer::factory()->create([
+            'branch_id' => $this->branch->id,
+            'phone' => null,
+        ]);
+
+        // The cashier pastes the number straight from WhatsApp: +52 1 55...
+        $response = $this->postJson(route('customers.phone', $customer), [
+            'phone' => '+52 1 55 1234 5678',
+        ]);
+
+        $response->assertOk()
+            ->assertJson([
+                'success' => true,
+                'phone' => '5512345678',
+            ]);
+
+        $this->assertSame('5512345678', $customer->fresh()->phone);
+    }
+
+    #[Test]
+    public function it_rejects_a_phone_without_ten_digits(): void
+    {
+        $customer = Customer::factory()->create(['branch_id' => $this->branch->id]);
+
+        $response = $this->postJson(route('customers.phone', $customer), [
+            'phone' => '55 1234',
+        ]);
+
+        $response->assertStatus(422)->assertJsonValidationErrors('phone');
+    }
+
+    #[Test]
     public function it_denies_access_without_permissions(): void
     {
         // The first user of the suite is the platform superadmin (Gate::before

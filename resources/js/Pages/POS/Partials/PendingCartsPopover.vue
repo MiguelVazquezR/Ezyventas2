@@ -67,7 +67,7 @@ const formatCurrency = (value) => {
                      <div>
                          <p class="text-3xs uppercase tracking-widest text-gray-400 m-0 mb-0.5">Operador</p>
                          <p class="text-xs font-medium text-gray-700 dark:text-gray-300 m-0">{{ currentUser.name }}</p>
-                         <p class="text-3xs text-gray-500 font-mono mt-1 m-0 flex items-center gap-1">
+                         <p class="text-3xs text-gray-500 mt-1 m-0 flex items-center gap-1">
                             <i class="pi pi-clock !text-3xs"></i> {{ cart.time }}
                          </p>
                      </div>

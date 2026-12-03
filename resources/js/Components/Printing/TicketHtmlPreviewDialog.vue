@@ -53,7 +53,7 @@ defineEmits(['update:visible', 'print', 'download']);
                 @click="$emit('download')"
             />
             <Button
-                label="AirPrint"
+                label="PDF"
                 icon="pi pi-print"
                 :disabled="!html"
                 @click="$emit('print')"

@@ -339,7 +339,7 @@ watch(
 
                         <div class="mt-2">
                             <label class="block text-2xs font-bold text-gray-500 mb-1">Expresión regular de la trama</label>
-                            <InputText v-model="profile.pattern" class="w-full !text-xs !font-mono" />
+                            <InputText v-model="profile.pattern" class="w-full !text-xs" />
                             <p v-if="errorFor(`profiles`) || errorFor(`profiles.${form.profiles.indexOf(profile)}.pattern`)" class="text-xs text-red-500 mt-1 m-0">
                                 {{ errorFor(`profiles.${form.profiles.indexOf(profile)}.pattern`) || errorFor('profiles') }}
                             </p>

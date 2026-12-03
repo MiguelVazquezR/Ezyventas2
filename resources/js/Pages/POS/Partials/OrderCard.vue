@@ -34,7 +34,7 @@ const isPaid = () => (props.order.remaining_due ?? 0) <= 0.01;
             <!-- Left: order info -->
             <div class="flex-1 min-w-0">
                 <div class="flex items-center gap-3 mb-1.5">
-                    <span class="font-mono font-bold text-primary-600 dark:text-primary-400 text-sm">#{{ order.order_number }}</span>
+                    <span class="font-bold tabular-nums text-primary-600 dark:text-primary-400 text-sm">#{{ order.order_number }}</span>
                     <Tag :value="order.status.label" :severity="severity()" class="!text-2xs !uppercase !tracking-widest !font-bold" />
                 </div>
                 <p class="text-sm font-medium text-gray-900 dark:text-white m-0 truncate">{{ order.customer_name }}</p>

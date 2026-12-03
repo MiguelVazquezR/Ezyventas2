@@ -145,7 +145,7 @@ watch(() => props.visible, async (isVisible) => {
                         </Message>
                         <div class="flex items-center gap-2 mt-4">
                             <IconField iconPosition="left" class="w-full">
-                                <InputIcon class="pi pi-search"></InputIcon>
+                                <InputIcon class="pi pi-user-plus"></InputIcon>
                                 <AutoComplete v-model="selectedCustomerModel" :suggestions="filteredCustomers"
                                 @complete="searchCustomer" @option-select="onCustomerSelect" @clear="onCustomerClear"
                                 optionLabel="name" forceSelection placeholder="Buscar cliente por nombre o teléfono..." class="w-full"

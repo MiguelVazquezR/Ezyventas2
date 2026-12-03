@@ -44,6 +44,15 @@ const demoTicket = {
 };
 
 /**
+ * Advertising footer appended to every WhatsApp ticket: the customer sees which
+ * point of sale issued the document.
+ */
+const PROMO_FOOTER = [
+    '',
+    '» Hecho con *ezyventas.com* «',
+];
+
+/**
  * Construye el mensaje formateado para WhatsApp, adaptable al tipo de venta.
  * Dentro del bloque de código ``` las columnas se alinean calculando el ancho
  * de cada columna según el contenido más largo (monospace garantiza la alineación).
@@ -140,9 +149,27 @@ function buildTicketMessage(ticket) {
             : `${finalMessage} Queda un saldo pendiente de ${remainingDue}.`;
     }
 
-    lines.push('', `» ${closing} «`);
+    lines.push('', `» ${closing} «`, ...PROMO_FOOTER);
 
     return lines.join('\n');
+}
+
+/**
+ * Reduces any Mexican phone to its ten national digits.
+ *
+ * Cashiers paste numbers in many shapes: "+52 55 1234 5678", "5215512345678",
+ * "044 55 1234 5678" or plain "5512345678". The country code and the legacy
+ * mobile prefixes (1 / 044) are dropped so the same number always compares and
+ * sends the same way.
+ *
+ * @param {string} phone - Phone as typed, pasted or stored.
+ * @returns {string} Up to ten national digits ('' when there is nothing usable).
+ */
+export function normalizeMexicanPhone(phone) {
+    const digits = String(phone ?? '').replace(/\D/g, '');
+
+    // Longer than the national number: keep the last ten digits.
+    return digits.length > 10 ? digits.slice(-10) : digits;
 }
 
 /**
@@ -155,7 +182,7 @@ function buildTicketMessage(ticket) {
  * @returns {string} URL completa: https://wa.me/{phone}?text={encoded}
  */
 function buildWhatsAppUrl(phone, message) {
-    let cleanPhone = String(phone).replace(/\D/g, '');
+    let cleanPhone = normalizeMexicanPhone(phone);
 
     // Convención del proyecto (OrderSummaryPanel): teléfono nacional de 10 dígitos
     // lleva el prefijo de México (52) en wa.me.
@@ -280,7 +307,7 @@ function buildAbonoMessage(payload) {
         ? '¡Gracias por tu abono! Tu compra quedó liquidada.'
         : '¡Gracias por tu abono!';
 
-    lines.push('', `» ${closing} «`);
+    lines.push('', `» ${closing} «`, ...PROMO_FOOTER);
 
     return lines.join('\n');
 }
@@ -413,7 +440,7 @@ function buildOrderMessage(payload) {
     if (paymentMethod) lines.push(`• Método de pago: *${paymentMethod}*`);
     if (remainingDue) lines.push(`• Restante a pagar: *${remainingDue}*`);
 
-    lines.push('', `» ${finalMessage} «`);
+    lines.push('', `» ${finalMessage} «`, ...PROMO_FOOTER);
 
     return lines.join('\n');
 }
@@ -486,7 +513,7 @@ function buildOrderPaymentMessage(payload) {
     if (paymentMethod) lines.push(`• Método de pago: *${paymentMethod}*`);
     if (remainingDue) lines.push(`• Restante a pagar: *${remainingDue}*`);
 
-    lines.push('', `» ${finalMessage} «`);
+    lines.push('', `» ${finalMessage} «`, ...PROMO_FOOTER);
 
     return lines.join('\n');
 }
@@ -516,6 +543,7 @@ export function useWhatsAppTicket() {
         buildOrderMessage,
         buildOrderPaymentMessage,
         buildWhatsAppUrl,
+        normalizeMexicanPhone,
         enviarTicketWhatsApp,
         enviarAbonoWhatsApp,
         enviarOrderWhatsApp,

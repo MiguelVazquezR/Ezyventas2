@@ -141,6 +141,18 @@ const handlePrimaryAction = () => {
     }
 };
 
+/**
+ * The whole card is the touch target, mirroring the list view: a plain product
+ * goes straight to the cart and a product with variants opens the detail sheet.
+ * Nested controls (variant pills, promo button, details button) keep their own
+ * behaviour and never fall through to adding the product.
+ */
+const handleCardAction = (event) => {
+    if (event.target.closest('button')) return;
+
+    handlePrimaryAction();
+};
+
 const getPromotionSummary = (promo) => {
     const formatCurrency = (value) => new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN' }).format(value);
 
@@ -195,7 +207,9 @@ const formatStock = (stock, isBulkProduct) => {
 </script>
 
 <template>
-    <div class="relative border border-gray-100 dark:border-[#3a3a3a] rounded-3xl overflow-hidden flex flex-col bg-white dark:bg-[#1a1a1a] transition-all duration-300 hover:shadow-xl hover:-translate-y-1 hover:border-primary-500/30 group h-full">
+    <div role="button" :tabindex="0" @click="handleCardAction" @keydown.enter.prevent="handleCardAction"
+        @keydown.space.prevent="handleCardAction"
+        class="relative border border-gray-100 dark:border-[#3a3a3a] rounded-3xl overflow-hidden flex flex-col bg-white dark:bg-[#1a1a1a] transition-all duration-300 hover:shadow-xl hover:-translate-y-1 hover:border-primary-500/30 group h-full cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500/40">
 
         <!-- CONTENEDOR DE IMAGEN (Altura reducida a h-36) -->
         <div class="m-2 relative group">
@@ -233,7 +247,7 @@ const formatStock = (stock, isBulkProduct) => {
 
             <!-- BOTÓN: Expandir Detalles -->
             <button class="absolute top-2 right-2 bg-white/80 dark:bg-[#232323]/80 backdrop-blur-md text-gray-700 dark:text-gray-300 rounded-full w-7 h-7 border border-gray-200 dark:border-[#3a3a3a] flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all duration-300 hover:bg-white dark:hover:bg-gray-800 hover:scale-110 shadow-sm"
-                @click="emit('showDetails', product)" v-tooltip.bottom="'Ver detalles'">
+                @click.stop="emit('showDetails', product)" v-tooltip.bottom="'Ver detalles'">
                 <i class="pi pi-expand !text-2xs"></i>
             </button>
         </div>
@@ -274,42 +288,39 @@ const formatStock = (stock, isBulkProduct) => {
             </div>
 
             <!-- Precio y Acciones (Gap reducido) -->
-            <div class="mt-auto pt-3 border-t border-gray-100 dark:border-[#3a3a3a] flex flex-col gap-3">
+            <div class="mt-auto pt-3 border-t border-gray-100 dark:border-[#3a3a3a] flex items-center justify-between gap-2">
 
-                <div class="flex items-center justify-between">
-                    <div class="flex items-center gap-2">
-                        <div v-if="displayPrice < product.original_price" class="flex flex-col">
-                            <del class="text-2xs text-gray-400 m-0 leading-none mb-0.5">{{ formatCurrency(product.original_price) }}</del>
-                            <p class="text-xl font-light tracking-tight text-green-500 m-0 leading-none">{{ formatCurrency(displayPrice) }}</p>
-                        </div>
-                        <p v-else class="text-xl font-light tracking-tight text-gray-900 dark:text-white m-0 leading-none">
-                            {{ formatCurrency(displayPrice) }}
-                        </p>
+                <div class="flex min-w-0 items-center gap-2">
+                    <div v-if="displayPrice < product.original_price" class="flex flex-col">
+                        <del class="text-2xs text-gray-400 m-0 leading-none mb-0.5">{{ formatCurrency(product.original_price) }}</del>
+                        <p class="text-xl font-light tracking-tight text-green-500 m-0 leading-none">{{ formatCurrency(displayPrice) }}</p>
+                    </div>
+                    <p v-else class="text-xl font-light tracking-tight text-gray-900 dark:text-white m-0 leading-none">
+                        {{ formatCurrency(displayPrice) }}
+                    </p>
 
-                        <!-- Popover Promociones -->
-                        <button v-if="product.promotions && product.promotions.length > 0" @click="togglePromoPopover"
-                            class="ml-1 w-6 h-6 rounded-full bg-red-50 dark:bg-red-900/20 text-red-500 flex items-center justify-center hover:bg-red-100 dark:hover:bg-red-900/40 transition-colors" v-tooltip.top="'Ver promoción'">
-                            <FireIcon class="size-3.5 animate-pulse" />
-                        </button>
-                        <Popover ref="promoPopover">
-                            <div class="p-4 w-72">
-                                <h4 class="font-medium text-gray-900 dark:text-white m-0 mb-3 tracking-tight border-b border-gray-100 dark:border-[#3a3a3a] pb-2">Promociones activas</h4>
-                                <div class="space-y-4 max-h-48 overflow-y-auto custom-scrollbar pr-2">
-                                    <div v-for="promo in product.promotions" :key="promo.name">
-                                        <p class="text-xs font-bold text-gray-800 dark:text-gray-200 uppercase tracking-widest m-0 mb-1">{{ promo.name }}</p>
-                                        <p class="text-xs text-gray-600 dark:text-gray-400 m-0 leading-relaxed">{{ getPromotionSummary(promo) }}</p>
-                                    </div>
+                    <!-- Popover Promociones -->
+                    <button v-if="product.promotions && product.promotions.length > 0" @click.stop="togglePromoPopover"
+                        class="ml-1 w-6 h-6 rounded-full bg-red-50 dark:bg-red-900/20 text-red-500 flex items-center justify-center hover:bg-red-100 dark:hover:bg-red-900/40 transition-colors" v-tooltip.top="'Ver promoción'">
+                        <FireIcon class="size-3.5 animate-pulse" />
+                    </button>
+                    <Popover ref="promoPopover">
+                        <div class="p-4 w-72">
+                            <h4 class="font-medium text-gray-900 dark:text-white m-0 mb-3 tracking-tight border-b border-gray-100 dark:border-[#3a3a3a] pb-2">Promociones activas</h4>
+                            <div class="space-y-4 max-h-48 overflow-y-auto custom-scrollbar pr-2">
+                                <div v-for="promo in product.promotions" :key="promo.name">
+                                    <p class="text-xs font-bold text-gray-800 dark:text-gray-200 uppercase tracking-widest m-0 mb-1">{{ promo.name }}</p>
+                                    <p class="text-xs text-gray-600 dark:text-gray-400 m-0 leading-relaxed">{{ getPromotionSummary(promo) }}</p>
                                 </div>
                             </div>
-                        </Popover>
-                    </div>
+                        </div>
+                    </Popover>
                 </div>
 
-                <Button :label="hasVariants && !cardSelectedCombination ? 'Elegir opciones' : 'Añadir'"
-                    :icon="hasVariants && !cardSelectedCombination ? 'pi pi-sliders-h' : 'pi pi-plus'"
-                    :severity="hasVariants && !cardSelectedCombination ? 'secondary' : 'primary'"
-                    class="w-full !text-xs !uppercase !tracking-widest !font-bold !py-2.5"
-                    @click="handlePrimaryAction" />
+                <!-- The whole card is the action: the icon previews what a click will do -->
+                <i :class="hasVariants && !cardSelectedCombination ? 'pi-sliders-h' : 'pi-plus-circle'"
+                    class="pi shrink-0 !text-lg text-gray-400 transition-colors group-hover:text-primary-500"
+                    aria-hidden="true"></i>
             </div>
 
         </div>

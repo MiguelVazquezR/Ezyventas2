@@ -210,14 +210,14 @@ const confirmRemoveItem = (event, itemId) => {
 
                 <!-- Visualización Normal de Precio Unitario -->
                 <div v-else class="flex items-center gap-2 mt-1">
-                     <p v-if="!isItemDiscountApplied && !isTierPriceActive" class="font-mono text-xs text-gray-600 dark:text-gray-400 m-0">
+                     <p v-if="!isItemDiscountApplied && !isTierPriceActive" class="text-xs tabular-nums text-gray-600 dark:text-gray-400 m-0">
                         {{ formatCurrency(item.price) }}
                         <!-- Texto de unidad si es a granel -->
                         <span v-if="item.is_bulk" class="text-3xs text-gray-400 ml-0.5">/ {{ item.measure_unit || 'Ud' }}</span>
                      </p>
                      <div v-else class="flex items-center gap-1.5">
                          <del v-if="item.original_price && item.price < item.original_price" class="text-3xs text-gray-400">{{ formatCurrency(item.original_price) }}</del>
-                         <p class="font-mono text-xs font-bold text-gray-900 dark:text-gray-200 m-0">
+                         <p class="text-xs font-bold tabular-nums text-gray-900 dark:text-gray-200 m-0">
                             {{ formatCurrency(item.price) }}
                             <span v-if="item.is_bulk" class="text-3xs font-normal text-gray-400 ml-0.5">/ {{ item.measure_unit || 'Ud' }}</span>
                          </p>

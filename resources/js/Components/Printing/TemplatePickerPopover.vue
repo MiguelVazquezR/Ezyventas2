@@ -49,7 +49,7 @@ const typeSeverity = (type) => {
                     <span class="text-xs font-semibold">
                         {{ jobs.length === 0 ? 'Elegir plantilla' : `${jobs.length} plantilla${jobs.length === 1 ? '' : 's'}` }}
                     </span>
-                    <span class="truncate text-2xs font-normal text-gray-400">
+                    <span class="truncate text-2xs font-normal text-gray-500">
                         {{ copiesTotal }} copia{{ copiesTotal === 1 ? '' : 's' }} · {{ jobs.map((job) => job.template.name).join(', ') || 'Sin plantillas' }}
                     </span>
                 </span>
@@ -63,7 +63,7 @@ const typeSeverity = (type) => {
                 content: { class: '!p-3' },
             }"
         >
-            <div class="w-[19rem] space-y-3">
+            <div class="w-[22rem] space-y-3">
                 <p class="m-0 text-2xs font-bold uppercase tracking-widest text-gray-500">
                     Plantillas disponibles
                 </p>
@@ -124,13 +124,26 @@ const typeSeverity = (type) => {
                         <span class="min-w-0 flex-1 truncate text-xs text-gray-600 dark:text-gray-300">
                             {{ job.template.name }}
                         </span>
+                        <!-- Horizontal stepper: the count stays readable with two digits -->
                         <InputNumber
                             :model-value="job.copies"
                             :min="1"
                             :max="10"
                             show-buttons
+                            button-layout="horizontal"
                             size="small"
-                            :input-style="{ width: '3.2rem', height: '2rem', textAlign: 'center' }"
+                            :pt="{
+                                root: { class: '!shrink-0' },
+                                pcInputText: {
+                                    root: {
+                                        class: '!w-9 !px-1 !text-center !text-xs !font-semibold !text-gray-900 dark:!text-white',
+                                    },
+                                },
+                                incrementButton: { class: '!w-6 !px-0' },
+                                decrementButton: { class: '!w-6 !px-0' },
+                                incrementIcon: { class: '!text-3xs' },
+                                decrementIcon: { class: '!text-3xs' },
+                            }"
                             @update:model-value="emit('update-copies', { index, value: $event })"
                         />
                         <Button

@@ -195,8 +195,8 @@ class CustomerController extends Controller implements HasMiddleware
     }
 
     /**
-     * Actualiza únicamente el teléfono del cliente (usado desde el modal
-     * de impresión para enviar el ticket por WhatsApp).
+     * Updates only the customer phone (used from the print dialog to send the
+     * ticket through WhatsApp).
      */
     public function updatePhone(UpdateCustomerPhoneRequest $request, Customer $customer)
     {

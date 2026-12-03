@@ -24,3 +24,4 @@ import './smart-checkout/engineLearning.test.mjs';
 import './pos/keyboardShortcuts.test.mjs';
 import './pos/mexicanStates.test.mjs';
 import './pos/orderAddress.test.mjs';
+import './pos/whatsappPhone.test.mjs';

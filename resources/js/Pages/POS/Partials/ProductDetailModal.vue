@@ -218,11 +218,11 @@ const formatCurrency = (value) => {
             root: { class: 'overflow-hidden' },
             header: { class: 'px-6 md:px-8 py-5 md:py-6' },
             title: { class: 'text-xl md:text-2xl font-light tracking-tight m-0' },
-            content: { class: 'px-6 md:px-8 py-5 md:py-6' },
+            content: { class: 'min-w-0 px-6 md:px-8 py-5 md:py-6' },
             footer: { class: 'px-6 md:px-8 py-4 md:py-5' }
         }">
 
-        <div v-if="product" class="text-gray-800 dark:text-gray-200">
+        <div v-if="product" class="min-w-0 text-gray-800 dark:text-gray-200">
 
             <!-- GALERÍA DE IMÁGENES -->
             <div class="relative mb-6 group bg-gray-50 dark:bg-[#1a1a1a] rounded-3xl p-4 border border-gray-100 dark:border-[#3a3a3a] h-64 md:h-80 flex items-center justify-center">
@@ -325,7 +325,7 @@ const formatCurrency = (value) => {
                     <div class="flex flex-col justify-center space-y-3">
                         <div class="flex justify-between items-center">
                             <span class="text-2xs uppercase tracking-widest text-gray-500">Identificador</span>
-                            <span class="font-mono text-sm text-gray-900 dark:text-gray-100">{{ currentSku || '--' }}</span>
+                            <span class="text-sm text-gray-900 dark:text-gray-100">{{ currentSku || '--' }}</span>
                         </div>
 
                         <div class="flex justify-between items-center">
@@ -333,7 +333,7 @@ const formatCurrency = (value) => {
                             <span v-if="isComposite" class="font-bold text-2xs uppercase tracking-wider text-purple-600 dark:text-purple-400 bg-purple-50 dark:bg-purple-900/30 px-2.5 py-1 rounded-full flex items-center gap-1.5 border border-purple-100 dark:border-purple-800">
                                 <i class="pi pi-link !text-3xs"></i> Compuesto
                             </span>
-                            <span v-else class="font-mono text-sm font-bold flex items-center gap-1.5" :class="currentStock > 0 ? 'text-green-500' : 'text-red-500'">
+                            <span v-else class="text-sm font-bold tabular-nums flex items-center gap-1.5" :class="currentStock > 0 ? 'text-green-500' : 'text-red-500'">
                                 <span class="w-1.5 h-1.5 rounded-full" :class="currentStock > 0 ? 'bg-green-500 animate-pulse' : 'bg-red-500'"></span>
                                 {{ currentStock }} uds.
                             </span>
@@ -341,7 +341,7 @@ const formatCurrency = (value) => {
 
                         <div v-if="currentReservedStock > 0 && !isComposite" class="flex justify-between items-center">
                             <span class="text-2xs uppercase tracking-widest text-gray-500">Reservado</span>
-                            <span class="font-mono text-xs text-blue-500">- {{ currentReservedStock }} uds.</span>
+                            <span class="text-xs tabular-nums text-blue-500">- {{ currentReservedStock }} uds.</span>
                         </div>
                     </div>
                 </div>
@@ -368,9 +368,11 @@ const formatCurrency = (value) => {
                 </div>
 
                 <!-- DESCRIPCIÓN -->
-                <div v-if="product.description" class="pt-2">
+                <div v-if="product.description" class="min-w-0 pt-2">
                     <p class="text-2xs uppercase tracking-widest text-gray-500 mb-2 m-0">Acerca del producto</p>
-                    <div class="text-sm text-gray-600 dark:text-gray-400 leading-relaxed prose-sm dark:prose-invert max-w-none"
+                    <!-- Rich text may carry long words, wide tables or oversized images: every
+                         node is clamped to the column so the content never widens the dialog. -->
+                    <div class="min-w-0 max-w-none overflow-hidden break-words text-sm leading-relaxed text-gray-600 dark:text-gray-400 prose-sm dark:prose-invert [&_*]:max-w-full [&_img]:h-auto [&_img]:rounded-xl [&_table]:block [&_table]:overflow-x-auto [&_pre]:whitespace-pre-wrap [&_pre]:break-words [&_a]:break-words"
                         v-html="product.description"></div>
                 </div>
             </div>

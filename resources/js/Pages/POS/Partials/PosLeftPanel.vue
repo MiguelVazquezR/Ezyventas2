@@ -521,11 +521,11 @@ defineExpose({
                                     <span class="text-2xs uppercase tracking-widest text-gray-500">Ventas (sesión)</span>
                                     <div class="flex justify-between items-center text-xs mt-2">
                                         <span class="text-gray-600 dark:text-gray-400">Tarjeta</span>
-                                        <span class="font-mono font-medium">${{ cardTotal.toFixed(2) }}</span>
+                                        <span class="font-medium tabular-nums">${{ cardTotal.toFixed(2) }}</span>
                                     </div>
                                     <div class="flex justify-between items-center text-xs mt-1">
                                         <span class="text-gray-600 dark:text-gray-400">Transferencia</span>
-                                        <span class="font-mono font-medium">${{ transferTotal.toFixed(2) }}</span>
+                                        <span class="font-medium tabular-nums">${{ transferTotal.toFixed(2) }}</span>
                                     </div>
                                 </div>
                             </div>
@@ -588,7 +588,8 @@ defineExpose({
             </div>
 
             <!-- BARRA DE BÚSQUEDA INTEGRADA -->
-            <div class="mb-6 flex flex-col md:flex-row gap-2 bg-gray-50 dark:bg-[#1a1a1a] p-2 rounded-3xl border border-gray-100 dark:border-[#3a3a3a]">
+            <div
+                class="mb-6 flex flex-col md:flex-row gap-2 bg-gray-50 dark:bg-[#1a1a1a] p-2 rounded-3xl border border-gray-100 dark:border-[#3a3a3a] transition-colors focus-within:border-gray-300 dark:focus-within:border-[#4a4a4a]">
                 <div class="flex flex-grow items-center gap-2">
                     <div class="relative flex-grow">
                         <IconField iconPosition="left" class="w-full">
@@ -596,7 +597,10 @@ defineExpose({
                             <InputIcon v-else class="pi pi-spin pi-spinner font-bold" />
                             <InputText v-model="searchTerm" @keydown.enter="handleManualSearch"
                                 placeholder="Escanear o buscar producto..."
-                                class="w-full pos-search-input !pl-10 !py-3" />
+                                class="w-full pos-search-input !pl-10 !py-3"
+                                :pt="{
+                                    root: { class: '!border-0 !bg-transparent !shadow-none focus:!outline-none focus:!shadow-none' }
+                                }" />
                         </IconField>
 
                         <button v-if="searchTerm" @click="clearSearch"
@@ -626,7 +630,7 @@ defineExpose({
         <div class="flex-grow overflow-y-auto custom-scrollbar -mx-2 px-2" ref="productsContainer">
             <template v-if="loadedProducts.length > 0">
                 <div v-if="productView === 'grid'"
-                    class="grid grid-cols-2 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 lg:gap-4 pb-6">
+                    class="grid grid-cols-2 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-3 lg:gap-4 pb-6">
                     <ProductCard v-for="product in loadedProducts" :key="`${product.id}-${product.sku}`"
                         :product="product" :cart-items="cartItems" @showDetails="showProductDetails"
                         @addToCart="$emit('addToCart', $event)" />
@@ -704,7 +708,7 @@ defineExpose({
                             <h3 class="font-medium text-lg text-gray-900 dark:text-white m-0 tracking-tight">Folios de venta</h3>
                         </div>
                         <p class="text-xs text-gray-500 dark:text-gray-400 mb-4 m-0 leading-relaxed">
-                            Escanea un ticket o escribe el folio (ej: <span class="font-mono bg-white dark:bg-[#232323] px-1.5 py-0.5 rounded border border-gray-200 dark:border-gray-700">V-001</span>).
+                            Escanea un ticket o escribe el folio (ej: <span class="tabular-nums bg-white dark:bg-[#232323] px-1.5 py-0.5 rounded border border-gray-200 dark:border-gray-700">V-001</span>).
                         </p>
                         <ul class="text-xs uppercase tracking-wide space-y-3 text-gray-600 dark:text-gray-400 m-0 p-0 list-none">
                             <li class="flex items-center gap-2"><i class="pi pi-check-circle text-green-500"></i> Cancelaciones rápidas</li>

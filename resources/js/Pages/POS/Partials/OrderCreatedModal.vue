@@ -80,14 +80,14 @@ const viewOrders = () => {
 
             <p class="text-xs text-gray-500 dark:text-gray-400 mt-2 mb-6 m-0">
                 El pedido
-                <span class="font-mono font-semibold text-gray-900 dark:text-white">#{{ folio }}</span>
+                <span class="font-semibold tabular-nums text-gray-900 dark:text-white">#{{ folio }}</span>
                 se guardó correctamente.
             </p>
 
             <div
                 class="w-full flex items-center justify-between gap-4 px-5 py-4 rounded-2xl bg-gray-50 dark:bg-[#1a1a1a] border border-gray-100 dark:border-[#3a3a3a]">
                 <p class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Total del pedido</p>
-                <p class="font-mono text-xl font-light tracking-tight text-gray-900 dark:text-white m-0">
+                <p class="text-xl font-light tracking-tight tabular-nums text-gray-900 dark:text-white m-0">
                     {{ formatCurrency(total) }}
                 </p>
             </div>

@@ -371,7 +371,7 @@ defineExpose({ requestCheckout, requestHoldSale, requestClearCart, focusCustomer
                     <!-- Búsqueda si no hay cliente seleccionado -->
                     <div v-if="!client" ref="customerSearch" class="flex items-center gap-2 mb-1">
                         <IconField iconPosition="left" class="w-full">
-                            <InputIcon v-if="!isSearchingCustomer" class="pi pi-search"></InputIcon>
+                            <InputIcon v-if="!isSearchingCustomer" class="pi pi-user-plus"></InputIcon>
                             <InputIcon v-else class="pi pi-spin pi-spinner font-bold"></InputIcon>
 
                             <AutoComplete v-model="selectedCustomerModel" :suggestions="filteredCustomers"
@@ -384,7 +384,7 @@ defineExpose({ requestCheckout, requestHoldSale, requestClearCart, focusCustomer
                                 <template #option="slotProps">
                                     <div class="flex flex-col py-1">
                                         <span class="font-medium text-sm text-gray-900 dark:text-gray-100 m-0">{{ slotProps.option.name }}</span>
-                                        <span class="text-2xs text-gray-500 font-mono mt-0.5">{{ slotProps.option.phone }}</span>
+                                        <span class="text-2xs text-gray-500 mt-0.5">{{ slotProps.option.phone }}</span>
                                     </div>
                                 </template>
                             </AutoComplete>
@@ -399,7 +399,7 @@ defineExpose({ requestCheckout, requestHoldSale, requestClearCart, focusCustomer
                     <div v-if="displayedCustomer && client" class="bg-purple-50 dark:bg-purple-900/10 p-2 rounded-2xl border border-purple-100 dark:border-purple-900/30 flex items-center justify-between group">
                         <div class="flex items-center gap-2 overflow-hidden">
                             <Avatar :label="displayedCustomer.name.substring(0, 1)" shape="circle"
-                                class="font-bold !w-7 !h-7 !text-xs flex-shrink-0" />
+                                class="font-bold !w-7 !h-7 !text-xs !bg-accent-purple !text-white flex-shrink-0" />
                             <span class="font-medium text-sm text-gray-900 dark:text-gray-100 truncate m-0">{{ displayedCustomer.name }}</span>
                         </div>
 
@@ -419,7 +419,7 @@ defineExpose({ requestCheckout, requestHoldSale, requestClearCart, focusCustomer
                             <div class="p-4 w-72">
                                 <div class="mb-3 pb-2 border-b border-gray-100 dark:border-[#3a3a3a]">
                                     <p class="font-medium text-base text-gray-900 dark:text-white m-0">{{ displayedCustomer.name }}</p>
-                                    <p class="text-xs text-gray-500 font-mono m-0 mt-0.5"><i class="pi pi-phone !text-2xs mr-1"></i>{{ displayedCustomer.phone }}</p>
+                                    <p class="text-xs text-gray-500 m-0 mt-0.5"><i class="pi pi-phone !text-2xs mr-1"></i>{{ displayedCustomer.phone }}</p>
                                 </div>
                                 <div class="space-y-3">
                                     <div class="flex justify-between items-end">
@@ -535,7 +535,7 @@ defineExpose({ requestCheckout, requestHoldSale, requestClearCart, focusCustomer
 
                 <div class="flex justify-between items-center">
                     <span class="text-2xs uppercase tracking-widest text-gray-500">Subtotal</span>
-                    <span class="font-mono text-sm text-gray-700 dark:text-gray-300">{{ formatCurrency(subtotal) }}</span>
+                    <span class="text-sm tabular-nums text-gray-700 dark:text-gray-300">{{ formatCurrency(subtotal) }}</span>
                 </div>
 
                 <!--
@@ -561,7 +561,7 @@ defineExpose({ requestCheckout, requestHoldSale, requestClearCart, focusCustomer
                         </button>
 
                         <div class="flex shrink-0 items-center gap-1">
-                            <span class="font-mono text-sm font-bold text-red-500">-{{ formatCurrency(manualDiscount) }}</span>
+                            <span class="text-sm font-bold tabular-nums text-red-500">-{{ formatCurrency(manualDiscount) }}</span>
                             <button type="button" @click="resetDiscount" aria-label="Quitar descuento"
                                 v-tooltip.left="'Quitar descuento'"
                                 class="flex h-6 w-6 items-center justify-center rounded-full text-gray-400 transition-colors hover:bg-red-100 hover:text-red-500 dark:hover:bg-red-900/30">
@@ -577,7 +577,7 @@ defineExpose({ requestCheckout, requestHoldSale, requestClearCart, focusCustomer
                             <i class="pi pi-tag !text-3xs"></i>
                             <span class="truncate">Descuento en artículos</span>
                         </span>
-                        <span class="shrink-0 font-mono text-xs font-bold text-red-500">-{{ formatCurrency(itemsDiscount) }}</span>
+                        <span class="shrink-0 text-xs font-bold tabular-nums text-red-500">-{{ formatCurrency(itemsDiscount) }}</span>
                     </div>
 
                     <!-- Automatic promotions applied to the whole cart -->
@@ -587,7 +587,7 @@ defineExpose({ requestCheckout, requestHoldSale, requestClearCart, focusCustomer
                             <i class="pi pi-sparkles !text-3xs"></i>
                             <span class="truncate">{{ promo.name }}</span>
                         </span>
-                        <span class="shrink-0 font-mono text-xs font-bold text-red-500">-{{ formatCurrency(promo.amount) }}</span>
+                        <span class="shrink-0 text-xs font-bold tabular-nums text-red-500">-{{ formatCurrency(promo.amount) }}</span>
                     </div>
                 </div>
 
@@ -610,7 +610,7 @@ defineExpose({ requestCheckout, requestHoldSale, requestClearCart, focusCustomer
                 <div v-if="totalDiscount < 0"
                     class="flex items-center justify-between gap-2 rounded-2xl border border-orange-200 bg-orange-50/60 px-3 py-1.5 dark:border-orange-900/50 dark:bg-orange-900/10">
                     <span class="text-2xs uppercase tracking-widest font-bold text-orange-500">Ajuste manual</span>
-                    <span class="font-mono text-sm font-bold text-orange-500">+{{ formatCurrency(-totalDiscount) }}</span>
+                    <span class="text-sm font-bold tabular-nums text-orange-500">+{{ formatCurrency(-totalDiscount) }}</span>
                 </div>
 
                 <div class="flex justify-between items-end mt-1 pt-2 border-t border-gray-100 dark:border-[#3a3a3a]">
