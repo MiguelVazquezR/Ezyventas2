@@ -30,10 +30,11 @@ const isPrinting = computed(() => props.status === 'printing');
 // The deck repeats the paper width of the template being printed.
 const paperWidthLabel = computed(() => (props.paperWidth === '58mm' ? '58 mm' : '80 mm'));
 
-// A 58 mm roll is visibly narrower than an 80 mm one.
+// A 58 mm roll is visibly narrower than an 80 mm one, measured against the body
+// of the machine so both widths keep their real proportion.
 const paperWidthClass = computed(() => (props.paperWidth === '58mm'
-    ? 'w-[78%] max-w-[15rem]'
-    : 'w-[calc(100%-1.5rem)] max-w-[20rem]'));
+    ? 'w-[72%]'
+    : 'w-[92%]'));
 
 // Without a printer the deck says so instead of showing a brand that prints nothing.
 const printerLabel = computed(() => {
@@ -125,76 +126,84 @@ const formattedDate = computed(() => {
 
 
 <template>
-    <!-- Gray backdrop: the only white surface is the paper feeding out -->
+    <!-- Light body of the dialog: the machine sits on top and the sheet rests on it -->
     <div
-        class="relative overflow-hidden rounded-3xl border border-gray-200 bg-gray-200 p-3 dark:border-[#3a3a3a] dark:bg-[#1a1a1a]"
+        class="relative overflow-hidden rounded-3xl border border-gray-200 bg-gray-100 px-4 pb-5 pt-5 dark:border-[#3a3a3a] dark:bg-[#1a1a1a]"
     >
-        <!-- Thermal printer: lid, deck and paper slot -->
-        <div class="printer-shell relative z-20 overflow-hidden rounded-[26px]">
-            <!-- Lid seam of the machine -->
-            <span class="absolute inset-x-7 top-2 h-px bg-white/10" aria-hidden="true" />
-
-            <div class="flex items-start justify-between gap-3 px-4 pb-2.5 pt-3.5">
-                <div class="flex min-w-0 flex-col items-start">
-                    <div class="flex min-w-0 items-center gap-2">
-                        <span class="relative flex size-2 shrink-0 items-center justify-center">
-                            <span
-                                class="absolute size-2 rounded-full opacity-60"
-                                :class="[statusMeta.led, isPrinting ? 'animate-ping' : '']"
-                            />
-                            <span class="relative size-1.5 rounded-full" :class="statusMeta.led" />
+        <!-- Upper housing: matte body with the black lid panel. It is never wider
+             than a thermal printer, so the machine keeps its own proportions. -->
+        <div class="printer-shell relative z-30 mx-auto w-full max-w-[27rem] rounded-t-2xl p-2">
+            <!-- Lid: the dark inset where the machine reports its status -->
+            <div class="printer-panel rounded-xl px-3 py-2.5">
+                <div class="flex items-start justify-between gap-3">
+                    <div class="flex min-w-0 flex-col items-start">
+                        <div class="flex min-w-0 items-center gap-2">
+                            <span class="relative flex size-2 shrink-0 items-center justify-center">
+                                <span
+                                    class="absolute size-2 rounded-full opacity-60"
+                                    :class="[statusMeta.led, isPrinting ? 'animate-ping' : '']"
+                                />
+                                <span class="relative size-1.5 rounded-full" :class="statusMeta.led" />
+                            </span>
+                            <p class="m-0 truncate text-sm font-semibold text-white">
+                                {{ context.successTitle }}
+                            </p>
+                        </div>
+                        <span
+                            class="mt-1.5 inline-flex items-center rounded-full bg-white/10 px-2 py-0.5 text-3xs font-bold uppercase tracking-widest text-white/70"
+                        >
+                            {{ statusMeta.label }}
                         </span>
-                        <p class="m-0 truncate text-sm font-semibold text-white">
-                            {{ context.successTitle }}
+                    </div>
+
+                    <div class="min-w-0 text-right">
+                        <p class="m-0 text-3xs font-bold uppercase tracking-widest text-white/40">
+                            {{ context.label }}
+                        </p>
+                        <p class="m-0 truncate text-xl font-bold leading-tight tracking-tight text-white tabular-nums">
+                            {{ preview?.folio ?? '—' }}
                         </p>
                     </div>
+                </div>
+
+                <!-- Deck: printer name, vents and paper width -->
+                <div class="mt-2 flex items-center justify-between gap-2 border-t border-white/5 pt-2">
+                    <span class="min-w-0 flex-1 truncate text-3xs font-bold uppercase tracking-[0.2em] text-white/60">
+                        {{ printerLabel }}
+                    </span>
+                    <span class="flex shrink-0 items-center gap-1" aria-hidden="true">
+                        <span v-for="vent in 5" :key="vent" class="h-1 w-2.5 rounded-full bg-white/10" />
+                    </span>
                     <span
-                        class="mt-1.5 inline-flex items-center rounded-full bg-white/10 px-2 py-0.5 text-3xs font-bold uppercase tracking-widest text-white/70"
+                        class="shrink-0 rounded-md border border-white/15 px-1.5 py-0.5 text-3xs font-bold uppercase tracking-widest text-white/50"
                     >
-                        {{ statusMeta.label }}
+                        {{ paperWidthLabel }}
                     </span>
                 </div>
-
-                <div class="min-w-0 text-right">
-                    <p class="m-0 text-3xs font-bold uppercase tracking-widest text-white/40">
-                        {{ context.label }}
-                    </p>
-                    <p class="m-0 truncate text-xl font-bold leading-tight tracking-tight text-white tabular-nums">
-                        {{ preview?.folio ?? '—' }}
-                    </p>
-                </div>
             </div>
 
-            <!-- Deck: printer name, vents and paper width -->
-            <div class="flex items-center justify-between gap-2 px-4 pb-2">
-                <span class="min-w-0 flex-1 truncate text-3xs font-bold uppercase tracking-[0.2em] text-white/60">
-                    {{ printerLabel }}
-                </span>
-                <span class="flex shrink-0 items-center gap-1" aria-hidden="true">
-                    <span v-for="vent in 5" :key="vent" class="h-1 w-2.5 rounded-full bg-white/10" />
-                </span>
-                <span
-                    class="shrink-0 rounded-md border border-white/15 px-1.5 py-0.5 text-3xs font-bold uppercase tracking-widest text-white/50"
-                >
-                    {{ paperWidthLabel }}
-                </span>
-            </div>
-
-            <!-- Paper slot the ticket comes out of -->
-            <div class="px-3 pb-2.5" aria-hidden="true">
-                <div class="printer-slot" />
-            </div>
+            <!-- Recessed opening: as wide as the roll, so the sheet fills it -->
+            <div class="printer-slot mx-auto mt-1.5" :class="paperWidthClass" aria-hidden="true" />
         </div>
+
+        <!-- Lower lip of the body: it sits behind the sheet, so once the paper is
+             out nothing of the machine shows under it -->
+        <div
+            class="printer-apron relative z-20 mx-auto w-full max-w-[27rem]"
+            aria-hidden="true"
+        />
 
         <!-- While the summary loads a short strip waits inside the slot -->
         <div
             v-if="loading"
-            class="relative z-10 -mt-3 mx-auto pb-2"
-            :class="paperWidthClass"
+            class="receipt-window relative z-40 mx-auto -mt-7 flex w-full max-w-[27rem] justify-center px-2"
             aria-hidden="true"
         >
-            <div class="receipt-paper receipt-paper--waiting relative bg-white px-4 pb-3 pt-4 text-neutral-900">
-                <span class="pointer-events-none absolute inset-x-0 top-0 h-3 bg-gradient-to-b from-black/15 to-transparent" />
+            <div
+                class="receipt-paper receipt-paper--waiting relative bg-white px-4 pb-3 pt-4 text-neutral-900"
+                :class="paperWidthClass"
+            >
+                <span class="receipt-contact-shadow" />
                 <div class="flex items-center justify-center gap-2 py-0.5">
                     <div class="h-1.5 w-16 animate-pulse rounded-full bg-neutral-200" />
                     <div class="h-1.5 w-8 animate-pulse rounded-full bg-neutral-100" />
@@ -206,14 +215,14 @@ const formattedDate = computed(() => {
         <div
             v-else
             :key="feedKey"
-            class="receipt-stage relative z-10 -mt-3 mx-auto pb-2"
-            :class="paperWidthClass"
+            class="receipt-window relative z-40 mx-auto -mt-7 flex w-full max-w-[27rem] justify-center px-2"
         >
-            <div class="receipt-paper relative bg-white px-4 pb-5 pt-5 text-neutral-900">
-                <span
-                    class="pointer-events-none absolute inset-x-0 top-0 h-3 bg-gradient-to-b from-black/15 to-transparent"
-                    aria-hidden="true"
-                />
+            <div
+                class="receipt-paper receipt-paper--feeding relative bg-white px-4 pb-5 pt-5 text-neutral-900"
+                :class="paperWidthClass"
+            >
+                <!-- The lip keeps the light off the first millimetres of paper -->
+                <span class="receipt-contact-shadow" aria-hidden="true" />
 
                 <template v-if="preview">
                     <p class="m-0 truncate text-center text-xs font-bold uppercase tracking-[0.22em] text-neutral-900">
@@ -225,8 +234,8 @@ const formattedDate = computed(() => {
 
                     <div class="my-3 border-t border-dashed border-neutral-300" />
 
-                    <div class="flex items-baseline justify-between gap-2 text-3xs text-neutral-600">
-                        <span class="truncate">{{ preview.folio ? `Folio ${preview.folio}` : 'Sin folio' }}</span>
+                    <div class="flex items-baseline justify-between gap-2 text-xs text-neutral-600">
+                        <span class="min-w-0">{{ preview.folio ? `Folio ${preview.folio}` : 'Sin folio' }}</span>
                         <span class="shrink-0 tabular-nums">{{ formattedDate }}</span>
                     </div>
 
@@ -299,33 +308,90 @@ const formattedDate = computed(() => {
 
 <style scoped>
 /* --- Printer illustration ------------------------------------------------- */
+/*
+ * Matte graphite body. The top corners follow the dialog radius and the bottom
+ * edge closes on the lower lip, so the sheet leaves an opening instead of
+ * appearing from under the housing.
+ */
 .printer-shell {
-    background: linear-gradient(180deg, #3c3c3c 0%, #2a2a2a 42%, #171717 100%);
+    background: linear-gradient(180deg, #474747 0%, #3a3a3a 55%, #333333 100%);
     box-shadow:
         inset 0 1px 0 rgba(255, 255, 255, 0.16),
-        inset 0 -18px 26px -18px rgba(0, 0, 0, 0.95),
-        0 20px 32px -26px rgba(0, 0, 0, 0.9);
+        inset 0 -1px 0 rgba(0, 0, 0, 0.45),
+        0 10px 18px -14px rgba(0, 0, 0, 0.7);
 }
 
-/* Recessed opening: black inside with a thin highlight on the lower lip. */
+/* Lid: the black inset of the machine, where the status is reported. */
+.printer-panel {
+    background: linear-gradient(180deg, #1b1b1b 0%, #141414 100%);
+    box-shadow:
+        inset 0 2px 6px rgba(0, 0, 0, 0.85),
+        inset 0 -1px 0 rgba(255, 255, 255, 0.06);
+}
+
+/* Recessed opening: thin black gap right above the lower lip. */
 .printer-slot {
     height: 10px;
     border-radius: 999px;
-    background: linear-gradient(180deg, #000000 0%, #050505 55%, #1d1d1d 100%);
+    background: linear-gradient(180deg, #000000 0%, #0a0a0a 65%, #232323 100%);
+    /* The lower lip catches the light, so the opening reads in both themes. */
     box-shadow:
-        inset 0 3px 5px rgba(0, 0, 0, 0.95),
-        inset 0 -1px 0 rgba(255, 255, 255, 0.08),
-        0 2px 0 rgba(255, 255, 255, 0.05);
+        inset 0 3px 6px rgba(0, 0, 0, 0.95),
+        inset 0 -1px 0 rgba(255, 255, 255, 0.12);
+}
+
+/* Lower lip of the body: the sheet slides out from behind it, so the paper
+ * looks like it is escaping a closed machine and not the housing edge. */
+.printer-apron {
+    height: 16px;
+    background: linear-gradient(180deg, #3a3a3a 0%, #333333 60%, #2b2b2b 100%);
+    /* The shadow spills onto the paper: that is the lip hiding the sheet. */
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.1),
+        0 6px 8px -4px rgba(0, 0, 0, 0.5);
+    border-bottom-left-radius: 16px;
+    border-bottom-right-radius: 16px;
 }
 
 /* --- Paper ---------------------------------------------------------------- */
+/* The sheet rests on the body of the dialog instead of floating flat on it. */
 .receipt-paper {
-    box-shadow: 0 22px 36px -30px rgba(0, 0, 0, 0.75);
+    box-shadow:
+        0 1px 2px rgba(0, 0, 0, 0.14),
+        0 6px 12px -8px rgba(0, 0, 0, 0.35),
+        0 16px 28px -20px rgba(0, 0, 0, 0.45);
 }
 
 /* The strip waiting for the summary barely peeks out of the slot. */
 .receipt-paper--waiting {
-    box-shadow: 0 14px 24px -24px rgba(0, 0, 0, 0.8);
+    box-shadow: 0 8px 16px -16px rgba(0, 0, 0, 0.5);
+}
+
+/* Window that hides the part of the sheet still inside the machine: only the
+ * paper moves inside it, so the dialog behind never repaints or blinks. */
+.receipt-window {
+    overflow: hidden;
+    /* Room for the torn edge and for the whole drop shadow of the sheet, which
+       would otherwise be cut by the clipping edge. */
+    padding-bottom: 26px;
+}
+
+/*
+ * Ambient occlusion: the lip of the slot blocks the light, so the first
+ * millimetres of paper that just came out are darker than the rest.
+ */
+.receipt-contact-shadow {
+    position: absolute;
+    inset-inline: 0;
+    top: 0;
+    height: 18px;
+    pointer-events: none;
+    background: linear-gradient(
+        180deg,
+        rgba(0, 0, 0, 0.32) 0%,
+        rgba(0, 0, 0, 0.12) 42%,
+        rgba(0, 0, 0, 0) 100%
+    );
 }
 
 /* Torn bottom edge: one white tooth repeated across the width. */
@@ -339,34 +405,59 @@ const formattedDate = computed(() => {
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M0 0h12L6 8z' fill='%23ffffff'/%3E%3C/svg%3E");
     background-repeat: repeat-x;
     background-size: 12px 8px;
+    /* Micro shadow under the blade cut: the paper reads as freshly torn. */
+    filter: drop-shadow(0 2px 1px rgba(0, 0, 0, 0.16));
 }
 
 /**
- * The sheet leaves the slot: the mask opens from the slot down to the tear and
- * settles with a short mechanical stop at the end. The feed is slow on purpose
- * (1.6 s) so the paper reads as paper and not as a flash.
+ * Stepper motor feed: the sheet leaves the slot in ticks (steps) with two short
+ * pauses, the way a thermal printer pushes paper while it fills its buffer, and
+ * stops dead when the tear line reaches the blade. Only the sheet moves inside
+ * the clipping window, so the dialog background is never touched or repainted.
  */
-.receipt-stage {
-    animation: receipt-feed 1600ms cubic-bezier(0.33, 0, 0.15, 1) both;
-    will-change: clip-path;
+.receipt-paper--feeding {
+    animation: receipt-feed 1300ms 100ms both;
+    will-change: transform;
 }
 
 @keyframes receipt-feed {
+    /* Head of the ticket leaves the slot */
     0% {
-        clip-path: inset(0 0 100% 0);
+        transform: translate3d(0, -100%, 0);
+        animation-timing-function: steps(3, end);
     }
 
-    62% {
-        clip-path: inset(0 0 22% 0);
+    28% {
+        transform: translate3d(0, -64%, 0);
+        animation-timing-function: steps(3, end);
     }
 
+    /* Brief pause: the print head is waiting for the data buffer */
+    34% {
+        transform: translate3d(0, -64%, 0);
+        animation-timing-function: steps(3, end);
+    }
+
+    66% {
+        transform: translate3d(0, -26%, 0);
+        animation-timing-function: steps(3, end);
+    }
+
+    /* Second tick pause before the last push */
+    72% {
+        transform: translate3d(0, -26%, 0);
+        animation-timing-function: steps(3, end);
+    }
+
+    /* Last stretch and stop at the tear line */
+    94%,
     100% {
-        clip-path: inset(0 0 0 0);
+        transform: translate3d(0, 0, 0);
     }
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .receipt-stage {
+    .receipt-paper--feeding {
         animation: none;
     }
 }

@@ -318,7 +318,7 @@ const formatStock = (stock, isBulkProduct) => {
                 </div>
 
                 <!-- The whole card is the action: the icon previews what a click will do -->
-                <i :class="hasVariants && !cardSelectedCombination ? 'pi-sliders-h' : 'pi-plus-circle'"
+                <i :class="hasVariants && !cardSelectedCombination ? 'pi-sliders-h' : ''"
                     class="pi shrink-0 !text-lg text-gray-400 transition-colors group-hover:text-primary-500"
                     aria-hidden="true"></i>
             </div>

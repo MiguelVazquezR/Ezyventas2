@@ -988,15 +988,15 @@ const onEnter = (event) => {
 
 
 <style>
-/* The whole dialog rises while the ticket is still feeding out of the slot. */
+/* Phase 1: the machine shows up first with a slight scale-up and fade-in. */
 .print-dialog-shell {
-    animation: print-dialog-in 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation: print-dialog-in 180ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 @keyframes print-dialog-in {
     from {
         opacity: 0;
-        transform: scale(0.96) translateY(10px);
+        transform: scale(0.95) translateY(8px);
     }
 
     to {
@@ -1013,10 +1013,10 @@ const onEnter = (event) => {
 </style>
 
 <style scoped>
-/* Controls fade in while the receipt is still feeding out of the slot. */
+/* Controls fade in once the sheet has stopped at the tear line. */
 .print-controls {
-    animation: print-controls-in 420ms ease-out both;
-    animation-delay: 520ms;
+    animation: print-controls-in 340ms ease-out both;
+    animation-delay: 600ms;
 }
 
 @keyframes print-controls-in {
