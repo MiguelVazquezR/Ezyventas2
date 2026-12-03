@@ -190,33 +190,27 @@ const decisionCardClass = (value) => {
 };
 
 const dialogPt = {
-    root: { class: 'dark:!bg-[#232323] !border !border-gray-100 dark:!border-[#3a3a3a] !rounded-3xl !shadow-2xl !overflow-hidden' },
-    header: { class: 'dark:!bg-[#232323] !border-b !border-gray-100 dark:!border-[#3a3a3a] !px-6 !py-5' },
-    title: { class: '!text-lg !font-medium !text-gray-900 dark:!text-white !tracking-tight !m-0' },
-    content: { class: 'dark:!bg-[#232323] !p-6 lg:!p-8' },
-    closeButton: { class: '!hover:bg-gray-100 dark:!hover:bg-[#1a1a1a] !transition-colors !rounded-full !w-8 !h-8 !flex !items-center !justify-center' },
-    closeButtonIcon: { class: 'dark:!text-gray-400 !text-sm' },
-    mask: { class: '!bg-gray-900/60 dark:!bg-black/80' },
-};
-
-const selectPt = {
-    root: { class: '!rounded-2xl !bg-gray-50 dark:!bg-[#1a1a1a] !border-gray-100 dark:!border-[#3a3a3a]' },
+    root: { class: '!overflow-hidden' },
+    header: { class: '!px-6 !py-5' },
+    title: { class: '!text-lg !font-medium !tracking-tight !m-0' },
+    content: { class: '!p-6 lg:!p-8' },
+    closeButton: { class: '!transition-colors !w-8 !h-8 !flex !items-center !justify-center' },
+    closeButtonIcon: { class: '!text-sm' },
 };
 
 const inputPt = {
-    root: { class: '!rounded-2xl !bg-gray-50 dark:!bg-[#1a1a1a] !border-gray-100 dark:!border-[#3a3a3a] focus:dark:!border-primary-500 !py-3' },
+    root: { class: '!py-3' },
 };
 
 const dataTablePt = {
-    root: { class: 'border border-gray-100 dark:border-[#3a3a3a] rounded-2xl overflow-hidden' },
-    headerRow: { class: 'bg-gray-50 dark:bg-[#1a1a1a]' },
-    headerCell: { class: 'bg-transparent !text-2xs !uppercase !tracking-widest !font-bold !text-gray-400 py-3 px-4 border-b border-gray-100 dark:border-[#3a3a3a]' },
-    bodyRow: { class: 'dark:bg-[#232323] hover:bg-gray-50 dark:hover:bg-[#1a1a1a] transition-colors text-sm text-gray-700 dark:text-gray-300' },
-    bodyCell: { class: 'py-3 px-4 border-b border-gray-50 dark:border-[#2a2a2a]' },
+    root: { class: 'overflow-hidden' },
+    headerCell: { class: '!text-2xs !uppercase !tracking-widest !font-bold py-3 px-4' },
+    bodyRow: { class: 'transition-colors text-sm' },
+    bodyCell: { class: 'py-3 px-4' },
 };
 
 const tagPt = {
-    root: { class: '!rounded-full !px-3 !py-1 !text-2xs !uppercase !tracking-widest !font-bold' },
+    root: { class: '!px-3 !py-1 !text-2xs !uppercase !tracking-widest !font-bold' },
 };
 
 defineExpose({ open });
@@ -296,7 +290,6 @@ defineExpose({ open });
                         optionValue="value"
                         placeholder="Selecciona tu perfil fiscal"
                         class="w-full"
-                        :pt="selectPt"
                         :disabled="locked"
                     />
                     <p class="text-xs text-gray-400 dark:text-gray-500 m-0">
@@ -439,7 +432,7 @@ defineExpose({ open });
                     text
                     @click="close"
                     :disabled="submitting"
-                    class="!rounded-xl !uppercase !tracking-widest !text-xs !font-bold !justify-center w-full sm:w-auto"
+                    class="!uppercase !tracking-widest !text-xs !font-bold !justify-center w-full sm:w-auto"
                 />
                 <Button
                     v-if="activeTab === 'responder' && !result"
@@ -448,7 +441,7 @@ defineExpose({ open });
                     :severity="decision === 'Rechazo' ? 'danger' : 'success'"
                     :loading="submitting"
                     @click="submit"
-                    class="!rounded-xl !uppercase !tracking-widest !text-xs !font-bold px-6 shadow-sm !justify-center w-full sm:w-auto"
+                    class="!uppercase !tracking-widest !text-xs !font-bold px-6 !justify-center w-full sm:w-auto"
                 />
             </div>
         </template>

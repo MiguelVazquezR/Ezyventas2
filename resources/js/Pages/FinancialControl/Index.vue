@@ -136,10 +136,10 @@ onMounted(() => {
     else { selectedRange.value = 'custom'; }
 
     nextTick(() => { isInitializing.value = false; });
-    
-    const textColor = '#6b7280'; 
+
+    const textColor = '#6b7280';
     const gridColor = '#3a3a3a'; // Adaptado al sistema oscuro Tesla UI
-    
+
     mainChartOptions.value = {
         maintainAspectRatio: false, aspectRatio: 0.8,
         plugins: { legend: { position: 'bottom', labels: { color: textColor, usePointStyle: true, boxWidth: 8, font: { size: 11, family: 'system-ui' } } } },
@@ -189,13 +189,13 @@ const getExpenseCategoryIcon = (categoryName) => {
     <Head title="Reporte Financiero" />
     <AppLayout>
         <div class="p-4 md:p-6 lg:p-8 space-y-6 max-w-[1600px] mx-auto">
-            
+
             <!-- Encabezado estilo Tesla UI -->
             <div class="flex flex-col md:flex-row justify-between items-start md:items-end gap-4 mb-8">
                 <div>
                     <div class="flex items-center gap-3">
                         <h1 class="text-4xl md:text-5xl font-light tracking-tight text-gray-900 dark:text-white m-0">Control financiero</h1>
-                        <Button icon="pi pi-question-circle" text rounded aria-label="Ayuda" @click="isHelpModalVisible = true" class="!w-10 !h-10 !text-gray-400 hover:!text-gray-600 dark:hover:!text-gray-200" v-tooltip.top="'¿Qué significan estas métricas?'" />
+                        <Button icon="pi pi-question-circle" text rounded aria-label="Ayuda" @click="isHelpModalVisible = true" class="!w-10 !h-10" v-tooltip.top="'¿Qué significan estas métricas?'" />
                     </div>
                     <p class="text-2xs uppercase tracking-widest font-bold text-gray-500 mt-2 m-0 flex items-center gap-2">
                         <span class="w-1.5 h-1.5 rounded-full bg-green-500 shadow-[0_0_8px_rgba(34,197,94,0.8)] animate-pulse"></span>
@@ -206,30 +206,25 @@ const getExpenseCategoryIcon = (categoryName) => {
                         · Comparación: {{ comparison.label }} ({{ formatHumanDate(comparison.start_date) }} – {{ formatHumanDate(comparison.end_date) }})
                     </p>
                 </div>
-                
+
                 <div class="flex items-center gap-3 flex-wrap bg-white dark:bg-[#232323] p-2 rounded-3xl border border-gray-100 dark:border-[#3a3a3a] shadow-sm">
-                    <SelectButton v-model="selectedRange" :options="rangeOptions" optionLabel="label" optionValue="value" 
-                        :pt="{ 
-                            root: { class: 'bg-gray-100 dark:bg-[#1a1a1a] rounded-full p-1 border border-gray-200 dark:border-[#3a3a3a] flex' }, 
-                            button: { class: 'rounded-full px-4 py-2 transition-colors focus:ring-0 !border-none text-xs font-medium' } 
-                        }" 
-                    />
-                    
+                    <SelectButton v-model="selectedRange" :options="rangeOptions" optionLabel="label" optionValue="value" />
+
                     <DatePicker v-if="selectedRange === 'custom'" v-model="dates" selectionMode="range"
-                        dateFormat="dd/mm/yy" class="!w-64" @update:modelValue="selectedRange = 'custom'" 
-                        :pt="{ 
-                            input: { root: { class: '!rounded-full !bg-gray-50 dark:!bg-[#1a1a1a] !border-gray-200 dark:!border-[#3a3a3a] focus:dark:!border-primary-500 transition-colors text-sm' } } 
-                        }" 
+                        dateFormat="dd/mm/yy" class="!w-64" @update:modelValue="selectedRange = 'custom'"
+                        :pt="{
+                            input: { root: { class: 'transition-colors text-sm' } }
+                        }"
                     />
-                    
+
                     <Button label="Exportar reporte" icon="pi pi-file-excel" severity="secondary"
-                        @click="handleExport" :loading="isExporting" class="!rounded-full !px-5 !text-xs !font-bold !uppercase !tracking-wider" />
+                        @click="handleExport" :loading="isExporting" class="!px-5 !text-xs !font-bold !uppercase !tracking-wider" />
                 </div>
             </div>
 
             <!-- COMPONENTE: KPIs -->
-            <KpiCards 
-                :kpis="kpis" 
+            <KpiCards
+                :kpis="kpis"
                 :comparison-label="comparison.label"
                 @open-sales="isSalesModalVisible = true"
                 @open-payments="isPaymentsModalVisible = true"
@@ -253,20 +248,20 @@ const getExpenseCategoryIcon = (categoryName) => {
             <!-- Paneles de Desglose -->
             <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
                 <div class="lg:col-span-2 space-y-6">
-                    
+
                     <!-- Métodos de Pago -->
                     <div class="bg-white dark:bg-[#232323] p-6 lg:p-8 rounded-3xl border border-gray-100 dark:border-[#3a3a3a]">
                         <div class="mb-6">
                             <h2 class="text-xs font-bold text-gray-400 dark:text-gray-500 tracking-widest uppercase m-0">Métodos de pago</h2>
                             <p class="text-2xs text-gray-500 uppercase tracking-widest mt-1 m-0">Distribución de ingresos por tipo. Incluye saldo a favor e intercambio.</p>
                         </div>
-                        
+
                         <div v-if="paymentMethods.length > 0" class="grid grid-cols-1 md:grid-cols-2 gap-4">
                             <div v-for="pm in paymentMethods" :key="pm.method" class="bg-gray-50 dark:bg-[#1a1a1a] p-5 rounded-2xl border border-transparent hover:border-gray-200 dark:hover:border-[#3a3a3a] transition-all flex flex-col justify-center">
                                 <div class="flex items-center justify-between mb-3">
-                                    <div class="flex items-center gap-2"> 
-                                        <i :class="getPaymentMethodDetails(pm.method).icon" class="!text-sm text-gray-400"></i> 
-                                        <span class="text-xs uppercase tracking-widest font-bold text-gray-600 dark:text-gray-300 m-0">{{ getPaymentMethodDetails(pm.method).name }}</span> 
+                                    <div class="flex items-center gap-2">
+                                        <i :class="getPaymentMethodDetails(pm.method).icon" class="!text-sm text-gray-400"></i>
+                                        <span class="text-xs uppercase tracking-widest font-bold text-gray-600 dark:text-gray-300 m-0">{{ getPaymentMethodDetails(pm.method).name }}</span>
                                     </div>
                                     <span class="text-xl font-light tracking-tight text-gray-900 dark:text-white m-0">{{ pm.percentage }}%</span>
                                 </div>
@@ -308,7 +303,7 @@ const getExpenseCategoryIcon = (categoryName) => {
                     </div>
 
                     <!-- COMPONENTE: Panel de Cuentas Bancarias -->
-                    <BankAccountsPanel 
+                    <BankAccountsPanel
                         :bank-accounts="bankAccounts"
                         :all-bank-accounts="allBankAccounts"
                     />
@@ -320,12 +315,12 @@ const getExpenseCategoryIcon = (categoryName) => {
                         <h2 class="text-xs font-bold text-gray-400 dark:text-gray-500 tracking-widest uppercase m-0">Ventas por módulo</h2>
                         <p class="text-2xs text-gray-500 uppercase tracking-widest mt-1 m-0">Desglose de canales de origen</p>
                     </div>
-                    
+
                     <div v-if="salesByChannel.length > 0" class="space-y-4 flex-grow">
                         <div v-for="sc in salesByChannel" :key="sc.channel" class="p-5 rounded-2xl bg-gray-50 dark:bg-[#1a1a1a] border border-transparent hover:border-gray-200 dark:hover:border-[#3a3a3a] transition-all">
                             <div class="flex items-center gap-4">
                                 <div class="w-12 h-12 rounded-full bg-primary-50 dark:bg-primary-900/20 flex items-center justify-center flex-shrink-0 border border-primary-100 dark:border-primary-900/30">
-                                    <i :class="getChannelDetails(sc.channel).icon" class="!text-lg text-primary-500"></i> 
+                                    <i :class="getChannelDetails(sc.channel).icon" class="!text-lg text-primary-500"></i>
                                 </div>
                                 <div class="flex-grow">
                                     <p class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0 mb-0.5">{{ getChannelDetails(sc.channel).name }}</p>
@@ -347,7 +342,7 @@ const getExpenseCategoryIcon = (categoryName) => {
         </div>
 
         <!-- COMPONENTE: Modales de Detalles y Ayuda -->
-        <ReportModals 
+        <ReportModals
             v-model:isSalesVisible="isSalesModalVisible"
             v-model:isPaymentsVisible="isPaymentsModalVisible"
             v-model:isExpensesVisible="isAllExpensesModalVisible"

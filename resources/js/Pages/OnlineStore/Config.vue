@@ -149,7 +149,7 @@ function hasRealContent(html) {
 }
 
 const inputPt = {
-    root: { class: '!rounded-xl !bg-white dark:!bg-[#1a1a1a] !border-gray-200 dark:!border-[#3a3a3a] focus:dark:!border-primary-500 transition-colors' }
+    root: { class: 'transition-colors' }
 };
 </script>
 
@@ -185,7 +185,7 @@ const inputPt = {
                         <FooterSection :form="form" :input-pt="inputPt" />
 
                         <div class="flex justify-end">
-                            <Button type="submit" :loading="form.processing" label="Guardar cambios" icon="pi pi-check" class="!rounded-full" />
+                            <Button type="submit" :loading="form.processing" label="Guardar cambios" icon="pi pi-check" />
                         </div>
                     </form>
                 </div>

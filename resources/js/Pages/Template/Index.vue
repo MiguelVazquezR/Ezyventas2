@@ -95,20 +95,20 @@ const templateActionItems = computed(() => {
 // Helper para obtener configuración visual según el tipo
 const getTypeConfig = (type) => {
     const config = {
-        'ticket_venta': { 
-            label: 'Ticket Venta', 
+        'ticket_venta': {
+            label: 'Ticket Venta',
             severity: 'info',
-            icon: 'pi pi-receipt' 
+            icon: 'pi pi-receipt'
         },
-        'etiqueta': { 
-            label: 'Etiqueta', 
+        'etiqueta': {
+            label: 'Etiqueta',
             severity: 'warn',
-            icon: 'pi pi-tags' 
+            icon: 'pi pi-tags'
         },
-        'cotizacion': { 
-            label: 'Cotización', 
+        'cotizacion': {
+            label: 'Cotización',
             severity: 'danger',
-            icon: 'pi pi-file-pdf' 
+            icon: 'pi pi-file-pdf'
         },
         'recibo_servicio': {
             label: 'Recibo Servicio',
@@ -117,10 +117,10 @@ const getTypeConfig = (type) => {
         }
     };
 
-    return config[type] || { 
-        label: type?.replace('_', ' ') || 'Desconocido', 
-        severity: 'secondary', 
-        icon: 'pi pi-file' 
+    return config[type] || {
+        label: type?.replace('_', ' ') || 'Desconocido',
+        severity: 'secondary',
+        icon: 'pi pi-file'
     };
 };
 
@@ -193,31 +193,30 @@ const defaultCount = computed(() => (props.templates ?? []).filter((template) =>
 
 // --- TESLA UI PASS-THROUGH (PT) CONFIGURATIONS ---
 const menuPt = {
-    root: { class: 'dark:!bg-[#232323] !border-gray-200 dark:!border-[#3a3a3a] !rounded-2xl !p-2 !shadow-2xl mt-1' },
-    content: { class: 'dark:hover:!bg-[#1a1a1a] !rounded-xl !transition-colors' },
-    label: { class: 'text-sm font-medium text-gray-900 dark:!text-gray-200' },
-    icon: { class: 'dark:!text-gray-400 !text-sm mr-3' }
+    root: { class: '!p-2 mt-1' },
+    content: { class: '!transition-colors' },
+    label: { class: 'text-sm font-medium' },
+    icon: { class: '!text-sm mr-3' }
 };
 
 const dataTablePt = {
-    root: { class: 'border border-gray-100 dark:border-[#3a3a3a] rounded-2xl overflow-hidden' },
-    headerRow: { class: 'bg-gray-50 dark:bg-[#1a1a1a]' },
-    headerCell: { class: 'bg-transparent text-2xs uppercase tracking-widest text-gray-500 font-bold py-4 px-4 border-b border-gray-100 dark:border-[#3a3a3a]' },
-    bodyRow: { class: 'dark:bg-[#232323] hover:bg-gray-50 dark:hover:bg-[#1a1a1a] transition-colors text-sm text-gray-700 dark:text-gray-300 group' },
-    bodyCell: { class: 'py-4 px-4 border-b border-gray-50 dark:border-[#2a2a2a]' },
+    root: { class: 'overflow-hidden' },
+    headerCell: { class: 'text-2xs uppercase tracking-widest font-bold py-4 px-4' },
+    bodyRow: { class: 'transition-colors text-sm group' },
+    bodyCell: { class: 'py-4 px-4' },
 };
 
 const tagPt = {
-    root: { class: '!rounded-full !px-3 !py-1 !text-2xs !uppercase !tracking-widest !font-bold' },
+    root: { class: '!px-3 !py-1 !text-2xs !uppercase !tracking-widest !font-bold' },
     icon: { class: '!text-2xs !mr-1.5' }
 };
 
 const selectPt = {
-    root: { class: '!rounded-xl !bg-white dark:!bg-[#232323] !border-gray-200 dark:!border-[#3a3a3a] !py-2 !text-sm w-full' }
+    root: { class: '!py-2 !text-sm w-full' }
 };
 
 const inputPt = {
-    root: { class: '!rounded-xl !bg-white dark:!bg-[#232323] !border-gray-200 dark:!border-[#3a3a3a] focus:dark:!border-primary-500 transition-colors !py-2 !text-sm w-full' }
+    root: { class: 'transition-colors !py-2 !text-sm w-full' }
 };
 </script>
 <template>
@@ -237,7 +236,7 @@ const inputPt = {
                 </div>
                 <Link :href="route('subscription.manage')" class="w-full sm:w-auto">
                     <Button label="Mejorar plan" size="small" severity="warning"
-                        class="w-full sm:w-auto !rounded-xl !uppercase !tracking-widest !text-2xs !font-bold" />
+                        class="w-full sm:w-auto !uppercase !tracking-widest !text-2xs !font-bold" />
                 </Link>
             </div>
 
@@ -256,7 +255,7 @@ const inputPt = {
                     <div class="w-full sm:w-auto" v-tooltip.bottom="limitReached ? `Límite de ${templateLimit} plantillas alcanzado` : 'Crear nueva plantilla'">
                         <Button v-if="hasPermission('settings.templates.create')" label="Nueva plantilla" icon="pi pi-plus"
                             iconPos="right" severity="warning" :disabled="limitReached" @click="toggleNewTemplateMenu"
-                            class="w-full sm:w-auto !rounded-xl !text-xs !uppercase !tracking-wider" />
+                            class="w-full sm:w-auto !text-xs !uppercase !tracking-wider" />
                         <Menu ref="newTemplateMenu" :model="newTemplateOptions" :popup="true" :pt="menuPt" />
                     </div>
                 </div>
@@ -265,7 +264,7 @@ const inputPt = {
                 <div class="mt-4 md:mt-6 flex flex-col md:flex-row gap-3 items-center justify-between bg-gray-50 dark:bg-[#1a1a1a] p-3 rounded-2xl border border-gray-100 dark:border-[#3a3a3a]">
                     <div class="w-full md:w-1/2 lg:w-1/3">
                         <IconField iconPosition="left" class="w-full">
-                            <InputIcon class="pi pi-search !text-sm text-gray-400 dark:text-gray-500"></InputIcon>
+                            <InputIcon class="pi pi-search !text-sm"></InputIcon>
                             <InputText v-model="searchTerm" placeholder="Buscar plantilla, tipo o sucursal..." :pt="inputPt" class="!pl-10" />
                         </IconField>
                     </div>
@@ -312,7 +311,7 @@ const inputPt = {
 
                         <div class="mt-3 pt-3 border-t border-gray-100 dark:border-[#2a2a2a] flex items-center justify-end gap-1">
                             <Button v-if="hasPermission('settings.templates.edit')" icon="pi pi-pencil" text rounded size="small"
-                                class="!w-8 !h-8 !text-gray-400 hover:!text-primary-500"
+                                class="!w-8 !h-8"
                                 v-tooltip.top="'Editar plantilla'" @click="router.get(route('print-templates.edit', item.id))" />
                             <Button v-if="hasPermission('settings.templates.delete')" icon="pi pi-trash" text rounded size="small"
                                 severity="danger" class="!w-8 !h-8"
@@ -370,7 +369,7 @@ const inputPt = {
                         <Column headerStyle="width: 5rem; text-align: center">
                             <template #body="{ data }">
                                 <Button @click.stop="toggleTemplateActionMenu($event, data)" icon="pi pi-ellipsis-v" text rounded
-                                    class="!w-8 !h-8 !text-gray-400 hover:!bg-gray-200 dark:hover:!bg-[#2a2a2a] !transition-colors" aria-haspopup="true" />
+                                    class="!w-8 !h-8 !transition-colors" aria-haspopup="true" />
                             </template>
                         </Column>
                         <template #empty>

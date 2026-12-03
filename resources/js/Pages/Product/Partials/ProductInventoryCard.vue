@@ -109,11 +109,11 @@ const variantImages = computed(() => {
 
 const getVariantImage = (variant) => {
     if (!variant) return null;
-    
+
     if (variant.id && variantImages.value[String(variant.id)]) {
         return variantImages.value[String(variant.id)];
     }
-    
+
     let attrs = variant.attributes;
     if (typeof attrs === 'string') {
         try { attrs = JSON.parse(attrs); } catch (e) { return null; }
@@ -156,8 +156,8 @@ const getVariantImage = (variant) => {
                     <Column header="Componente">
                         <template #body="{ data }">
                             <!-- Enlace al componente -->
-                            <Link v-if="getComponentProductId(data)" 
-                                :href="route('products.show', getComponentProductId(data))" 
+                            <Link v-if="getComponentProductId(data)"
+                                :href="route('products.show', getComponentProductId(data))"
                                 class="font-semibold text-primary-600 dark:text-primary-400 hover:text-primary-700 dark:hover:text-primary-300 hover:underline flex items-center gap-1.5 transition-colors w-fit">
                                 {{ getComponentName(data) }}
                                 <i class="pi pi-external-link text-2xs"></i>
@@ -236,18 +236,18 @@ const getVariantImage = (variant) => {
                             <Image v-if="getVariantImage(data)"
                                 :src="getVariantImage(data)"
                                 preview
-                                imageClass="w-10 h-10 object-cover rounded-lg border border-gray-100 dark:border-[#3a3a3a] cursor-pointer" />
+                                imageClass="w-10 h-10 object-cover cursor-pointer" />
                             <div v-else
                                 class="w-10 h-10 rounded-lg bg-gray-100 dark:bg-[#1a1a1a] flex items-center justify-center border border-gray-100 dark:border-[#3a3a3a]">
                                 <i class="pi pi-image text-gray-400 text-sm"></i>
                             </div>
                         </template>
                     </Column>
-                    
+
                     <!-- Atributos Dinámicos -->
                     <Column v-for="key in Object.keys(product.product_attributes[0]?.attributes || {})"
                         :key="key" :field="`attributes.${key}`" :header="key" class="font-medium text-sm"></Column>
-                    
+
                     <!-- Stocks -->
                     <Column field="current_stock" header="Físico" sortable class="text-sm"></Column>
                     <Column field="reserved_stock" header="Apartado" sortable class="text-sm">
@@ -261,7 +261,7 @@ const getVariantImage = (variant) => {
                             <span :class="data.available_stock > 0 ? 'text-green-600 font-semibold' : 'text-red-500 font-bold'">{{ data.available_stock }}</span>
                         </template>
                     </Column>
-                    
+
                     <Column field="location" header="Ubicación" sortable class="text-sm">
                         <template #body="{ data }">
                             <span class="text-gray-600 dark:text-gray-400">{{ data.location || '--' }}</span>

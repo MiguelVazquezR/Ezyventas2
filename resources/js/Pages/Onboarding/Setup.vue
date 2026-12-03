@@ -206,7 +206,7 @@ const currentBranchHours = computed(() => {
                 <div class="absolute top-5 right-6">
                     <Button label="Omitir por ahora" icon="pi pi-forward" text
                         @click="skipOnboarding" :loading="skipping"
-                        class="!rounded-full !text-2xs !uppercase !tracking-wider !text-primary-500 hover:!bg-primary-500/10 hover:!text-primary-600 dark:!text-primary-400 dark:hover:!text-primary-300" />
+                        class="!text-2xs !uppercase !tracking-wider" />
                 </div>
                 <AppLogo class="h-14 w-auto mx-auto mb-3" />
                 <h1 class="text-xl font-light tracking-tight text-gray-900 dark:text-white m-0">

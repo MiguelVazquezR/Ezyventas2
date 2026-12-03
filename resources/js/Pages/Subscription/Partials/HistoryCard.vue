@@ -58,32 +58,29 @@ const getPaymentStatusTag = (status) => {
 // --- TESLA UI PASS-THROUGH (PT) ---
 const accordionPt = {
     root: { class: 'space-y-4' },
-    panel: { class: 'border border-gray-100 dark:border-[#3a3a3a] rounded-2xl bg-gray-50 dark:bg-[#1a1a1a] overflow-hidden' },
-    header: { class: 'bg-transparent dark:text-white' },
-    headerAction: { class: 'p-4 sm:p-5 hover:bg-gray-100 dark:hover:bg-[#2a2a2a] transition-colors flex items-center justify-between outline-none focus:ring-0 text-sm font-medium dark:text-gray-200' },
-    content: { class: 'p-4 sm:p-5 pt-0 bg-transparent dark:text-gray-400' }
+    panel: { class: 'overflow-hidden' },
+    headerAction: { class: 'p-4 sm:p-5 transition-colors flex items-center justify-between text-sm font-medium' },
+    content: { class: 'p-4 sm:p-5 pt-0' }
 };
 
 const subDataTablePt = {
-    root: { class: 'border border-gray-100 dark:border-[#3a3a3a] rounded-2xl overflow-hidden' },
-    headerRow: { class: 'bg-gray-100 dark:bg-[#111111]' },
-    headerCell: { class: 'bg-transparent text-3xs uppercase tracking-widest text-gray-500 font-bold py-3 px-3 border-b border-gray-200 dark:border-[#3a3a3a]' },
-    bodyRow: { class: 'dark:bg-[#1a1a1a] hover:bg-gray-100 dark:hover:bg-[#232323] transition-colors text-xs text-gray-600 dark:text-gray-400 group' },
-    bodyCell: { class: 'py-3 px-3 border-b border-gray-100 dark:border-[#2a2a2a]' },
+    root: { class: 'overflow-hidden' },
+    headerCell: { class: 'text-3xs uppercase tracking-widest font-bold py-3 px-3' },
+    bodyRow: { class: 'transition-colors text-xs group' },
+    bodyCell: { class: 'py-3 px-3' },
 };
 
 const tagPt = {
-    root: { class: '!rounded-full !px-2 !py-0.5 !text-3xs !uppercase !tracking-widest !font-bold' }
+    root: { class: '!px-2 !py-0.5 !text-3xs !uppercase !tracking-widest !font-bold' }
 };
 
 const dialogPt = {
-    root: { class: 'dark:bg-[#232323] border border-gray-100 dark:border-[#3a3a3a] rounded-3xl shadow-2xl overflow-hidden' },
-    header: { class: 'dark:bg-[#232323] border-b border-gray-100 dark:border-[#3a3a3a] px-6 py-5' },
-    title: { class: 'text-lg font-medium text-gray-900 dark:text-white tracking-tight m-0' },
-    content: { class: 'dark:bg-[#232323] p-6 lg:p-8' },
-    closeButton: { class: 'hover:bg-gray-100 dark:hover:bg-[#1a1a1a] transition-colors rounded-full w-8 h-8 flex items-center justify-center' },
-    closeButtonIcon: { class: 'dark:text-gray-400 !text-sm' },
-    mask: { class: 'bg-gray-900/60 dark:bg-black/80' } 
+    root: { class: 'overflow-hidden' },
+    header: { class: 'px-6 py-5' },
+    title: { class: 'text-lg font-medium tracking-tight m-0' },
+    content: { class: 'p-6 lg:p-8' },
+    closeButton: { class: 'transition-colors w-8 h-8 flex items-center justify-center' },
+    closeButtonIcon: { class: '!text-sm' }
 };
 </script>
 
@@ -231,7 +228,7 @@ const dialogPt = {
                                                 label="Solicitar factura" icon="pi pi-file-pdf" size="small" outlined
                                                 :disabled="!fiscalDocumentUrl"
                                                 v-tooltip.top="!fiscalDocumentUrl ? 'Debes subir tu constancia fiscal' : 'Solicitar factura'"
-                                                class="!rounded-xl !text-2xs !uppercase !tracking-widest !font-bold w-full" />
+                                                class="!text-2xs !uppercase !tracking-widest !font-bold w-full" />
                                         </div>
                                         <div v-else class="flex items-center justify-between gap-2">
                                             <span class="text-2xs uppercase tracking-widest font-bold text-gray-500">Factura</span>
@@ -281,7 +278,7 @@ const dialogPt = {
                                                     label="Solicitar" size="small" outlined
                                                     :disabled="!fiscalDocumentUrl"
                                                     v-tooltip.top="!fiscalDocumentUrl ? 'Debes subir tu constancia fiscal' : 'Solicitar factura'"
-                                                    class="!rounded-xl !text-3xs !uppercase !tracking-widest !font-bold !py-1 !px-3" />
+                                                    class="!text-3xs !uppercase !tracking-widest !font-bold !py-1 !px-3" />
                                             </div>
                                             <Tag v-else-if="data.status === 'approved'"
                                                 :value="getInvoiceStatusTag(data.invoice_status).text"
@@ -332,8 +329,8 @@ const dialogPt = {
 
             <template #footer>
                 <div class="flex flex-col-reverse sm:flex-row justify-end gap-3 mt-4 pt-6 border-t border-gray-100 dark:border-[#3a3a3a] w-full">
-                    <Button label="Cancelar" text severity="secondary" @click="isInvoiceModalVisible = false" class="!rounded-xl !uppercase !tracking-widest !text-xs !font-bold" />
-                    <Button label="Confirmar y solicitar" icon="pi pi-check" @click="requestInvoice" severity="primary" class="!rounded-xl !uppercase !tracking-widest !text-xs !font-bold px-6 shadow-sm" />
+                    <Button label="Cancelar" text severity="secondary" @click="isInvoiceModalVisible = false" class="!uppercase !tracking-widest !text-xs !font-bold" />
+                    <Button label="Confirmar y solicitar" icon="pi pi-check" @click="requestInvoice" severity="primary" class="!uppercase !tracking-widest !text-xs !font-bold px-6" />
                 </div>
             </template>
         </Dialog>

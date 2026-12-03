@@ -274,11 +274,10 @@ onMounted(() => { loadIssuers(); });
 // Tesla UI PT
 // ──────────────────────────────────────
 const dialogPt = {
-    root: { class: 'dark:!bg-[#232323] !border !border-gray-100 dark:!border-[#3a3a3a] !rounded-3xl !shadow-2xl !overflow-hidden' },
-    header: { class: 'dark:!bg-[#232323] !border-b !border-gray-100 dark:!border-[#3a3a3a] !px-6 !py-5' },
-    title: { class: '!text-lg !font-medium !text-gray-900 dark:!text-white !tracking-tight !m-0' },
-    content: { class: 'dark:!bg-[#232323] !p-6 lg:!p-8' },
-    mask: { class: '!bg-gray-900/60 dark:!bg-black/80' },
+    root: { class: '!overflow-hidden' },
+    header: { class: '!px-6 !py-5' },
+    title: { class: '!text-lg !font-medium !tracking-tight !m-0' },
+    content: { class: '!p-6 lg:!p-8' },
 };
 </script>
 
@@ -303,7 +302,6 @@ const dialogPt = {
                         icon="pi pi-inbox"
                         label="Bandeja de revisión"
                         severity="success"
-                        class="!rounded-full"
                     />
                 </div>
             </div>
@@ -469,7 +467,6 @@ const dialogPt = {
                         @page="onIssuerPage"
                         stripedRows
                         class="w-full"
-                        :pt="{ root: { class: '!bg-transparent' }, headerRow: { class: '!bg-transparent' } }"
                     >
                         <Column header="Emisor">
                             <template #body="{ data }">
@@ -534,7 +531,6 @@ const dialogPt = {
                                         icon="pi pi-cog"
                                         severity="secondary"
                                         size="small"
-                                        class="!rounded-full"
                                         v-tooltip.top="'Ajustar timbres'"
                                         @click="openAdjustModal(data.id)"
                                     />
@@ -580,7 +576,7 @@ const dialogPt = {
                     <div>
                         <div class="flex items-center justify-between mb-4">
                             <h2 class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Tramos configurados</h2>
-                            <Button icon="pi pi-plus" label="Nuevo tramo" size="small" class="!rounded-full" @click="openCreateTier" />
+                            <Button icon="pi pi-plus" label="Nuevo tramo" size="small" @click="openCreateTier" />
                         </div>
 
                         <div v-if="tiers.length === 0" class="text-center py-8 text-sm text-gray-400">
@@ -601,7 +597,7 @@ const dialogPt = {
                                     <div>
                                         <p class="text-sm font-medium text-gray-900 dark:text-white m-0">
                                             {{ tier.label || 'Sin etiqueta' }}
-                                            <Tag v-if="!tier.is_active" value="Inactivo" severity="secondary" class="!rounded-full ml-2" />
+                                            <Tag v-if="!tier.is_active" value="Inactivo" severity="secondary" class="ml-2" />
                                         </p>
                                         <p class="text-xs text-gray-500 m-0 mt-0.5">
                                             {{ tier.min_quantity.toLocaleString() }}
@@ -614,8 +610,8 @@ const dialogPt = {
                                     </div>
                                 </div>
                                 <div class="flex gap-2 shrink-0">
-                                    <Button icon="pi pi-pencil" severity="secondary" size="small" class="!rounded-full" @click="openEditTier(tier)" v-tooltip.top="'Editar'" />
-                                    <Button icon="pi pi-trash" severity="danger" size="small" class="!rounded-full" @click="confirmDeleteTier(tier)" v-tooltip.top="'Eliminar'" />
+                                    <Button icon="pi pi-pencil" severity="secondary" size="small" @click="openEditTier(tier)" v-tooltip.top="'Editar'" />
+                                    <Button icon="pi pi-trash" severity="danger" size="small" @click="confirmDeleteTier(tier)" v-tooltip.top="'Eliminar'" />
                                 </div>
                             </div>
                         </div>
@@ -638,14 +634,13 @@ const dialogPt = {
                                     :min="1"
                                     :max="999999"
                                     class="w-48"
-                                    :pt="{ input: { root: { class: 'w-full min-w-0 !rounded-2xl !bg-gray-50 dark:!bg-[#1a1a1a] !border-gray-100 dark:!border-[#3a3a3a] focus:dark:!border-primary-500 transition-colors !py-3' } } }"
+                                    :pt="{ input: { root: { class: 'w-full min-w-0 transition-colors !py-3' } } }"
                                 />
                             </div>
                             <Button
                                 icon="pi pi-check"
                                 label="Guardar"
                                 :loading="thresholdSaving"
-                                class="!rounded-full"
                                 @click="saveThreshold"
                             />
                         </div>
@@ -681,28 +676,28 @@ const dialogPt = {
                 <div class="flex flex-col gap-1.5">
                     <label class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Cantidad mínima *</label>
                     <InputNumber v-model="tierForm.min_quantity" :min="1" class="w-full"
-                        :pt="{ input: { root: { class: 'w-full min-w-0 !rounded-2xl !bg-gray-50 dark:!bg-[#1a1a1a] !border-gray-100 dark:!border-[#3a3a3a] focus:dark:!border-primary-500 transition-colors !py-3' } } }" />
+                        :pt="{ input: { root: { class: 'w-full min-w-0 transition-colors !py-3' } } }" />
                     <Message v-if="tierForm.errors.min_quantity" severity="error" variant="simple" size="small">{{ tierForm.errors.min_quantity }}</Message>
                 </div>
 
                 <div class="flex flex-col gap-1.5">
                     <label class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Cantidad máxima (vacío = sin límite)</label>
                     <InputNumber v-model="tierForm.max_quantity" :min="1" class="w-full"
-                        :pt="{ input: { root: { class: 'w-full min-w-0 !rounded-2xl !bg-gray-50 dark:!bg-[#1a1a1a] !border-gray-100 dark:!border-[#3a3a3a] focus:dark:!border-primary-500 transition-colors !py-3' } } }" />
+                        :pt="{ input: { root: { class: 'w-full min-w-0 transition-colors !py-3' } } }" />
                     <Message v-if="tierForm.errors.max_quantity" severity="error" variant="simple" size="small">{{ tierForm.errors.max_quantity }}</Message>
                 </div>
 
                 <div class="flex flex-col gap-1.5">
                     <label class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Precio unitario (MXN) *</label>
                     <InputNumber v-model="tierForm.unit_price" :minFractionDigits="2" :maxFractionDigits="4" mode="decimal" class="w-full"
-                        :pt="{ input: { root: { class: 'w-full min-w-0 !rounded-2xl !bg-gray-50 dark:!bg-[#1a1a1a] !border-gray-100 dark:!border-[#3a3a3a] focus:dark:!border-primary-500 transition-colors !py-3 !text-2xl !font-light !text-gray-900 dark:!text-white' } } }" />
+                        :pt="{ input: { root: { class: 'w-full min-w-0 transition-colors !py-3 !text-2xl !font-light' } } }" />
                     <Message v-if="tierForm.errors.unit_price" severity="error" variant="simple" size="small">{{ tierForm.errors.unit_price }}</Message>
                 </div>
 
                 <div class="flex flex-col gap-1.5">
                     <label class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Etiqueta</label>
                     <InputText v-model="tierForm.label" placeholder="Ej: Volumen medio" class="w-full"
-                        :pt="{ root: { class: '!rounded-2xl !bg-gray-50 dark:!bg-[#1a1a1a] !border-gray-100 dark:!border-[#3a3a3a] focus:dark:!border-primary-500 transition-colors !py-3' } }" />
+                        :pt="{ root: { class: 'transition-colors !py-3' } }" />
                 </div>
 
                 <div class="flex items-center gap-3">
@@ -712,10 +707,9 @@ const dialogPt = {
             </form>
 
             <template #footer>
-                <Button label="Cancelar" severity="secondary" class="!rounded-full" @click="showTierDialog = false" />
+                <Button label="Cancelar" severity="secondary" @click="showTierDialog = false" />
                 <Button
                     :label="isEditingTier ? 'Guardar cambios' : 'Crear tramo'"
-                    class="!rounded-full"
                     :loading="tierForm.processing"
                     @click="submitTier"
                 />

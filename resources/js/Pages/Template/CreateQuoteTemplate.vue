@@ -8,7 +8,7 @@ import AppLayout from '@/Layouts/AppLayout.vue';
 import InputError from '@/Components/InputError.vue';
 import InputLabel from '@/Components/InputLabel.vue';
 import { useTemplateVariables } from '@/Composables/useTemplateVariables';
-import Checkbox from 'primevue/checkbox'; 
+import Checkbox from 'primevue/checkbox';
 
 const props = defineProps([
     'branches',
@@ -50,7 +50,7 @@ const lastPinchDistance = ref(null);
 const isDraggingElement = ref(false);
 const dragStartPos = ref({ x: 0, y: 0 });
 const elementStartPos = ref({ x: 0, y: 0 });
-const isJustFinishedDragging = ref(false); 
+const isJustFinishedDragging = ref(false);
 
 const lastFocusedColumn = ref('col1');
 
@@ -76,7 +76,7 @@ onMounted(() => {
         form.name = props.printTemplate.name;
         form.type = props.printTemplate.type;
         form.branch_ids = props.printTemplate.branches ? props.printTemplate.branches.map(b => b.id) : [];
-        
+
         if (props.printTemplate.content) {
             form.content.config = { ...form.content.config, ...props.printTemplate.content.config };
             form.content.elements = props.printTemplate.content.elements || [];
@@ -87,7 +87,7 @@ onMounted(() => {
         form.type = props.templateType;
         form.context_type = props.templateType === 'recibo_servicio' ? 'service_order' : 'quote';
     }
-    
+
     window.addEventListener('keydown', handleKeyDown);
     window.addEventListener('keyup', handleKeyUp);
     window.addEventListener('resize', fitToScreen);
@@ -97,7 +97,7 @@ onMounted(() => {
         canvasContainerRef.value.addEventListener('touchmove', handleTouchMove, { passive: false });
         canvasContainerRef.value.addEventListener('touchend', handleTouchEnd);
     }
-    
+
     setTimeout(fitToScreen, 100);
 });
 
@@ -199,14 +199,14 @@ const handleTouchStart = (e) => {
 const handleTouchMove = (e) => {
     if (isDraggingElement.value) return;
     if (e.touches.length === 1 && isPanning.value) {
-        if (e.cancelable) e.preventDefault(); 
+        if (e.cancelable) e.preventDefault();
         const deltaX = e.touches[0].clientX - lastMousePos.value.x;
         const deltaY = e.touches[0].clientY - lastMousePos.value.y;
         pan.value.x += deltaX;
         pan.value.y += deltaY;
         lastMousePos.value = { x: e.touches[0].clientX, y: e.touches[0].clientY };
     } else if (e.touches.length === 2 && lastPinchDistance.value) {
-        if (e.cancelable) e.preventDefault(); 
+        if (e.cancelable) e.preventDefault();
         const dist = getDistance(e.touches[0], e.touches[1]);
         const scaleChange = dist / lastPinchDistance.value;
         let newScale = zoomScale.value * scaleChange;
@@ -223,7 +223,7 @@ const handleTouchEnd = () => {
 
 const fitToScreen = () => {
     if (!canvasContainerRef.value) return;
-    const containerWidth = canvasContainerRef.value.clientWidth - 64; 
+    const containerWidth = canvasContainerRef.value.clientWidth - 64;
     const containerHeight = canvasContainerRef.value.clientHeight - 64;
     const { w, h } = getPaperPixelDimensions();
     const scaleX = containerWidth / w;
@@ -248,11 +248,11 @@ const zoomPercentage = computed({
 });
 
 const getPaperPixelDimensions = () => {
-    const dpi = 37.8; 
+    const dpi = 37.8;
     let w, h;
     if (form.content.config.pageSize === 'a4') {
         w = 21 * dpi; h = 29.7 * dpi;
-    } else { 
+    } else {
         w = 21.59 * dpi; h = 27.94 * dpi;
     }
     if (form.content.config.orientation === 'landscape') return { w: h, h: w };
@@ -375,7 +375,7 @@ const onDragElementMove = (e) => {
 const onDragElementEnd = () => {
     isDraggingElement.value = false;
     isJustFinishedDragging.value = true;
-    setTimeout(() => { isJustFinishedDragging.value = false; }, 100); 
+    setTimeout(() => { isJustFinishedDragging.value = false; }, 100);
     window.removeEventListener('mousemove', onDragElementMove);
     window.removeEventListener('mouseup', onDragElementEnd);
     window.removeEventListener('touchmove', onDragElementMove);
@@ -469,15 +469,15 @@ const pageSizeOptions = [{label: 'Carta', value: 'letter'}, {label: 'A4', value:
 const orientationOptions = [{label: 'Vertical', value: 'portrait'}, {label: 'Horizontal', value: 'landscape'}];
 const shapeOptions = [{label: 'Rectángulo', value: 'rectangle'}, {label: 'Círculo', value: 'circle'}, {label: 'Estrella', value: 'star'}];
 const alignOptions = [
-    { label: 'Izquierda', value: 'start', icon: 'pi pi-align-left' }, 
-    { label: 'Centro', value: 'center', icon: 'pi pi-align-center' }, 
+    { label: 'Izquierda', value: 'start', icon: 'pi pi-align-left' },
+    { label: 'Centro', value: 'center', icon: 'pi pi-align-center' },
     { label: 'Derecha', value: 'end', icon: 'pi pi-align-right' }
 ];
 </script>
 
 <template>
     <AppLayout :title="props.printTemplate ? 'Editar plantilla' : (props.templateType === 'recibo_servicio' ? 'Crear recibo de servicio' : 'Crear cotización')">
-        
+
         <div v-if="limitReached" class="h-[calc(100vh-7rem)] flex items-center justify-center p-4">
             <div class="bg-white dark:bg-gray-800 rounded-lg shadow-md p-6 max-w-2xl mx-auto text-center">
                 <h1 class="text-2xl font-bold">Límite Alcanzado</h1>
@@ -486,9 +486,9 @@ const alignOptions = [
         </div>
 
         <div v-else class="flex flex-col lg:flex-row h-[calc(100vh-7rem)] overflow-hidden bg-gray-100 dark:bg-gray-900 select-none relative">
-            
-            <div v-if="showLeftDrawer || showRightDrawer" 
-                 class="fixed inset-0 bg-black/50 z-30 lg:hidden transition-opacity" 
+
+            <div v-if="showLeftDrawer || showRightDrawer"
+                 class="fixed inset-0 bg-black/50 z-30 lg:hidden transition-opacity"
                  @click="showLeftDrawer = false; showRightDrawer = false">
             </div>
 
@@ -496,8 +496,8 @@ const alignOptions = [
                 <Button icon="pi pi-bars" text rounded severity="secondary" @click="showLeftDrawer = !showLeftDrawer" v-tooltip.bottom="'Configuración y Elementos'" />
                 <span class="font-bold text-sm text-gray-700 dark:text-gray-200 truncate">{{ form.name || (props.templateType === 'recibo_servicio' ? 'Nuevo recibo de servicio' : 'Nueva cotización') }}</span>
                 <div class="relative">
-                    <Button icon="pi pi-pencil" text rounded 
-                            :severity="selectedElement ? 'primary' : 'secondary'" 
+                    <Button icon="pi pi-pencil" text rounded
+                            :severity="selectedElement ? 'primary' : 'secondary'"
                             @click="selectedElement ? (showRightDrawer = !showRightDrawer) : null"
                             :disabled="!selectedElement"
                             v-tooltip.bottom="'Propiedades'" />
@@ -507,7 +507,7 @@ const alignOptions = [
 
             <div class="fixed inset-y-0 left-0 w-80 lg:w-80 lg:static transition-transform duration-300 ease-in-out z-40 flex flex-col h-full shadow-2xl lg:shadow-lg bg-white dark:bg-gray-800 border-r dark:border-gray-700"
                  :class="showLeftDrawer ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'">
-                
+
                 <div class="lg:hidden flex items-center justify-between p-4 border-b dark:border-gray-700">
                     <h3 class="font-bold">Herramientas</h3>
                     <Button icon="pi pi-times" text rounded severity="secondary" @click="showLeftDrawer = false" />
@@ -545,18 +545,18 @@ const alignOptions = [
                 </div>
             </div>
 
-            <div ref="canvasContainerRef" 
+            <div ref="canvasContainerRef"
                 class="flex-1 relative overflow-hidden dark:bg-black/20 flex items-center justify-center cursor-default group-canvas"
                 @click="onCanvasClick"
-                @mousedown="startPan" 
-                @mousemove="doPan" 
-                @mouseup="endPan" 
+                @mousedown="startPan"
+                @mousemove="doPan"
+                @mouseup="endPan"
                 @mouseleave="endPan"
                 @touchstart="handleTouchStart"
                 @touchmove="handleTouchMove"
                 @touchend="handleTouchEnd"
             >
-                <div v-if="isSpacePressed" 
+                <div v-if="isSpacePressed"
                     class="absolute inset-0 z-[100] cursor-grab active:cursor-grabbing bg-transparent">
                 </div>
 
@@ -575,7 +575,7 @@ const alignOptions = [
                 >
                     <div class="w-full h-full relative">
                         <template v-for="element in templateElements" :key="element.id">
-                            
+
                             <!-- FLUJO -->
                             <div v-if="element.data.positionType === 'flow'"
                                 @click.stop="selectElement(element)"
@@ -591,7 +591,7 @@ const alignOptions = [
                                 </div>
 
                                 <div v-if="element.type === 'rich_text'" v-html="element.data.content" class="prose max-w-none break-words text-sm pointer-events-none"></div>
-                                
+
                                 <div v-if="element.type === 'quote_table'" class="w-full overflow-x-auto pointer-events-none">
                                     <table class="w-full border-collapse text-xs">
                                         <thead>
@@ -611,7 +611,7 @@ const alignOptions = [
                                             </tr>
                                         </tbody>
                                     </table>
-                                    
+
                                     <!-- MOCKUP DESGLOSE EN EDITOR -->
                                     <div v-if="element.data.showBreakdown !== false" class="flex justify-end mt-2 text-xs text-gray-500 border-t pt-1">
                                         <div class="w-32 text-right space-y-1">
@@ -631,8 +631,8 @@ const alignOptions = [
                                 <div v-if="element.type === 'spacer'" :style="{ height: element.data.height + 'px' }" class="bg-blue-50/30 border border-dashed border-blue-200 rounded flex items-center justify-center">
                                     <span class="text-3xs text-blue-400 uppercase tracking-widest font-bold">{{ element.data.height }}px</span>
                                 </div>
-                                
-                                <div v-if="element.type === 'signature'" 
+
+                                <div v-if="element.type === 'signature'"
                                     class="flex flex-col mt-8"
                                     :class="`items-${element.data.align || 'center'}`"
                                 >
@@ -645,7 +645,7 @@ const alignOptions = [
                             <div v-else-if="element.data.positionType === 'absolute'"
                                 @mousedown="startDragElement($event, element)"
                                 @touchstart.stop.prevent="startDragElement($event, element)"
-                                @click.stop="selectElement(element)" 
+                                @click.stop="selectElement(element)"
                                 class="absolute cursor-move group"
                                 :style="{ left: element.data.x + 'px', top: element.data.y + 'px', zIndex: selectedElement?.id === element.id ? 50 : 10 }"
                             >
@@ -673,10 +673,10 @@ const alignOptions = [
                     <div v-if="!isSpacePressed" class="bg-black/70 text-white px-3 py-1.5 rounded-full text-xs shadow-lg animate-fade-in pointer-events-none select-none hidden lg:block">
                         <i class="pi pi-info-circle mr-1"></i> Mantén <b>Espacio</b> para mover el lienzo
                     </div>
-                    
+
                    <div class="flex items-center gap-2 bg-white dark:bg-gray-800 p-1.5 rounded-lg shadow-lg border dark:border-gray-700 pointer-events-auto">
                         <Button icon="pi pi-minus" rounded text severity="secondary" @click="zoomOut" />
-                        <InputNumber v-model="zoomPercentage" inputClass="!text-center !w-10 !p-1 !text-xs !border-none !ring-0" suffix="%" :min="10" :max="300" />
+                        <InputNumber v-model="zoomPercentage" inputClass="!text-center !w-10 !p-1 !text-xs" suffix="%" :min="10" :max="300" />
                         <Button icon="pi pi-plus" rounded text severity="secondary" @click="zoomIn" />
                         <Button icon="pi pi-expand" rounded text severity="info" @click="resetView" v-tooltip.top="'Ajustar a pantalla'" />
                     </div>
@@ -685,7 +685,7 @@ const alignOptions = [
 
             <div class="fixed inset-y-0 right-0 w-80 lg:w-80 lg:static transition-transform duration-300 ease-in-out flex flex-col h-full shadow-2xl lg:shadow-lg bg-white dark:bg-gray-800 border-l dark:border-gray-700"
                  :class="showRightDrawer ? 'translate-x-0' : 'translate-x-full lg:translate-x-0'">
-                
+
                 <div class="lg:hidden flex items-center justify-between p-4 border-b dark:border-gray-700">
                     <h3 class="font-bold">Propiedades</h3>
                     <Button icon="pi pi-times" text rounded severity="secondary" @click="showRightDrawer = false" />
@@ -693,7 +693,7 @@ const alignOptions = [
 
                 <h3 class="hidden lg:block font-bold p-4 border-b text-lg">Propiedades</h3>
                 <div v-if="selectedElement" class="flex-1 overflow-y-auto p-4 space-y-6 custom-scrollbar">
-                    
+
                     <div v-if="selectedElement.data.positionType === 'absolute'" class="bg-gray-50 p-3 rounded border">
                         <span class="text-xs font-bold uppercase text-gray-500 mb-2 block">Posición</span>
                         <div class="grid grid-cols-2 gap-2">
@@ -726,7 +726,7 @@ const alignOptions = [
 
                     <div v-if="selectedElement.type === 'image'">
                         <InputLabel value="Ancho (px)" /><InputNumber v-model="selectedElement.data.width" class="w-full" :min="20" />
-                        
+
                         <div class="mt-4 p-3 border rounded bg-gray-50">
                              <div class="grid grid-cols-3 gap-2 max-h-32 overflow-y-auto mb-2">
                                 <div v-for="img in localTemplateImages" :key="img.id" class="relative group">
@@ -746,7 +746,7 @@ const alignOptions = [
                         <InputLabel value="Color" class="mt-4" />
                         <div class="flex items-center gap-2 border p-2 rounded bg-white">
                             <ColorPicker v-model="currentShapeColor" format="hex" />
-                            <span class="text-gray-400">#</span><InputText v-model="currentShapeColor" class="!border-none !p-0 w-full uppercase font-mono text-sm" maxlength="6" />
+                            <span class="text-gray-400">#</span><InputText v-model="currentShapeColor" class="!p-0 w-full uppercase font-mono text-sm" maxlength="6" />
                         </div>
                         <div class="grid grid-cols-2 gap-2 mt-4">
                             <div><InputLabel value="Ancho" /><InputNumber fluid v-model="selectedElement.data.width" class="w-full" /></div>
@@ -761,7 +761,7 @@ const alignOptions = [
                         <div class="flex items-center gap-2 mt-1"><ColorPicker v-model="currentHeaderColor" format="hex" /><InputText v-model="currentHeaderColor" class="w-24 h-8 text-sm" /></div>
                         <InputLabel value="Texto Cabecera" class="mt-4" />
                         <div class="flex items-center gap-2 mt-1"><ColorPicker v-model="currentHeaderTextColor" format="hex" /><InputText v-model="currentHeaderTextColor" class="w-24 h-8 text-sm" /></div>
-                        
+
                         <div class="flex items-center gap-2 mt-6">
                             <Checkbox v-model="selectedElement.data.showImages" binary />
                             <label class="text-sm text-gray-700 dark:text-gray-300">Mostrar imágenes</label>
@@ -772,7 +772,7 @@ const alignOptions = [
                             <label class="text-sm text-gray-700 dark:text-gray-300">Mostrar desglose de totales</label>
                         </div>
                     </div>
-                    
+
                     <div v-if="selectedElement.type === 'separator'">
                         <InputLabel value="Color" />
                         <div class="flex items-center gap-2 mt-1"><ColorPicker v-model="currentSeparatorColor" format="hex" /><InputText v-model="currentSeparatorColor" class="w-24 h-8 text-sm" /></div>
@@ -788,7 +788,7 @@ const alignOptions = [
                     <div v-if="selectedElement.type === 'signature'">
                         <InputLabel value="Texto debajo de línea" />
                         <InputText v-model="selectedElement.data.label" class="w-full mb-4" />
-                        
+
                         <InputLabel value="Ancho de Línea" />
                         <InputText v-model="selectedElement.data.lineWidth" class="w-full mb-4" placeholder="Ej: 200px o 50%" v-tooltip.top="'Puede usar px o %'" />
 
@@ -796,7 +796,7 @@ const alignOptions = [
                         <SelectButton v-model="selectedElement.data.align" :options="alignOptions" optionLabel="label" optionValue="value" class="w-full">
                              <template #option="slotProps"><i :class="slotProps.option.icon"></i></template>
                         </SelectButton>
-                        
+
                         <div class="mt-4">
                              <Accordion><AccordionPanel value="0"><AccordionHeader>Variables</AccordionHeader><AccordionContent>
                                 <div class="flex flex-col gap-3">

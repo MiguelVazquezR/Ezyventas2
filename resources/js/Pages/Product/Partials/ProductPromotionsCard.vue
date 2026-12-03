@@ -90,27 +90,27 @@ const getPromotionSummary = (promo) => {
         <h3 class="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-4 m-0 flex items-center gap-2">
             <i class="pi pi-percentage text-yellow-500"></i> Promociones vinculadas
         </h3>
-        
+
         <div v-if="localPromotions && localPromotions.length > 0" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            <div v-for="promo in localPromotions" :key="promo.id" 
+            <div v-for="promo in localPromotions" :key="promo.id"
                 class="relative bg-white dark:bg-[#1a1a1a] rounded-2xl border transition-all flex flex-col justify-between"
                 :class="promo.is_active ? 'border-l-4 border-l-yellow-400 border-gray-100 dark:border-[#3a3a3a]' : 'border-l-4 border-l-gray-300 border-gray-100 dark:border-[#3a3a3a] opacity-70'">
-                
+
                 <div class="p-4">
                     <div class="flex justify-between items-start mb-2">
                         <h5 class="font-bold text-gray-800 dark:text-gray-100 line-clamp-1 pr-2" :title="promo.name">{{ promo.name }}</h5>
                         <!-- Menú de opciones (3 puntos) -->
-                        <Button v-if="hasManagePromosPermission" icon="pi pi-ellipsis-v" text rounded size="small" class="!w-6 !h-6 !text-gray-400" @click="promoMenus[promo.id].toggle($event)" />
+                        <Button v-if="hasManagePromosPermission" icon="pi pi-ellipsis-v" text rounded size="small" class="!w-6 !h-6" @click="promoMenus[promo.id].toggle($event)" />
                         <Menu :ref="el => { if (el) promoMenus[promo.id] = el }" :model="[
                             { label: promo.is_active ? 'Inactivar' : 'Reactivar', icon: promo.is_active ? 'pi pi-power-off' : 'pi pi-check', command: () => togglePromotionStatus(promo) },
                             { label: 'Eliminar', icon: 'pi pi-trash', class: 'text-red-500', command: () => deletePromotion(promo) }
                         ]" :popup="true" />
                     </div>
-                    
+
                     <p class="text-sm text-gray-600 dark:text-gray-400 leading-snug mb-4 h-10 line-clamp-2" :title="getPromotionSummary(promo)">
                         {{ getPromotionSummary(promo) }}
                     </p>
-                    
+
                     <div class="flex justify-between items-end mt-auto">
                         <div class="text-2xs text-gray-500 uppercase font-semibold">
                             <div v-if="promo.start_date || promo.end_date">

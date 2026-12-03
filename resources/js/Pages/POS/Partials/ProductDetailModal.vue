@@ -215,19 +215,19 @@ const formatCurrency = (value) => {
         class="w-full max-w-lg md:max-w-xl"
         :breakpoints="{ '1199px': '75vw', '575px': '95vw' }"
         :pt="{
-            root: { class: 'dark:bg-[#232323] border-none shadow-2xl rounded-3xl overflow-hidden' },
-            header: { class: 'dark:bg-[#232323] border-b border-gray-100 dark:border-[#3a3a3a] px-6 md:px-8 py-5 md:py-6' },
-            title: { class: 'text-xl md:text-2xl font-light tracking-tight text-gray-900 dark:text-white m-0' },
-            content: { class: 'dark:bg-[#232323] px-6 md:px-8 py-5 md:py-6' },
-            footer: { class: 'dark:bg-[#232323] border-t border-gray-100 dark:border-[#3a3a3a] px-6 md:px-8 py-4 md:py-5' }
+            root: { class: 'overflow-hidden' },
+            header: { class: 'px-6 md:px-8 py-5 md:py-6' },
+            title: { class: 'text-xl md:text-2xl font-light tracking-tight m-0' },
+            content: { class: 'px-6 md:px-8 py-5 md:py-6' },
+            footer: { class: 'px-6 md:px-8 py-4 md:py-5' }
         }">
-        
+
         <div v-if="product" class="text-gray-800 dark:text-gray-200">
-            
+
             <!-- GALERÍA DE IMÁGENES -->
             <div class="relative mb-6 group bg-gray-50 dark:bg-[#1a1a1a] rounded-3xl p-4 border border-gray-100 dark:border-[#3a3a3a] h-64 md:h-80 flex items-center justify-center">
                 <img :src="currentImage" :alt="product.name" class="w-full h-full object-contain drop-shadow-md transition-all duration-300">
-                
+
                 <template v-if="product.general_images && product.general_images.length > 1">
                     <button @click="prevImage" class="absolute left-4 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/80 dark:bg-[#232323]/80 backdrop-blur-sm border border-gray-200 dark:border-[#3a3a3a] text-gray-600 dark:text-gray-300 hover:text-primary-500 hover:scale-110 transition-all duration-300 flex items-center justify-center shadow-sm opacity-0 group-hover:opacity-100">
                         <i class="pi pi-chevron-left !text-sm"></i>
@@ -235,10 +235,10 @@ const formatCurrency = (value) => {
                     <button @click="nextImage" class="absolute right-4 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/80 dark:bg-[#232323]/80 backdrop-blur-sm border border-gray-200 dark:border-[#3a3a3a] text-gray-600 dark:text-gray-300 hover:text-primary-500 hover:scale-110 transition-all duration-300 flex items-center justify-center shadow-sm opacity-0 group-hover:opacity-100">
                         <i class="pi pi-chevron-right !text-sm"></i>
                     </button>
-                    
+
                     <!-- Indicador de página del carrusel -->
                     <div class="absolute bottom-4 left-1/2 -translate-x-1/2 flex gap-1.5 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-                        <div v-for="(_, index) in product.general_images" :key="index" 
+                        <div v-for="(_, index) in product.general_images" :key="index"
                             class="w-2 h-2 rounded-full transition-colors"
                             :class="carouselIndex === index ? 'bg-primary-500' : 'bg-gray-300 dark:bg-gray-600'">
                         </div>
@@ -292,19 +292,19 @@ const formatCurrency = (value) => {
                             </button>
                         </div>
                     </div>
-                    
-                    <Message v-if="isCombinationInvalid" severity="warn" :closable="false" :pt="{ root: { class: 'dark:!bg-yellow-900/20 dark:!border-yellow-900/50 !rounded-2xl' } }">
+
+                    <Message v-if="isCombinationInvalid" severity="warn" :closable="false">
                         Esta combinación de opciones no está disponible.
                     </Message>
                 </div>
 
                 <!-- PANEL DE PRECIOS Y STOCK (TELEMETRÍA) -->
                 <div class="bg-gray-50 dark:bg-[#1a1a1a] p-5 rounded-3xl border border-gray-100 dark:border-[#3a3a3a] grid grid-cols-1 md:grid-cols-2 gap-6">
-                    
+
                     <!-- Precios -->
                     <div class="flex flex-col justify-center border-b md:border-b-0 md:border-r border-gray-200 dark:border-[#3a3a3a] pb-4 md:pb-0 md:pr-6">
                         <span class="text-2xs uppercase tracking-widest text-gray-500 mb-1">Valor Unitario</span>
-                        
+
                         <div v-if="currentPrice < originalPrice" class="flex flex-col gap-1">
                             <div class="flex items-center gap-2">
                                 <span class="text-3xl md:text-4xl font-light tracking-tight text-red-500 m-0 leading-none">
@@ -313,7 +313,7 @@ const formatCurrency = (value) => {
                             </div>
                             <del class="text-xs text-gray-400 m-0">{{ formatCurrency(originalPrice) }} precio regular</del>
                         </div>
-                        
+
                         <div v-else>
                             <span class="text-3xl md:text-4xl font-light tracking-tight text-gray-900 dark:text-white m-0 leading-none">
                                 {{ formatCurrency(currentPrice) }}
@@ -327,7 +327,7 @@ const formatCurrency = (value) => {
                             <span class="text-2xs uppercase tracking-widest text-gray-500">Identificador</span>
                             <span class="font-mono text-sm text-gray-900 dark:text-gray-100">{{ currentSku || '--' }}</span>
                         </div>
-                        
+
                         <div class="flex justify-between items-center">
                             <span class="text-2xs uppercase tracking-widest text-gray-500">Stock actual</span>
                             <span v-if="isComposite" class="font-bold text-2xs uppercase tracking-wider text-purple-600 dark:text-purple-400 bg-purple-50 dark:bg-purple-900/30 px-2.5 py-1 rounded-full flex items-center gap-1.5 border border-purple-100 dark:border-purple-800">
@@ -338,7 +338,7 @@ const formatCurrency = (value) => {
                                 {{ currentStock }} uds.
                             </span>
                         </div>
-                        
+
                         <div v-if="currentReservedStock > 0 && !isComposite" class="flex justify-between items-center">
                             <span class="text-2xs uppercase tracking-widest text-gray-500">Reservado</span>
                             <span class="font-mono text-xs text-blue-500">- {{ currentReservedStock }} uds.</span>
@@ -352,7 +352,7 @@ const formatCurrency = (value) => {
                         <i class="pi pi-list !text-2xs"></i> Contenido del paquete
                     </p>
                     <ul class="space-y-2 m-0 p-0 list-none">
-                        <li v-for="component in product.components" :key="component.id" 
+                        <li v-for="component in product.components" :key="component.id"
                             class="flex justify-between items-center bg-gray-50 dark:bg-[#1a1a1a] p-3 rounded-2xl border border-gray-100 dark:border-[#3a3a3a]">
                             <div class="flex items-center gap-3">
                                 <div class="w-6 h-6 rounded-full bg-white dark:bg-[#232323] text-gray-400 flex items-center justify-center border border-gray-200 dark:border-[#3a3a3a]">
@@ -375,13 +375,13 @@ const formatCurrency = (value) => {
                 </div>
             </div>
         </div>
-        
+
         <template #footer>
             <div class="flex items-center justify-end gap-3 w-full">
-                <Button label="Cancelar" severity="secondary" text @click="closeModal" class="!rounded-xl !uppercase !tracking-widest !text-xs !font-bold" />
+                <Button label="Cancelar" severity="secondary" text @click="closeModal" class="!uppercase !tracking-widest !text-xs !font-bold" />
                 <Button label="Añadir al carrito" icon="pi pi-shopping-cart" @click="addProductToCart"
                     :disabled="!canAddToCart"
-                    class="!rounded-xl !uppercase !tracking-widest !text-xs !font-bold !py-3 px-6" />
+                    class="!uppercase !tracking-widest !text-xs !font-bold !py-3 px-6" />
             </div>
         </template>
     </Dialog>

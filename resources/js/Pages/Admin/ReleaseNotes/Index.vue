@@ -89,37 +89,35 @@ const getStatusSeverity = (isPublished) => {
 
 // --- TESLA UI PASS-THROUGH (PT) CONFIGURATIONS ---
 const menuPt = {
-    root: { class: 'dark:!bg-[#232323] !border-gray-200 dark:!border-[#3a3a3a] !rounded-2xl !p-2 !shadow-2xl' },
-    content: { class: 'dark:hover:!bg-[#1a1a1a] !rounded-xl !transition-colors' },
-    label: { class: 'text-sm font-medium text-gray-900 dark:!text-gray-200' },
-    icon: { class: 'dark:!text-gray-400 !text-sm mr-3' }
+    root: { class: '!p-2' },
+    content: { class: '!transition-colors' },
+    label: { class: 'text-sm font-medium' },
+    icon: { class: '!text-sm mr-3' }
 };
 
 const dataTablePt = {
-    root: { class: 'border border-gray-100 dark:border-[#3a3a3a] rounded-2xl overflow-hidden' },
-    headerRow: { class: 'bg-gray-50 dark:bg-[#1a1a1a]' },
-    headerCell: { class: 'bg-transparent text-2xs uppercase tracking-widest text-gray-500 font-bold py-4 px-4 border-b border-gray-100 dark:border-[#3a3a3a]' },
-    bodyRow: { class: 'dark:bg-[#232323] hover:bg-gray-50 dark:hover:bg-[#1a1a1a] transition-colors text-sm text-gray-700 dark:text-gray-300 group' },
-    bodyCell: { class: 'py-4 px-4 border-b border-gray-50 dark:border-[#2a2a2a]' },
-    paginator: { root: { class: 'dark:bg-[#1a1a1a] border-t border-gray-100 dark:border-[#3a3a3a] p-3' } }
+    root: { class: 'overflow-hidden' },
+    headerCell: { class: 'text-2xs uppercase tracking-widest font-bold py-4 px-4' },
+    bodyRow: { class: 'transition-colors text-sm group' },
+    bodyCell: { class: 'py-4 px-4' },
+    paginator: { root: { class: 'p-3' } }
 };
 
 const inputPt = {
-    root: { class: '!rounded-xl !bg-white dark:!bg-[#232323] !border-gray-200 dark:!border-[#3a3a3a] focus:dark:!border-primary-500 transition-colors !py-2 !text-sm w-full' }
+    root: { class: 'transition-colors !py-2 !text-sm w-full' }
 };
 
 const tagPt = {
-    root: { class: '!rounded-full !px-3 !py-1 !text-2xs !uppercase !tracking-widest !font-bold' }
+    root: { class: '!px-3 !py-1 !text-2xs !uppercase !tracking-widest !font-bold' }
 };
 
 const drawerPt = {
-    root: { class: 'dark:!bg-[#232323] !border-l-gray-100 dark:!border-l-[#3a3a3a]' },
-    header: { class: 'dark:bg-[#232323] border-b border-gray-100 dark:border-[#3a3a3a] px-6 py-5' },
-    title: { class: 'text-lg font-medium text-gray-900 dark:text-white tracking-tight m-0' },
-    content: { class: 'dark:bg-[#232323] p-6' },
-    closeButton: { class: 'hover:bg-gray-100 dark:hover:bg-[#1a1a1a] transition-colors rounded-full w-8 h-8 flex items-center justify-center' },
-    closeButtonIcon: { class: 'dark:text-gray-400 !text-sm' },
-    mask: { class: 'backdrop-blur-sm bg-gray-900/40 dark:bg-black/60' }
+    header: { class: 'px-6 py-5' },
+    title: { class: 'text-lg font-medium tracking-tight m-0' },
+    content: { class: 'p-6' },
+    closeButton: { class: 'transition-colors w-8 h-8 flex items-center justify-center' },
+    closeButtonIcon: { class: '!text-sm' },
+    mask: { class: 'backdrop-blur-sm' }
 };
 </script>
 
@@ -127,9 +125,9 @@ const drawerPt = {
     <Head title="Novedades (Changelog)" />
     <AppLayout>
         <div class="p-4 md:p-6 lg:p-8 max-w-[1600px] mx-auto space-y-6">
-            
+
             <div class="bg-white dark:bg-[#232323] p-6 lg:p-8 rounded-3xl border border-gray-100 dark:border-[#3a3a3a]">
-                
+
                 <!-- Header con Título -->
                 <div class="mb-8">
                     <h1 class="text-3xl md:text-4xl font-light tracking-tight text-gray-900 dark:text-white m-0">Novedades (Changelog)</h1>
@@ -142,15 +140,15 @@ const drawerPt = {
                 <!-- Barra de Herramientas de Filtros -->
                 <div class="flex flex-col md:flex-row gap-4 items-center justify-between bg-gray-50 dark:bg-[#1a1a1a] p-3 rounded-2xl border border-gray-100 dark:border-[#3a3a3a] mb-6">
                     <IconField iconPosition="left" class="w-full md:w-1/2 lg:w-1/3">
-                        <InputIcon class="pi pi-search !text-sm text-gray-400 dark:text-gray-500"></InputIcon>
+                        <InputIcon class="pi pi-search !text-sm"></InputIcon>
                         <InputText v-model="searchTerm" placeholder="Buscar por título o contenido..." :pt="inputPt" class="!pl-10" />
                     </IconField>
-                    
+
                     <div class="flex items-center gap-2 w-full md:w-auto">
-                        <Button label="Nueva novedad" icon="pi pi-plus" 
-                                @click="router.get(route('admin.release-notes.create'))" 
+                        <Button label="Nueva novedad" icon="pi pi-plus"
+                                @click="router.get(route('admin.release-notes.create'))"
                                 severity="primary"
-                                class="!rounded-xl !text-xs !uppercase !tracking-wider flex-grow md:flex-none shadow-sm" />
+                                class="!text-xs !uppercase !tracking-wider flex-grow md:flex-none" />
                     </div>
                 </div>
 
@@ -184,7 +182,7 @@ const drawerPt = {
                     <Column field="is_published" header="Estado" style="width: 11rem" sortable>
                         <template #body="{ data }">
                             <div class="flex items-center gap-1.5">
-                                <Tag :value="data.is_published ? 'Publicado' : 'Borrador'" 
+                                <Tag :value="data.is_published ? 'Publicado' : 'Borrador'"
                                      :severity="getStatusSeverity(data.is_published)" :pt="tagPt" />
                                 <Tag v-if="data.is_banner" value="Banner" severity="info" :pt="tagPt" />
                             </div>
@@ -204,7 +202,7 @@ const drawerPt = {
                     <Column headerStyle="width: 5rem; text-align: center">
                         <template #body="{ data }">
                             <Button @click.stop="toggleMenu($event, data)" icon="pi pi-ellipsis-v" text rounded
-                                class="!w-8 !h-8 !text-gray-400 hover:!bg-gray-200 dark:hover:!bg-[#2a2a2a] !transition-colors" aria-haspopup="true" aria-controls="overlay_menu" />
+                                class="!w-8 !h-8 !transition-colors" aria-haspopup="true" aria-controls="overlay_menu" />
                         </template>
                     </Column>
 

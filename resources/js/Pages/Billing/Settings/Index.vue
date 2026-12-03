@@ -278,20 +278,19 @@ const rowClass = (data) => {
 // Tesla UI Pass-Through configurations
 // ──────────────────────────────────────
 const dataTablePt = {
-    root: { class: 'border border-gray-100 dark:border-[#3a3a3a] rounded-2xl overflow-hidden' },
-    headerRow: { class: 'bg-gray-50 dark:bg-[#1a1a1a]' },
-    headerCell: { class: 'bg-transparent !text-2xs !uppercase !tracking-widest !font-bold !text-gray-400 py-4 px-4 border-b border-gray-100 dark:border-[#3a3a3a]' },
-    bodyRow: { class: 'dark:bg-[#232323] hover:bg-gray-50 dark:hover:bg-[#1a1a1a] transition-colors text-sm text-gray-700 dark:text-gray-300 cursor-pointer' },
-    bodyCell: { class: 'py-4 px-4 border-b border-gray-50 dark:border-[#2a2a2a]' },
-    paginator: { root: { class: 'dark:bg-[#1a1a1a] border-t border-gray-100 dark:border-[#3a3a3a] p-3' } },
+    root: { class: 'overflow-hidden' },
+    headerCell: { class: '!text-2xs !uppercase !tracking-widest !font-bold py-4 px-4' },
+    bodyRow: { class: 'transition-colors text-sm cursor-pointer' },
+    bodyCell: { class: 'py-4 px-4' },
+    paginator: { root: { class: 'p-3' } },
 };
 
 const inputPt = {
-    root: { class: '!rounded-xl !bg-white dark:!bg-[#232323] !border-gray-200 dark:!border-[#3a3a3a] focus:dark:!border-primary-500 transition-colors !py-2 !text-sm w-full' },
+    root: { class: 'transition-colors !py-2 !text-sm w-full' },
 };
 
 const tagPt = {
-    root: { class: '!rounded-full !px-3 !py-1 !text-2xs !uppercase !tracking-widest !font-bold' },
+    root: { class: '!px-3 !py-1 !text-2xs !uppercase !tracking-widest !font-bold' },
 };
 </script>
 
@@ -326,7 +325,7 @@ const tagPt = {
                             label="Agregar emisor fiscal"
                             icon="pi pi-plus"
                             @click="fiscalProfileFormModalRef?.open()"
-                            class="!rounded-xl !text-xs !uppercase !tracking-wider !justify-center w-full sm:w-auto"
+                            class="!text-xs !uppercase !tracking-wider !justify-center w-full sm:w-auto"
                         />
                     </div>
                 </div>
@@ -334,7 +333,7 @@ const tagPt = {
                 <!-- Search bar -->
                 <div class="flex items-center bg-gray-50 dark:bg-[#1a1a1a] p-3 rounded-2xl border border-gray-100 dark:border-[#3a3a3a] mb-6">
                     <IconField iconPosition="left" class="w-full md:w-1/2 lg:w-1/3">
-                        <InputIcon class="pi pi-search !text-sm text-gray-400 dark:text-gray-500" />
+                        <InputIcon class="pi pi-search !text-sm" />
                         <InputText
                             v-model="searchTerm"
                             placeholder="Buscar por RFC o razón social..."
@@ -392,7 +391,7 @@ const tagPt = {
                                 text
                                 rounded
                                 @click.stop="toggleMenu($event, profile)"
-                                class="!w-9 !h-9 !text-gray-500 hover:!bg-gray-200 dark:hover:!bg-[#2a2a2a] !transition-colors"
+                                class="!w-9 !h-9 !transition-colors"
                                 aria-label="Más acciones"
                             />
                         </div>
@@ -415,7 +414,6 @@ const tagPt = {
                         :rowsPerPageOptions="[10, 20, 50]"
                         @page="onPage"
                         template="PrevPageLink PageLinks NextPageLink"
-                        class="!rounded-2xl !border !border-gray-100 dark:!border-[#3a3a3a] !bg-white dark:!bg-[#232323]"
                     />
                 </div>
 
@@ -545,7 +543,7 @@ const tagPt = {
                                     text
                                     rounded
                                     @click.stop="toggleMenu($event, data)"
-                                    class="!w-8 !h-8 !text-gray-500 hover:!bg-gray-200 dark:hover:!bg-[#2a2a2a] !transition-colors"
+                                    class="!w-8 !h-8 !transition-colors"
                                     v-tooltip.top="'Más acciones'"
                                 />
                             </div>

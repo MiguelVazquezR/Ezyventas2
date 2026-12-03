@@ -44,8 +44,8 @@ const close = () => emit('update:visible', false);
     <Dialog :visible="visible" modal dismissable-mask :show-header="false" :draggable="false" @update:visible="emit('update:visible', $event)"
         :style="{ width: '100%', maxWidth: '32rem' }"
         :pt="{
-            root: { class: 'border-none shadow-2xl rounded-3xl overflow-hidden dark:bg-[#232323]' },
-            content: { class: 'p-0 dark:bg-[#232323]' }
+            root: { class: 'overflow-hidden' },
+            content: { class: 'p-0' }
         }">
 
         <div class="flex flex-col bg-white dark:bg-[#232323]">
@@ -82,7 +82,7 @@ const close = () => emit('update:visible', false);
                     </div>
                     <p class="m-0 text-sm leading-relaxed text-gray-300">{{ error }}</p>
                     <Button label="Reintentar" icon="pi pi-refresh" size="small" @click="openCamera"
-                        class="!rounded-full !text-2xs !font-bold !uppercase !tracking-widest" />
+                        class="!text-2xs !font-bold !uppercase !tracking-widest" />
                 </div>
 
                 <button type="button" @click="close" aria-label="Cerrar escáner"
@@ -97,7 +97,7 @@ const close = () => emit('update:visible', false);
                     Apunta al código de barras o QR
                 </p>
                 <Button label="Cancelar" size="small" text severity="secondary" @click="close"
-                    class="!rounded-full !text-2xs !font-bold !uppercase !tracking-widest" />
+                    class="!text-2xs !font-bold !uppercase !tracking-widest" />
             </div>
         </div>
     </Dialog>

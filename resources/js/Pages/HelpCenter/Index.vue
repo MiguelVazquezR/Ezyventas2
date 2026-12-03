@@ -55,12 +55,11 @@ const filteredModules = computed(() => {
 
             <!-- Search -->
             <IconField iconPosition="left" class="w-full md:w-1/2">
-                <InputIcon class="pi pi-search !text-sm text-gray-400 dark:text-gray-500"></InputIcon>
+                <InputIcon class="pi pi-search !text-sm"></InputIcon>
                 <InputText
                     v-model="search"
                     placeholder="Buscar una guía o un módulo..."
                     class="w-full"
-                    :pt="{ root: { class: '!rounded-2xl !bg-gray-50 dark:!bg-[#1a1a1a] !border-gray-100 dark:!border-[#3a3a3a]' } }"
                 />
             </IconField>
 
@@ -130,7 +129,7 @@ const filteredModules = computed(() => {
                         label="Correo"
                         icon="pi pi-envelope"
                         outlined
-                        class="!rounded-full !text-2xs !uppercase !tracking-widest !font-bold"
+                        class="!text-2xs !uppercase !tracking-widest !font-bold"
                     />
                     <Button
                         v-if="whatsappUrl"
@@ -140,7 +139,7 @@ const filteredModules = computed(() => {
                         rel="noopener noreferrer"
                         :label="whatsappLabel"
                         icon="pi pi-whatsapp"
-                        class="!rounded-full !text-2xs !uppercase !tracking-widest !font-bold"
+                        class="!text-2xs !uppercase !tracking-widest !font-bold"
                     />
                 </div>
             </div>

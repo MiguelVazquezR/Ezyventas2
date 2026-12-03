@@ -76,9 +76,9 @@ onMounted(() => {
         // Modo Edición
         form.name = props.printTemplate.name;
         form.branch_ids = props.printTemplate.branches ? props.printTemplate.branches.map(b => b.id) : [];
-        form.context_type = props.printTemplate.context_type || 'pos'; 
+        form.context_type = props.printTemplate.context_type || 'pos';
         form.is_default = props.printTemplate.is_default ? true : false; // Cargar valor existente
-        
+
         if (props.printTemplate.content) {
             form.content.config = { ...form.content.config, ...props.printTemplate.content.config };
             templateElements.value = (props.printTemplate.content.elements || []).map(el => ({
@@ -87,7 +87,7 @@ onMounted(() => {
             }));
         }
     }
-    
+
     window.addEventListener('keydown', handleKeyDown);
     window.addEventListener('keyup', handleKeyUp);
 
@@ -210,11 +210,11 @@ const handleTouchMove = (e) => {
         if (e.cancelable) e.preventDefault(); // Evitar zoom nativo del navegador
         const dist = getDistance(e.touches[0], e.touches[1]);
         const scaleChange = dist / lastPinchDistance.value;
-        
+
         let newScale = zoomScale.value * scaleChange;
         newScale = Math.min(Math.max(newScale, 0.5), 5.0);
         zoomScale.value = newScale;
-        
+
         lastPinchDistance.value = dist;
     }
 };
@@ -249,13 +249,13 @@ const getClientPos = (e) => {
 };
 
 const startDragElement = (event, element) => {
-    if (isSpacePressed.value) return; 
-    
+    if (isSpacePressed.value) return;
+
     event.stopPropagation();
 
     selectedElement.value = element;
     isDraggingElement.value = true;
-    
+
     const pos = getClientPos(event);
     dragStartPos.value = { x: pos.x, y: pos.y };
     elementStartPos.value = { x: element.data.x, y: element.data.y };
@@ -272,9 +272,9 @@ const startDragElement = (event, element) => {
 
 const onDragElementMove = (event) => {
     if (!isDraggingElement.value || !selectedElement.value) return;
-    
+
     // Prevenir scroll al mover elemento
-    if (event.type === 'touchmove' && event.cancelable) event.preventDefault(); 
+    if (event.type === 'touchmove' && event.cancelable) event.preventDefault();
 
     const pos = getClientPos(event);
     const deltaX = pos.x - dragStartPos.value.x;
@@ -290,7 +290,7 @@ const onDragElementMove = (event) => {
 
 const onDragElementEnd = () => {
     isDraggingElement.value = false;
-    
+
     isJustFinishedDragging.value = true;
     setTimeout(() => { isJustFinishedDragging.value = false; }, 100);
 
@@ -325,11 +325,11 @@ const addElement = (type) => {
         type: type,
         data: { x: 2, y: 2, rotation: 0 } // Posición inicial en mm
     };
-    
+
     if (type === 'text') {
         newElement.data.value = 'Texto';
         newElement.data.font_size = 3; // TSPL font size index
-        
+
         // CORRECCIÓN: Valores por defecto de escala multiplicadora para texto
         newElement.data.x_scale = 1;
         newElement.data.y_scale = 1;
@@ -345,7 +345,7 @@ const addElement = (type) => {
     }
     templateElements.value.push(newElement);
     selectedElement.value = newElement;
-    
+
     // En móvil, abrir drawer de propiedades
     if (window.innerWidth < 1024) {
         showLeftDrawer.value = false;
@@ -360,7 +360,7 @@ const removeElement = (id) => {
 
 // --- Conversiones de Unidades Visuales ---
 // 1mm = 3.78px (approx a 96dpi)
-const pxPerMm = computed(() => 3.78); 
+const pxPerMm = computed(() => 3.78);
 
 const labelStyle = computed(() => ({
     width: `${form.content.config.width * pxPerMm.value}px`,
@@ -373,7 +373,7 @@ const tsplFontDotHeights = { 1: 14, 2: 16, 3: 18, 4: 20, 5: 22, 6: 24, 7: 26, 8:
 const getElementStyle = (element) => {
     const xPx = element.data.x * pxPerMm.value;
     const yPx = element.data.y * pxPerMm.value;
-    
+
     const baseStyle = {
         position: 'absolute',
         left: `${xPx}px`,
@@ -381,15 +381,15 @@ const getElementStyle = (element) => {
         transformOrigin: 'top left',
     };
 
-    const visualDpiScale = 1; 
+    const visualDpiScale = 1;
 
     if (element.type === 'text') {
         const dotHeight = tsplFontDotHeights[element.data.font_size] || 24;
-        const mmHeight = dotHeight / 8; 
+        const mmHeight = dotHeight / 8;
         baseStyle.fontSize = `${mmHeight * pxPerMm.value * visualDpiScale}px`;
         baseStyle.lineHeight = '1';
         baseStyle.whiteSpace = 'nowrap';
-        
+
         // CORRECCIÓN: Agregar la escala X y Y para la representación visual en el editor
         const xScale = element.data.x_scale || 1;
         const yScale = element.data.y_scale || 1;
@@ -399,16 +399,16 @@ const getElementStyle = (element) => {
     }
 
     if (element.type === 'barcode') {
-        const heightMm = element.data.height / 8; 
+        const heightMm = element.data.height / 8;
         baseStyle.height = `${heightMm * pxPerMm.value}px`;
-        baseStyle.minWidth = `${20 * pxPerMm.value}px`; 
+        baseStyle.minWidth = `${20 * pxPerMm.value}px`;
         baseStyle.backgroundColor = '#e5e7eb';
         baseStyle.display = 'flex';
         baseStyle.alignItems = 'center';
         baseStyle.justifyContent = 'center';
     }
     if (element.type === 'qr') {
-        const sizeMm = element.data.magnification * 3; 
+        const sizeMm = element.data.magnification * 3;
         const sizePx = sizeMm * pxPerMm.value;
         baseStyle.width = `${sizePx}px`;
         baseStyle.height = `${sizePx}px`;
@@ -427,7 +427,7 @@ const dpiOptions = [203, 300, 600];
 
 <template>
     <AppLayout :title="props.printTemplate ? 'Editar Plantilla de Etiqueta' : 'Crear Plantilla de Etiqueta'">
-        
+
         <!-- Estado Límite Alcanzado -->
         <div v-if="limitReached" class="h-[calc(100vh-7rem)] flex items-center justify-center p-4">
             <div class="bg-white dark:bg-gray-800 rounded-lg shadow-md p-6 max-w-2xl mx-auto text-center">
@@ -439,10 +439,10 @@ const dpiOptions = [203, 300, 600];
 
         <!-- Editor -->
         <div v-else class="flex flex-col lg:flex-row h-[calc(100vh-7rem)] overflow-hidden bg-gray-100 dark:bg-gray-900 select-none relative">
-            
+
             <!-- BACKDROP MÓVIL -->
-            <div v-if="showLeftDrawer || showRightDrawer" 
-                 class="fixed inset-0 bg-black/50 z-30 lg:hidden transition-opacity" 
+            <div v-if="showLeftDrawer || showRightDrawer"
+                 class="fixed inset-0 bg-black/50 z-30 lg:hidden transition-opacity"
                  @click="showLeftDrawer = false; showRightDrawer = false">
             </div>
 
@@ -451,8 +451,8 @@ const dpiOptions = [203, 300, 600];
                 <Button icon="pi pi-bars" text rounded severity="secondary" @click="showLeftDrawer = !showLeftDrawer" v-tooltip.bottom="'Configuración y Elementos'" />
                 <span class="font-bold text-sm text-gray-700 dark:text-gray-200 truncate">{{ form.name || 'Nueva Plantilla' }}</span>
                 <div class="relative">
-                    <Button icon="pi pi-pencil" text rounded 
-                            :severity="selectedElement ? 'primary' : 'secondary'" 
+                    <Button icon="pi pi-pencil" text rounded
+                            :severity="selectedElement ? 'primary' : 'secondary'"
                             @click="selectedElement ? (showRightDrawer = !showRightDrawer) : null"
                             :disabled="!selectedElement"
                             v-tooltip.bottom="'Propiedades'" />
@@ -463,7 +463,7 @@ const dpiOptions = [203, 300, 600];
             <!-- PANEL IZQUIERDO: Configuración y Elementos -->
             <div class="fixed inset-y-0 left-0 w-80 lg:w-80 lg:static transition-transform duration-300 ease-in-out z-40 flex flex-col h-full shadow-2xl lg:shadow-lg bg-white dark:bg-gray-800 border-r dark:border-gray-700"
                  :class="showLeftDrawer ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'">
-                
+
                 <!-- Cabecera Drawer Móvil -->
                 <div class="lg:hidden flex items-center justify-between p-4 border-b dark:border-gray-700">
                     <h3 class="font-bold">Herramientas</h3>
@@ -488,7 +488,7 @@ const dpiOptions = [203, 300, 600];
                             <MultiSelect v-model="form.branch_ids" :options="branches" optionLabel="name" optionValue="id" placeholder="Seleccionar" class="w-full" :maxSelectedLabels="1" :invalid="!!form.errors.branch_ids" />
                             <InputError :message="form.errors.branch_ids" class="mt-1" />
                         </div>
-                        
+
                         <div class="grid grid-cols-2 gap-2 border-t dark:border-gray-700 pt-4">
                             <div>
                                 <InputLabel value="Ancho (mm)" />
@@ -539,10 +539,10 @@ const dpiOptions = [203, 300, 600];
                  class="flex-1 relative overflow-hidden dark:bg-black/20 flex items-center justify-center bg-gray-100 dark:bg-gray-900 group-canvas"
                  @click="onCanvasClick"
                  @mousedown="startPan"
-                 @mousemove="doPan" 
-                 @mouseup="endPan" 
+                 @mousemove="doPan"
+                 @mouseup="endPan"
                  @mouseleave="endPan">
-                
+
                 <!-- Overlay para Mover con Espacio -->
                 <div v-if="isSpacePressed" class="absolute inset-0 z-[100] cursor-grab active:cursor-grabbing bg-transparent"></div>
 
@@ -556,7 +556,7 @@ const dpiOptions = [203, 300, 600];
                     @mousedown.stop
                     @touchstart.stop
                     @click.self="selectedElement = null">
-                    
+
                     <!-- Label Content -->
                     <div class="w-full h-full relative overflow-hidden bg-white">
                         <div v-for="element in templateElements" :key="element.id"
@@ -566,7 +566,7 @@ const dpiOptions = [203, 300, 600];
                             :style="getElementStyle(element)"
                             class="group cursor-move select-none"
                             :class="{ 'z-50': selectedElement?.id === element.id }">
-                            
+
                             <!-- Borde Hover (Neutraliza Escala) -->
                             <div v-if="selectedElement?.id !== element.id"
                                  class="absolute inset-0 pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity"
@@ -591,18 +591,18 @@ const dpiOptions = [203, 300, 600];
 
                             <!-- Visualización de Elementos -->
                             <div v-if="element.type === 'text'" class="text-black">{{ element.data.value }}</div>
-                            
+
                             <div v-if="element.type === 'barcode'" class="w-full h-full flex items-center justify-center border border-gray-300 px-1 bg-gray-100">
                                 <i class="pi pi-barcode text-gray-600 text-xl"></i>
                             </div>
-                            
+
                             <div v-if="element.type === 'qr'" class="w-full h-full flex items-center justify-center bg-white border border-gray-300">
                                 <i class="pi pi-qrcode text-black text-2xl"></i>
                             </div>
 
                             <!-- Botón Eliminar Flotante INVERSAMENTE ESCALADO -->
-                            <button v-if="selectedElement?.id === element.id" 
-                                @click.stop="removeElement(element.id)" 
+                            <button v-if="selectedElement?.id === element.id"
+                                @click.stop="removeElement(element.id)"
                                 @touchstart.stop.prevent="removeElement(element.id)"
                                 class="absolute top-0 right-0 size-4 bg-red-500 text-white rounded-full flex items-center justify-center shadow hover:bg-red-600 z-[60]"
                                 :style="{
@@ -613,7 +613,7 @@ const dpiOptions = [203, 300, 600];
                             </button>
 
                         </div>
-                        
+
                         <!-- Texto vacío -->
                         <div v-if="templateElements.length === 0" class="absolute inset-0 flex items-center justify-center text-gray-300 text-sm pointer-events-none">
                             Lienzo vacío
@@ -627,10 +627,10 @@ const dpiOptions = [203, 300, 600];
                     <div v-if="!isSpacePressed" class="bg-black/70 text-white px-3 py-1.5 rounded-full text-xs shadow-lg animate-fade-in pointer-events-none select-none hidden lg:block">
                         <i class="pi pi-info-circle mr-1"></i> Mantén <b>Espacio</b> para mover el lienzo
                     </div>
-                    
+
                    <div class="flex items-center gap-2 bg-white dark:bg-gray-800 p-1.5 rounded-lg shadow-lg border dark:border-gray-700 pointer-events-auto">
                         <Button icon="pi pi-minus" rounded text severity="secondary" @click="zoomOut" />
-                        <InputNumber v-model="zoomPercentage" inputClass="!text-center !w-10 !p-1 !text-xs !border-none !ring-0" suffix="%" :min="10" :max="500" />
+                        <InputNumber v-model="zoomPercentage" inputClass="!text-center !w-10 !p-1 !text-xs" suffix="%" :min="10" :max="500" />
                         <Button icon="pi pi-plus" rounded text severity="secondary" @click="zoomIn" />
                         <Button icon="pi pi-expand" rounded text severity="info" @click="resetView" v-tooltip.top="'Restablecer vista'" />
                     </div>
@@ -641,7 +641,7 @@ const dpiOptions = [203, 300, 600];
             <!-- PANEL DERECHO: Propiedades -->
             <div class="fixed inset-y-0 right-0 w-80 lg:w-80 lg:static transition-transform duration-300 ease-in-out z-40 flex flex-col h-full shadow-2xl lg:shadow-lg bg-white dark:bg-gray-800 border-l dark:border-gray-700"
                  :class="showRightDrawer ? 'translate-x-0' : 'translate-x-full lg:translate-x-0'">
-                
+
                 <!-- Cabecera Drawer Móvil -->
                 <div class="lg:hidden flex items-center justify-between p-4 border-b dark:border-gray-700">
                     <h3 class="font-bold">Propiedades</h3>
@@ -650,7 +650,7 @@ const dpiOptions = [203, 300, 600];
 
                 <h3 class="hidden lg:block font-bold p-4 border-b text-lg">Propiedades</h3>
                 <div v-if="selectedElement" class="flex-1 overflow-y-auto p-4 space-y-6 custom-scrollbar">
-                    
+
                     <!-- Posición (Coordenadas) -->
                     <div class="bg-gray-50 p-3 rounded border">
                         <span class="text-xs font-bold uppercase text-gray-500 mb-2 block">Posición (mm)</span>
@@ -668,13 +668,13 @@ const dpiOptions = [203, 300, 600];
                     <div v-if="selectedElement.type === 'text'">
                         <InputLabel value="Contenido" />
                         <Textarea v-model="selectedElement.data.value" rows="3" class="w-full mt-1 text-sm font-mono" />
-                        
+
                         <!-- CORRECCIÓN: Agregadas escalas X y Y a las propiedades -->
                         <div class="mt-4 p-3 bg-blue-50/50 border border-blue-100 rounded-lg">
                             <InputLabel value="Fuente base" />
                             <InputNumber fluid v-model="selectedElement.data.font_size" class="w-full mb-1" showButtons :min="1" :max="8" />
                             <small class="text-gray-500 text-xs block mb-3 leading-tight">La fuente base (1-8) define el estilo. Usa los multiplicadores de abajo para hacer la letra más grande.</small>
-                            
+
                             <div class="grid grid-cols-2 gap-3 pt-2 border-t border-blue-200">
                                 <div>
                                     <InputLabel value="Ancho (X)" class="text-xs" />
@@ -693,8 +693,8 @@ const dpiOptions = [203, 300, 600];
                                 <div v-for="group in placeholderOptions" :key="group.group">
                                     <div class="text-xs font-bold text-gray-500 mb-1 uppercase">{{ group.group }}</div>
                                     <div class="flex flex-wrap gap-1">
-                                        <Button v-for="item in group.items" :key="item.value" 
-                                            @click="selectedElement.data.value = (selectedElement.data.value || '') + item.value" 
+                                        <Button v-for="item in group.items" :key="item.value"
+                                            @click="selectedElement.data.value = (selectedElement.data.value || '') + item.value"
                                             :label="item.label" severity="secondary" outlined size="small" class="!text-xs !py-1 !px-2" />
                                     </div>
                                 </div>
@@ -705,7 +705,7 @@ const dpiOptions = [203, 300, 600];
                     <div v-if="selectedElement.type === 'barcode'">
                         <InputLabel value="Valor" />
                         <InputText v-model="selectedElement.data.value" class="w-full mt-1" />
-                        
+
                         <InputLabel value="Altura (dots)" class="mt-4" />
                         <InputNumber v-model="selectedElement.data.height" class="w-full" :min="10" />
                     </div>
@@ -713,7 +713,7 @@ const dpiOptions = [203, 300, 600];
                     <div v-if="selectedElement.type === 'qr'">
                         <InputLabel value="Valor" />
                         <InputText v-model="selectedElement.data.value" class="w-full mt-1" />
-                        
+
                         <InputLabel value="Magnificación" class="mt-4" />
                         <InputNumber v-model="selectedElement.data.magnification" class="w-full" :min="1" :max="10" showButtons />
                     </div>

@@ -135,11 +135,10 @@ const fmtNum = (v) => new Intl.NumberFormat('es-MX').format(v || 0);
 
 // ── Dialog PT ──────────────────────────────────────────────
 const dpt = {
-    root: { class: 'dark:!bg-[#232323] !border !border-gray-100 dark:!border-[#3a3a3a] !rounded-3xl !shadow-2xl !overflow-hidden' },
-    header: { class: 'dark:!bg-[#232323] !border-b !border-gray-100 dark:!border-[#3a3a3a] !px-6 !py-5' },
-    title: { class: '!text-lg !font-medium !text-gray-900 dark:!text-white !tracking-tight !m-0' },
-    content: { class: 'dark:!bg-[#232323] !p-6 lg:!p-8' },
-    mask: { class: '!bg-gray-900/60 dark:!bg-black/80' },
+    root: { class: '!overflow-hidden' },
+    header: { class: '!px-6 !py-5' },
+    title: { class: '!text-lg !font-medium !tracking-tight !m-0' },
+    content: { class: '!p-6 lg:!p-8' },
 };
 </script>
 
@@ -198,7 +197,7 @@ const dpt = {
                 <label class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Perfil fiscal *</label>
                 <Select v-model="form.fiscal_profile_id" :options="fiscalProfiles" optionLabel="razon_social" optionValue="id"
                     placeholder="Selecciona un perfil fiscal" class="w-full" :disabled="!!preselectedProfileId"
-                    :pt="{ root: { class: '!rounded-2xl !bg-gray-50 dark:!bg-[#1a1a1a] !border-gray-100 dark:!border-[#3a3a3a] focus:dark:!border-primary-500 transition-colors' } }">
+                    :pt="{ root: { class: 'transition-colors' } }">
                     <template #value>
                         <div v-if="selectedProfile" class="flex flex-col">
                             <span class="text-sm font-medium text-gray-900 dark:text-white">{{ selectedProfile.razon_social }}</span>
@@ -239,7 +238,7 @@ const dpt = {
             <div class="flex flex-col gap-1.5">
                 <label class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Cantidad de timbres *</label>
                 <InputNumber v-model="form.stamp_quantity" :min="1" :max="999999" class="w-full"
-                    :pt="{ input: { root: { class: 'w-full min-w-0 !rounded-2xl !bg-gray-50 dark:!bg-[#1a1a1a] !border-gray-100 dark:!border-[#3a3a3a] focus:dark:!border-primary-500 transition-colors !py-3 !text-2xl !font-light !text-gray-900 dark:!text-white' } } }" />
+                    :pt="{ input: { root: { class: 'w-full min-w-0 transition-colors !py-3 !text-2xl !font-light' } } }" />
                 <Message v-if="form.errors.stamp_quantity" severity="error" variant="simple" size="small">{{ form.errors.stamp_quantity }}</Message>
             </div>
 
@@ -291,7 +290,7 @@ const dpt = {
             <div v-if="opMode === 'manual'" class="flex flex-col gap-1.5">
                 <label class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Nota del ajuste *</label>
                 <Textarea v-model="form.admin_note" placeholder="Raz&oacute;n del ajuste..." rows="3" class="w-full"
-                    :pt="{ root: { class: '!rounded-2xl !bg-gray-50 dark:!bg-[#1a1a1a] !border-gray-100 dark:!border-[#3a3a3a] focus:dark:!border-primary-500 transition-colors !py-3' } }" />
+                    :pt="{ root: { class: 'transition-colors !py-3' } }" />
                 <Message v-if="form.errors.admin_note" severity="error" variant="simple" size="small">{{ form.errors.admin_note }}</Message>
             </div>
 
@@ -312,7 +311,7 @@ const dpt = {
                                 <p class="text-sm font-medium text-gray-900 dark:text-white m-0 truncate">{{ fileName }}</p>
                                 <p class="text-2xs text-gray-400 m-0">Archivo listo para enviar</p>
                             </div>
-                            <Button icon="pi pi-times" severity="secondary" size="small" class="!rounded-full shrink-0" @click.stop="removeFile" />
+                            <Button icon="pi pi-times" severity="secondary" size="small" class="shrink-0" @click.stop="removeFile" />
                         </div>
                     </template>
                     <input ref="fileInput" type="file" accept=".pdf,.jpg,.jpeg,.png" class="hidden" @change="onFileSelect" />
@@ -351,11 +350,11 @@ const dpt = {
         </form>
 
         <template #footer>
-            <Button label="Cancelar" severity="secondary" class="!rounded-full" @click="close" />
+            <Button label="Cancelar" severity="secondary" @click="close" />
             <Button v-if="opMode === 'manual'" :label="adjLabel(form.adjustment_type)" icon="pi pi-check" :loading="form.processing"
-                class="!rounded-full" :severity="form.adjustment_type === 'remove' ? 'danger' : 'primary'" @click="submit" />
+                :severity="form.adjustment_type === 'remove' ? 'danger' : 'primary'" @click="submit" />
             <Button v-if="opMode === 'purchase'" label="Procesar compra" icon="pi pi-shopping-cart" :loading="form.processing"
-                class="!rounded-full" severity="success" @click="submit" />
+                severity="success" @click="submit" />
         </template>
     </Dialog>
 </template>

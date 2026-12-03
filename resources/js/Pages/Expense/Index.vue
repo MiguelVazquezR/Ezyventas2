@@ -178,36 +178,34 @@ const onRowClick = (event) => {
 
 // --- TESLA UI PASS-THROUGH (PT) CONFIGURATIONS ---
 const menuPt = {
-    root: { class: 'dark:!bg-[#232323] !border-gray-200 dark:!border-[#3a3a3a] !rounded-2xl !p-2 !shadow-2xl' },
-    content: { class: 'dark:hover:!bg-[#1a1a1a] !rounded-xl !transition-colors' },
-    label: { class: 'text-sm font-medium text-gray-900 dark:!text-gray-200' },
-    icon: { class: 'dark:!text-gray-400 !text-sm mr-3' }
+    root: { class: '!p-2' },
+    content: { class: '!transition-colors' },
+    label: { class: 'text-sm font-medium' },
+    icon: { class: '!text-sm mr-3' }
 };
 
 const dataTablePt = {
-    root: { class: 'border border-gray-100 dark:border-[#3a3a3a] rounded-2xl overflow-hidden' },
-    headerRow: { class: 'bg-gray-50 dark:bg-[#1a1a1a]' },
-    headerCell: { class: 'bg-transparent text-2xs uppercase tracking-widest text-gray-500 font-bold py-4 px-4 border-b border-gray-100 dark:border-[#3a3a3a]' },
-    bodyRow: { class: 'dark:bg-[#232323] hover:bg-gray-50 dark:hover:bg-[#1a1a1a] transition-colors text-sm text-gray-700 dark:text-gray-300 group' },
-    bodyCell: { class: 'py-4 px-4 border-b border-gray-50 dark:border-[#2a2a2a]' },
-    paginator: { root: { class: 'dark:bg-[#1a1a1a] border-t border-gray-100 dark:border-[#3a3a3a] p-3' } }
+    root: { class: 'overflow-hidden' },
+    headerCell: { class: 'text-2xs uppercase tracking-widest font-bold py-4 px-4' },
+    bodyRow: { class: 'transition-colors text-sm group' },
+    bodyCell: { class: 'py-4 px-4' },
+    paginator: { root: { class: 'p-3' } }
 };
 
 const inputPt = {
-    root: { class: '!rounded-xl !bg-white dark:!bg-[#232323] !border-gray-200 dark:!border-[#3a3a3a] focus:dark:!border-primary-500 transition-colors !py-2 !text-sm w-full' }
+    root: { class: 'transition-colors !py-2 !text-sm w-full' }
 };
 
 const tagPt = {
-    root: { class: '!rounded-full !px-3 !py-1 !text-2xs !uppercase !tracking-widest !font-bold' },
+    root: { class: '!px-3 !py-1 !text-2xs !uppercase !tracking-widest !font-bold' },
     icon: { class: '!text-2xs !mr-1.5' }
 };
 
 const selectPt = {
-    root: { class: '!rounded-xl !bg-white dark:!bg-[#232323] !border-gray-200 dark:!border-[#3a3a3a] focus:dark:!border-primary-500 transition-colors !text-sm w-full' },
-    label: { class: '!text-sm !text-gray-700 dark:!text-gray-300' },
-    dropdown: { class: '!w-8 !text-gray-400' },
-    panel: { class: 'dark:!bg-[#232323] !border-gray-200 dark:!border-[#3a3a3a] !rounded-xl !shadow-2xl' },
-    item: { class: '!text-sm !text-gray-700 dark:!text-gray-200' }
+    root: { class: 'transition-colors !text-sm w-full' },
+    label: { class: '!text-sm' },
+    dropdown: { class: '!w-8' },
+    item: { class: '!text-sm' }
 };
 </script>
 
@@ -215,9 +213,9 @@ const selectPt = {
     <Head title="Gastos" />
     <AppLayout>
         <div class="w-full px-3 sm:px-4 lg:px-6 py-4 md:py-6 space-y-4 md:space-y-6">
-            
+
             <div class="md:bg-white md:dark:bg-[#232323] md:p-6 lg:p-8 md:rounded-3xl md:border md:border-gray-100 md:dark:border-[#3a3a3a]">
-                
+
                 <!-- Header con Título -->
                 <div class="mb-4 md:mb-8">
                     <h1 class="text-2xl md:text-4xl font-light tracking-tight text-gray-900 dark:text-white m-0">Historial de gastos</h1>
@@ -231,23 +229,23 @@ const selectPt = {
                 <div class="flex flex-col md:flex-row gap-3 md:gap-4 items-center justify-between bg-gray-50 dark:bg-[#1a1a1a] p-3 rounded-2xl border border-gray-100 dark:border-[#3a3a3a] mb-4 md:mb-6">
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 w-full md:flex md:items-center md:w-1/2 lg:w-2/3">
                         <IconField iconPosition="left" class="w-full sm:col-span-2 md:flex-1">
-                            <InputIcon class="pi pi-search !text-sm text-gray-400 dark:text-gray-500"></InputIcon>
+                            <InputIcon class="pi pi-search !text-sm"></InputIcon>
                             <InputText v-model="searchTerm" placeholder="Buscar por folio, concepto o descripción..." :pt="inputPt" class="!pl-10" />
                         </IconField>
                         <Select v-model="mobileSort" :options="MOBILE_SORT_OPTIONS" optionLabel="label"
                             optionValue="value" class="w-full md:hidden" :pt="selectPt"
                             v-tooltip.top="'Ordenar gastos'" />
                     </div>
-                    
+
                     <div class="flex flex-wrap items-center gap-2 w-full md:w-auto">
                         <Button v-if="hasPermission('expenses.create')" label="Nuevo gasto"
                             icon="pi pi-plus" @click="router.get(route('expenses.create'))"
                             severity="warning"
-                            class="!rounded-xl !text-xs !uppercase !tracking-wider flex-grow md:flex-none" />
-                        
+                            class="!text-xs !uppercase !tracking-wider flex-grow md:flex-none" />
+
                         <Button v-if="hasPermission('expenses.import_export')" icon="pi pi-chevron-down"
-                            @click="toggleHeaderMenu" severity="warning" class="!rounded-xl !size-9 !p-0 shrink-0" />
-                        
+                            @click="toggleHeaderMenu" severity="warning" class="!size-9 !p-0 shrink-0" />
+
                         <Menu ref="headerMenu" :model="splitButtonItems" :popup="true" :pt="menuPt" />
                     </div>
                 </div>
@@ -259,8 +257,8 @@ const selectPt = {
                     </span>
                     <div class="flex items-center gap-2 w-full md:w-auto overflow-x-auto custom-scrollbar pb-1 md:pb-0">
                         <Button v-if="hasPermission('expenses.delete')" @click="deleteSelectedExpenses" label="Eliminar"
-                            icon="pi pi-trash" size="small" severity="danger" outlined 
-                            class="!rounded-xl !text-xs !uppercase !tracking-wider shrink-0" />
+                            icon="pi pi-trash" size="small" severity="danger" outlined
+                            class="!text-xs !uppercase !tracking-wider shrink-0" />
                     </div>
                 </div>
 
@@ -321,14 +319,14 @@ const selectPt = {
                         <div class="mt-3 pt-3 border-t border-gray-100 dark:border-[#2a2a2a] flex items-center justify-end gap-1">
                             <Button v-if="hasPermission('expenses.see_details')" @click.stop="openExpense(expense)"
                                 icon="pi pi-eye" text rounded size="small"
-                                class="!w-8 !h-8 !text-gray-400 hover:!bg-gray-200 dark:hover:!bg-[#2a2a2a] !transition-colors"
+                                class="!w-8 !h-8 !transition-colors"
                                 v-tooltip.top="'Ver detalle'" />
                             <Button v-if="hasPermission('expenses.edit')" @click.stop="router.get(route('expenses.edit', expense.id))"
                                 icon="pi pi-pencil" text rounded size="small"
-                                class="!w-8 !h-8 !text-gray-400 hover:!bg-gray-200 dark:hover:!bg-[#2a2a2a] !transition-colors"
+                                class="!w-8 !h-8 !transition-colors"
                                 v-tooltip.top="'Editar gasto'" />
                             <Button @click.stop="toggleMenu($event, expense)" icon="pi pi-ellipsis-v" text rounded size="small"
-                                class="!w-8 !h-8 !text-gray-400 hover:!bg-gray-200 dark:hover:!bg-[#2a2a2a] !transition-colors"
+                                class="!w-8 !h-8 !transition-colors"
                                 v-tooltip.top="'Más acciones'" aria-haspopup="true" aria-controls="overlay_menu" />
                         </div>
                     </div>
@@ -345,7 +343,7 @@ const selectPt = {
                         :first="(expenses.current_page - 1) * expenses.per_page" @page="onPage"
                         template="FirstPageLink PrevPageLink CurrentPageReport NextPageLink LastPageLink"
                         currentPageReportTemplate="{first}-{last} de {totalRecords}"
-                        class="!bg-transparent !border-0 !p-0" />
+                        class="!p-0" />
                 </div>
 
                 <!-- Tabla de Gastos (escritorio) -->
@@ -358,25 +356,25 @@ const selectPt = {
                     class="cursor-pointer" rowHover @row-click="onRowClick" :pt="dataTablePt">
 
                     <Column selectionMode="multiple" headerStyle="width: 3rem"></Column>
-                    
+
                     <Column field="folio" header="Concepto" sortable>
                         <template #body="{ data }">
                             <span class="font-mono font-bold dark:text-gray-300">{{ data.folio }}</span>
                         </template>
                     </Column>
-                    
+
                     <Column field="expense_date" header="Fecha" sortable>
-                        <template #body="{ data }"> 
-                            <span class="text-gray-600 dark:text-gray-400">{{ formatDate(data.expense_date) }}</span> 
+                        <template #body="{ data }">
+                            <span class="text-gray-600 dark:text-gray-400">{{ formatDate(data.expense_date) }}</span>
                         </template>
                     </Column>
-                    
+
                     <Column field="category.name" header="Categoría" sortable>
                         <template #body="{ data }">
                             <span class="font-medium text-gray-900 dark:text-gray-100">{{ data.category?.name || '--' }}</span>
                         </template>
                     </Column>
-                    
+
                     <Column field="description" header="Descripción" style="max-width: 120px">
                         <template #body="{ data }">
                             <span class="text-gray-500 dark:text-gray-400 truncate max-w-[120px] block" :title="data.description">
@@ -392,13 +390,13 @@ const selectPt = {
                             </Tag>
                         </template>
                     </Column>
-                    
+
                     <Column field="amount" header="Monto" sortable>
                         <template #body="{ data }">
                             <span class="font-light tracking-tight text-lg dark:text-white">{{ formatCurrency(data.amount) }}</span>
                         </template>
                     </Column>
-                    
+
                     <Column field="payment_method" header="Método de pago" sortable>
                         <template #body="{ data }">
                             <div class="flex flex-col gap-0.5">
@@ -418,20 +416,20 @@ const selectPt = {
                             <Tag :value="data.status" :severity="getStatusSeverity(data.status)" :pt="tagPt" />
                         </template>
                     </Column>
-                    
+
                     <Column field="user.name" header="Registrado por" sortable>
                         <template #body="{ data }">
                             <span class="text-gray-600 dark:text-gray-400">{{ data.user?.name || 'N/A' }}</span>
                         </template>
                     </Column>
-                    
+
                     <Column headerStyle="width: 5rem; text-align: center">
-                        <template #body="{ data }"> 
+                        <template #body="{ data }">
                             <Button @click.stop="toggleMenu($event, data)" icon="pi pi-ellipsis-v" text rounded
-                                class="!w-8 !h-8 !text-gray-400 hover:!bg-gray-200 dark:hover:!bg-[#2a2a2a] !transition-colors" aria-haspopup="true" aria-controls="overlay_menu" /> 
+                                class="!w-8 !h-8 !transition-colors" aria-haspopup="true" aria-controls="overlay_menu" />
                         </template>
                     </Column>
-                    
+
                     <template #empty>
                         <div class="flex flex-col items-center justify-center text-center py-10">
                             <i class="pi pi-arrow-up-right !text-3xl text-gray-400 mb-3"></i>
@@ -445,7 +443,7 @@ const selectPt = {
                 <Menu ref="menu" id="overlay_menu" :model="menuItems" :popup="true" :pt="menuPt" />
             </div>
         </div>
-        
+
         <!-- Modal de Importación -->
         <ImportExpensesModal :visible="showImportModal" @update:visible="showImportModal = false" />
     </AppLayout>

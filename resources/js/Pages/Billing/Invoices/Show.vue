@@ -379,25 +379,23 @@ const actionMenuItems = computed(() => {
 });
 
 const menuPt = {
-    root: { class: 'dark:!bg-[#232323] !border-gray-200 dark:!border-[#3a3a3a] !rounded-2xl !p-2 !shadow-2xl mt-1' },
-    content: { class: 'dark:hover:!bg-[#1a1a1a] !rounded-xl !transition-colors' },
-    label: { class: 'text-sm font-medium text-gray-900 dark:!text-gray-200' },
-    icon: { class: 'dark:!text-gray-400 !text-sm mr-3' },
+    root: { class: '!p-2 mt-1' },
+    content: { class: '!transition-colors' },
+    label: { class: 'text-sm font-medium' },
+    icon: { class: '!text-sm mr-3' },
 };
 
 // ──────────────────────────────────────
 // Tesla UI Pass-Through
 // ──────────────────────────────────────
 const dataTablePt = {
-    root: { class: '!bg-transparent' },
-    headerRow: { class: 'bg-gray-50 dark:bg-[#1a1a1a]' },
-    headerCell: { class: 'bg-transparent text-2xs uppercase tracking-widest text-gray-500 font-bold py-3 px-4 border-b border-gray-100 dark:border-[#3a3a3a]' },
-    bodyRow: { class: 'hover:bg-gray-50 dark:hover:bg-[#1a1a1a]/50 transition-colors text-sm text-gray-700 dark:text-gray-300' },
-    bodyCell: { class: 'py-3 px-4 border-b border-gray-50 dark:border-[#2a2a2a]' },
+    headerCell: { class: 'text-2xs uppercase tracking-widest font-bold py-3 px-4' },
+    bodyRow: { class: 'transition-colors text-sm' },
+    bodyCell: { class: 'py-3 px-4' },
 };
 
 const tagPt = {
-    root: { class: '!rounded-full !px-3 !py-1 !text-2xs !uppercase !tracking-widest !font-bold' },
+    root: { class: '!px-3 !py-1 !text-2xs !uppercase !tracking-widest !font-bold' },
 };
 </script>
 
@@ -460,7 +458,7 @@ const tagPt = {
                         label="XML"
                         severity="secondary"
                         outlined
-                        class="!rounded-xl !uppercase !tracking-widest !text-xs !font-bold hover:!text-primary-500 dark:hover:!text-primary-400 hover:!border-primary-500 dark:hover:!border-primary-400 hover:!bg-primary-500/10 transition-colors !justify-center w-full sm:w-auto"
+                        class="!uppercase !tracking-widest !text-xs !font-bold transition-colors !justify-center w-full sm:w-auto"
                         @click="downloadFile(route('billing.invoices.xml', invoice.id))"
                     />
                     <Button
@@ -468,10 +466,10 @@ const tagPt = {
                         label="PDF"
                         severity="secondary"
                         outlined
-                        class="!rounded-xl !uppercase !tracking-widest !text-xs !font-bold hover:!text-primary-500 dark:hover:!text-primary-400 hover:!border-primary-500 dark:hover:!border-primary-400 hover:!bg-primary-500/10 transition-colors !justify-center w-full sm:w-auto"
+                        class="!uppercase !tracking-widest !text-xs !font-bold transition-colors !justify-center w-full sm:w-auto"
                         @click="openUrl(route('billing.invoices.pdf', invoice.id))"
                     />
-                    
+
                     <Button
                         v-if="actionMenuItems.length > 0"
                         type="button"
@@ -480,7 +478,7 @@ const tagPt = {
                         iconPos="right"
                         severity="secondary"
                         outlined
-                        class="!rounded-xl !uppercase !tracking-widest !text-xs !font-bold w-full sm:w-auto !justify-center"
+                        class="!uppercase !tracking-widest !text-xs !font-bold w-full sm:w-auto !justify-center"
                         @click="toggleActionsMenu"
                     />
                     <Button
@@ -489,7 +487,7 @@ const tagPt = {
                         icon="pi pi-check-circle"
                         :loading="stamping"
                         @click="stampInvoice"
-                        class="!rounded-xl !uppercase !tracking-widest !text-xs !font-bold px-5 shadow-sm !justify-center w-full sm:w-auto col-span-2 sm:col-span-1"
+                        class="!uppercase !tracking-widest !text-xs !font-bold px-5 !justify-center w-full sm:w-auto col-span-2 sm:col-span-1"
                     />
                     <Menu ref="actionsMenu" :model="actionMenuItems" :popup="true" :pt="menuPt" />
                 </div>
@@ -619,7 +617,7 @@ const tagPt = {
                                     {{ invoice.cfdi_use }} - {{ cfdiUseLabel(invoice.cfdi_use) }}
                                 </span>
                             </div>
-                            <Divider class="!my-3 !border-gray-100 dark:!border-[#3a3a3a]" />
+                            <Divider class="!my-3" />
                             <div v-if="!isPago" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                 <div class="flex flex-col gap-1">
                                     <span class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Forma de pago</span>

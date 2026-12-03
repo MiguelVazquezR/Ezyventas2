@@ -40,7 +40,6 @@ defineEmits([
         :style="{ width: '26rem' }"
         :breakpoints="{ '640px': '95vw' }"
         :pt="{
-            root: { class: '!rounded-3xl !border !border-gray-100 dark:!border-[#3a3a3a] !bg-white dark:!bg-[#232323]' },
             header: { class: '!px-5 !pb-2 !pt-5' },
             content: { class: '!px-5 !pb-4 !pt-2' },
             footer: { class: '!px-5 !pb-5 !pt-0' },
@@ -137,7 +136,6 @@ defineEmits([
                             :max-fraction-digits="1"
                             show-buttons
                             size="small"
-                            :pt="{ root: { class: '!rounded-xl' } }"
                             @update:model-value="$emit('update:labelOffsetX', Number($event ?? 0))"
                         />
                     </div>
@@ -152,7 +150,6 @@ defineEmits([
                             :max-fraction-digits="1"
                             show-buttons
                             size="small"
-                            :pt="{ root: { class: '!rounded-xl' } }"
                             @update:model-value="$emit('update:labelOffsetY', Number($event ?? 0))"
                         />
                     </div>
@@ -166,8 +163,6 @@ defineEmits([
         <template #footer>
             <Button
                 label="Listo"
-                class="!rounded-full"
-                :pt="{ root: { class: '!rounded-full' } }"
                 @click="$emit('update:visible', false)"
             />
         </template>

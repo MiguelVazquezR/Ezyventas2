@@ -1,5 +1,4 @@
 <script setup>
-import { computed } from 'vue';
 import { Link } from '@inertiajs/vue3';
 import Tag from 'primevue/tag';
 import DataTable from 'primevue/datatable';
@@ -41,28 +40,27 @@ const getItemUrl = (item) => {
     if (item.itemable_type === 'App\\Models\\ServiceVariant') {
         return route('services.show', item.itemable.service_id); // Redirige al servicio padre
     }
-    
+
     return null;
 };
 
 // --- TESLA UI PASS-THROUGH (PT) ---
 const dataTablePt = {
-    root: { class: 'border border-gray-100 dark:border-[#3a3a3a] rounded-2xl overflow-hidden' },
-    headerRow: { class: 'bg-gray-50 dark:bg-[#1a1a1a]' },
-    headerCell: { class: 'bg-transparent text-2xs uppercase tracking-widest text-gray-500 font-bold py-4 px-4 border-b border-gray-100 dark:border-[#3a3a3a]' },
-    bodyRow: { class: 'dark:bg-[#232323] hover:bg-gray-50 dark:hover:bg-[#1a1a1a] transition-colors text-sm text-gray-700 dark:text-gray-300 group' },
-    bodyCell: { class: 'py-4 px-4 border-b border-gray-50 dark:border-[#2a2a2a]' },
+    root: { class: 'overflow-hidden' },
+    headerCell: { class: 'text-2xs uppercase tracking-widest font-bold py-4 px-4' },
+    bodyRow: { class: 'transition-colors text-sm group' },
+    bodyCell: { class: 'py-4 px-4' },
 };
 
 const tagPt = {
-    root: { class: '!rounded-full !px-3 !py-1 !text-3xs !uppercase !tracking-widest !font-bold' },
+    root: { class: '!px-3 !py-1 !text-3xs !uppercase !tracking-widest !font-bold' },
     icon: { class: '!text-3xs !mr-1.5' }
 };
 </script>
 
 <template>
     <div class="bg-white dark:bg-[#232323] p-6 lg:p-8 rounded-3xl border border-gray-100 dark:border-[#3a3a3a] flex flex-col">
-        
+
         <!-- Header -->
         <div class="mb-6 flex justify-between items-start gap-4">
             <div>
@@ -76,18 +74,18 @@ const tagPt = {
 
         <div class="flex-grow flex flex-col">
             <DataTable :value="serviceOrder.items" responsiveLayout="scroll" :pt="dataTablePt">
-                
+
                 <Column header="Tipo" style="width: 8rem">
                     <template #body="{ data }">
-                        <Tag 
-                            :value="getItemType(data.itemable_type).text" 
-                            :severity="getItemType(data.itemable_type).severity" 
+                        <Tag
+                            :value="getItemType(data.itemable_type).text"
+                            :severity="getItemType(data.itemable_type).severity"
                             :icon="getItemType(data.itemable_type).icon"
-                            :pt="tagPt" 
+                            :pt="tagPt"
                         />
                     </template>
                 </Column>
-                
+
                 <Column field="description" header="Descripción">
                     <template #body="{ data }">
                         <!-- Si tiene URL (está en el catálogo) -->
@@ -95,7 +93,7 @@ const tagPt = {
                             {{ data.description }}
                             <i class="pi pi-external-link !text-2xs opacity-70"></i>
                         </Link>
-                        
+
                         <!-- Si no está en el catálogo (escrito manualmente o eliminado) -->
                         <span v-else class="text-sm font-medium text-gray-900 dark:text-gray-100 m-0 leading-tight">
                             {{ data.description }}
@@ -108,25 +106,25 @@ const tagPt = {
                         </div>
                     </template>
                 </Column>
-                
+
                 <Column field="quantity" header="Cant." class="text-center" headerClass="text-center" style="width: 6rem">
                     <template #body="{ data }">
                         <span class="font-mono text-sm text-gray-900 dark:text-white">{{ Math.round(data.quantity) }}</span>
                     </template>
                 </Column>
-                
+
                 <Column field="unit_price" header="Precio Unit." class="text-right" headerClass="text-right" style="width: 10rem">
                     <template #body="{ data }">
                         <span class="font-mono text-sm text-gray-900 dark:text-gray-200">{{ formatCurrency(data.unit_price) }}</span>
                     </template>
                 </Column>
-                
+
                 <Column field="line_total" header="Total" class="text-right" headerClass="text-right" style="width: 10rem">
                     <template #body="{ data }">
                         <span class="font-mono text-base font-bold text-gray-900 dark:text-white m-0">{{ formatCurrency(data.line_total) }}</span>
                     </template>
                 </Column>
-                
+
                 <template #empty>
                     <div class="flex flex-col items-center justify-center text-center py-8 opacity-60">
                         <i class="pi pi-inbox !text-3xl text-gray-400 mb-3"></i>
@@ -136,7 +134,7 @@ const tagPt = {
                 </template>
             </DataTable>
         </div>
-        
+
         <!-- Recuadro de Totales (Estilo Ticket Mate) -->
         <div class="flex justify-end mt-6">
             <div class="w-full sm:w-80 bg-gray-50 dark:bg-[#1a1a1a] p-4 lg:p-5 rounded-2xl border border-gray-100 dark:border-[#3a3a3a] flex flex-col gap-3">
@@ -144,16 +142,16 @@ const tagPt = {
                     <span class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Subtotal</span>
                     <span class="font-mono text-sm text-gray-900 dark:text-gray-300 m-0">{{ formatCurrency(serviceOrder.subtotal) }}</span>
                 </div>
-                
+
                 <div v-if="serviceOrder.discount_amount > 0" class="flex justify-between items-center">
                     <span class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0 flex items-center gap-1">
                         <i class="pi pi-tag !text-3xs"></i> Descuento ({{ serviceOrder.discount_type === 'percentage' ? `${serviceOrder.discount_value}%` : 'Fijo' }})
                     </span>
                     <span class="font-mono text-sm text-red-500 m-0">- {{ formatCurrency(serviceOrder.discount_amount) }}</span>
                 </div>
-                
+
                 <div class="border-t border-gray-200 dark:border-[#2a2a2a] my-1"></div>
-                
+
                 <div class="flex justify-between items-center">
                     <span class="text-2xs uppercase tracking-widest font-bold text-gray-900 dark:text-gray-100 m-0">Total neto</span>
                     <span class="font-light tracking-tight text-xl text-gray-900 dark:text-white m-0">{{ formatCurrency(serviceOrder.final_total) }}</span>

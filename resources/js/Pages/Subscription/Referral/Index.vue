@@ -121,24 +121,24 @@ if (hasUnseen.value) {
                         <label class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Clabe (18 dígitos) *</label>
                         <InputText v-model="bankForm.clabe" maxlength="18" placeholder="000000000000000000"
                             class="w-full"
-                            :pt="{ root: { class: '!rounded-2xl !bg-gray-50 dark:!bg-[#1a1a1a] !border-gray-100 dark:!border-[#3a3a3a]' } }" />
+                            />
                         <Message v-if="bankForm.errors.clabe" severity="error" variant="simple" size="small">{{ bankForm.errors.clabe }}</Message>
                     </div>
                     <div class="flex flex-col gap-1.5">
                         <label class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Banco *</label>
                         <InputText v-model="bankForm.bank_name" placeholder="BBVA, Santander..."
                             class="w-full"
-                            :pt="{ root: { class: '!rounded-2xl !bg-gray-50 dark:!bg-[#1a1a1a] !border-gray-100 dark:!border-[#3a3a3a]' } }" />
+                            />
                         <Message v-if="bankForm.errors.bank_name" severity="error" variant="simple" size="small">{{ bankForm.errors.bank_name }}</Message>
                     </div>
                     <div class="flex flex-col gap-1.5">
                         <label class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Nombre del titular *</label>
                         <InputText v-model="bankForm.account_holder_name" placeholder="Nombre tal como aparece en el banco"
                             class="w-full"
-                            :pt="{ root: { class: '!rounded-2xl !bg-gray-50 dark:!bg-[#1a1a1a] !border-gray-100 dark:!border-[#3a3a3a]' } }" />
+                            />
                         <Message v-if="bankForm.errors.account_holder_name" severity="error" variant="simple" size="small">{{ bankForm.errors.account_holder_name }}</Message>
                     </div>
-                    <Button type="submit" label="Guardar cuenta bancaria" icon="pi pi-save" :loading="bankForm.processing" class="!rounded-full" />
+                    <Button type="submit" label="Guardar cuenta bancaria" icon="pi pi-save" :loading="bankForm.processing" />
                 </form>
             </div>
 
@@ -148,7 +148,7 @@ if (hasUnseen.value) {
                 <div v-if="pendingRewards > 0" class="bg-amber-50 dark:bg-amber-900/10 border border-amber-100 dark:border-amber-900/30 rounded-2xl p-4 mb-4">
                     <p class="text-sm text-amber-800 dark:text-amber-200 m-0">
                         <i class="pi pi-info-circle mr-1.5"></i>
-                        Estamos revisando el pago de tu referido. 
+                        Estamos revisando el pago de tu referido.
                         Tu premio será transferido a la cuenta bancaria registrada una vez aprobado. Te notificaremos cuando el pago esté realizado.
                     </p>
                 </div>
@@ -166,10 +166,9 @@ if (hasUnseen.value) {
                     <p class="text-sm text-gray-500 dark:text-gray-400 m-0">Aún no has referido a nadie. ¡Comparte tu código!</p>
                 </div>
 
-                <DataTable v-else :value="referrals" stripedRows class="!rounded-2xl overflow-hidden"
+                <DataTable v-else :value="referrals" stripedRows class="overflow-hidden"
                     :pt="{
-                        root: { class: '!border-gray-100 dark:!border-[#3a3a3a]' },
-                        headerCell: { class: '!bg-gray-50 dark:!bg-[#1a1a1a] !text-2xs !uppercase !tracking-widest !font-bold !text-gray-500 !py-3 !px-4' },
+                        headerCell: { class: '!text-2xs !uppercase !tracking-widest !font-bold !py-3 !px-4' },
                         bodyCell: { class: '!py-3 !px-4 !text-sm' }
                     }">
                     <Column field="referred_subscription.commercial_name" header="Suscriptor" />

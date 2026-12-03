@@ -115,11 +115,11 @@ const formatDate = (value) => {
 // Tesla UI Pass-Through configurations
 // ──────────────────────────────────────
 const selectPt = {
-    root: { class: '!rounded-xl !bg-white dark:!bg-[#1a1a1a] !border-gray-200 dark:!border-[#3a3a3a] focus:dark:!border-primary-500 transition-colors !text-sm' },
+    root: { class: 'transition-colors !text-sm' },
 };
 
 const tagPt = {
-    root: { class: '!rounded-full !px-3 !py-1 !text-2xs !uppercase !tracking-widest !font-bold' },
+    root: { class: '!px-3 !py-1 !text-2xs !uppercase !tracking-widest !font-bold' },
     icon: { class: '!text-2xs !mr-1.5' },
 };
 </script>
@@ -159,13 +159,13 @@ const tagPt = {
                             icon="pi pi-video"
                             outlined
                             severity="secondary"
-                            class="!rounded-xl !text-xs !uppercase !tracking-wider !justify-center"
+                            class="!text-xs !uppercase !tracking-wider !justify-center"
                             @click="router.visit(route('admin.tutorials.index'))"
                         />
                         <Button
                             label="Nueva guía"
                             icon="pi pi-plus"
-                            class="!rounded-xl !text-xs !uppercase !tracking-wider !justify-center w-full sm:w-auto"
+                            class="!text-xs !uppercase !tracking-wider !justify-center w-full sm:w-auto"
                             @click="openCreate()"
                         />
                     </div>
@@ -215,7 +215,7 @@ const tagPt = {
                                 icon="pi pi-plus"
                                 text
                                 size="small"
-                                class="!rounded-xl !text-2xs !uppercase !tracking-widest !font-bold shrink-0"
+                                class="!text-2xs !uppercase !tracking-widest !font-bold shrink-0"
                                 @click="openCreate(group.key)"
                             />
                         </div>
@@ -236,7 +236,7 @@ const tagPt = {
                                             icon="pi pi-angle-up"
                                             text
                                             rounded
-                                            class="!w-6 !h-5 !text-gray-400"
+                                            class="!w-6 !h-5"
                                             :disabled="index === 0"
                                             v-tooltip.top="'Subir'"
                                             @click="move(article, 'up')"
@@ -246,7 +246,7 @@ const tagPt = {
                                             icon="pi pi-angle-down"
                                             text
                                             rounded
-                                            class="!w-6 !h-5 !text-gray-400"
+                                            class="!w-6 !h-5"
                                             :disabled="index === group.articles.length - 1"
                                             v-tooltip.top="'Bajar'"
                                             @click="move(article, 'down')"
@@ -286,7 +286,7 @@ const tagPt = {
                                             icon="pi pi-pencil"
                                             text
                                             rounded
-                                            class="!w-8 !h-8 !text-gray-500 hover:!bg-gray-100 dark:hover:!bg-[#2a2a2a]"
+                                            class="!w-8 !h-8"
                                             v-tooltip.top="'Editar'"
                                             @click="openEdit(article)"
                                         />
@@ -294,7 +294,7 @@ const tagPt = {
                                             icon="pi pi-trash"
                                             text
                                             rounded
-                                            class="!w-8 !h-8 !text-red-500 hover:!bg-red-50 dark:hover:!bg-red-900/20"
+                                            class="!w-8 !h-8"
                                             v-tooltip.top="'Eliminar'"
                                             @click="destroyArticle(article)"
                                         />

@@ -189,13 +189,11 @@ async function copyClabe(clabe) {
 // Tesla UI — Drawer + Input PT
 // ──────────────────────────────────────
 const drawerPt = {
-    root: { class: '!shadow-2xl' },
-    mask: { class: '!bg-gray-900/60 dark:!bg-black/80' },
-    header: { class: '!bg-white dark:!bg-[#121212] !border-b !border-gray-100 dark:!border-[#2e2e2e] !px-6 !py-5 !shrink-0' },
-    title: { class: '!text-lg !font-light !tracking-tight !text-gray-900 dark:!text-white !m-0' },
-    content: { class: '!bg-white dark:!bg-[#121212] !p-0 !overflow-y-auto !flex-1' },
-    closeButton: { class: '!hover:bg-gray-100 dark:!hover:bg-[#232323] !transition-colors !rounded-full !w-9 !h-9 !flex !items-center !justify-center' },
-    closeButtonIcon: { class: 'dark:!text-gray-400 !text-sm' },
+    header: { class: '!px-6 !py-5 !shrink-0' },
+    title: { class: '!text-lg !font-light !tracking-tight !m-0' },
+    content: { class: '!p-0 !overflow-y-auto !flex-1' },
+    closeButton: { class: '!transition-colors !w-9 !h-9 !flex !items-center !justify-center' },
+    closeButtonIcon: { class: '!text-sm' },
 };
 
 const isButtonDisabled = computed(() => {
@@ -255,7 +253,7 @@ const isButtonDisabled = computed(() => {
                         :pt="{
                             input: {
                                 root: {
-                                    class: 'w-full min-w-0 !rounded-2xl !bg-gray-50 dark:!bg-[#0d0d0d] !border-gray-100 dark:!border-[#2e2e2e] focus:dark:!border-primary-500 !transition-colors !py-3.5 !text-2xl !font-light !tracking-tight !text-gray-900 dark:!text-white',
+                                    class: 'w-full min-w-0 !transition-colors !py-3.5 !text-2xl !font-light !tracking-tight',
                                 },
                             },
                         }"
@@ -387,7 +385,7 @@ const isButtonDisabled = computed(() => {
                             class="w-full"
                             :pt="{
                                 chooseButton: {
-                                    class: '!w-full !py-6 !rounded-2xl !border-2 !border-dashed !border-gray-200 dark:!border-[#2e2e2e] !bg-gray-50/50 dark:!bg-[#0d0d0d] hover:!bg-gray-100 dark:hover:!bg-[#1a1a1a] hover:!border-primary-300 dark:hover:!border-primary-700 !transition-all !duration-200 !text-gray-400 dark:!text-gray-500 !text-xs',
+                                    class: '!w-full !py-6 !transition-all !duration-200 !text-xs',
                                 },
                             }"
                         >
@@ -547,7 +545,7 @@ const isButtonDisabled = computed(() => {
                     :loading="purchaseForm.processing"
                     :disabled="isButtonDisabled"
                     @click="submitPurchase"
-                    class="!rounded-full !px-6 !text-xs !uppercase !tracking-widest !font-bold shrink-0"
+                    class="!px-6 !text-xs !uppercase !tracking-widest !font-bold shrink-0"
                     severity="primary"
                 />
             </div>

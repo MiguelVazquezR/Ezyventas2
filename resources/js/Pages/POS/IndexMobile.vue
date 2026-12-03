@@ -1,5 +1,5 @@
 <script setup>
-import { ref, watch, computed, onMounted, defineAsyncComponent } from 'vue'; 
+import { ref, watch, computed, onMounted, defineAsyncComponent } from 'vue';
 import { Head, useForm, router, usePage } from '@inertiajs/vue3';
 import { useToast } from 'primevue/usetoast';
 import axios from 'axios';
@@ -143,13 +143,13 @@ const getPriceForQuantity = (productData, quantity) => {
     if (!productData.price_tiers || productData.price_tiers.length === 0 || quantity <= 1) {
         return {
             price: basePriceAfterDirectPromo,
-            original_price_base: absoluteOriginalPrice, 
+            original_price_base: absoluteOriginalPrice,
             isTierPrice: false
         };
     }
 
     const sortedTiers = [...productData.price_tiers]
-        .map(t => ({ ...t, min_quantity: parseInt(t.min_quantity, 10) })) 
+        .map(t => ({ ...t, min_quantity: parseInt(t.min_quantity, 10) }))
         .sort((a, b) => b.min_quantity - a.min_quantity);
 
     for (const tier of sortedTiers) {
@@ -180,8 +180,8 @@ const addToCart = (data) => {
     const targetQuantity = existingItem ? roundQuantity(existingItem.quantity + quantityToAdd) : quantityToAdd;
 
     const productBaseDataForCalc = {
-        selling_price: product.selling_price, 
-        price: product.price,               
+        selling_price: product.selling_price,
+        price: product.price,
         price_tiers: product.price_tiers
     };
     const { price: calculatedPrice, original_price_base: baseOriginalPrice, isTierPrice } = getPriceForQuantity(productBaseDataForCalc, targetQuantity);
@@ -191,8 +191,8 @@ const addToCart = (data) => {
             existingItem.quantity = targetQuantity;
             if (!existingItem.isManualPrice) {
                 const itemBaseDataForCalc = {
-                    selling_price: existingItem.selling_price, 
-                    price: existingItem.price_qty_1_promo, 
+                    selling_price: existingItem.selling_price,
+                    price: existingItem.price_qty_1_promo,
                     price_tiers: existingItem.price_tiers
                 };
                 const { price: updatedPrice, isTierPrice: updatedIsTier } = getPriceForQuantity(itemBaseDataForCalc, existingItem.quantity);
@@ -202,7 +202,7 @@ const addToCart = (data) => {
                     variantModifier = (existingItem.original_price ?? existingItem.selling_price) - existingItem.selling_price;
                 }
 
-                existingItem.price = updatedPrice + variantModifier; 
+                existingItem.price = updatedPrice + variantModifier;
                 existingItem.isTierPrice = updatedIsTier;
             }
         } else {
@@ -210,18 +210,18 @@ const addToCart = (data) => {
         }
     } else {
         const newItem = {
-            ...product, 
+            ...product,
             cartItemId: cartItemId,
             quantity: quantityToAdd,
-            selling_price: baseOriginalPrice, 
-            price_qty_1_promo: product.price, 
-            price: calculatedPrice, 
-            original_price: baseOriginalPrice, 
+            selling_price: baseOriginalPrice,
+            price_qty_1_promo: product.price,
+            price: calculatedPrice,
+            original_price: baseOriginalPrice,
             isTierPrice: isTierPrice,
             isManualPrice: false,
             ...(variant && {
-                price: calculatedPrice + variant.price_modifier, 
-                original_price: baseOriginalPrice + variant.price_modifier, 
+                price: calculatedPrice + variant.price_modifier,
+                original_price: baseOriginalPrice + variant.price_modifier,
                 sku: `${product.sku}-${variant.sku_suffix}`,
                 stock: variant.stock,
                 selectedVariant: variant.attributes,
@@ -245,13 +245,13 @@ const updateCartQuantity = ({ itemId, quantity }) => {
     if (item) {
         const validQuantity = Math.max(1, quantity || 1);
         const oldQuantity = item.quantity;
-        item.quantity = validQuantity; 
+        item.quantity = validQuantity;
 
         if (!item.isManualPrice) {
             const itemBaseDataForCalc = {
-                selling_price: item.selling_price,         
-                price: item.price_qty_1_promo, 
-                price_tiers: item.price_tiers            
+                selling_price: item.selling_price,
+                price: item.price_qty_1_promo,
+                price_tiers: item.price_tiers
             };
 
             if (typeof itemBaseDataForCalc.selling_price !== 'undefined' &&
@@ -264,11 +264,11 @@ const updateCartQuantity = ({ itemId, quantity }) => {
                     variantModifier = (item.original_price ?? item.selling_price) - item.selling_price;
                 }
 
-                item.price = updatedPrice + variantModifier; 
-                item.isTierPrice = updatedIsTier; 
+                item.price = updatedPrice + variantModifier;
+                item.isTierPrice = updatedIsTier;
             } else {
                 console.error("Faltan datos base en el item para recalcular precio:", item);
-                item.quantity = oldQuantity; 
+                item.quantity = oldQuantity;
                 toast.add({ severity: 'error', summary: 'Error', detail: 'No se pudo recalcular el precio.', life: 3000 });
             }
         }
@@ -280,7 +280,7 @@ const updateCartPrice = ({ itemId, price }) => {
     if (item) {
         item.price = Math.max(0, price || 0);
         item.isManualPrice = true;
-        item.isTierPrice = false; 
+        item.isTierPrice = false;
     }
 };
 
@@ -434,7 +434,7 @@ const resumePendingCart = (cartId) => {
             total: cartItems.value.reduce((acc, item) => acc + item.price * item.quantity, 0),
         });
     }
-    
+
     cartItems.value = cartToResume.items;
     selectedClient.value = cartToResume.client.id === props.defaultCustomer.id ? null : cartToResume.client;
     pendingCarts.value = pendingCarts.value.filter(c => c.id !== cartId);
@@ -456,15 +456,15 @@ const handleProductCreatedAndAddToCart = (newProduct) => {
     const formattedProduct = {
         id: newProduct.id,
         name: newProduct.name,
-        selling_price: parseFloat(newProduct.selling_price), 
-        price: parseFloat(newProduct.selling_price),        
+        selling_price: parseFloat(newProduct.selling_price),
+        price: parseFloat(newProduct.selling_price),
         original_price: parseFloat(newProduct.selling_price),
         stock: newProduct.current_stock || 0,
         category: 'Sin categoría',
         image: 'https://placehold.co/400x400/EBF8FF/3182CE?text=' + encodeURIComponent(newProduct.name),
         description: newProduct.description || '',
         sku: newProduct.sku || '',
-        price_tiers: newProduct.price_tiers || [], 
+        price_tiers: newProduct.price_tiers || [],
         variants: {},
         variant_combinations: [],
         promotions: [],
@@ -509,7 +509,7 @@ const mapCartItems = () => {
             if (item.price < originalPrice) {
                 return 'Promoción de producto';
             }
-            return null; 
+            return null;
         })()
     }));
 };
@@ -594,8 +594,8 @@ const submitOrder = (orderData, paymentData = null) => {
     form.total_discount = itemsDiscountTotal + cartDiscount;
 
     form.is_order = true;
-    form.contact_info = { 
-        name: orderData.contact_name, 
+    form.contact_info = {
+        name: orderData.contact_name,
         phone: orderData.contact_phone,
         type: posMode.value === 'comandas' ? 'comanda' : 'pedido',
         fulfillment: orderData.fulfillment === 'pickup' ? 'pickup' : 'delivery'
@@ -610,7 +610,7 @@ const submitOrder = (orderData, paymentData = null) => {
     form.total = buildOrderTotal(orderData);
     form.payments = paymentData?.payments ?? [];
 
-    form.post(route('pos.store-order'), { 
+    form.post(route('pos.store-order'), {
         onSuccess: () => {
             syncCustomerAddress(orderData);
             clearCart();
@@ -705,18 +705,18 @@ const orderableCartTotal = computed(() => Math.max(currentCartTotal.value - cart
                     @resume-cart="resumePendingCart" @delete-cart="deletePendingCart"
                     @product-created-and-add-to-cart="handleProductCreatedAndAddToCart"
                     @refresh-session-data="handleRefreshSessionData" @open-history-modal="isHistoryModalVisible = true"
-                    @open-close-session-modal="isCloseSessionModalVisible = true" 
+                    @open-close-session-modal="isCloseSessionModalVisible = true"
                     @open-scale="openScalePanel()"
                     @update:posMode="posMode = $event" class="h-full" />
 
                 <!-- BOTÓN FLOTANTE DEL CARRITO (FAB) -->
                 <div class="fixed bottom-6 right-6 z-40">
-                    <button @click="isCartDrawerVisible = true" 
+                    <button @click="isCartDrawerVisible = true"
                         class="w-16 h-16 rounded-full bg-gray-900 dark:bg-[#232323] text-white flex items-center justify-center shadow-2xl border border-gray-700 dark:border-[#3a3a3a] transition-transform active:scale-95 group relative">
                         <i class="pi pi-shopping-cart text-2xl group-hover:text-primary-500 transition-colors"></i>
-                        
+
                         <!-- Badge de cantidad -->
-                        <span v-if="cartItemCount > 0" 
+                        <span v-if="cartItemCount > 0"
                             class="absolute top-0 right-0 -mt-1 -mr-1 bg-primary-500 text-white text-2xs font-bold w-6 h-6 flex items-center justify-center rounded-full border-2 border-gray-900 dark:border-[#232323] shadow-sm animate-in zoom-in">
                             {{ cartItemCount }}
                         </span>
@@ -726,46 +726,45 @@ const orderableCartTotal = computed(() => Math.max(currentCartTotal.value - cart
                 <!-- PANEL LATERAL DEL CARRITO (DRAWER) -->
                 <Drawer v-model:visible="isCartDrawerVisible" position="right" class="!w-full md:!w-[450px]"
                     :pt="{
-                        root: { class: 'dark:bg-[#232323] border-none shadow-2xl' },
-                        header: { class: 'dark:bg-[#232323] border-b border-gray-100 dark:border-[#3a3a3a] px-6 py-4' },
-                        title: { class: 'text-xl font-light tracking-tight text-gray-900 dark:text-white m-0' },
-                        content: { class: 'dark:bg-[#232323] p-0' } // Eliminado el padding nativo para que el ShoppingCart llene el espacio
+                        header: { class: 'px-6 py-4' },
+                        title: { class: 'text-xl font-light tracking-tight m-0' },
+                        content: { class: 'p-0' } // Eliminado el padding nativo para que el ShoppingCart llene el espacio
                     }">
                     <template #header>
                         <h2 class="text-xl font-light tracking-tight text-gray-900 dark:text-white m-0">Resumen de venta</h2>
                     </template>
-                    
-                    <ShoppingCart 
-                        :items="cartItems" 
-                        :client="selectedClient" 
+
+                    <ShoppingCart
+                        :items="cartItems"
+                        :client="selectedClient"
                         :customers="localCustomers"
-                        :default-customer="defaultCustomer" 
+                        :default-customer="defaultCustomer"
                         :active-promotions="activePromotions"
                         :loading="form.processing"
                         :payment-modal-visible="isPaymentModalVisible"
                         :pos-mode="posMode"
-                        @update-quantity="updateCartQuantity" 
+                        @update-quantity="updateCartQuantity"
                         @update-price="updateCartPrice"
-                        @remove-item="removeCartItem" 
-                        @clear-cart="clearCart" 
+                        @remove-item="removeCartItem"
+                        @clear-cart="clearCart"
                         @select-customer="handleSelectCustomer"
-                        @customer-created="handleCustomerCreated" 
+                        @customer-created="handleCustomerCreated"
                         @save-cart="saveCartToPending"
-                        @checkout="handleCheckout" 
+                        @checkout="handleCheckout"
                         @open-payment-modal="isPaymentModalVisible = true"
                         @close-payment-modal="isPaymentModalVisible = false"
                         @open-order-modal="handleOpenOrderModal"
-                        class="h-full" 
+                        class="h-full"
                     />
                 </Drawer>
 
             </template>
-            
+
             <template v-else>
                 <!-- ESTADO VACÍO (ESTILO PANTALLA DE SISTEMA / TELEMETRÍA) -->
                 <div class="flex items-center justify-center min-h-[80vh] px-4">
                     <div class="bg-white dark:bg-[#232323] border border-gray-100 dark:border-[#3a3a3a] rounded-3xl p-8 max-w-md w-full text-center shadow-2xl relative overflow-hidden group">
-                        
+
                         <!-- Glow effect interactivo -->
                         <div class="absolute -top-32 -left-32 w-72 h-72 bg-primary-500/10 rounded-full blur-3xl group-hover:bg-primary-500/20 transition-all duration-700 pointer-events-none"></div>
 
@@ -789,27 +788,27 @@ const orderableCartTotal = computed(() => Math.max(currentCartTotal.value - cart
 
                             <div class="flex flex-col gap-3 justify-center">
                                 <Button v-if="joinableSessions?.length"
-                                    @click="isJoinSessionModalVisible = true" 
-                                    label="Vincular a sesión" 
+                                    @click="isJoinSessionModalVisible = true"
+                                    label="Vincular a sesión"
                                     icon="pi pi-link"
-                                    class="w-full !rounded-xl !uppercase !tracking-widest !text-xs !font-bold py-3" />
+                                    class="w-full !uppercase !tracking-widest !text-xs !font-bold py-3" />
 
                                 <Button v-if="availableCashRegisters?.length"
-                                    @click="isStartSessionModalVisible = true" 
+                                    @click="isStartSessionModalVisible = true"
                                     label="Inicializar caja"
-                                    icon="pi pi-power-off" 
+                                    icon="pi pi-power-off"
                                     severity="contrast"
-                                    class="w-full !rounded-xl !uppercase !tracking-widest !text-xs !font-bold py-3" />
+                                    class="w-full !uppercase !tracking-widest !text-xs !font-bold py-3" />
                             </div>
 
                             <div v-if="!joinableSessions?.length && !availableCashRegisters?.length"
                                 class="mt-6 pt-5 border-t border-gray-100 dark:border-[#3a3a3a]">
-                                <Button @click="$inertia.visit(route('cash-registers.create'))" 
+                                <Button @click="$inertia.visit(route('cash-registers.create'))"
                                     label="Configurar caja"
-                                    icon="pi pi-cog" 
-                                    text 
+                                    icon="pi pi-cog"
+                                    text
                                     severity="secondary"
-                                    class="!rounded-xl !uppercase !tracking-widest !text-2xs !font-bold" />
+                                    class="!uppercase !tracking-widest !text-2xs !font-bold" />
                             </div>
                         </div>
                     </div>
@@ -834,7 +833,7 @@ const orderableCartTotal = computed(() => Math.max(currentCartTotal.value - cart
             @view-orders="openOrdersFromOrderCreated" />
 
 
-        <OrderFormModal 
+        <OrderFormModal
             v-model:visible="isOrderModalVisible"
             :cart-total="orderableCartTotal"
             :client="selectedClient"

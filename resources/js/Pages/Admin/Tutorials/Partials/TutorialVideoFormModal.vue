@@ -128,24 +128,22 @@ const submit = () => {
 // Tesla UI Pass-Through configurations
 // ──────────────────────────────────────
 const controlClass =
-    'w-full !rounded-xl !bg-gray-50 dark:!bg-[#1a1a1a] !border-gray-100 dark:!border-[#3a3a3a] focus:dark:!border-primary-500 transition-colors !text-sm';
+    'w-full transition-colors !text-sm';
 
 const selectPt = { root: { class: controlClass } };
 const inputPt = { root: { class: controlClass } };
 const autoCompletePt = {
     root: { class: 'w-full' },
     input: { root: { class: controlClass } },
-    panel: { class: 'dark:!bg-[#121212] !border-gray-200 dark:!border-[#3a3a3a] !rounded-2xl !shadow-xl' },
 };
 
 const dialogPt = {
-    root: { class: 'dark:!bg-[#232323] !border !border-gray-100 dark:!border-[#3a3a3a] !rounded-3xl !shadow-2xl !overflow-hidden' },
-    header: { class: 'dark:!bg-[#232323] !border-b !border-gray-100 dark:!border-[#3a3a3a] !px-6 !py-5' },
-    title: { class: '!text-lg !font-medium !text-gray-900 dark:!text-white !tracking-tight !m-0' },
-    content: { class: 'dark:!bg-[#232323] !p-6' },
-    closeButton: { class: '!hover:bg-gray-100 dark:!hover:bg-[#1a1a1a] !transition-colors !rounded-full !w-8 !h-8 !flex !items-center !justify-center' },
-    closeButtonIcon: { class: 'dark:!text-gray-400 !text-sm' },
-    mask: { class: '!bg-gray-900/60 dark:!bg-black/80' },
+    root: { class: '!overflow-hidden' },
+    header: { class: '!px-6 !py-5' },
+    title: { class: '!text-lg !font-medium !tracking-tight !m-0' },
+    content: { class: '!p-6' },
+    closeButton: { class: '!transition-colors !w-8 !h-8 !flex !items-center !justify-center' },
+    closeButtonIcon: { class: '!text-sm' },
 };
 </script>
 
@@ -259,7 +257,7 @@ const dialogPt = {
                         icon="pi pi-upload"
                         outlined
                         severity="secondary"
-                        class="!rounded-xl !text-xs !uppercase !tracking-wider shrink-0"
+                        class="!text-xs !uppercase !tracking-wider shrink-0"
                         @click="fileInput?.click()"
                     />
                     <span v-if="selectedFileName" class="text-xs text-gray-500 dark:text-gray-400 truncate">{{ selectedFileName }}</span>
@@ -277,14 +275,14 @@ const dialogPt = {
                     label="Cancelar"
                     severity="secondary"
                     outlined
-                    class="!rounded-full !uppercase !tracking-widest !text-xs !font-bold"
+                    class="!uppercase !tracking-widest !text-xs !font-bold"
                     @click="visible = false"
                 />
                 <Button
                     :label="isEditing ? 'Guardar cambios' : 'Agregar video'"
                     icon="pi pi-check"
                     :loading="form.processing"
-                    class="!rounded-full !uppercase !tracking-widest !text-xs !font-bold"
+                    class="!uppercase !tracking-widest !text-xs !font-bold"
                     @click="submit"
                 />
             </div>

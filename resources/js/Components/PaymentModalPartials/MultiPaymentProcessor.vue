@@ -43,7 +43,6 @@ const expirationDate = ref(null); // Renombrado internamente para ser más gené
 // Estilo del interruptor de PrimeVue (mismo tamaño que usa el resto de la app).
 const togglePt = {
     root: { class: '!w-10 !h-5' },
-    input: { class: '!rounded-full' },
 };
 
 // --- Configurar fecha default al cambiar a modo Apartado O Crédito ---
@@ -234,9 +233,9 @@ const isFinalizeButtonDisabled = computed(() => {
     if (hasEmptyPayment.value) return true;
 
     // 1. VALIDACIÓN DE CUENTAS BANCARIAS
-    const hasMissingBankAccount = payments.value.some(p => 
-        ['tarjeta', 'transferencia'].includes(p.method) && 
-        p.amount > 0 && 
+    const hasMissingBankAccount = payments.value.some(p =>
+        ['tarjeta', 'transferencia'].includes(p.method) &&
+        p.amount > 0 &&
         !p.bank_account_id
     );
     if (hasMissingBankAccount) return true;
@@ -281,7 +280,7 @@ const handleSubmit = () => {
     emit('submit', {
         payments: payments.value.filter(p => p.amount > 0),
         use_balance: useBalance.value,
-        layaway_expiration_date: expirationDate.value, 
+        layaway_expiration_date: expirationDate.value,
     });
 };
 
@@ -420,14 +419,14 @@ const dateSectionStyle = computed(() => {
         </div>
 
         <!-- SECCIÓN: CONFIGURACIÓN DE FECHA (APARTADO O CRÉDITO) -->
-        <div v-if="transactionType === 'apartado' || transactionType === 'credito'" 
+        <div v-if="transactionType === 'apartado' || transactionType === 'credito'"
              class="mb-6 p-4 border rounded-lg transition-colors duration-300"
              :class="dateSectionStyle.containerClass">
-            
+
             <h4 class="text-sm font-semibold mb-3 flex items-center gap-2" :class="dateSectionStyle.titleClass">
                 <i class="pi pi-calendar-clock"></i> {{ dateSectionStyle.titleText }}
             </h4>
-            
+
             <div class="flex flex-col gap-1">
                 <label class="text-xs font-medium text-gray-600 dark:text-gray-400">Fecha límite para liquidar:</label>
                 <DatePicker v-model="expirationDate" showIcon :minDate="new Date()" dateFormat="dd/mm/yy" class="w-full" />

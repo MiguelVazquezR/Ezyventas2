@@ -216,17 +216,12 @@ const getStockInfo = (item) => {
                 <div class="w-full lg:w-[400px] xl:w-[460px]">
                     <IconField iconPosition="left" class="w-full">
                         <InputIcon class="pi pi-search !text-sm"
-                            :class="isDarkTheme ? 'text-gray-600' : 'text-gray-400'" />
+                            />
                         <InputText v-model="search" @input="onSearch" placeholder="Buscar productos..."
                             class="w-full" aria-label="Buscar productos"
                             :pt="{
                                 root: {
-                                    class: [
-                                        '!w-full !rounded-full !py-3 !pl-10 !pr-5 !text-sm !border !shadow-none transition-colors',
-                                        isDarkTheme
-                                            ? '!bg-[#232323] !border-[#2f2f2f] !text-gray-200 placeholder:!text-gray-600 focus:!border-gray-500'
-                                            : '!bg-white !border-[#efeae2] !text-gray-800 placeholder:!text-gray-400 focus:!border-gray-400'
-                                    ].join(' ')
+                                    class: '!w-full !py-3 !pl-10 !pr-5 !text-sm transition-colors'
                                 }
                             }" />
                     </IconField>
@@ -252,15 +247,10 @@ const getStockInfo = (item) => {
                     <!-- Toolbar -->
                     <div class="mb-5 flex flex-wrap items-center justify-between gap-3">
                         <div class="flex items-center gap-2.5">
-                            <Button type="button" outlined class="lg:!hidden !rounded-full !px-3.5 !py-2"
+                            <Button type="button" outlined class="lg:!hidden !px-3.5 !py-2"
                                 :pt="{
                                     root: {
-                                        class: [
-                                            '!text-xs !font-semibold !shadow-none',
-                                            isDarkTheme
-                                                ? '!bg-[#232323] !border-[#2f2f2f] !text-gray-300'
-                                                : '!bg-white !border-[#efeae2] !text-gray-600'
-                                        ].join(' ')
+                                        class: '!text-xs !font-semibold'
                                     }
                                 }" @click="filtersOpen = true">
                                 <i class="pi pi-sliders-h !text-xs mr-2" />
@@ -284,12 +274,7 @@ const getStockInfo = (item) => {
                                 class="w-40 md:w-44" aria-label="Ordenar productos"
                                 :pt="{
                                     root: {
-                                        class: [
-                                            '!rounded-full !text-xs !border !shadow-none',
-                                            isDarkTheme
-                                                ? '!bg-[#232323] !border-[#2f2f2f] !text-gray-300'
-                                                : '!bg-white !border-[#efeae2] !text-gray-600'
-                                        ].join(' ')
+                                        class: '!text-xs'
                                     }
                                 }" />
                         </div>
@@ -332,17 +317,7 @@ const getStockInfo = (item) => {
                         <Paginator :rows="products.per_page" :totalRecords="products.total"
                             :first="(products.current_page - 1) * products.per_page" @page="onPageChange"
                             :pt="{
-                                root: { class: '!bg-transparent !p-0 !gap-1' },
-                                pageButton: ({ context }) => ({
-                                    class: context.active
-                                        ? '!rounded-full !border-0 !text-white !shadow-none'
-                                        : [
-                                            '!rounded-full !border !shadow-none !text-gray-500',
-                                            isDarkTheme
-                                                ? '!bg-[#232323] !border-[#2f2f2f] hover:!bg-[#2b2b2b]'
-                                                : '!bg-white !border-[#efeae2] hover:!bg-[#f7f4ef]'
-                                        ].join(' ')
-                                }),
+                                root: { class: '!p-0 !gap-1' },
                             }"
                             :style="{ '--p-paginator-page-button-active-background': 'var(--store-primary)' }" />
                     </div>
@@ -361,8 +336,8 @@ const getStockInfo = (item) => {
                         <p class="m-0 text-xs" :class="isDarkTheme ? 'text-gray-600' : 'text-gray-400'">
                             Intenta con otra búsqueda o ajusta los filtros.
                         </p>
-                        <Button v-if="hasFilters" type="button" text class="mt-4 !rounded-full !text-xs"
-                            :pt="{ root: { class: '!text-[var(--store-primary)]' } }" @click="clearFilters">
+                        <Button v-if="hasFilters" type="button" text class="mt-4 !text-xs"
+                            @click="clearFilters">
                             Limpiar filtros
                         </Button>
                     </div>
@@ -373,9 +348,7 @@ const getStockInfo = (item) => {
         <!-- Mobile filters drawer -->
         <Drawer v-model:visible="filtersOpen" position="left" class="!w-[86vw] !max-w-xs"
             :pt="{
-                root: { class: '!rounded-r-3xl' },
-                header: { class: isDarkTheme ? '!bg-[#232323] !border-[#2c2c2c]' : '!bg-white !border-[#efeae2]' },
-                content: { class: isDarkTheme ? '!bg-[#232323] !px-5 !py-4' : '!bg-white !px-5 !py-4' },
+                content: { class: isDarkTheme ? '!px-5 !py-4' : '!px-5 !py-4' },
             }">
             <template #header>
                 <span class="text-2xs font-bold uppercase tracking-[0.2em]"

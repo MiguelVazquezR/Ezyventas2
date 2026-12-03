@@ -123,10 +123,10 @@ watch([() => form.items, () => form.total_discount, () => form.shipping_cost, in
         form.tax_type = null;
         form.tax_rate = null;
     }
-    
-    form.subtotal = (taxType.value === 'included' && includeTax.value) ? baseSubtotal : grossSubtotal; 
+
+    form.subtotal = (taxType.value === 'included' && includeTax.value) ? baseSubtotal : grossSubtotal;
     form.total_tax = finalTax;
-    
+
     let total = 0;
     if (includeTax.value && taxType.value === 'included') {
         total = (baseSubtotal + finalTax) + shipping;
@@ -164,10 +164,10 @@ const searchItems = (event) => {
 // Helper para saber si mostrar el botón de variante (COPIADO DE CREATE.VUE)
 const canSelectVariant = (item) => {
     if (!item.itemable_id) return false;
-    
+
     // Si ya es un atributo, por definición tiene variantes
     if (item.itemable_type === 'App\\Models\\ProductAttribute') return true;
-    
+
     // Si es un producto, verificar si tiene atributos configurados
     if (item.itemable_type === 'App\\Models\\Product') {
          const p = props.products.find(p => p.id === item.itemable_id);
@@ -208,7 +208,7 @@ const addItem = () => {
             itemable_id: 0,
             description: selectedItem.value
         };
-    } else { 
+    } else {
         return;
     }
     form.items.push(itemToAdd);
@@ -227,7 +227,7 @@ const openVariantSelector = (index) => {
     // 1. Si es un Producto base, buscarlo directamente
     if (item.itemable_type === 'App\\Models\\Product') {
         product = props.products.find(p => p.id === item.itemable_id);
-    } 
+    }
     // 2. Si ya es una Variante (ProductAttribute), buscar el producto padre que contiene esta variante
     else if (item.itemable_type === 'App\\Models\\ProductAttribute') {
         product = props.products.find(p => p.product_attributes?.some(attr => attr.id === item.itemable_id));
@@ -246,11 +246,11 @@ const handleVariantSelected = (variant) => {
     if (itemIndexForVariantSelection.value === null || !form.items[itemIndexForVariantSelection.value]) return;
     const item = form.items[itemIndexForVariantSelection.value];
     const product = productForVariantSelection.value;
-    
+
     // --- ACTUALIZADO: Usar ProductAttribute ---
     item.itemable_id = variant.id;
     item.itemable_type = 'App\\Models\\ProductAttribute';
-    
+
     item.variant_details = variant.attributes;
     item.description = `${product.name} (${Object.values(variant.attributes).join(', ')})`;
     item.unit_price = (parseFloat(product.selling_price) || 0) + (parseFloat(variant.selling_price_modifier) || 0);
@@ -312,11 +312,11 @@ const formatCurrency = (value) => new Intl.NumberFormat('es-MX', { style: 'curre
 <template>
     <Head :title="`Editar Cotización #${quote.folio}`" />
     <AppLayout>
-        <Breadcrumb :home="home" :model="breadcrumbItems" class="!bg-transparent !p-0" />
+        <Breadcrumb :home="home" :model="breadcrumbItems" class="!p-0" />
         <div class="mt-4"><h1 class="text-2xl font-bold">Editar Cotización</h1></div>
 
         <form @submit.prevent="submit" class="mt-6 max-w-4xl mx-auto space-y-6">
-            
+
             <!-- Información general -->
             <div class="bg-white dark:bg-gray-800 p-6 rounded-lg shadow-md">
                 <h2 class="text-lg font-semibold border-b pb-3 mb-4">Información general</h2>
@@ -333,7 +333,7 @@ const formatCurrency = (value) => new Intl.NumberFormat('es-MX', { style: 'curre
                         <InputLabel for="expiry_date" value="Fecha de expiración" />
                         <DatePicker id="expiry_date" v-model="form.expiry_date" class="w-full mt-1" dateFormat="dd/mm/yy" />
                     </div>
-                    
+
                     <div>
                         <InputLabel for="recipient_name" value="Nombre de quien recibe *" />
                         <InputText id="recipient_name" v-model="form.recipient_name" class="mt-1 w-full" />
@@ -367,7 +367,7 @@ const formatCurrency = (value) => new Intl.NumberFormat('es-MX', { style: 'curre
                     </AutoComplete>
                     <Button @click="addItem" icon="pi pi-plus" label="Agregar" :disabled="!selectedItem" />
                 </div>
-                
+
                 <DataTable :value="form.items" class="p-datatable-sm">
                     <template #empty>
                         <div class="text-center p-4">No se han agregado conceptos.</div>
@@ -375,7 +375,7 @@ const formatCurrency = (value) => new Intl.NumberFormat('es-MX', { style: 'curre
                     <Column header="Tipo" style="width: 15rem">
                         <template #body="{ data, index }">
                              <!-- Lógica corregida para visualización del tipo -->
-                            <SelectButton 
+                            <SelectButton
                                 :model-value="['App\\Models\\Product', 'App\\Models\\ProductAttribute'].includes(form.items[index].itemable_type) ? 'App\\Models\\Product' : form.items[index].itemable_type"
                                 @update:model-value="(val) => form.items[index].itemable_type = val"
                                 :options="itemTypeOptions"
@@ -388,10 +388,10 @@ const formatCurrency = (value) => new Intl.NumberFormat('es-MX', { style: 'curre
                             <InputText v-model="form.items[index].description" fluid class="w-full" />
                             <!-- Lógica corregida para mostrar botón de variante -->
                             <div v-if="canSelectVariant(data)" class="text-xs text-gray-500 mt-1">
-                                <Button 
-                                    @click="openVariantSelector(index)" 
-                                    :label="data.variant_details ? 'Cambiar variante' : 'Seleccionar variante'" 
-                                    text size="small" class="!p-0" 
+                                <Button
+                                    @click="openVariantSelector(index)"
+                                    :label="data.variant_details ? 'Cambiar variante' : 'Seleccionar variante'"
+                                    text size="small" class="!p-0"
                                 />
                             </div>
                         </template>
@@ -419,7 +419,7 @@ const formatCurrency = (value) => new Intl.NumberFormat('es-MX', { style: 'curre
                     </Column>
                 </DataTable>
                 <InputError :message="form.errors.items" class="mt-2" />
-                
+
                 <!-- Totales y Impuestos -->
                 <div class="mt-4 space-y-4">
                     <div class="flex items-center gap-4">
@@ -453,7 +453,7 @@ const formatCurrency = (value) => new Intl.NumberFormat('es-MX', { style: 'curre
                     </div>
                 </div>
             </div>
-            
+
             <!-- Información de Envío y Notas -->
             <div class="bg-white dark:bg-gray-800 p-6 rounded-lg shadow-md">
                 <h2 class="text-lg font-semibold border-b pb-3 mb-4">Información de envío y notas</h2>
@@ -520,13 +520,13 @@ const formatCurrency = (value) => new Intl.NumberFormat('es-MX', { style: 'curre
 
         <CreateCustomerModal v-model:visible="showCustomerModal" @created="handleNewCustomer" />
         <SelectVariantModal v-model:visible="showVariantModal" :product="productForVariantSelection" @variant-selected="handleVariantSelected" />
-    
-        <ManageCustomFields 
-            ref="manageFieldsComponent" 
+
+        <ManageCustomFields
+            ref="manageFieldsComponent"
             module="quotes"
-            :definitions="props.customFieldDefinitions" 
+            :definitions="props.customFieldDefinitions"
         />
-        
+
         <ConfirmPopup group="concept-delete" />
 
     </AppLayout>

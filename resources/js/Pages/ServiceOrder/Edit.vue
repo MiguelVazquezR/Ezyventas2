@@ -80,23 +80,23 @@ const submit = () => {
 
 <template>
     <AppLayout :title="`Editar orden de servicio #${serviceOrder.folio || serviceOrder.id}`">
-        <Breadcrumb :home="home" :model="breadcrumbItems" class="!bg-transparent !p-0" />
+        <Breadcrumb :home="home" :model="breadcrumbItems" class="!p-0" />
         <div class="mt-4">
             <h1 class="text-2xl font-bold">Editar orden de servicio #{{ serviceOrder.folio || serviceOrder.id }}</h1>
         </div>
 
         <div class="mt-6 flex flex-col md:flex-row gap-6 items-start relative">
-            
+
             <FormNavigationSidebar :sections="formSections" :activeSection="activeSection" @scrollTo="scrollTo" />
 
             <!-- Contenedor del Formulario -->
             <div class="w-full md:w-3/4">
                 <form @submit.prevent="submit" class="space-y-6">
-                    
+
                     <div id="general">
                         <MainInformation :form="form" :customers="props.customers" />
                     </div>
-                    
+
                     <div id="items">
                         <OrderItems :form="form" :products="props.products" :services="props.services" />
                     </div>
@@ -110,7 +110,7 @@ const submit = () => {
                         <div class="flex items-center justify-between border-b pb-3 mb-4">
                             <h2 class="text-lg font-semibold">Evidencia fotográfica inicial</h2>
                         </div>
-                        
+
                         <div v-if="existingMedia.length > 0" class="mb-6">
                             <p class="text-sm text-gray-500 mb-3">Imágenes guardadas actualmente:</p>
                             <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
@@ -138,7 +138,7 @@ const submit = () => {
                     </div>
 
                     <div class="flex justify-start sticky bottom-4 z-20">
-                        <Button type="submit" label="Guardar cambios" icon="pi pi-check" :loading="form.processing" severity="warning" size="large" class="shadow-xl" />
+                        <Button type="submit" label="Guardar cambios" icon="pi pi-check" :loading="form.processing" severity="warning" size="large" />
                     </div>
                 </form>
             </div>

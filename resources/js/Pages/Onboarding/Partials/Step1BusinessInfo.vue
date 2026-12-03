@@ -40,17 +40,17 @@ const getHoursSummary = (hoursArray) => {
 
 // --- Tesla UI PT ---
 const inputPt = {
-    root: { class: 'w-full !rounded-xl !bg-white dark:!bg-[#1a1a1a] !border-gray-200 dark:!border-[#3a3a3a] focus:dark:!border-primary-500 transition-colors !py-2.5 !text-sm !text-gray-900 dark:!text-white' },
+    root: { class: 'w-full transition-colors !py-2.5 !text-sm' },
 };
 
 const readonlyPt = {
-    root: { class: 'w-full !rounded-xl !bg-gray-100 dark:!bg-[#232323] !border-gray-200 dark:!border-[#3a3a3a] !py-2.5 !text-xs !text-gray-500' },
+    root: { class: 'w-full !py-2.5 !text-xs' },
 };
 </script>
 
 <template>
     <div class="p-5 lg:p-6 space-y-6">
-        
+
         <!-- Nombre del negocio — el único dato necesario -->
         <div class="bg-gray-50 dark:bg-[#1a1a1a] p-5 lg:p-6 rounded-2xl border border-gray-100 dark:border-[#3a3a3a]">
             <div class="flex flex-col gap-1.5">
@@ -160,7 +160,7 @@ const readonlyPt = {
                             <InputText :value="getHoursSummary(branch.operating_hours)" readonly
                                 class="flex-1" :pt="readonlyPt" />
                             <Button label="Establecer horario" icon="pi pi-clock" severity="secondary" outlined
-                                @click="emit('open-hours', index)" class="!rounded-xl !text-xs !uppercase !tracking-wider" />
+                                @click="emit('open-hours', index)" class="!text-xs !uppercase !tracking-wider" />
                         </div>
                         <InputError :message="form.errors[`branches.${index}.operating_hours`]" />
                     </div>
@@ -168,14 +168,14 @@ const readonlyPt = {
             </div>
 
             <Button label="Agregar otra sucursal" icon="pi pi-plus" severity="secondary" text
-                @click="emit('add-branch')" class="!rounded-full !text-xs !uppercase !tracking-wider !px-3" />
+                @click="emit('add-branch')" class="!text-xs !uppercase !tracking-wider !px-3" />
         </div>
 
         <!-- Navegación -->
         <div class="flex justify-end pt-1">
             <Button label="Siguiente" icon="pi pi-angle-right" iconPos="right"
                 @click="emit('save-step')" :loading="saving || form.processing"
-                class="!rounded-full !px-5 !text-sm" />
+                class="!px-5 !text-sm" />
         </div>
     </div>
 </template>

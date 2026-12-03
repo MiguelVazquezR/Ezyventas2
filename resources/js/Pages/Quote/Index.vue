@@ -291,53 +291,50 @@ const onRowClick = (event) => {
 
 // --- TESLA UI PASS-THROUGH (PT) CONFIGURATIONS ---
 const menuPt = {
-    root: { class: 'dark:!bg-[#232323] !border-gray-200 dark:!border-[#3a3a3a] !rounded-2xl !p-2 !shadow-2xl' },
-    content: { class: 'dark:hover:!bg-[#1a1a1a] !rounded-xl !transition-colors' },
-    label: { class: 'text-sm font-medium text-gray-900 dark:!text-gray-200' },
-    icon: { class: 'dark:!text-gray-400 !text-sm mr-3' }
+    root: { class: '!p-2' },
+    content: { class: '!transition-colors' },
+    label: { class: 'text-sm font-medium' },
+    icon: { class: '!text-sm mr-3' }
 };
 
 const dataTablePt = {
-    root: { class: 'border border-gray-100 dark:border-[#3a3a3a] rounded-2xl overflow-hidden' },
-    headerRow: { class: 'bg-gray-50 dark:bg-[#1a1a1a]' },
-    headerCell: { class: 'bg-transparent text-2xs uppercase tracking-widest text-gray-500 font-bold py-4 px-4 border-b border-gray-100 dark:border-[#3a3a3a]' },
-    bodyRow: { class: 'dark:bg-[#232323] hover:bg-gray-50 dark:hover:bg-[#1a1a1a] transition-colors text-sm text-gray-700 dark:text-gray-300 group' },
-    bodyCell: { class: 'py-4 px-4 border-b border-gray-50 dark:border-[#2a2a2a]' },
-    paginator: { root: { class: 'dark:bg-[#1a1a1a] border-t border-gray-100 dark:border-[#3a3a3a] p-3' } }
+    root: { class: 'overflow-hidden' },
+    headerCell: { class: 'text-2xs uppercase tracking-widest font-bold py-4 px-4' },
+    bodyRow: { class: 'transition-colors text-sm group' },
+    bodyCell: { class: 'py-4 px-4' },
+    paginator: { root: { class: 'p-3' } }
 };
 
 const subDataTablePt = {
-    root: { class: 'border border-gray-100 dark:border-[#3a3a3a] rounded-2xl overflow-hidden' },
-    headerRow: { class: 'bg-gray-100 dark:bg-[#111111]' },
-    headerCell: { class: 'bg-transparent text-3xs uppercase tracking-widest text-gray-500 font-bold py-3 px-3 border-b border-gray-200 dark:border-[#3a3a3a]' },
-    bodyRow: { class: 'dark:bg-[#1a1a1a] hover:bg-gray-100 dark:hover:bg-[#232323] transition-colors text-xs text-gray-600 dark:text-gray-400 group' },
-    bodyCell: { class: 'py-3 px-3 border-b border-gray-100 dark:border-[#2a2a2a]' },
+    root: { class: 'overflow-hidden' },
+    headerCell: { class: 'text-3xs uppercase tracking-widest font-bold py-3 px-3' },
+    bodyRow: { class: 'transition-colors text-xs group' },
+    bodyCell: { class: 'py-3 px-3' },
 };
 
 const inputPt = {
-    root: { class: '!rounded-xl !bg-white dark:!bg-[#232323] !border-gray-200 dark:!border-[#3a3a3a] focus:dark:!border-primary-500 transition-colors !py-2 !text-sm w-full' }
+    root: { class: 'transition-colors !py-2 !text-sm w-full' }
 };
 
 const tagPt = {
-    root: { class: '!rounded-full !px-3 !py-1 !text-2xs !uppercase !tracking-widest !font-bold' }
+    root: { class: '!px-3 !py-1 !text-2xs !uppercase !tracking-widest !font-bold' }
 };
 
 const selectPt = {
-    root: { class: '!rounded-xl !bg-white dark:!bg-[#232323] !border-gray-200 dark:!border-[#3a3a3a] focus:dark:!border-primary-500 transition-colors !text-sm w-full' },
-    label: { class: '!text-sm !text-gray-700 dark:!text-gray-300 !py-2' },
-    dropdown: { class: '!text-gray-400 !text-sm' },
-    panel: { class: 'dark:!bg-[#232323] !border-gray-200 dark:!border-[#3a3a3a] !rounded-2xl !p-2' },
-    item: { class: 'dark:!text-gray-300 !rounded-xl !text-sm' }
+    root: { class: 'transition-colors !text-sm w-full' },
+    label: { class: '!text-sm !py-2' },
+    dropdown: { class: '!text-sm' },
+    panel: { class: '!p-2' },
+    item: { class: '!text-sm' }
 };
 
 const drawerPt = {
-    root: { class: 'dark:!bg-[#232323] !border-l-gray-100 dark:!border-l-[#3a3a3a]' },
-    header: { class: 'dark:bg-[#232323] border-b border-gray-100 dark:border-[#3a3a3a] px-6 py-5' },
-    title: { class: 'text-lg font-medium text-gray-900 dark:text-white tracking-tight m-0' },
-    content: { class: 'dark:bg-[#232323] p-0 custom-scrollbar' }, 
-    closeButton: { class: 'hover:bg-gray-100 dark:hover:bg-[#1a1a1a] transition-colors rounded-full w-8 h-8 flex items-center justify-center' },
-    closeButtonIcon: { class: 'dark:text-gray-400 !text-sm' },
-    mask: { class: 'backdrop-blur-sm bg-gray-900/40 dark:bg-black/60' }
+    header: { class: 'px-6 py-5' },
+    title: { class: 'text-lg font-medium tracking-tight m-0' },
+    content: { class: 'p-0 custom-scrollbar' },
+    closeButton: { class: 'transition-colors w-8 h-8 flex items-center justify-center' },
+    closeButtonIcon: { class: '!text-sm' },
+    mask: { class: 'backdrop-blur-sm' }
 };
 </script>
 
@@ -345,9 +342,9 @@ const drawerPt = {
     <Head title="Cotizaciones" />
     <AppLayout>
         <div class="w-full px-3 sm:px-4 lg:px-6 py-4 md:py-6 space-y-4 md:space-y-6">
-            
+
             <div class="md:bg-white md:dark:bg-[#232323] md:p-6 lg:p-8 md:rounded-3xl md:border md:border-gray-100 md:dark:border-[#3a3a3a]">
-                
+
                 <!-- Header con Título -->
                 <div class="mb-4 md:mb-8">
                     <h1 class="text-2xl md:text-4xl font-light tracking-tight text-gray-900 dark:text-white m-0">Catálogo de cotizaciones</h1>
@@ -361,23 +358,23 @@ const drawerPt = {
                 <div class="flex flex-col md:flex-row gap-3 md:gap-4 items-center justify-between bg-gray-50 dark:bg-[#1a1a1a] p-3 rounded-2xl border border-gray-100 dark:border-[#3a3a3a] mb-4 md:mb-6">
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 w-full md:flex md:items-center md:w-1/2 lg:w-2/3">
                         <IconField iconPosition="left" class="w-full sm:col-span-2 md:flex-1">
-                            <InputIcon class="pi pi-search !text-sm text-gray-400 dark:text-gray-500"></InputIcon>
+                            <InputIcon class="pi pi-search !text-sm"></InputIcon>
                             <InputText v-model="searchTerm" placeholder="Buscar por folio o cliente..." :pt="inputPt" class="!pl-10" />
                         </IconField>
                         <Select v-model="mobileSort" :options="MOBILE_SORT_OPTIONS" optionLabel="label"
                             optionValue="value" class="w-full md:hidden" :pt="selectPt"
                             v-tooltip.top="'Ordenar cotizaciones'" />
                     </div>
-                    
+
                     <div class="flex flex-wrap items-center gap-2 w-full md:w-auto">
                         <Button v-if="hasPermission('quotes.create')" label="Nueva cotización"
                             icon="pi pi-plus" @click="router.get(route('quotes.create'))"
                             severity="warning"
-                            class="!rounded-xl !text-xs !uppercase !tracking-wider flex-grow md:flex-none" />
-                        
+                            class="!text-xs !uppercase !tracking-wider flex-grow md:flex-none" />
+
                         <Button v-if="hasPermission('quotes.export')" icon="pi pi-chevron-down"
-                            @click="toggleHeaderMenu" severity="warning" class="!rounded-xl !size-9 !p-0 shrink-0" />
-                        
+                            @click="toggleHeaderMenu" severity="warning" class="!size-9 !p-0 shrink-0" />
+
                         <Menu ref="headerMenu" :model="splitButtonItems" :popup="true" :pt="menuPt" />
                     </div>
                 </div>
@@ -389,8 +386,8 @@ const drawerPt = {
                     </span>
                     <div class="flex items-center gap-2 w-full md:w-auto overflow-x-auto custom-scrollbar pb-1 md:pb-0">
                         <Button v-if="hasPermission('quotes.delete')" @click="deleteSelectedQuotes" label="Eliminar"
-                            icon="pi pi-trash" size="small" severity="danger" outlined 
-                            class="!rounded-xl !text-xs !uppercase !tracking-wider shrink-0" />
+                            icon="pi pi-trash" size="small" severity="danger" outlined
+                            class="!text-xs !uppercase !tracking-wider shrink-0" />
                     </div>
                 </div>
 
@@ -441,15 +438,15 @@ const drawerPt = {
                         <div class="mt-3 pt-3 border-t border-gray-100 dark:border-[#2a2a2a] flex items-center justify-end gap-1">
                             <Button v-if="hasPermission('quotes.see_details')" @click.stop="openQuote(quote)"
                                 icon="pi pi-eye" text rounded size="small"
-                                class="!w-8 !h-8 !text-gray-400 hover:!bg-gray-200 dark:hover:!bg-[#2a2a2a] !transition-colors"
+                                class="!w-8 !h-8 !transition-colors"
                                 v-tooltip.top="'Ver detalle'" />
                             <Button v-if="hasPermission('quotes.edit') && canEditQuote(quote)"
                                 @click.stop="router.get(route('quotes.edit', quote.id))"
                                 icon="pi pi-pencil" text rounded size="small"
-                                class="!w-8 !h-8 !text-gray-400 hover:!bg-gray-200 dark:hover:!bg-[#2a2a2a] !transition-colors"
+                                class="!w-8 !h-8 !transition-colors"
                                 v-tooltip.top="'Editar cotización'" />
                             <Button @click.stop="toggleMenu($event, quote)" icon="pi pi-ellipsis-v" text rounded size="small"
-                                class="!w-8 !h-8 !text-gray-400 hover:!bg-gray-200 dark:hover:!bg-[#2a2a2a] !transition-colors"
+                                class="!w-8 !h-8 !transition-colors"
                                 v-tooltip.top="'Más acciones'" aria-haspopup="true" />
                         </div>
                     </div>
@@ -466,7 +463,7 @@ const drawerPt = {
                         :first="(quotes.current_page - 1) * quotes.per_page" @page="onPage"
                         template="FirstPageLink PrevPageLink CurrentPageReport NextPageLink LastPageLink"
                         currentPageReportTemplate="{first}-{last} de {totalRecords}"
-                        class="!bg-transparent !border-0 !p-0" />
+                        class="!p-0" />
                 </div>
 
                 <!-- Tabla de Cotizaciones (escritorio) -->
@@ -478,7 +475,7 @@ const drawerPt = {
                     currentPageReportTemplate="Mostrando {first} a {last} de {totalRecords} cotizaciones"
                     v-model:expandedRows="expandedRows" rowHover @row-click="onRowClick" class="cursor-pointer"
                     :pt="dataTablePt">
-                    
+
                     <Column selectionMode="multiple" headerStyle="width: 3rem"></Column>
 
                     <Column expander headerStyle="width: 3rem" />
@@ -511,29 +508,29 @@ const drawerPt = {
                     </Column>
 
                     <Column field="expiry_date" header="Vencimiento" sortable>
-                        <template #body="{ data }"> 
-                            <span class="text-gray-600 dark:text-gray-400">{{ formatDate(data.expiry_date) }}</span> 
+                        <template #body="{ data }">
+                            <span class="text-gray-600 dark:text-gray-400">{{ formatDate(data.expiry_date) }}</span>
                         </template>
                     </Column>
-                    
+
                     <Column field="status" header="Estatus" sortable>
                         <template #body="{ data }">
                             <Tag :value="data.status.replace('_', ' ')" :severity="getStatusSeverity(data.status)" class="capitalize" :pt="tagPt" />
                         </template>
                     </Column>
-                    
+
                     <Column field="total_amount" header="Total" sortable>
                         <template #body="{ data }">
                             <span class="font-light tracking-tight text-lg dark:text-white">{{ formatCurrency(data.total_amount) }}</span>
                         </template>
                     </Column>
-                    
+
                     <Column headerStyle="width: 5rem; text-align: center">
-                        <template #body="{ data }"> 
-                            <Button @click="toggleMenu($event, data)" icon="pi pi-ellipsis-v" text rounded class="!w-8 !h-8 !text-gray-400 hover:!bg-gray-200 dark:hover:!bg-[#2a2a2a] !transition-colors" /> 
+                        <template #body="{ data }">
+                            <Button @click="toggleMenu($event, data)" icon="pi pi-ellipsis-v" text rounded class="!w-8 !h-8 !transition-colors" />
                         </template>
                     </Column>
-                    
+
                     <template #empty>
                         <div class="flex flex-col items-center justify-center text-center py-10">
                             <i class="pi pi-file !text-3xl text-gray-400 mb-3"></i>
@@ -564,7 +561,7 @@ const drawerPt = {
                                 </Column>
                                 <Column headerStyle="width: 5rem; text-align: center">
                                     <template #body="{ data: version }">
-                                        <Button @click.stop="router.get(route('quotes.show', version.id))" icon="pi pi-eye" text rounded class="!w-8 !h-8 !text-gray-400 hover:!bg-gray-200 dark:hover:!bg-[#232323] !transition-colors" v-tooltip.top="'Ver detalles'" />
+                                        <Button @click.stop="router.get(route('quotes.show', version.id))" icon="pi pi-eye" text rounded class="!w-8 !h-8 !transition-colors" v-tooltip.top="'Ver detalles'" />
                                     </template>
                                 </Column>
                             </DataTable>
@@ -593,8 +590,8 @@ const drawerPt = {
                     <span class="text-lg font-medium text-gray-900 dark:text-white tracking-tight m-0">Detalles rápidos</span>
                 </div>
             </template>
-            
-            <QuoteDrawerDetail 
+
+            <QuoteDrawerDetail
                 v-if="selectedQuoteForDrawer"
                 :quote="selectedQuoteForDrawer"
                 :can-see-details="hasPermission('quotes.see_details')"

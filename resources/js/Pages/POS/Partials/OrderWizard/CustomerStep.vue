@@ -58,8 +58,7 @@ const handleCustomerCreated = (customer) => emit('customer-created', customer);
                         placeholder="Buscar por nombre o teléfono" class="w-full"
                         @complete="searchCustomers" @option-select="selectCustomer"
                         :pt="{
-                            input: { root: { class: '!rounded-2xl !bg-gray-50 dark:!bg-[#1a1a1a] !border-gray-100 dark:!border-[#3a3a3a] focus:dark:!border-primary-500 transition-colors !py-3' } },
-                            panel: { class: 'dark:!bg-[#232323] !border-gray-100 dark:!border-[#3a3a3a] !rounded-2xl' }
+                            input: { root: { class: 'transition-colors !py-3' } }
                         }">
                         <template #option="slotProps">
                             <div class="flex flex-col py-1">
@@ -74,7 +73,7 @@ const handleCustomerCreated = (customer) => emit('customer-created', customer);
 
                 <Button icon="pi pi-plus" rounded severity="secondary" aria-label="Nuevo cliente"
                     v-tooltip.bottom="'Nuevo cliente'" @click="isCreateCustomerModalVisible = true"
-                    class="!bg-gray-900 dark:!bg-white !text-white dark:!text-gray-900 !border-none flex-shrink-0" />
+                    class="flex-shrink-0" />
             </div>
         </div>
 
@@ -82,7 +81,7 @@ const handleCustomerCreated = (customer) => emit('customer-created', customer);
             class="flex items-center justify-between gap-3 p-4 rounded-2xl border border-gray-100 dark:border-[#3a3a3a] bg-gray-50 dark:bg-[#1a1a1a]">
             <div class="flex items-center gap-3 overflow-hidden">
                 <Avatar :label="client.name.substring(0, 1)" shape="circle"
-                    class="!bg-gray-900 dark:!bg-white !text-white dark:!text-gray-900 !font-bold flex-shrink-0" />
+                    class="!font-bold flex-shrink-0" />
                 <div class="overflow-hidden">
                     <p class="text-sm font-medium text-gray-900 dark:text-white m-0 truncate">{{ client.name }}</p>
                     <p class="text-2xs uppercase tracking-widest text-gray-500 m-0">
@@ -107,7 +106,7 @@ const handleCustomerCreated = (customer) => emit('customer-created', customer);
                 </label>
                 <InputText :modelValue="contactName" @update:modelValue="emit('update:contactName', $event)"
                     placeholder="Ej. Juan Pérez"
-                    class="w-full !rounded-2xl !bg-gray-50 dark:!bg-[#1a1a1a] !border-gray-100 dark:!border-[#3a3a3a] focus:dark:!border-primary-500 transition-colors !py-3" />
+                    class="w-full transition-colors !py-3" />
             </div>
             <div class="flex flex-col gap-2">
                 <label class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">
@@ -115,7 +114,7 @@ const handleCustomerCreated = (customer) => emit('customer-created', customer);
                 </label>
                 <InputText :modelValue="contactPhone" @update:modelValue="emit('update:contactPhone', $event)"
                     placeholder="Ej. 55 1234 5678"
-                    class="w-full !rounded-2xl !bg-gray-50 dark:!bg-[#1a1a1a] !border-gray-100 dark:!border-[#3a3a3a] focus:dark:!border-primary-500 transition-colors !py-3" />
+                    class="w-full transition-colors !py-3" />
             </div>
         </div>
 

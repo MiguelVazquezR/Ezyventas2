@@ -95,10 +95,10 @@ const getMinLimit = (limitKey) => {
     if (!baseVersion) {
         return baseMin;
     }
-    
+
     const item = baseVersion.items.find(i => i.item_key === limitKey);
     const currentQuantity = item ? item.quantity : 0;
-    
+
     return Math.max(baseMin, currentQuantity);
 };
 
@@ -113,8 +113,8 @@ onMounted(() => {
         allLimitItems.value.forEach(limit => {
             const currentItem = props.currentVersion.items.find(item => item.item_key === limit.key);
             // Aseguramos que respete el mínimo siempre
-            limitValues.value[limit.key] = currentItem 
-                ? Math.max(currentItem.quantity, getMinLimit(limit.key)) 
+            limitValues.value[limit.key] = currentItem
+                ? Math.max(currentItem.quantity, getMinLimit(limit.key))
                 : getMinLimit(limit.key);
         });
     } else {
@@ -358,7 +358,7 @@ const submit = () => {
 
 <template>
     <AppLayout :title="mode === 'upgrade' ? 'Mejorar suscripción' : 'Renovar suscripción'">
-        <Breadcrumb :home="home" :model="breadcrumbItems" class="!bg-transparent !p-0 mb-6" />
+        <Breadcrumb :home="home" :model="breadcrumbItems" class="!p-0 mb-6" />
 
         <div class="p-4 md:p-6 lg:p-8">
             <header class="mb-6 flex justify-between items-center">
@@ -458,7 +458,7 @@ const submit = () => {
                                     <!-- APLICANDO EL STEP CORRESPONDIENTE A PRODUCTOS (100) Y SERVICIOS (100) -->
                                     <InputNumber v-if="limit.key !== 'limit_services' || (limit.key === 'limit_services' && selectedModules.includes('module_services'))" v-model="limitValues[limit.key]"
                                         :min="getMinLimit(limit.key)"
-                                        :step="limit.key === 'limit_products' ? 100 : (limit.key === 'limit_services' ? 100 : 1)" 
+                                        :step="limit.key === 'limit_products' ? 100 : (limit.key === 'limit_services' ? 100 : 1)"
                                         showButtons
                                         buttonLayout="horizontal" decrementButtonClass="p-button-secondary"
                                         incrementButtonClass="p-button-secondary" incrementIcon="pi pi-plus"
@@ -564,7 +564,7 @@ const submit = () => {
                                                 maxlength="12"
                                                 class="w-full"
                                                 :disabled="hasPendingPayment"
-                                                :pt="{ root: { class: '!rounded-2xl !bg-gray-50 dark:!bg-[#1a1a1a] !border-gray-100 dark:!border-[#3a3a3a]' } }" />
+                                                />
                                             <i v-if="validatingCode" class="pi pi-spin pi-spinner !text-sm text-gray-400 absolute right-3 top-1/2 -translate-y-1/2"></i>
                                         </div>
                                         <!-- Feedback de validación -->

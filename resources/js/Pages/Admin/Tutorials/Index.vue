@@ -125,11 +125,11 @@ const sourceInfo = (video) => {
 // Tesla UI Pass-Through configurations
 // ──────────────────────────────────────
 const selectPt = {
-    root: { class: '!rounded-xl !bg-white dark:!bg-[#1a1a1a] !border-gray-200 dark:!border-[#3a3a3a] focus:dark:!border-primary-500 transition-colors !text-sm' },
+    root: { class: 'transition-colors !text-sm' },
 };
 
 const tagPt = {
-    root: { class: '!rounded-full !px-3 !py-1 !text-2xs !uppercase !tracking-widest !font-bold' },
+    root: { class: '!px-3 !py-1 !text-2xs !uppercase !tracking-widest !font-bold' },
     icon: { class: '!text-2xs !mr-1.5' },
 };
 </script>
@@ -171,7 +171,7 @@ const tagPt = {
                             label="Agregar video"
                             icon="pi pi-plus"
                             @click="openCreate"
-                            class="!rounded-xl !text-xs !uppercase !tracking-wider !justify-center w-full sm:w-auto"
+                            class="!text-xs !uppercase !tracking-wider !justify-center w-full sm:w-auto"
                         />
                     </div>
                 </div>
@@ -242,7 +242,7 @@ const tagPt = {
                                                 rounded
                                                 size="small"
                                                 :disabled="section.videos[0]?.id === video.id"
-                                                class="!w-6 !h-6 !p-0 !text-gray-400"
+                                                class="!w-6 !h-6 !p-0"
                                                 v-tooltip.right="'Subir'"
                                                 @click="move(video, 'up')"
                                             />
@@ -252,7 +252,7 @@ const tagPt = {
                                                 rounded
                                                 size="small"
                                                 :disabled="section.videos[section.videos.length - 1]?.id === video.id"
-                                                class="!w-6 !h-6 !p-0 !text-gray-400"
+                                                class="!w-6 !h-6 !p-0"
                                                 v-tooltip.right="'Bajar'"
                                                 @click="move(video, 'down')"
                                             />
@@ -289,7 +289,7 @@ const tagPt = {
                                                 icon="pi pi-pencil"
                                                 text
                                                 rounded
-                                                class="!w-8 !h-8 !text-gray-500 hover:!bg-gray-100 dark:hover:!bg-[#2a2a2a]"
+                                                class="!w-8 !h-8"
                                                 v-tooltip.top="'Editar'"
                                                 @click="openEdit(video)"
                                             />
@@ -297,7 +297,7 @@ const tagPt = {
                                                 icon="pi pi-trash"
                                                 text
                                                 rounded
-                                                class="!w-8 !h-8 !text-red-500 hover:!bg-red-50 dark:hover:!bg-red-900/20"
+                                                class="!w-8 !h-8"
                                                 v-tooltip.top="'Eliminar'"
                                                 @click="destroyVideo(video)"
                                             />

@@ -169,7 +169,7 @@ watch(activeSession, (newSession) => {
 
 <template>
     <AppLayout title="Crear gasto">
-        <Breadcrumb :home="home" :model="breadcrumbItems" class="!bg-transparent !p-0" />
+        <Breadcrumb :home="home" :model="breadcrumbItems" class="!p-0" />
         <div class="mt-4">
             <h1 class="text-2xl font-bold text-gray-800 dark:text-gray-200">Registrar nuevo gasto</h1>
         </div>

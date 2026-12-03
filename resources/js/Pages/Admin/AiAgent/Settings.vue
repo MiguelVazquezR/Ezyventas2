@@ -44,7 +44,7 @@ function submit() {
                 </p>
             </div>
 
-            <Card :pt="{ root: { class: '!bg-white dark:!bg-[#232323] !rounded-3xl !border !border-gray-100 dark:!border-[#3a3a3a]' }, body: { class: '!p-6' }, content: { class: '!p-0' } }">
+            <Card :pt="{  body: { class: '!p-6' }, content: { class: '!p-0' } }">
                 <template #title>
                     <span class="text-xs uppercase tracking-widest font-bold text-gray-500">Proveedor y modelo</span>
                 </template>
@@ -54,20 +54,20 @@ function submit() {
                             <label class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Proveedor *</label>
                             <Select v-model="form.ai_provider" :options="providerOptions" optionLabel="label" optionValue="value"
                                 class="w-full"
-                                :pt="{ root: { class: '!rounded-2xl !bg-gray-50 dark:!bg-[#1a1a1a] !border-gray-100 dark:!border-[#3a3a3a]' } }" />
+                                />
                         </div>
 
                         <div class="flex flex-col gap-1.5">
                             <label class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Modelo *</label>
                             <InputText v-model="form.ai_model"
                                 class="w-full"
-                                :pt="{ root: { class: '!rounded-2xl !bg-gray-50 dark:!bg-[#1a1a1a] !border-gray-100 dark:!border-[#3a3a3a]' } }" />
+                                />
                         </div>
                     </div>
                 </template>
             </Card>
 
-            <Card :pt="{ root: { class: '!bg-white dark:!bg-[#232323] !rounded-3xl !border !border-gray-100 dark:!border-[#3a3a3a]' }, body: { class: '!p-6' }, content: { class: '!p-0' } }">
+            <Card :pt="{  body: { class: '!p-6' }, content: { class: '!p-0' } }">
                 <template #title>
                     <span class="text-xs uppercase tracking-widest font-bold text-gray-500">API Key</span>
                 </template>
@@ -77,13 +77,13 @@ function submit() {
                         <InputText v-model="form.ai_api_key" type="password"
                             placeholder="Dejar vacío para no modificar"
                             class="w-full"
-                            :pt="{ root: { class: '!rounded-2xl !bg-gray-50 dark:!bg-[#1a1a1a] !border-gray-100 dark:!border-[#3a3a3a]' } }" />
+                            />
                         <p class="text-2xs text-gray-400 m-0">La clave se almacena en el archivo .env del servidor.</p>
                     </div>
                 </template>
             </Card>
 
-            <Card :pt="{ root: { class: '!bg-white dark:!bg-[#232323] !rounded-3xl !border !border-gray-100 dark:!border-[#3a3a3a]' }, body: { class: '!p-6' }, content: { class: '!p-0' } }">
+            <Card :pt="{  body: { class: '!p-6' }, content: { class: '!p-0' } }">
                 <template #title>
                     <span class="text-xs uppercase tracking-widest font-bold text-gray-500">Límite mensual de tokens</span>
                 </template>
@@ -96,7 +96,7 @@ function submit() {
                             :min="0" :step="500000"
                             class="w-full"
                             :pt="{
-                                input: { root: { class: '!rounded-2xl !bg-gray-50 dark:!bg-[#1a1a1a] !border-gray-100 dark:!border-[#3a3a3a] !py-2.5 !text-lg !font-light' } }
+                                input: { root: { class: '!py-2.5 !text-lg !font-light' } }
                             }" />
                         <p class="text-2xs text-gray-400 m-0">Aplica a todas las suscripciones con el módulo activo. Por defecto: 2,000,000.</p>
                     </div>
@@ -108,7 +108,6 @@ function submit() {
                     label="Guardar cambios"
                     icon="pi pi-check"
                     :loading="form.processing"
-                    class="!rounded-full"
                     @click="submit"
                 />
             </div>

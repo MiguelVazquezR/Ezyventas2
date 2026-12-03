@@ -126,10 +126,6 @@ function fmtCurrency(v) { return new Intl.NumberFormat('es-MX', { style: 'curren
 function fmtDate(d) { return d ? new Date(d).toLocaleDateString('es-MX', { dateStyle: 'medium' }) : '—'; }
 function fmtNum(n) { return new Intl.NumberFormat('es-MX').format(n || 0); }
 
-const dataTablePt = {
-    root: { class: '!bg-transparent' },
-    headerRow: { class: '!bg-transparent' },
-};
 </script>
 
 <template>
@@ -146,15 +142,15 @@ const dataTablePt = {
             </div>
             <Select v-model="filterStatus" :options="statusOptions" optionLabel="label" optionValue="value"
                 placeholder="Estado" class="w-40"
-                :pt="{ root: { class: '!rounded-2xl !bg-gray-50 dark:!bg-[#1a1a1a] !border-gray-100 dark:!border-[#3a3a3a] !text-sm' } }" />
+                :pt="{ root: { class: '!text-sm' } }" />
             <Select v-model="filterMethod" :options="methodOptions" optionLabel="label" optionValue="value"
                 placeholder="Método" class="w-44"
-                :pt="{ root: { class: '!rounded-2xl !bg-gray-50 dark:!bg-[#1a1a1a] !border-gray-100 dark:!border-[#3a3a3a] !text-sm' } }" />
+                :pt="{ root: { class: '!text-sm' } }" />
             <input type="date" v-model="filterDateFrom"
                 class="w-36 px-3 py-2.5 rounded-2xl text-sm bg-gray-50 dark:bg-[#1a1a1a] border border-gray-100 dark:border-[#3a3a3a] text-gray-900 dark:text-white focus:outline-none focus:border-primary-500 transition-colors" />
             <input type="date" v-model="filterDateTo"
                 class="w-36 px-3 py-2.5 rounded-2xl text-sm bg-gray-50 dark:bg-[#1a1a1a] border border-gray-100 dark:border-[#3a3a3a] text-gray-900 dark:text-white focus:outline-none focus:border-primary-500 transition-colors" />
-            <Button icon="pi pi-filter-slash" severity="secondary" class="!rounded-full shrink-0" @click="clearFilters" v-tooltip.top="'Limpiar filtros'" />
+            <Button icon="pi pi-filter-slash" severity="secondary" class="shrink-0" @click="clearFilters" v-tooltip.top="'Limpiar filtros'" />
         </div>
 
         <!-- ── DataTable ──────────────────────────── -->
@@ -175,7 +171,6 @@ const dataTablePt = {
             paginatorTemplate="FirstPageLink PrevPageLink PageLinks NextPageLink LastPageLink CurrentPageReport RowsPerPageDropdown"
             currentPageReportTemplate="Mostrando {first} a {last} de {totalRecords} movimientos"
             :rowsPerPageOptions="[10, 20, 50, 100]"
-            :pt="dataTablePt"
         >
             <template #empty>
                 <div class="flex flex-col items-center justify-center py-12 text-center">
@@ -235,7 +230,7 @@ const dataTablePt = {
                     <Tag v-if="data.adjustment_type"
                         :value="adjLabel(data.adjustment_type)"
                         :severity="data.adjustment_type === 'remove' ? 'danger' : 'info'"
-                        class="!rounded-full !text-3xs" />
+                        class="!text-3xs" />
                     <span v-else class="text-xs text-gray-400">Compra</span>
                 </template>
             </Column>
@@ -243,7 +238,7 @@ const dataTablePt = {
             <Column header="Estado" style="width: 7rem">
                 <template #body="{ data }">
                     <Tag :value="statusLabel(data.status)" :severity="statusSeverity(data.status)"
-                        class="!rounded-full !text-3xs" />
+                        class="!text-3xs" />
                 </template>
             </Column>
 

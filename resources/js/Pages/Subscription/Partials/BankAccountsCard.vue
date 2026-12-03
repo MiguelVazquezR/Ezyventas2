@@ -72,22 +72,21 @@ const formatCurrency = (value) => new Intl.NumberFormat('es-MX', { style: 'curre
 
 // --- TESLA UI PASS-THROUGH (PT) ---
 const dataTablePt = {
-    root: { class: 'border border-gray-100 dark:border-[#3a3a3a] rounded-2xl overflow-hidden' },
-    headerRow: { class: 'bg-gray-50 dark:bg-[#1a1a1a]' },
-    headerCell: { class: 'bg-transparent text-2xs uppercase tracking-widest text-gray-500 font-bold py-4 px-4 border-b border-gray-100 dark:border-[#3a3a3a]' },
-    bodyRow: { class: 'dark:bg-[#232323] hover:bg-gray-50 dark:hover:bg-[#1a1a1a] transition-colors text-sm text-gray-700 dark:text-gray-300 group' },
-    bodyCell: { class: 'py-4 px-4 border-b border-gray-50 dark:border-[#2a2a2a]' },
+    root: { class: 'overflow-hidden' },
+    headerCell: { class: 'text-2xs uppercase tracking-widest font-bold py-4 px-4' },
+    bodyRow: { class: 'transition-colors text-sm group' },
+    bodyCell: { class: 'py-4 px-4' },
 };
 
 const menuPt = {
-    root: { class: 'dark:!bg-[#232323] !border-gray-200 dark:!border-[#3a3a3a] !rounded-2xl !p-2 !shadow-2xl' },
-    content: { class: 'dark:hover:!bg-[#1a1a1a] !rounded-xl !transition-colors' },
-    label: { class: 'text-sm font-medium text-gray-900 dark:!text-gray-200' },
-    icon: { class: 'dark:!text-gray-400 !text-sm mr-3' }
+    root: { class: '!p-2' },
+    content: { class: '!transition-colors' },
+    label: { class: 'text-sm font-medium' },
+    icon: { class: '!text-sm mr-3' }
 };
 
 const tagPt = {
-    root: { class: '!rounded-full !px-3 !py-1 !text-3xs !uppercase !tracking-widest !font-bold' }
+    root: { class: '!px-3 !py-1 !text-3xs !uppercase !tracking-widest !font-bold' }
 };
 </script>
 
@@ -110,7 +109,7 @@ const tagPt = {
 
             <Button @click="openCreateBankAccountModal" label="Nueva cuenta" icon="pi pi-plus"
                 severity="primary"
-                class="!rounded-xl !uppercase !tracking-widest !text-2xs !font-bold w-full sm:w-auto shadow-sm"
+                class="!uppercase !tracking-widest !text-2xs !font-bold w-full sm:w-auto"
                 v-tooltip.bottom="'Añadir nueva cuenta'" />
         </div>
 
@@ -125,7 +124,7 @@ const tagPt = {
                         <p class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0 mt-1">{{ account.bank_name }}</p>
                     </div>
                     <Button @click="toggleAccountMenu($event, account)" icon="pi pi-ellipsis-v" text rounded size="small"
-                        class="!w-8 !h-8 shrink-0 !text-gray-400 hover:!bg-gray-200 dark:hover:!bg-[#2a2a2a] !transition-colors"
+                        class="!w-8 !h-8 shrink-0 !transition-colors"
                         aria-haspopup="true" v-tooltip.top="'Acciones de la cuenta'" />
                 </div>
 
@@ -199,7 +198,7 @@ const tagPt = {
                         <div class="flex justify-center">
                             <Button @click.stop="toggleAccountMenu($event, slotProps.data)"
                                 icon="pi pi-ellipsis-v" text rounded
-                                class="!w-8 !h-8 !text-gray-400 hover:!bg-gray-200 dark:hover:!bg-[#2a2a2a] !transition-colors" aria-haspopup="true" />
+                                class="!w-8 !h-8 !transition-colors" aria-haspopup="true" />
                         </div>
                     </template>
                 </Column>

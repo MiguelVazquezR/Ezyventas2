@@ -3,8 +3,8 @@ import { ref, watch, computed } from 'vue';
 import { usePermissions } from '@/Composables';
 import { FireIcon, StarIcon } from '@heroicons/vue/24/solid';
 import { useConfirm } from 'primevue/useconfirm';
-import { useToast } from 'primevue/usetoast'; 
-import axios from 'axios'; 
+import { useToast } from 'primevue/usetoast';
+import axios from 'axios';
 
 const props = defineProps({
     item: Object,
@@ -15,7 +15,7 @@ const props = defineProps({
 });
 
 const confirm = useConfirm();
-const toast = useToast(); 
+const toast = useToast();
 const emit = defineEmits(['updateQuantity', 'updatePrice', 'removeItem']);
 const { hasPermission } = usePermissions();
 
@@ -33,11 +33,11 @@ watch(quantity, (newQuantity) => {
     // Si es a granel, el mínimo permitido es 0.001, si no, es 1.
     const minQty = props.item.is_bulk ? 0.001 : 1;
     const validQuantity = Math.max(minQty, Number(newQuantity) || minQty);
-    
+
     if (validQuantity !== props.item.quantity) {
         emit('updateQuantity', { itemId: props.item.cartItemId, quantity: validQuantity });
     }
-    
+
     if (newQuantity < minQty && quantity.value !== minQty) {
         quantity.value = minQty;
     }
@@ -56,7 +56,7 @@ const applyPriceChange = () => {
 }
 
 const cancelPriceEdit = () => {
-    price.value = props.item.price; 
+    price.value = props.item.price;
     isEditingPrice.value = false;
     isUpdatePriceModalVisible.value = false;
     pendingPriceChange.value = null;
@@ -77,9 +77,9 @@ const confirmPricePermanent = async () => {
             product_attribute_id: props.item.product_attribute_id || null,
             new_price: pendingPriceChange.value
         });
-        
+
         emit('updatePrice', { itemId: props.item.cartItemId, price: pendingPriceChange.value });
-        
+
         toast.add({ severity: 'success', summary: 'Catálogo actualizado', detail: 'El precio se ha modificado permanentemente en la base de datos.', life: 4000 });
     } catch (error) {
         console.error(error);
@@ -116,7 +116,7 @@ const isTierPriceActive = computed(() => props.item.isTierPrice === true);
 
 const canEditPrice = computed(() => {
      if (hasPermission('pos.edit_prices')) return true;
-     return isEditingPrice.value && props.item.isManualPrice; 
+     return isEditingPrice.value && props.item.isManualPrice;
 });
 
 const formatCurrency = (value) => {
@@ -182,7 +182,7 @@ const confirmRemoveItem = (event, itemId) => {
 
         <!-- Detalles del Producto y Controles -->
         <div class="flex-grow flex flex-col justify-between">
-            
+
             <div class="pr-6">
                 <!-- Nombre -->
                 <p class="font-medium text-sm leading-tight text-gray-900 dark:text-white m-0 line-clamp-2" :title="item.name">
@@ -201,13 +201,13 @@ const confirmRemoveItem = (event, itemId) => {
                 <div v-if="isEditingPrice" class="flex items-center gap-1 mt-1.5">
                     <InputNumber fluid v-model.number="price" mode="currency" currency="MXN"
                         locale="es-MX"
-                        :pt="{ input: { root: { class: '!w-24 !h-7 !text-xs dark:!bg-[#232323] dark:!border-[#3a3a3a] dark:!text-white' } } }"
+                        :pt="{ input: { root: { class: '!w-24 !h-7 !text-xs' } } }"
                         @keyup.enter="applyPriceChange" @keyup.esc="cancelPriceEdit" />
-                    <Button icon="pi pi-check" rounded @click="applyPriceChange" size="small" class="!bg-green-500 !border-none !text-white" />
-                    <Button icon="pi pi-times" rounded severity="secondary" @click="cancelPriceEdit" size="small" class="!bg-gray-200 dark:!bg-[#3a3a3a] !border-none !text-gray-600 dark:!text-gray-300" />
+                    <Button icon="pi pi-check" rounded @click="applyPriceChange" size="small" />
+                    <Button icon="pi pi-times" rounded severity="secondary" @click="cancelPriceEdit" size="small" />
                     <StarIcon v-if="isTierPriceActive" class="size-3.5 text-amber-500 ml-1" v-tooltip.bottom="'Precio original de mayoreo'"/>
                 </div>
-                
+
                 <!-- Visualización Normal de Precio Unitario -->
                 <div v-else class="flex items-center gap-2 mt-1">
                      <p v-if="!isItemDiscountApplied && !isTierPriceActive" class="font-mono text-xs text-gray-600 dark:text-gray-400 m-0">
@@ -223,7 +223,7 @@ const confirmRemoveItem = (event, itemId) => {
                          </p>
                          <StarIcon v-if="isTierPriceActive" class="size-3.5 text-amber-500" v-tooltip.bottom="'Precio de mayoreo aplicado'"/>
                      </div>
-                     
+
                      <button v-if="hasPermission('pos.edit_prices')" @click="isEditingPrice = true"
                          class="text-gray-400 hover:text-primary-500 transition-colors bg-transparent border-none p-0 cursor-pointer flex items-center justify-center disabled:opacity-30 disabled:cursor-not-allowed"
                          v-tooltip.bottom="isTierPriceActive ? 'Editar precio (anula mayoreo)' : 'Editar precio unitario'"
@@ -237,17 +237,17 @@ const confirmRemoveItem = (event, itemId) => {
             <div class="flex justify-between items-end mt-2">
                 <!-- Input de Cantidad (Estilo Integrado) -->
                 <div class="flex items-center gap-1.5 flex-shrink-0">
-                    <InputNumber v-model="quantity" fluid showButtons buttonLayout="horizontal" 
+                    <InputNumber v-model="quantity" fluid showButtons buttonLayout="horizontal"
                         :min="item.is_bulk ? 0.001 : 1"
                         :maxFractionDigits="item.is_bulk ? 3 : 0"
                         :step="item.is_bulk ? 0.25 : 1"
-                        incrementIcon="pi pi-plus !text-2xs" 
+                        incrementIcon="pi pi-plus !text-2xs"
                         decrementIcon="pi pi-minus !text-2xs"
                         :pt="{
                             root: { class: 'h-7 max-w-[8.5rem] flex-shrink-0' },
-                            input: { root: { class: 'min-w-0 !w-8 md:!w-10 !h-7 !text-center !text-2xs !font-bold dark:!bg-[#232323] dark:!border-[#3a3a3a] dark:!text-white !p-0 shadow-inner' } },
-                            incrementButton: { root: { class: '!w-7 !h-7 !px-0 !rounded-r-md dark:!bg-[#2a2a2a] dark:!border-[#3a3a3a] dark:!text-gray-300 hover:dark:!bg-primary-500 hover:dark:!border-primary-500 hover:!text-white transition-colors' } },
-                            decrementButton: { root: { class: '!w-7 !h-7 !px-0 !rounded-l-md dark:!bg-[#2a2a2a] dark:!border-[#3a3a3a] dark:!text-gray-300 hover:dark:!bg-primary-500 hover:dark:!border-primary-500 hover:!text-white transition-colors' } }
+                            input: { root: { class: 'min-w-0 !w-8 md:!w-10 !h-7 !text-center !text-2xs !font-bold !p-0' } },
+                            incrementButton: { root: { class: '!w-7 !h-7 !px-0 transition-colors' } },
+                            decrementButton: { root: { class: '!w-7 !h-7 !px-0 transition-colors' } }
                         }"
                     />
                     <span v-if="item.is_bulk" class="text-3xs font-bold text-gray-500 uppercase tracking-widest">
@@ -262,7 +262,7 @@ const confirmRemoveItem = (event, itemId) => {
                             <FireIcon class="size-4"
                                 :class="isPromoActive ? 'text-red-500 animate-pulse' : 'text-gray-400 dark:text-gray-600'" />
                         </button>
-                        <Popover ref="promoPopover" :pt="{ root: { class: 'dark:!bg-[#232323] !border-gray-200 dark:!border-[#3a3a3a] !rounded-2xl shadow-xl' } }">
+                        <Popover ref="promoPopover">
                             <div class="p-4 w-60">
                                 <h4 class="font-medium text-sm mb-3 border-b border-gray-100 dark:border-[#3a3a3a] pb-2 m-0 text-gray-900 dark:text-white tracking-tight">Promociones disponibles</h4>
                                 <div class="space-y-3 max-h-48 overflow-y-auto custom-scrollbar pr-1">
@@ -281,9 +281,9 @@ const confirmRemoveItem = (event, itemId) => {
                 </div>
             </div>
         </div>
-        
+
         <!-- Botón Eliminar (Integrado y discreto) -->
-        <button @click="confirmRemoveItem($event, item.cartItemId)" 
+        <button @click="confirmRemoveItem($event, item.cartItemId)"
             class="absolute top-2 right-2 w-7 h-7 rounded-full bg-white dark:bg-[#232323] border border-gray-100 dark:border-[#3a3a3a] text-gray-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 hover:border-red-200 dark:hover:border-red-900/50 transition-all duration-300 flex items-center justify-center shadow-sm"
             aria-label="Eliminar artículo" v-tooltip.left="'Quitar'">
             <i class="pi pi-times !text-2xs"></i>
@@ -291,43 +291,43 @@ const confirmRemoveItem = (event, itemId) => {
     </div>
 
     <!-- Modales Globales del Componente -->
-    <ConfirmPopup group="cart-item-delete" :pt="{ root: { class: 'dark:!bg-[#232323] !border-gray-200 dark:!border-[#3a3a3a] !rounded-2xl' } }" />
+    <ConfirmPopup group="cart-item-delete" />
 
     <!-- DIALOGO: ALCANCE DE EDICIÓN DE PRECIO -->
-    <Dialog v-model:visible="isUpdatePriceModalVisible" modal header="Cambio de precio" 
+    <Dialog v-model:visible="isUpdatePriceModalVisible" modal header="Cambio de precio"
         class="w-full max-w-sm"
         @hide="cancelPriceEdit"
         :pt="{
-            root: { class: 'dark:bg-[#232323] border-none shadow-2xl rounded-3xl overflow-hidden' },
-            header: { class: 'dark:bg-[#232323] border-b border-gray-100 dark:border-[#3a3a3a] px-6 py-5' },
-            title: { class: 'text-xl font-light tracking-tight text-gray-900 dark:text-white m-0' },
-            content: { class: 'dark:bg-[#232323] px-6 py-5' }
+            root: { class: 'overflow-hidden' },
+            header: { class: 'px-6 py-5' },
+            title: { class: 'text-xl font-light tracking-tight m-0' },
+            content: { class: 'px-6 py-5' }
         }">
-        
+
         <div class="mb-6 bg-blue-50 dark:bg-blue-900/10 p-4 rounded-2xl border border-blue-100 dark:border-blue-900/30">
             <p class="text-sm text-blue-800 dark:text-blue-200 m-0 leading-relaxed text-center">
                 Nuevo precio: <strong class="text-2xl font-light block mt-1">{{ formatCurrency(pendingPriceChange) }}</strong>
             </p>
         </div>
-        
+
         <p class="text-sm text-gray-600 dark:text-gray-400 mb-6 text-center">
             ¿Deseas aplicar este precio solo para esta venta o actualizar el catálogo de forma permanente?
         </p>
 
         <div class="flex flex-col gap-3">
-            <Button label="Solo para esta venta" icon="pi pi-receipt" severity="primary" @click="confirmPriceForThisSaleOnly" class="!rounded-xl !uppercase !tracking-widest !text-2xs !font-bold !py-3" />
-            
-            <Button 
-                v-if="hasPermission('products.edit')" 
-                label="Actualizar catálogo permanente" 
-                icon="pi pi-database" 
-                severity="secondary" 
-                @click="confirmPricePermanent" 
+            <Button label="Solo para esta venta" icon="pi pi-receipt" severity="primary" @click="confirmPriceForThisSaleOnly" class="!uppercase !tracking-widest !text-2xs !font-bold !py-3" />
+
+            <Button
+                v-if="hasPermission('products.edit')"
+                label="Actualizar catálogo permanente"
+                icon="pi pi-database"
+                severity="secondary"
+                @click="confirmPricePermanent"
                 :loading="isUpdatingPricePermanent"
-                class="!rounded-xl !uppercase !tracking-widest !text-2xs !font-bold !py-3 !bg-gray-100 dark:!bg-[#1a1a1a] !text-gray-700 dark:!text-gray-300 !border-gray-200 dark:!border-[#3a3a3a]"
+                class="!uppercase !tracking-widest !text-2xs !font-bold !py-3"
             />
-            
-            <Button label="Cancelar" severity="secondary" text @click="cancelPriceEdit" class="!rounded-xl !uppercase !tracking-widest !text-2xs !font-bold" />
+
+            <Button label="Cancelar" severity="secondary" text @click="cancelPriceEdit" class="!uppercase !tracking-widest !text-2xs !font-bold" />
         </div>
 
         <p v-if="!hasPermission('products.edit')" class="text-2xs uppercase tracking-widest text-orange-500 text-center mt-4 mb-0 flex items-center justify-center gap-1">

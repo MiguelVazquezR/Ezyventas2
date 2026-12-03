@@ -552,11 +552,11 @@ const submit = (draft = false) => {
             <div class="sticky bottom-4 z-20 flex justify-center px-2 sm:px-0">
                 <div class="w-full sm:w-auto flex flex-col sm:flex-row items-stretch sm:items-center gap-2 sm:gap-3 rounded-3xl sm:rounded-full p-2 sm:p-2.5 border border-slate-100 dark:border-neutral-800 bg-white/90 dark:bg-[#121212]/90 backdrop-blur-xl shadow-lg shadow-slate-200/40 dark:shadow-black/40">
                     <template v-if="mode === 'create'">
-                        <Button type="submit" label="Guardar como prefactura" icon="pi pi-file" severity="primary" outlined @click="submit(true)" :loading="form.processing" class="!rounded-full !px-6 !py-2.5 !text-xs !font-semibold !tracking-wider !uppercase !transition-all !duration-200 active:scale-95 !bg-white dark:!bg-transparent !justify-center w-full sm:w-auto" />
-                        <Button type="submit" label="Timbrar ahora" icon="pi pi-shield" :loading="form.processing" :disabled="!canStamp" :class="['!rounded-full !px-6 !py-2.5 !text-xs !font-semibold !tracking-wider !uppercase !transition-all !duration-200 active:scale-95 !justify-center w-full sm:w-auto', !canStamp ? 'opacity-50 cursor-not-allowed' : '']" v-tooltip.top="!canStamp ? stampButtonTooltip : ''" />
+                        <Button type="submit" label="Guardar como prefactura" icon="pi pi-file" severity="primary" outlined @click="submit(true)" :loading="form.processing" class="!px-6 !py-2.5 !text-xs !font-semibold !tracking-wider !uppercase !transition-all !duration-200 active:scale-95 !justify-center w-full sm:w-auto" />
+                        <Button type="submit" label="Timbrar ahora" icon="pi pi-shield" :loading="form.processing" :disabled="!canStamp" :class="['!px-6 !py-2.5 !text-xs !font-semibold !tracking-wider !uppercase !transition-all !duration-200 active:scale-95 !justify-center w-full sm:w-auto', !canStamp ? 'opacity-50 cursor-not-allowed' : '']" v-tooltip.top="!canStamp ? stampButtonTooltip : ''" />
                     </template>
                     <template v-else>
-                        <Button type="submit" label="Guardar cambios" icon="pi pi-save" :loading="form.processing" class="!rounded-full !px-6 !py-2.5 !text-xs !font-semibold !tracking-wider !uppercase !transition-all !duration-200 active:scale-95 !justify-center w-full sm:w-auto" />
+                        <Button type="submit" label="Guardar cambios" icon="pi pi-save" :loading="form.processing" class="!px-6 !py-2.5 !text-xs !font-semibold !tracking-wider !uppercase !transition-all !duration-200 active:scale-95 !justify-center w-full sm:w-auto" />
                         <Button
                             type="button"
                             :label="stampPhase === 'saving' ? 'Guardando cambios...' : stampPhase === 'stamping' ? 'Timbrando factura...' : 'Timbrar factura'"
@@ -566,7 +566,7 @@ const submit = (draft = false) => {
                             :loading="!!stampPhase"
                             :disabled="form.processing || !!stampPhase"
                             @click="stampInvoice"
-                            class="!rounded-full !px-6 !py-2.5 !text-xs !font-semibold !tracking-wider !uppercase !transition-all !duration-200 active:scale-95 !bg-white dark:!bg-transparent !justify-center w-full sm:w-auto"
+                            class="!px-6 !py-2.5 !text-xs !font-semibold !tracking-wider !uppercase !transition-all !duration-200 active:scale-95 !justify-center w-full sm:w-auto"
                         />
                     </template>
                 </div>

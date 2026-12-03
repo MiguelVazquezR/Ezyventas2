@@ -71,18 +71,14 @@ function submit() {
 defineExpose({ open });
 
 const dialogPt = {
-    root: { class: 'dark:!bg-[#232323] !border !border-gray-100 dark:!border-[#3a3a3a] !rounded-3xl !shadow-2xl !overflow-hidden' },
-    header: { class: 'dark:!bg-[#232323] !border-b !border-gray-100 dark:!border-[#3a3a3a] !px-6 !py-5' },
-    title: { class: '!text-lg !font-medium !text-gray-900 dark:!text-white !tracking-tight !m-0' },
-    content: { class: 'dark:!bg-[#232323] !p-6 lg:!p-8' },
-    closeButton: { class: '!hover:bg-gray-100 dark:!hover:bg-[#1a1a1a] !transition-colors !rounded-full !w-8 !h-8 !flex !items-center !justify-center' },
-    closeButtonIcon: { class: 'dark:!text-gray-400 !text-sm' },
-    mask: { class: '!bg-gray-900/60 dark:!bg-black/80' },
+    root: { class: '!overflow-hidden' },
+    header: { class: '!px-6 !py-5' },
+    title: { class: '!text-lg !font-medium !tracking-tight !m-0' },
+    content: { class: '!p-6 lg:!p-8' },
+    closeButton: { class: '!transition-colors !w-8 !h-8 !flex !items-center !justify-center' },
+    closeButtonIcon: { class: '!text-sm' },
 };
 
-const selectPt = {
-    root: { class: '!rounded-2xl !bg-gray-50 dark:!bg-[#1a1a1a] !border-gray-100 dark:!border-[#3a3a3a]' },
-};
 </script>
 
 <template>
@@ -137,7 +133,7 @@ const selectPt = {
                             :class="{ '!border-red-500': form.errors.rfc }"
                             maxlength="13"
                             :disabled="rfcLocked"
-                            :pt="{ root: { class: '!rounded-2xl !bg-gray-50 dark:!bg-[#1a1a1a] !border-gray-100 dark:!border-[#3a3a3a] focus:dark:!border-primary-500 !transition-colors !py-3 !pl-9 !text-sm !placeholder:text-gray-400 dark:!placeholder:text-gray-500 disabled:!opacity-60 disabled:!cursor-not-allowed' } }"
+                            :pt="{ root: { class: '!transition-colors !py-3 !pl-9 !text-sm disabled:!opacity-60 disabled:!cursor-not-allowed' } }"
                         />
                     </div>
                     <Message v-if="form.errors.rfc" severity="error" variant="simple" size="small">
@@ -158,7 +154,7 @@ const selectPt = {
                             class="w-full"
                             :class="{ '!border-red-500': form.errors.postal_code }"
                             maxlength="5"
-                            :pt="{ root: { class: '!rounded-2xl !bg-gray-50 dark:!bg-[#1a1a1a] !border-gray-100 dark:!border-[#3a3a3a] focus:dark:!border-primary-500 !transition-colors !py-3 !pl-9 !text-sm !placeholder:text-gray-400 dark:!placeholder:text-gray-500' } }"
+                            :pt="{ root: { class: '!transition-colors !py-3 !pl-9 !text-sm' } }"
                         />
                     </div>
                     <Message v-if="form.errors.postal_code" severity="error" variant="simple" size="small">
@@ -177,7 +173,7 @@ const selectPt = {
                         placeholder="Nombre o razón social del emisor"
                         class="w-full"
                         :class="{ '!border-red-500': form.errors.razon_social }"
-                        :pt="{ root: { class: '!rounded-2xl !bg-gray-50 dark:!bg-[#1a1a1a] !border-gray-100 dark:!border-[#3a3a3a] focus:dark:!border-primary-500 !transition-colors !py-3 !pl-9 !text-sm !placeholder:text-gray-400 dark:!placeholder:text-gray-500' } }"
+                        :pt="{ root: { class: '!transition-colors !py-3 !pl-9 !text-sm' } }"
                     />
                 </div>
                 <Message v-if="form.errors.razon_social" severity="error" variant="simple" size="small">
@@ -200,7 +196,7 @@ const selectPt = {
                         :class="{ '!border-red-500': form.errors.regimen_fiscal }"
                         :pt="{
                             ...selectPt,
-                            root: { class: '!rounded-2xl !bg-gray-50 dark:!bg-[#1a1a1a] !border-gray-100 dark:!border-[#3a3a3a] !pl-9' },
+                            root: { class: '!pl-9' },
                         }"
                     />
                 </div>
@@ -220,7 +216,7 @@ const selectPt = {
                         placeholder="facturacion@empresa.com"
                         class="w-full"
                         :class="{ '!border-red-500': form.errors.email }"
-                        :pt="{ root: { class: '!rounded-2xl !bg-gray-50 dark:!bg-[#1a1a1a] !border-gray-100 dark:!border-[#3a3a3a] focus:dark:!border-primary-500 !transition-colors !py-3 !pl-9 !text-sm !placeholder:text-gray-400 dark:!placeholder:text-gray-500' } }"
+                        :pt="{ root: { class: '!transition-colors !py-3 !pl-9 !text-sm' } }"
                     />
                 </div>
                 <Message v-if="form.errors.email" severity="error" variant="simple" size="small">
@@ -236,14 +232,14 @@ const selectPt = {
                     text
                     @click="visible = false"
                     :disabled="form.processing"
-                    class="!rounded-xl !uppercase !tracking-widest !text-xs !font-bold !text-gray-500 hover:!text-gray-700 dark:!text-gray-400 dark:hover:!text-gray-200 !transition-colors"
+                    class="!uppercase !tracking-widest !text-xs !font-bold !transition-colors"
                 />
                 <Button
                     :label="isEdit ? 'Actualizar datos' : 'Guardar emisor'"
                     icon="pi pi-save"
                     @click="submit"
                     :loading="form.processing"
-                    class="!rounded-xl !uppercase !tracking-widest !text-xs !font-bold !px-6 !shadow-lg !shadow-primary-500/20 hover:!shadow-primary-500/30 !transition-all !duration-200 hover:!scale-[1.02] active:!scale-[0.98]"
+                    class="!uppercase !tracking-widest !text-xs !font-bold !px-6 !transition-all !duration-200 hover:!scale-[1.02] active:!scale-[0.98]"
                     severity="primary"
                 />
             </div>

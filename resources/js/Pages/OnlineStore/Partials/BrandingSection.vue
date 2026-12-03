@@ -77,14 +77,14 @@ defineExpose({ removedBannerIds });
             <div class="flex flex-col gap-1.5">
                 <label class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Color primario</label>
                 <div class="flex items-center gap-3">
-                    <ColorPicker v-model="form.primary_color" :pt="{ input: { class: '!w-10 !h-10 !rounded-xl' } }" />
+                    <ColorPicker v-model="form.primary_color" :pt="{ input: { class: '!w-10 !h-10' } }" />
                     <InputText v-model="form.primary_color" :pt="inputPt" class="w-32 !font-mono" />
                 </div>
             </div>
             <div class="flex flex-col gap-1.5">
                 <label class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Color secundario</label>
                 <div class="flex items-center gap-3">
-                    <ColorPicker v-model="form.secondary_color" :pt="{ input: { class: '!w-10 !h-10 !rounded-xl' } }" />
+                    <ColorPicker v-model="form.secondary_color" :pt="{ input: { class: '!w-10 !h-10' } }" />
                     <InputText v-model="form.secondary_color" :pt="inputPt" class="w-32 !font-mono" />
                 </div>
             </div>
@@ -98,7 +98,7 @@ defineExpose({ removedBannerIds });
                         <i class="pi pi-times !text-2xs" />
                     </button>
                 </div>
-                <FileUpload mode="basic" accept="image/*" :maxFileSize="2000000" customUpload auto @select="onLogoSelect" chooseLabel="Seleccionar logo" :pt="{ chooseButton: { class: '!rounded-xl' } }" />
+                <FileUpload mode="basic" accept="image/*" :maxFileSize="2000000" customUpload auto @select="onLogoSelect" chooseLabel="Seleccionar logo" />
             </div>
             <Message v-if="form.errors.logo" severity="error" variant="simple" size="small">{{ form.errors.logo }}</Message>
         </div>
@@ -107,11 +107,7 @@ defineExpose({ removedBannerIds });
             <SelectButton v-model="form.theme_mode" :options="[
                 { label: 'Claro', value: 'light', icon: 'pi pi-sun' },
                 { label: 'Oscuro', value: 'dark', icon: 'pi pi-moon' },
-            ]" optionLabel="label" optionValue="value"
-                :pt="{
-                    root: { class: '!bg-transparent !border-0 !p-0' },
-                    button: { class: '!text-xs !rounded-xl !bg-white dark:!bg-[#1a1a1a] !border-gray-200 dark:!border-[#3a3a3a] !text-gray-600 dark:!text-gray-400' }
-                }" />
+            ]" optionLabel="label" optionValue="value" />
             <p class="text-xs text-gray-400 dark:text-gray-500 m-0 leading-relaxed">
                 <i class="pi pi-info-circle !text-xs mr-1" />
                 Define si los fondos de tu tienda serán claros u oscuros.
@@ -135,7 +131,7 @@ defineExpose({ removedBannerIds });
             </div>
             <FileUpload mode="basic" accept="image/*" :maxFileSize="4000000" customUpload auto multiple @select="onBannerSelect"
                 chooseLabel="Agregar banner" :disabled="bannerPreviews.length >= 3"
-                :pt="{ chooseButton: { class: '!rounded-xl' } }" />
+                />
             <Message v-if="form.errors.banners" severity="error" variant="simple" size="small">{{ form.errors.banners }}</Message>
         </div>
     </div>

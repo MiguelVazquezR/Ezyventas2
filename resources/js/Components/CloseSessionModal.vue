@@ -98,15 +98,15 @@ const submitFinalClose = () => {
 </script>
 
 <template>
-    <Dialog :visible="visible" @update:visible="closeModal" modal header="Cierre de caja" 
+    <Dialog :visible="visible" @update:visible="closeModal" modal header="Cierre de caja"
         class="w-full max-w-2xl"
         :breakpoints="{ '1199px': '75vw', '575px': '95vw' }"
         :pt="{
-            root: { class: 'dark:bg-[#232323] border-none shadow-2xl rounded-3xl overflow-hidden' },
-            header: { class: 'dark:bg-[#232323] border-b border-gray-100 dark:border-[#3a3a3a] px-6 md:px-8 py-5 md:py-6' },
-            title: { class: 'text-xl md:text-2xl font-light tracking-tight text-gray-900 dark:text-white m-0' },
-            content: { class: 'dark:bg-[#232323] px-6 md:px-8 py-6' },
-            footer: { class: 'dark:bg-[#232323] border-t border-gray-100 dark:border-[#3a3a3a] px-6 md:px-8 py-4 md:py-5' }
+            root: { class: 'overflow-hidden' },
+            header: { class: 'px-6 md:px-8 py-5 md:py-6' },
+            title: { class: 'text-xl md:text-2xl font-light tracking-tight m-0' },
+            content: { class: 'px-6 md:px-8 py-6' },
+            footer: { class: 'px-6 md:px-8 py-4 md:py-5' }
         }">
         <div v-if="session" class="p-2">
 
@@ -119,9 +119,9 @@ const submitFinalClose = () => {
                 <p class="text-sm text-gray-600 dark:text-gray-400 mb-8 max-w-md text-center leading-relaxed m-0">
                     Además de ti, <strong>{{ otherUsers.map(u => u.name).join(', ') }}</strong> está(n) conectado(s) a esta sesión. Elige una acción:
                 </p>
-                
+
                 <div class="w-full space-y-4 max-w-lg">
-                     <button @click="view = 'confirmClose'" 
+                     <button @click="view = 'confirmClose'"
                         class="w-full text-left p-5 rounded-3xl border-2 border-red-500 bg-red-50 dark:bg-red-900/10 hover:bg-red-100 dark:hover:bg-red-900/20 transition-all duration-300 flex items-start gap-5 group">
                         <div class="w-10 h-10 rounded-full bg-red-500 text-white flex items-center justify-center flex-shrink-0 group-hover:scale-110 transition-transform">
                             <i class="pi pi-power-off !text-sm"></i>
@@ -131,8 +131,8 @@ const submitFinalClose = () => {
                             <span class="block text-xs text-red-600 dark:text-red-300/80 font-medium leading-relaxed">Requiere conteo físico. Desconectará automáticamente a todos los usuarios.</span>
                         </div>
                     </button>
-                    
-                    <button @click="leaveSession" 
+
+                    <button @click="leaveSession"
                         class="w-full text-left p-5 rounded-3xl border-2 border-gray-200 dark:border-[#3a3a3a] bg-white dark:bg-[#1a1a1a] hover:border-blue-500 hover:bg-blue-50 dark:hover:bg-blue-900/10 transition-all duration-300 flex items-start gap-5 group">
                          <div class="w-10 h-10 rounded-full bg-gray-100 dark:bg-[#2a2a2a] text-gray-500 group-hover:bg-blue-500 group-hover:text-white flex items-center justify-center flex-shrink-0 transition-colors">
                             <i class="pi pi-sign-out !text-sm"></i>
@@ -155,14 +155,14 @@ const submitFinalClose = () => {
                     Estás a punto de iniciar el cierre definitivo. Esta acción cerrará los cobros y <strong>expulsará a todos</strong> de la sesión.
                  </p>
                  <div class="flex w-full max-w-sm gap-3">
-                     <Button label="Atrás" icon="pi pi-arrow-left" @click="view = 'initial'" severity="secondary" text class="flex-1 !rounded-xl !uppercase !tracking-widest !text-xs !font-bold" />
-                     <Button label="Proceder al corte" @click="view = 'finalClose'" severity="danger" class="flex-1 !rounded-xl !uppercase !tracking-widest !text-xs !font-bold shadow-[0_4px_10px_rgba(239,68,68,0.4)]" />
+                     <Button label="Atrás" icon="pi pi-arrow-left" @click="view = 'initial'" severity="secondary" text class="flex-1 !uppercase !tracking-widest !text-xs !font-bold" />
+                     <Button label="Proceder al corte" @click="view = 'finalClose'" severity="danger" class="flex-1 !uppercase !tracking-widest !text-xs !font-bold" />
                  </div>
              </div>
 
             <!-- VISTA 3: El Corte de Caja Final -->
             <div v-if="isLastUser || view === 'finalClose'" class="space-y-6">
-                
+
                 <div class="flex items-center gap-3 mb-2">
                     <div class="w-10 h-10 rounded-full bg-red-50 dark:bg-red-900/30 text-red-500 flex items-center justify-center border border-red-100 dark:border-red-900/50 shadow-sm flex-shrink-0">
                         <i class="pi pi-lock !text-sm"></i>
@@ -178,14 +178,14 @@ const submitFinalClose = () => {
                     <h6 class="text-sm uppercase tracking-widest font-bold text-gray-400 m-0 mb-4 flex items-center gap-2">
                         <i class="pi pi-wallet !text-sm"></i> Movimientos en Efectivo
                     </h6>
-                    
+
                     <div class="space-y-3">
                         <!-- Fondo inicial -->
                         <div class="flex justify-between items-center bg-white dark:bg-[#232323] p-3 rounded-2xl border border-gray-100 dark:border-[#2a2a2a]">
-                            <span class="text-base text-gray-600 dark:text-gray-400 font-medium">Apertura inicial</span> 
+                            <span class="text-base text-gray-600 dark:text-gray-400 font-medium">Apertura inicial</span>
                             <span class="font-mono text-lg font-bold text-gray-900 dark:text-gray-100">{{ formatCurrency(session.opening_cash_balance) }}</span>
                         </div>
-                        
+
                         <!-- Entradas (+) -->
                         <div class="bg-white dark:bg-[#232323] rounded-2xl border border-gray-100 dark:border-[#2a2a2a] overflow-hidden">
                             <button class="w-full flex justify-between items-center p-3 hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors" @click="showCashDetails = !showCashDetails">
@@ -244,18 +244,18 @@ const submitFinalClose = () => {
 
                         <!-- Total Esperado -->
                         <div class="flex justify-between items-end mt-4 pt-4 border-t border-gray-200 dark:border-[#3a3a3a]">
-                            <span class="text-sm font-bold uppercase tracking-widest text-gray-500 m-0 mb-1">Total del sistema</span> 
+                            <span class="text-sm font-bold uppercase tracking-widest text-gray-500 m-0 mb-1">Total del sistema</span>
                             <span class="text-3xl font-light tracking-tight text-gray-900 dark:text-white leading-none">{{ formatCurrency(expectedCashTotal) }}</span>
                         </div>
                     </div>
                 </div>
-                
+
                 <!-- Bloque: Otros Métodos -->
                 <div class="bg-gray-50 dark:bg-[#1a1a1a] p-5 rounded-3xl border border-gray-100 dark:border-[#3a3a3a]">
                     <h6 class="text-sm uppercase tracking-widest font-bold text-gray-400 m-0 mb-4 flex items-center gap-2">
                         <i class="pi pi-credit-card !text-sm"></i> Ingresos Digitales
                     </h6>
-                    
+
                     <div class="space-y-3">
                         <!-- Tarjeta -->
                         <div class="bg-white dark:bg-[#232323] rounded-2xl border border-gray-100 dark:border-[#2a2a2a] overflow-hidden">
@@ -296,20 +296,20 @@ const submitFinalClose = () => {
                 </div>
 
                 <form @submit.prevent="submitFinalClose" class="space-y-6 pt-4 border-t border-gray-100 dark:border-[#3a3a3a]">
-                    
+
                     <div class="bg-blue-50 dark:bg-blue-900/10 p-5 rounded-3xl border border-blue-100 dark:border-blue-900/30">
                         <InputLabel for="closing-balance" value="Monto final físico en caja *" class="!text-xs !font-bold !uppercase !tracking-widest !text-blue-800 dark:!text-blue-400 !mb-3" />
-                        <InputNumber id="closing-balance" v-model="form.closing_cash_balance" mode="currency" currency="MXN" locale="es-MX" 
-                            class="w-full" 
-                            :pt="{ input: { root: { class: 'w-full !rounded-2xl !bg-white dark:!bg-[#232323] !border-blue-200 dark:!border-blue-800 focus:dark:!border-blue-500 transition-colors !py-4 !text-3xl !font-light !text-gray-900 dark:!text-white' } } }" 
+                        <InputNumber id="closing-balance" v-model="form.closing_cash_balance" mode="currency" currency="MXN" locale="es-MX"
+                            class="w-full"
+                            :pt="{ input: { root: { class: 'w-full transition-colors !py-4 !text-3xl !font-light' } } }"
                             placeholder="$0.00" />
                         <InputError :message="form.errors.closing_cash_balance" class="mt-2" />
-                        
+
                         <!-- Aviso de Diferencia (Telemetría visual) -->
-                        <div v-if="form.closing_cash_balance !== null" class="mt-4 flex justify-between items-center p-4 rounded-2xl border" 
-                            :class="{ 
-                                'bg-orange-100 dark:bg-orange-900/40 border-orange-200 dark:border-orange-800 text-orange-800 dark:text-orange-400': cashDifference !== 0, 
-                                'bg-green-100 dark:bg-green-900/40 border-green-200 dark:border-green-800 text-green-800 dark:text-green-400': cashDifference === 0 
+                        <div v-if="form.closing_cash_balance !== null" class="mt-4 flex justify-between items-center p-4 rounded-2xl border"
+                            :class="{
+                                'bg-orange-100 dark:bg-orange-900/40 border-orange-200 dark:border-orange-800 text-orange-800 dark:text-orange-400': cashDifference !== 0,
+                                'bg-green-100 dark:bg-green-900/40 border-green-200 dark:border-green-800 text-green-800 dark:text-green-400': cashDifference === 0
                             }">
                             <div class="flex items-center gap-3">
                                 <div class="w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0"
@@ -324,20 +324,20 @@ const submitFinalClose = () => {
 
                     <div>
                         <InputLabel for="notes" value="Notas de arqueo (Opcional)" class="!text-sm !uppercase !tracking-widest !text-gray-500 mb-2" />
-                        <Textarea id="notes" v-model="form.notes" rows="2" 
-                            class="w-full !rounded-2xl !bg-gray-50 dark:!bg-[#1a1a1a] !border-gray-200 dark:!border-[#3a3a3a] focus:dark:!border-primary-500 transition-colors resize-none !py-3" 
+                        <Textarea id="notes" v-model="form.notes" rows="2"
+                            class="w-full transition-colors resize-none !py-3"
                             placeholder="Ej. Faltante por dar cambio incorrecto, se dejó fondo extra..." />
                     </div>
 
                     <div class="flex items-center justify-end gap-3 pt-4 border-t border-gray-100 dark:border-[#3a3a3a]">
-                         <Button v-if="!isLastUser" type="button" label="Regresar" severity="secondary" @click="view = 'confirmClose'" text class="!rounded-xl !uppercase !tracking-widest !text-xs !font-bold"></Button>
-                         <Button type="submit" label="Finalizar turno" icon="pi pi-check" :loading="form.processing" severity="danger" class="!rounded-xl !uppercase !tracking-widest !text-xs !font-bold px-8 !py-3 shadow-[0_4px_10px_rgba(239,68,68,0.4)]"></Button>
+                         <Button v-if="!isLastUser" type="button" label="Regresar" severity="secondary" @click="view = 'confirmClose'" text class="!uppercase !tracking-widest !text-xs !font-bold"></Button>
+                         <Button type="submit" label="Finalizar turno" icon="pi pi-check" :loading="form.processing" severity="danger" class="!uppercase !tracking-widest !text-xs !font-bold px-8 !py-3"></Button>
                     </div>
                 </form>
             </div>
         </div>
          <template #footer v-if="!isLastUser && view === 'initial'">
-             <Button label="Cancelar" text severity="secondary" @click="closeModal" class="!rounded-xl !uppercase !tracking-widest !text-xs !font-bold" />
+             <Button label="Cancelar" text severity="secondary" @click="closeModal" class="!uppercase !tracking-widest !text-xs !font-bold" />
          </template>
     </Dialog>
 </template>

@@ -54,7 +54,7 @@ const deliveryDate = computed(() => {
 // Traemos la lógica del costo de refacciones para poder calcular la utilidad
 const partsCost = computed(() => {
     if (!props.serviceOrder.items || props.serviceOrder.items.length === 0) return 0;
-    
+
     return props.serviceOrder.items.reduce((total, item) => {
         if (item.itemable_type === 'App\\Models\\Product' || item.itemable_type === 'App\\Models\\ProductAttribute') {
             const cost = parseFloat(item.unit_price) || 0;
@@ -92,14 +92,14 @@ const technicianCommission = computed(() => {
 
 // --- TESLA UI PASS-THROUGH (PT) ---
 const tagPt = {
-    root: { class: '!rounded-full !px-3 !py-1 !text-2xs !uppercase !tracking-widest !font-bold' }
+    root: { class: '!px-3 !py-1 !text-2xs !uppercase !tracking-widest !font-bold' }
 };
 </script>
 
 <template>
     <div class="bg-white dark:bg-[#232323] p-6 lg:p-8 rounded-3xl border border-gray-100 dark:border-[#3a3a3a] flex flex-col">
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8">
-            
+
             <!-- Información del Cliente (Columna 1) -->
             <div v-if="hasPermission('services.orders.see_customer_info')" class="flex flex-col">
                 <div class="mb-5 flex items-center gap-3">
@@ -141,7 +141,7 @@ const tagPt = {
                             <span class="text-sm font-medium text-gray-900 dark:text-gray-100 m-0 tracking-tight">{{ serviceOrder.customer_phone }}</span>
                         </div>
                         <a :href="whatsappLink" target="_blank" rel="noopener noreferrer">
-                            <Button icon="pi pi-whatsapp" rounded text class="!bg-green-50 dark:!bg-green-900/20 !text-green-600 dark:!text-green-400 hover:!bg-green-100 dark:hover:!bg-green-900/40 !w-8 !h-8 !p-0" v-tooltip.top="'Enviar WhatsApp'" />
+                            <Button icon="pi pi-whatsapp" rounded text class="!w-8 !h-8 !p-0" v-tooltip.top="'Enviar WhatsApp'" />
                         </a>
                     </div>
 

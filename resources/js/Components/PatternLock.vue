@@ -165,7 +165,7 @@ const drawStaticPath = () => {
     for (let i = 0; i < sequence.length; i++) {
         const sequenceId = parseInt(sequence[i], 10);
         const dot = dots.value.find(d => d.id === sequenceId);
-        
+
         if (dot) {
             dot.active = true;
             points.value.push(dot);
@@ -199,7 +199,7 @@ onUnmounted(() => {
             aria-labelledby="basic" />
 
         <Button :label="feedbackText" @click="openModal" text
-            :class="[hasValue ? 'text-primary' : 'text-gray-500', 'p-1 mt-1']" :disabled="!edit && !hasValue"/>
+            :class="'p-1 mt-1'" :disabled="!edit && !hasValue"/>
 
         <Dialog v-model:visible="isModalVisible" modal
             :header="selectedType === 'pattern' ? 'Establecer Patrón' : 'Establecer Contraseña'" class="w-full max-w-xs">
@@ -245,7 +245,7 @@ onUnmounted(() => {
                 <div class="flex justify-between w-full">
                     <Button v-if="edit" label="Limpiar" @click="clearValue" severity="danger" text />
                     <div v-else class="w-0"></div>
-                    
+
                     <Button v-if="selectedType === 'password' && edit" label="Guardar" @click="saveAndClose" severity="warning" />
                     <Button v-else label="Cerrar" @click="isModalVisible = false" severity="secondary" text />
                 </div>

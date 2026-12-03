@@ -121,7 +121,7 @@ const isLowBalance = (profile) =>
                             icon="pi pi-filter"
                             outlined
                             severity="secondary"
-                            class="!rounded-xl !text-xs !uppercase !tracking-wider !justify-center"
+                            class="!text-xs !uppercase !tracking-wider !justify-center"
                             @click="applyFilters"
                         />
                     </template>
@@ -131,7 +131,7 @@ const isLowBalance = (profile) =>
                     icon="pi pi-download"
                     outlined
                     severity="secondary"
-                    class="!rounded-xl !text-xs !uppercase !tracking-wider !justify-center shrink-0"
+                    class="!text-xs !uppercase !tracking-wider !justify-center shrink-0"
                     @click="exportPeriod"
                 />
             </div>

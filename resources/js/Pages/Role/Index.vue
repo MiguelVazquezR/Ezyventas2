@@ -1,5 +1,5 @@
 <script setup>
-import { ref, watch, computed } from 'vue';
+import { ref, watch } from 'vue';
 import { Head, useForm } from '@inertiajs/vue3';
 import { useConfirm } from "primevue/useconfirm";
 import { useToast } from 'primevue/usetoast';
@@ -129,25 +129,23 @@ const toggleGroupSelection = (group) => {
 
 // --- TESLA UI PASS-THROUGH (PT) ---
 const dialogPt = {
-    root: { class: 'dark:bg-[#232323] border border-gray-100 dark:border-[#3a3a3a] rounded-3xl shadow-2xl overflow-hidden' },
-    header: { class: 'dark:bg-[#232323] border-b border-gray-100 dark:border-[#3a3a3a] px-6 py-5' },
-    title: { class: 'text-lg font-medium text-gray-900 dark:text-white tracking-tight m-0' },
-    content: { class: 'dark:bg-[#232323] p-6 lg:p-8' },
-    closeButton: { class: 'hover:bg-gray-100 dark:hover:bg-[#1a1a1a] transition-colors rounded-full w-8 h-8 flex items-center justify-center' },
-    closeButtonIcon: { class: 'dark:text-gray-400 !text-sm' },
-    mask: { class: 'bg-gray-900/60 dark:bg-black/80' } // Sin blur
+    root: { class: 'overflow-hidden' },
+    header: { class: 'px-6 py-5' },
+    title: { class: 'text-lg font-medium tracking-tight m-0' },
+    content: { class: 'p-6 lg:p-8' },
+    closeButton: { class: 'transition-colors w-8 h-8 flex items-center justify-center' },
+    closeButtonIcon: { class: '!text-sm' }
 };
 
 const inputPt = {
-    root: { class: '!rounded-xl !bg-white dark:!bg-[#1a1a1a] !border-gray-200 dark:!border-[#3a3a3a] focus:dark:!border-primary-500 transition-colors !py-2.5 !text-sm w-full' }
+    root: { class: 'transition-colors !py-2.5 !text-sm w-full' }
 };
 
 const accordionPt = {
     root: { class: 'space-y-4' },
-    panel: { class: 'border border-gray-100 dark:border-[#3a3a3a] rounded-2xl bg-gray-50 dark:bg-[#1a1a1a] overflow-hidden' },
-    header: { class: 'bg-transparent dark:text-white' },
-    headerAction: { class: 'p-4 lg:p-5 hover:bg-gray-100 dark:hover:bg-[#2a2a2a] transition-colors flex items-center justify-between outline-none focus:ring-0 text-sm font-medium dark:text-gray-200' },
-    content: { class: 'p-4 lg:p-5 pt-0 bg-transparent dark:text-gray-400' }
+    panel: { class: 'overflow-hidden' },
+    headerAction: { class: 'p-4 lg:p-5 transition-colors flex items-center justify-between text-sm font-medium' },
+    content: { class: 'p-4 lg:p-5 pt-0' }
 };
 </script>
 
@@ -155,9 +153,9 @@ const accordionPt = {
     <Head title="Roles y Permisos" />
     <AppLayout>
         <div class="p-4 md:p-6 lg:p-8 max-w-[1600px] mx-auto space-y-6">
-            
+
             <div class="bg-white dark:bg-[#232323] p-6 lg:p-8 rounded-3xl border border-gray-100 dark:border-[#3a3a3a]">
-                
+
                 <!-- Header General -->
                 <div class="mb-8 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
                     <div>
@@ -167,47 +165,47 @@ const accordionPt = {
                             Gestión de niveles de acceso y seguridad
                         </p>
                     </div>
-                    
+
                     <div class="flex gap-2 w-full md:w-auto">
-                        <Button v-if="$page.props.auth.user.id == 1" @click="isCreatePermissionModalVisible = true" 
-                            label="Nuevo permiso" icon="pi pi-shield" severity="secondary" 
-                            class="!rounded-xl !text-xs !uppercase !tracking-wider w-full md:w-auto" />
+                        <Button v-if="$page.props.auth.user.id == 1" @click="isCreatePermissionModalVisible = true"
+                            label="Nuevo permiso" icon="pi pi-shield" severity="secondary"
+                            class="!text-xs !uppercase !tracking-wider w-full md:w-auto" />
                     </div>
                 </div>
 
                 <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8">
-                    
+
                     <!-- Columna de Roles (Listado Customizado) -->
                     <div class="lg:col-span-4 flex flex-col">
                         <div class="flex justify-between items-center mb-4">
                             <h2 class="text-2xs font-bold text-gray-400 dark:text-gray-500 uppercase tracking-widest m-0">Roles disponibles</h2>
                             <Button v-if="hasPermission('settings.roles_permissions.manage')"
                                 @click="isCreateRoleModalVisible = true" icon="pi pi-plus" size="small" rounded text
-                                class="!w-8 !h-8 !bg-gray-100 dark:!bg-[#1a1a1a] hover:dark:!bg-[#2a2a2a] !text-gray-600 dark:!text-gray-300" v-tooltip.top="'Crear rol'" />
+                                class="!w-8 !h-8" v-tooltip.top="'Crear rol'" />
                         </div>
 
                         <div class="flex flex-col gap-2 max-h-[60vh] overflow-y-auto custom-scrollbar pr-2">
-                            <div v-for="role in roles" :key="role.id" 
+                            <div v-for="role in roles" :key="role.id"
                                 @click="selectedRole = role"
                                 class="p-4 rounded-2xl border transition-all cursor-pointer flex items-center justify-between group"
                                 :class="selectedRole?.id === role.id ? 'bg-blue-50 dark:bg-blue-900/10 border-blue-200 dark:border-blue-900/40' : 'bg-gray-50 dark:bg-[#1a1a1a] border-transparent hover:border-gray-200 dark:hover:border-[#3a3a3a]'">
-                                
+
                                 <div class="flex items-center gap-3">
                                     <div class="w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 transition-colors"
                                         :class="selectedRole?.id === role.id ? 'bg-blue-100 dark:bg-blue-900/40 text-blue-600 dark:text-blue-400' : 'bg-gray-200 dark:bg-[#2a2a2a] text-gray-500 dark:text-gray-400'">
                                         <i class="pi pi-key !text-xs"></i>
                                     </div>
-                                    <span class="font-medium text-sm m-0 transition-colors" 
+                                    <span class="font-medium text-sm m-0 transition-colors"
                                         :class="selectedRole?.id === role.id ? 'text-blue-900 dark:text-blue-300 font-bold' : 'text-gray-900 dark:text-gray-100'">
                                         {{ role.name }}
                                     </span>
                                 </div>
-                                
+
                                 <Button v-if="hasPermission('settings.roles_permissions.delete')"
                                     @click.stop="confirmDeleteRole(role)" icon="pi pi-trash"
-                                    text rounded class="!w-8 !h-8 !p-0 !text-gray-400 hover:!text-red-500 hover:!bg-red-50 dark:hover:!bg-red-900/20 opacity-0 group-hover:opacity-100 transition-opacity" />
+                                    text rounded class="!w-8 !h-8 !p-0 opacity-0 group-hover:opacity-100 transition-opacity" />
                             </div>
-                            
+
                             <div v-if="roles.length === 0" class="text-center py-8 text-gray-500 dark:text-gray-400 text-sm border border-dashed border-gray-200 dark:border-gray-700 rounded-2xl">
                                 No hay roles registrados.
                             </div>
@@ -216,9 +214,9 @@ const accordionPt = {
 
                     <!-- Columna de Permisos (Acordeón) -->
                     <div class="lg:col-span-8 flex flex-col">
-                        
+
                         <div v-if="selectedRole" class="bg-gray-50 dark:bg-[#1a1a1a] rounded-3xl border border-gray-100 dark:border-[#3a3a3a] flex flex-col h-full overflow-hidden">
-                            
+
                             <!-- Cabecera de la sección de permisos -->
                             <div class="p-6 lg:p-8 border-b border-gray-200 dark:border-[#2a2a2a] flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-white dark:bg-[#232323]">
                                 <div>
@@ -229,12 +227,12 @@ const accordionPt = {
                                         Modificando rol: <span class="font-bold text-primary-500">{{ selectedRole.name }}</span>
                                     </p>
                                 </div>
-                                
-                                <Button v-if="hasPermission('settings.roles_permissions.manage')" 
+
+                                <Button v-if="hasPermission('settings.roles_permissions.manage')"
                                     @click="submitPermissions"
                                     label="Guardar cambios" icon="pi pi-save" :loading="permissionsForm.processing"
                                     :disabled="!permissionsForm.isDirty"
-                                    class="!rounded-xl !text-xs !uppercase !tracking-widest !font-bold w-full sm:w-auto" />
+                                    class="!text-xs !uppercase !tracking-widest !font-bold w-full sm:w-auto" />
                             </div>
 
                             <!-- Acordeón de Grupos -->
@@ -260,17 +258,17 @@ const accordionPt = {
                                             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-2">
                                                 <div v-for="permission in group" :key="permission.id"
                                                     class="flex items-start gap-3 p-3 rounded-xl hover:bg-gray-100 dark:hover:bg-[#232323] border border-transparent hover:border-gray-200 dark:hover:border-[#3a3a3a] transition-colors group/item">
-                                                    
+
                                                     <Checkbox v-model="permissionsForm.permissions" :inputId="`perm-${permission.id}`" :value="permission.id" :disabled="!hasPermission('settings.roles_permissions.manage')" class="mt-0.5" />
-                                                    
+
                                                     <div class="flex flex-col flex-grow cursor-pointer" @click="hasPermission('settings.roles_permissions.manage') ? (permissionsForm.permissions.includes(permission.id) ? permissionsForm.permissions = permissionsForm.permissions.filter(id => id !== permission.id) : permissionsForm.permissions.push(permission.id)) : null">
                                                         <label :for="`perm-${permission.id}`" class="text-sm font-medium text-gray-800 dark:text-gray-200 leading-tight m-0 cursor-pointer">{{ permission.description }}</label>
                                                         <span class="text-2xs font-mono text-gray-400 dark:text-gray-500 mt-1 block">{{ permission.name }}</span>
                                                     </div>
 
                                                     <div v-if="$page.props.auth.user.id == 1" class="flex flex-col gap-1 opacity-0 group-hover/item:opacity-100 transition-opacity shrink-0">
-                                                        <Button @click.stop="openEditPermissionModal(permission)" icon="pi pi-pencil" text rounded class="!w-6 !h-6 !p-0 !text-gray-400 hover:!text-primary-500" v-tooltip.top="'Editar'" />
-                                                        <Button @click.stop="confirmDeletePermission(permission)" icon="pi pi-trash" text rounded class="!w-6 !h-6 !p-0 !text-gray-400 hover:!text-red-500" v-tooltip.top="'Eliminar'" />
+                                                        <Button @click.stop="openEditPermissionModal(permission)" icon="pi pi-pencil" text rounded class="!w-6 !h-6 !p-0" v-tooltip.top="'Editar'" />
+                                                        <Button @click.stop="confirmDeletePermission(permission)" icon="pi pi-trash" text rounded class="!w-6 !h-6 !p-0" v-tooltip.top="'Eliminar'" />
                                                     </div>
                                                 </div>
                                             </div>
@@ -279,7 +277,7 @@ const accordionPt = {
                                 </Accordion>
                             </div>
                         </div>
-                        
+
                         <div v-else class="flex flex-col items-center justify-center h-full bg-gray-50 dark:bg-[#1a1a1a] rounded-3xl border border-gray-100 dark:border-[#3a3a3a] p-8 text-center opacity-60">
                             <i class="pi pi-key !text-5xl text-gray-300 dark:text-gray-600 mb-4"></i>
                             <h3 class="text-xl font-medium tracking-tight text-gray-900 dark:text-white m-0">Selecciona un rol</h3>
@@ -292,7 +290,7 @@ const accordionPt = {
         </div>
 
         <!-- Modales de Roles y Permisos (Estilo Tesla UI) -->
-        
+
         <!-- Crear Rol -->
         <Dialog v-model:visible="isCreateRoleModalVisible" modal class="w-full max-w-md mx-4" :pt="dialogPt">
             <template #header>
@@ -313,8 +311,8 @@ const accordionPt = {
                     <InputError :message="createRoleForm.errors.name" class="mt-2" />
                 </div>
                 <div class="flex justify-end gap-3 mt-8 pt-6 border-t border-gray-100 dark:border-[#3a3a3a]">
-                    <Button type="button" label="Cancelar" text @click="isCreateRoleModalVisible = false" class="!rounded-xl !uppercase !tracking-widest !text-xs !font-bold" />
-                    <Button type="submit" label="Crear rol" :loading="createRoleForm.processing" severity="primary" class="!rounded-xl !uppercase !tracking-widest !text-xs !font-bold px-6 shadow-[0_4px_14px_rgba(59,130,246,0.4)]" />
+                    <Button type="button" label="Cancelar" text @click="isCreateRoleModalVisible = false" class="!uppercase !tracking-widest !text-xs !font-bold" />
+                    <Button type="submit" label="Crear rol" :loading="createRoleForm.processing" severity="primary" class="!uppercase !tracking-widest !text-xs !font-bold px-6" />
                 </div>
             </form>
         </Dialog>
@@ -349,8 +347,8 @@ const accordionPt = {
                     <InputError :message="createPermissionForm.errors.name" class="mt-2" />
                 </div>
                 <div class="flex justify-end gap-3 mt-8 pt-6 border-t border-gray-100 dark:border-[#3a3a3a]">
-                    <Button type="button" label="Cancelar" text @click="isCreatePermissionModalVisible = false" class="!rounded-xl !uppercase !tracking-widest !text-xs !font-bold" />
-                    <Button type="submit" label="Crear permiso" :loading="createPermissionForm.processing" severity="primary" class="!rounded-xl !uppercase !tracking-widest !text-xs !font-bold px-6 shadow-[0_4px_14px_rgba(59,130,246,0.4)]" />
+                    <Button type="button" label="Cancelar" text @click="isCreatePermissionModalVisible = false" class="!uppercase !tracking-widest !text-xs !font-bold" />
+                    <Button type="submit" label="Crear permiso" :loading="createPermissionForm.processing" severity="primary" class="!uppercase !tracking-widest !text-xs !font-bold px-6" />
                 </div>
             </form>
         </Dialog>
@@ -385,8 +383,8 @@ const accordionPt = {
                     <InputError :message="editPermissionForm.errors.name" class="mt-2" />
                 </div>
                 <div class="flex justify-end gap-3 mt-8 pt-6 border-t border-gray-100 dark:border-[#3a3a3a]">
-                    <Button type="button" label="Cancelar" text @click="isEditPermissionModalVisible = false" class="!rounded-xl !uppercase !tracking-widest !text-xs !font-bold" />
-                    <Button type="submit" label="Guardar cambios" :loading="editPermissionForm.processing" severity="primary" class="!rounded-xl !uppercase !tracking-widest !text-xs !font-bold px-6" />
+                    <Button type="button" label="Cancelar" text @click="isEditPermissionModalVisible = false" class="!uppercase !tracking-widest !text-xs !font-bold" />
+                    <Button type="submit" label="Guardar cambios" :loading="editPermissionForm.processing" severity="primary" class="!uppercase !tracking-widest !text-xs !font-bold px-6" />
                 </div>
             </form>
         </Dialog>

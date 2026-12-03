@@ -22,9 +22,9 @@ defineEmits(['primary', 'secondary']);
             :disabled="primaryDisabled"
             class="w-full"
             :pt="{
-                root: { class: '!justify-start !rounded-2xl !border-0 !bg-gray-900 !px-3 !py-2.5 !text-left dark:!bg-white' },
+                root: { class: '!justify-start !px-3 !py-2.5 !text-left' },
                 label: { class: '!w-full' },
-                loadingIcon: { class: '!text-white dark:!text-gray-900 !text-xs' },
+                loadingIcon: { class: '!text-xs' },
             }"
             @click="$emit('primary')"
         >
@@ -45,7 +45,7 @@ defineEmits(['primary', 'secondary']);
             :disabled="secondaryDisabled"
             class="w-full"
             :pt="{
-                root: { class: '!justify-start !rounded-2xl !border-gray-100 dark:!border-[#3a3a3a] !bg-white dark:!bg-[#1a1a1a] !px-3 !py-2.5 !text-left !text-gray-700 dark:!text-gray-200 hover:!border-gray-200 dark:hover:!border-[#4a4a4a]' },
+                root: { class: '!justify-start !px-3 !py-2.5 !text-left' },
                 label: { class: '!w-full' },
             }"
             @click="$emit('secondary')"

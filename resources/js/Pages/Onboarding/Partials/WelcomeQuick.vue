@@ -139,7 +139,7 @@ const readyFeatures = computed(() => {
             <!-- CTA principal con animación -->
             <div class="ez-pop">
                 <Button type="button" :loading="form.processing" @click="submit"
-                    class="ez-glow w-full !rounded-full !border-0 !bg-gradient-to-r !from-[#f68c0f] !via-[#ffa31a] !to-[#ffc24d] !text-[#1A1A1A] font-bold !py-3 transition-all duration-200 hover:!brightness-110">
+                    class="ez-glow w-full !from-[#f68c0f] !via-[#ffa31a] !to-[#ffc24d] font-bold !py-3 transition-all duration-200 hover:!brightness-110">
                     <span class="flex items-center justify-center gap-2.5">
                         <span>Ir a mi negocio</span>
                         <i class="pi pi-arrow-right !text-sm ez-nudge"></i>

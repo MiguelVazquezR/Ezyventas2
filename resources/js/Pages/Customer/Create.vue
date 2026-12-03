@@ -113,12 +113,12 @@ const submit = () => {
 
 <template>
     <AppLayout title="Crear cliente">
-        <Breadcrumb :home="home" :model="breadcrumbItems" class="!bg-transparent !p-0" />
+        <Breadcrumb :home="home" :model="breadcrumbItems" class="!p-0" />
         <div class="mt-4">
             <h1 class="text-2xl font-bold">Registrar nuevo cliente</h1>
         </div>
         <form @submit.prevent="submit" class="mt-6 max-w-4xl mx-auto bg-white p-6 rounded-lg shadow-md">
-            
+
             <!-- SECCIÓN 1: DATOS GENERALES -->
             <div class="mb-6">
                 <h2 class="text-lg font-semibold text-gray-700 border-b pb-2 mb-4">Datos Generales</h2>
@@ -146,7 +146,7 @@ const submit = () => {
             </div>
 
             <!-- SECCIÓN 2: DIRECCIÓN -->
-            <Panel header="Domicilio / Dirección" :toggleable="true" :collapsed="false" class="mb-6 !rounded-2xl !border !border-gray-200" :pt="{ header: { class: '!bg-gray-50 !rounded-t-2xl !py-3 !px-4 !text-sm !font-semibold !text-gray-700 !border-none' }, content: { class: '!bg-white !p-4 !rounded-b-2xl' }, toggler: { class: '!text-gray-500' } }">
+            <Panel header="Domicilio / Dirección" :toggleable="true" :collapsed="false" class="mb-6" :pt="{ header: { class: '!py-3 !px-4 !text-sm !font-semibold' }, content: { class: '!p-4' } }">
                 <div class="grid grid-cols-1 md:grid-cols-6 gap-4">
                     <div class="md:col-span-4">
                         <InputLabel for="street" value="Calle" />
@@ -184,7 +184,7 @@ const submit = () => {
             </Panel>
 
             <!-- SECCIÓN 3: DATOS PARA FACTURACIÓN -->
-            <Panel v-if="hasBilling" header="Datos para Facturación" :toggleable="true" :collapsed="false" class="mb-6 !rounded-2xl !border !border-gray-200" :pt="{ header: { class: '!bg-gray-50 !rounded-t-2xl !py-3 !px-4 !text-sm !font-semibold !text-gray-700 !border-none' }, content: { class: '!bg-white !p-4 !rounded-b-2xl' }, toggler: { class: '!text-gray-500' } }">
+            <Panel v-if="hasBilling" header="Datos para Facturación" :toggleable="true" :collapsed="false" class="mb-6" :pt="{ header: { class: '!py-3 !px-4 !text-sm !font-semibold' }, content: { class: '!p-4' } }">
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-5">
                     <div>
                         <InputLabel for="company_name" value="Razón social" />
@@ -211,7 +211,6 @@ const submit = () => {
                             placeholder="Selecciona el régimen fiscal"
                             filter
                             class="w-full mt-1"
-                            :pt="{ root: { class: '!rounded-xl !bg-gray-50 !border-gray-200' } }"
                         />
                         <InputError :message="form.errors.tax_regime" class="mt-2" />
                     </div>
@@ -272,7 +271,7 @@ const submit = () => {
                     <!-- Control de Saldo Inicial Mejorado -->
                     <div class="bg-gray-50 p-4 rounded-lg border border-gray-200">
                         <InputLabel value="Saldo Inicial" class="mb-2 font-semibold text-gray-700" />
-                        
+
                         <!-- Selector de Dirección -->
                         <SelectButton v-model="balanceDirection" :options="balanceDirectionOptions" optionLabel="label" optionValue="value" class="w-full mb-3" :allowEmpty="false">
                             <template #option="slotProps">

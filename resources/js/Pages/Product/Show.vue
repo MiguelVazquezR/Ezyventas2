@@ -130,16 +130,16 @@ const deleteProduct = () => {
                 </div>
 
                 <div class="w-full md:w-auto shrink-0">
-                    <Button label="Opciones" icon="pi pi-chevron-down" iconPos="right" @click="toggleActionMenu" severity="secondary" outlined class="!rounded-xl !uppercase !tracking-widest !text-xs !font-bold w-full md:w-auto" />
+                    <Button label="Opciones" icon="pi pi-chevron-down" iconPos="right" @click="toggleActionMenu" severity="secondary" outlined class="!uppercase !tracking-widest !text-xs !font-bold w-full md:w-auto" />
                     <Menu ref="actionMenu" :model="actionItems" :popup="true" />
                 </div>
             </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-            
+
             <!-- COLUMNA IZQUIERDA: Galería e Info Rápida -->
             <div class="lg:col-span-3">
-                <ProductOverviewCard 
+                <ProductOverviewCard
                     :product="product"
                     :isComposite="isComposite"
                     :isVariantProduct="isVariantProduct"
@@ -151,7 +151,7 @@ const deleteProduct = () => {
 
             <!-- COLUMNA DERECHA: Inventario, Descripción, Promociones y Layouts -->
             <div class="lg:col-span-9 space-y-6">
-                
+
                 <!-- Sección: Descripción (Minimalista) -->
                 <div v-if="product.description" class="bg-white dark:bg-[#232323] p-6 rounded-3xl border border-gray-100 dark:border-[#3a3a3a]">
                     <h3 class="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-3 m-0 flex items-center gap-2">
@@ -196,7 +196,7 @@ const deleteProduct = () => {
                 </div>
 
                 <!-- Sección: Inventario y Variantes / Componentes -->
-                <ProductInventoryCard 
+                <ProductInventoryCard
                     :product="product"
                     :isComposite="isComposite"
                     :isVariantProduct="isVariantProduct"
@@ -207,7 +207,7 @@ const deleteProduct = () => {
                 />
 
                 <!-- Sección: Promociones -->
-                <ProductPromotionsCard 
+                <ProductPromotionsCard
                     :promotions="promotions"
                     :hasManagePromosPermission="hasPermission('products.manage_promos')"
                 />
@@ -230,8 +230,8 @@ const deleteProduct = () => {
 
         <AdjustLayawayStockModal v-if="product" :visible="showAdjustLayawayModal" :product="product"
             @update:visible="showAdjustLayawayModal = false" />
-            
-        <PrintModal 
+
+        <PrintModal
             v-if="printDataSource"
             v-model:visible="isPrintModalVisible"
             :data-source="printDataSource"

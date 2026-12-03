@@ -51,21 +51,16 @@ function submitCancel() {
 defineExpose({ open });
 
 const dialogPt = {
-    root: { class: 'dark:!bg-[#232323] !border !border-gray-100 dark:!border-[#3a3a3a] !rounded-3xl !shadow-2xl !overflow-hidden' },
-    header: { class: 'dark:!bg-[#232323] !border-b !border-gray-100 dark:!border-[#3a3a3a] !px-6 !py-5' },
-    title: { class: '!text-lg !font-medium !text-gray-900 dark:!text-white !tracking-tight !m-0' },
-    content: { class: 'dark:!bg-[#232323] !p-6 lg:!p-8' },
-    closeButton: { class: '!hover:bg-gray-100 dark:!hover:bg-[#1a1a1a] !transition-colors !rounded-full !w-8 !h-8 !flex !items-center !justify-center' },
-    closeButtonIcon: { class: 'dark:!text-gray-400 !text-sm' },
-    mask: { class: '!bg-gray-900/60 dark:!bg-black/80' },
-};
-
-const selectPt = {
-    root: { class: '!rounded-2xl !bg-gray-50 dark:!bg-[#1a1a1a] !border-gray-100 dark:!border-[#3a3a3a]' },
+    root: { class: '!overflow-hidden' },
+    header: { class: '!px-6 !py-5' },
+    title: { class: '!text-lg !font-medium !tracking-tight !m-0' },
+    content: { class: '!p-6 lg:!p-8' },
+    closeButton: { class: '!transition-colors !w-8 !h-8 !flex !items-center !justify-center' },
+    closeButtonIcon: { class: '!text-sm' },
 };
 
 const inputPt = {
-    root: { class: '!rounded-2xl !bg-gray-50 dark:!bg-[#1a1a1a] !border-gray-100 dark:!border-[#3a3a3a] focus:dark:!border-primary-500 !py-3' },
+    root: { class: '!py-3' },
 };
 </script>
 
@@ -119,7 +114,6 @@ const inputPt = {
                     optionValue="value"
                     placeholder="Selecciona el motivo"
                     class="w-full"
-                    :pt="selectPt"
                 />
                 <Message
                     v-if="cancelForm.errors.cancellation_reason"
@@ -171,7 +165,7 @@ const inputPt = {
                     text
                     @click="visible = false"
                     :disabled="cancelForm.processing"
-                    class="!rounded-xl !uppercase !tracking-widest !text-xs !font-bold !justify-center w-full sm:w-auto"
+                    class="!uppercase !tracking-widest !text-xs !font-bold !justify-center w-full sm:w-auto"
                 />
                 <Button
                     label="Confirmar cancelación"
@@ -179,7 +173,7 @@ const inputPt = {
                     severity="danger"
                     :loading="cancelForm.processing"
                     @click="submitCancel"
-                    class="!rounded-xl !uppercase !tracking-widest !text-xs !font-bold px-6 shadow-sm !justify-center w-full sm:w-auto"
+                    class="!uppercase !tracking-widest !text-xs !font-bold px-6 !justify-center w-full sm:w-auto"
                 />
             </div>
         </template>

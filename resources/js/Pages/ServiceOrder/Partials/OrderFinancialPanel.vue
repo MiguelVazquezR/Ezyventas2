@@ -21,7 +21,7 @@ const formatDate = (dateString) => {
 
 const partsCost = computed(() => {
     if (!props.serviceOrder.items || props.serviceOrder.items.length === 0) return 0;
-    
+
     return props.serviceOrder.items.reduce((total, item) => {
         if (item.itemable_type === 'App\\Models\\Product' || item.itemable_type === 'App\\Models\\ProductAttribute') {
             const cost = parseFloat(item.unit_price) || 0;
@@ -39,7 +39,7 @@ const calculatedCommission = computed(() => {
     if (props.serviceOrder.technician_commission_type === 'percentage') {
         const percentage = parseFloat(props.serviceOrder.technician_commission_value) || 0;
         const netRevenue = parseFloat(props.serviceOrder.final_total) || 0;
-        const baseUtility = Math.max(0, netRevenue - partsCost.value); 
+        const baseUtility = Math.max(0, netRevenue - partsCost.value);
         return baseUtility * (percentage / 100);
     }
 
@@ -50,7 +50,7 @@ const profitAnalysis = computed(() => {
     const subtotal = parseFloat(props.serviceOrder.subtotal) || 0;
     const discount = parseFloat(props.serviceOrder.discount_amount) || 0;
     const netRevenue = parseFloat(props.serviceOrder.final_total) || 0;
-    
+
     const commission = calculatedCommission.value;
     const parts = partsCost.value;
 
@@ -82,17 +82,16 @@ const getPaymentMethodIcon = (method) => {
 
 // --- TESLA UI PASS-THROUGH (PT) ---
 const dataTablePt = {
-    root: { class: 'border border-gray-100 dark:border-[#3a3a3a] rounded-2xl overflow-hidden' },
-    headerRow: { class: 'bg-gray-50 dark:bg-[#1a1a1a]' },
-    headerCell: { class: 'bg-transparent text-2xs uppercase tracking-widest text-gray-500 font-bold py-3 px-4 border-b border-gray-100 dark:border-[#3a3a3a]' },
-    bodyRow: { class: 'dark:bg-[#232323] hover:bg-gray-50 dark:hover:bg-[#1a1a1a] transition-colors text-sm text-gray-700 dark:text-gray-300 group' },
-    bodyCell: { class: 'py-3 px-4 border-b border-gray-50 dark:border-[#2a2a2a]' },
+    root: { class: 'overflow-hidden' },
+    headerCell: { class: 'text-2xs uppercase tracking-widest font-bold py-3 px-4' },
+    bodyRow: { class: 'transition-colors text-sm group' },
+    bodyCell: { class: 'py-3 px-4' },
 };
 </script>
 
 <template>
     <div class="space-y-6 lg:space-y-8 flex flex-col">
-        
+
         <!-- Tarjeta 1: Estado de Cuenta -->
         <div class="bg-white dark:bg-[#232323] p-6 lg:p-8 rounded-3xl border border-gray-100 dark:border-[#3a3a3a] flex flex-col">
             <div class="mb-6 flex items-center gap-3">
@@ -110,17 +109,17 @@ const dataTablePt = {
                     <span class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Subtotal</span>
                     <span class="font-mono text-sm text-gray-900 dark:text-white m-0">{{ formatCurrency(serviceOrder.subtotal) }}</span>
                 </div>
-                
+
                 <div v-if="serviceOrder.discount_amount > 0" class="flex justify-between items-center border-b border-gray-200 dark:border-[#2a2a2a] pb-3">
                     <span class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0 flex items-center gap-1"><i class="pi pi-tag !text-3xs"></i> Descuento</span>
                     <span class="font-mono text-sm text-red-500 m-0">- {{ formatCurrency(serviceOrder.discount_amount) }}</span>
                 </div>
-                
+
                 <div class="flex justify-between items-center border-b border-gray-200 dark:border-[#2a2a2a] pb-3 pt-1">
                     <span class="text-2xs uppercase tracking-widest font-bold text-gray-900 dark:text-gray-100 m-0">Total neto</span>
                     <span class="font-light tracking-tight text-xl text-gray-900 dark:text-white m-0">{{ formatCurrency(serviceOrder.final_total) }}</span>
                 </div>
-                
+
                 <div class="flex justify-between items-center pt-1">
                     <span class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Monto abonado</span>
                     <span class="font-mono text-base font-bold text-green-600 dark:text-green-500 m-0">{{ formatCurrency(totalPaid) }}</span>
@@ -154,27 +153,27 @@ const dataTablePt = {
                     <span class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Ingresos brutos</span>
                     <span class="font-mono text-sm text-gray-900 dark:text-white m-0">{{ formatCurrency(profitAnalysis.subtotal) }}</span>
                 </li>
-                
+
                 <li v-if="profitAnalysis.discount > 0" class="flex justify-between items-center border-b border-gray-100 dark:border-[#2a2a2a] pb-3">
                     <span class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Descuentos</span>
                     <span class="font-mono text-sm text-red-500 m-0">- {{ formatCurrency(profitAnalysis.discount) }}</span>
                 </li>
-                
+
                 <li class="flex justify-between items-center border-b border-gray-100 dark:border-[#2a2a2a] pb-3">
                     <span class="text-2xs uppercase tracking-widest font-bold text-gray-900 dark:text-gray-100 m-0">Ingresos netos</span>
                     <span class="font-mono text-sm text-gray-900 dark:text-white font-bold m-0">{{ formatCurrency(profitAnalysis.netRevenue) }}</span>
                 </li>
-                
+
                 <li class="flex justify-between items-center border-b border-gray-100 dark:border-[#2a2a2a] pb-3">
                     <span class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0 flex items-center gap-1"><i class="pi pi-cog !text-3xs"></i> Refacciones</span>
                     <span class="font-mono text-sm text-red-500 m-0">- {{ formatCurrency(profitAnalysis.parts) }}</span>
                 </li>
-                
+
                 <li class="flex justify-between items-center border-b border-gray-100 dark:border-[#2a2a2a] pb-3">
                     <span class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0 flex items-center gap-1"><i class="pi pi-user !text-3xs"></i> Comisiones</span>
                     <span class="font-mono text-sm text-red-500 m-0">- {{ formatCurrency(profitAnalysis.commission) }}</span>
                 </li>
-                
+
                 <li class="flex justify-between items-center pt-2">
                     <div>
                         <span class="text-2xs uppercase tracking-widest font-bold text-cyan-600 dark:text-cyan-500 m-0 block">Utilidad libre</span>
@@ -205,13 +204,13 @@ const dataTablePt = {
             </div>
 
             <DataTable :value="serviceOrder.transaction?.payments" responsiveLayout="scroll" :pt="dataTablePt">
-                
+
                 <Column field="payment_date" header="Fecha">
                     <template #body="{ data }">
                         <span class="text-2xs uppercase tracking-widest font-bold text-gray-500">{{ formatDate(data.payment_date) }}</span>
                     </template>
                 </Column>
-                
+
                 <Column field="payment_method" header="Método">
                     <template #body="{ data }">
                         <div class="flex flex-col gap-0.5">
@@ -225,13 +224,13 @@ const dataTablePt = {
                         </div>
                     </template>
                 </Column>
-                
+
                 <Column field="amount" header="Monto" class="text-right" headerClass="text-right">
                     <template #body="{ data }">
                         <span class="font-mono text-sm font-bold text-green-600 dark:text-green-500 m-0">{{ formatCurrency(data.amount) }}</span>
                     </template>
                 </Column>
-                
+
                 <template #empty>
                     <div class="text-center py-6">
                         <span class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0 block mb-1">Sin ingresos</span>
@@ -240,6 +239,6 @@ const dataTablePt = {
                 </template>
             </DataTable>
         </div>
-        
+
     </div>
 </template>

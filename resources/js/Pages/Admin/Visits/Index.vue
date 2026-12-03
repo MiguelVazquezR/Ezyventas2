@@ -125,7 +125,7 @@ const visitsChartData = computed(() => ({
                         <label class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Periodo</label>
                         <SelectButton v-model="selectedPeriod" :options="periodOptions" optionLabel="label" optionValue="value"
                             :allowEmpty="false" @change="applyPeriod"
-                            :pt="{ root: { class: '!rounded-full' } }" />
+                            />
                     </div>
                 </div>
 
@@ -160,8 +160,8 @@ const visitsChartData = computed(() => ({
                         <i class="pi pi-map-marker text-orange-500"></i> Páginas más visitadas
                     </h2>
                     <DataTable :value="topPages" dataKey="path" size="small"
-                        class="!rounded-2xl overflow-hidden"
-                        :pt="{ root: { class: '!bg-transparent' } }">
+                        class="overflow-hidden"
+                        >
                         <Column field="path" header="Página" style="min-width: 16rem">
                             <template #body="{ data }">
                                 <span class="text-sm font-mono text-gray-900 dark:text-white">{{ data.path }}</span>

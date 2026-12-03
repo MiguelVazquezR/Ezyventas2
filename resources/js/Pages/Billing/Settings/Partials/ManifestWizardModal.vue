@@ -138,13 +138,12 @@ function submitManifest() {
 // Tesla UI
 // ──────────────────────────────────────
 const dialogPt = {
-    root: { class: 'dark:!bg-[#232323] !border !border-gray-100 dark:!border-[#3a3a3a] !rounded-3xl !shadow-2xl !overflow-hidden' },
-    header: { class: 'dark:!bg-[#232323] !border-b !border-gray-100 dark:!border-[#3a3a3a] !px-6 !py-5' },
-    title: { class: '!text-lg !font-medium !text-gray-900 dark:!text-white !tracking-tight !m-0' },
-    content: { class: 'dark:!bg-[#232323] !p-6 lg:!p-8' },
-    closeButton: { class: '!hover:bg-gray-100 dark:!hover:bg-[#1a1a1a] !transition-colors !rounded-full !w-8 !h-8 !flex !items-center !justify-center' },
-    closeButtonIcon: { class: 'dark:!text-gray-400 !text-sm' },
-    mask: { class: '!bg-gray-900/60 dark:!bg-black/80' },
+    root: { class: '!overflow-hidden' },
+    header: { class: '!px-6 !py-5' },
+    title: { class: '!text-lg !font-medium !tracking-tight !m-0' },
+    content: { class: '!p-6 lg:!p-8' },
+    closeButton: { class: '!transition-colors !w-8 !h-8 !flex !items-center !justify-center' },
+    closeButtonIcon: { class: '!text-sm' },
 };
 </script>
 
@@ -254,7 +253,7 @@ const dialogPt = {
                     :feedback="false"
                     toggleMask
                     class="w-full"
-                    :pt="{ root: { class: '!w-full' }, input: { class: 'w-full min-w-0 !rounded-2xl !bg-gray-50 dark:!bg-[#1a1a1a] !border-gray-100 dark:!border-[#3a3a3a] focus:dark:!border-primary-500 transition-colors !py-3' } }"
+                    :pt="{ root: { class: '!w-full' }, input: { class: 'w-full min-w-0 transition-colors !py-3' } }"
                 />
                 <Message v-if="manifestForm.errors.password" severity="error" variant="simple" size="small">{{ manifestForm.errors.password }}</Message>
             </div>
@@ -264,7 +263,7 @@ const dialogPt = {
                     v-model="manifestForm.email"
                     placeholder="correo@ejemplo.com"
                     class="w-full"
-                    :pt="{ root: { class: '!rounded-2xl !bg-gray-50 dark:!bg-[#1a1a1a] !border-gray-100 dark:!border-[#3a3a3a] focus:dark:!border-primary-500 transition-colors !py-3' } }"
+                    :pt="{ root: { class: 'transition-colors !py-3' } }"
                 />
                 <Message v-if="manifestForm.errors.email" severity="error" variant="simple" size="small">{{ manifestForm.errors.email }}</Message>
             </div>
@@ -274,10 +273,10 @@ const dialogPt = {
         </div>
 
         <template #footer>
-            <Button label="Cancelar" severity="secondary" class="!rounded-full" @click="visible = false" />
-            <Button v-if="step === 1" label="Obtener texto del manifiesto" icon="pi pi-arrow-right" :loading="legendForm.processing" :disabled="!legendCerFile" class="!rounded-full" @click="submitFetchLegend" />
-            <Button v-if="step === 2" label="Continuar" icon="pi pi-arrow-right" :disabled="!textAccepted" class="!rounded-full" @click="acceptText" />
-            <Button v-if="step === 3" label="Firmar manifiesto" icon="pi pi-check" :loading="manifestForm.processing" class="!rounded-full" @click="submitManifest" />
+            <Button label="Cancelar" severity="secondary" @click="visible = false" />
+            <Button v-if="step === 1" label="Obtener texto del manifiesto" icon="pi pi-arrow-right" :loading="legendForm.processing" :disabled="!legendCerFile" @click="submitFetchLegend" />
+            <Button v-if="step === 2" label="Continuar" icon="pi pi-arrow-right" :disabled="!textAccepted" @click="acceptText" />
+            <Button v-if="step === 3" label="Firmar manifiesto" icon="pi pi-check" :loading="manifestForm.processing" @click="submitManifest" />
         </template>
     </Dialog>
 </template>

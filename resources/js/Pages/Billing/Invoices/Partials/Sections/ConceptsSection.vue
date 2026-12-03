@@ -117,7 +117,7 @@ const needsZeroTaxWarning = (item) =>
     <!-- ═══ Conceptos ═══ -->
     <SectionCard id="conceptos" icon="pi pi-list" title="Conceptos" :subtitle="`${form.items.length} partidas`">
         <template #actions>
-            <Button type="button" icon="pi pi-plus" label="Agregar" severity="secondary" text size="small" @click="addItem" class="!rounded-full !px-5 !py-2 !text-xs !font-semibold !tracking-wider !uppercase !transition-all !duration-200 active:scale-95" />
+            <Button type="button" icon="pi pi-plus" label="Agregar" severity="secondary" text size="small" @click="addItem" class="!px-5 !py-2 !text-xs !font-semibold !tracking-wider !uppercase !transition-all !duration-200 active:scale-95" />
         </template>
 
         <Message v-if="isTraslado" severity="info" variant="simple" size="small">

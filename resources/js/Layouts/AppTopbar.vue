@@ -129,21 +129,20 @@ const toggleBranchMenu = (event) => branchMenu.value.toggle(event);
 
 // --- TESLA UI PASS-THROUGH (PT) ---
 const menuPt = {
-    root: { class: 'dark:!bg-[#232323] !border-gray-200 dark:!border-[#3a3a3a] !rounded-3xl !p-2 !shadow-2xl mt-2' },
-    content: { class: 'dark:hover:!bg-[#1a1a1a] !rounded-2xl !transition-colors' },
-    label: { class: 'text-sm font-medium text-gray-900 dark:!text-gray-200' },
-    icon: { class: 'dark:!text-gray-400 !text-sm mr-3' },
-    submenuHeader: { class: 'text-2xs uppercase tracking-widest font-bold text-gray-500 bg-transparent m-0 px-3 py-2' }
+    root: { class: '!p-2 mt-2' },
+    content: { class: '!transition-colors' },
+    label: { class: 'text-sm font-medium' },
+    icon: { class: '!text-sm mr-3' },
+    submenuHeader: { class: 'text-2xs uppercase tracking-widest font-bold m-0 px-3 py-2' }
 };
 
 const drawerPt = {
-    root: { class: 'dark:!bg-[#232323] !border-l-gray-100 dark:!border-l-[#3a3a3a]' },
-    header: { class: 'dark:bg-[#232323] border-b border-gray-100 dark:border-[#3a3a3a] px-4 py-4' },
-    title: { class: 'text-lg font-medium text-gray-900 dark:text-white tracking-tight m-0' },
-    content: { class: 'dark:bg-[#232323] p-0 custom-scrollbar' },
-    closeButton: { class: 'hover:bg-gray-100 dark:hover:bg-[#1a1a1a] transition-colors rounded-full w-8 h-8 flex items-center justify-center' },
-    closeButtonIcon: { class: 'dark:text-gray-400 !text-sm' },
-    mask: { class: 'backdrop-blur-sm bg-gray-900/40 dark:bg-black/60' }
+    header: { class: 'px-4 py-4' },
+    title: { class: 'text-lg font-medium tracking-tight m-0' },
+    content: { class: 'p-0 custom-scrollbar' },
+    closeButton: { class: 'transition-colors w-8 h-8 flex items-center justify-center' },
+    closeButtonIcon: { class: '!text-sm' },
+    mask: { class: 'backdrop-blur-sm' }
 };
 </script>
 
@@ -176,7 +175,7 @@ const drawerPt = {
                 </button>
                 <Menu ref="branchMenu" :model="branchMenuItems" :popup="true" class="max-h-96 overflow-y-auto custom-scrollbar" :pt="menuPt" />
             </div>
-            
+
             <div v-else class="hidden lg:flex items-center gap-3 p-1.5 pr-4 rounded-full bg-white dark:bg-[#1a1a1a] border border-gray-100 dark:border-[#3a3a3a]">
                 <div class="w-8 h-8 rounded-full bg-gray-50 dark:bg-[#232323] flex items-center justify-center flex-shrink-0 border border-gray-100 dark:border-[#3a3a3a]">
                     <i class="pi pi-building text-gray-500 !text-xs"></i>
@@ -258,7 +257,7 @@ const drawerPt = {
                 <Button icon="pi pi-pencil" rounded text severity="secondary" size="small"
                     aria-label="Editar perfil" v-tooltip.left="'Editar perfil'" @click="goToProfile"
                     class="!w-9 !h-9 !flex-shrink-0"
-                    :pt="{ root: { class: '!bg-white dark:!bg-[#232323] border border-gray-100 dark:border-[#3a3a3a] hover:!bg-gray-100 dark:hover:!bg-[#2f2f2f]' } }" />
+                    />
             </div>
         </section>
 
@@ -314,7 +313,7 @@ const drawerPt = {
                         :label="showBranchSelector ? 'Ocultar' : 'Cambiar'"
                         :icon="showBranchSelector ? 'pi pi-chevron-up' : 'pi pi-arrow-right-arrow-left'"
                         text severity="secondary" size="small"
-                        class="!rounded-full !text-2xs !uppercase !tracking-widest !font-bold !px-2.5 !py-1.5 !flex-shrink-0"
+                        class="!text-2xs !uppercase !tracking-widest !font-bold !px-2.5 !py-1.5 !flex-shrink-0"
                         @click="showBranchSelector = !showBranchSelector" />
                 </div>
 

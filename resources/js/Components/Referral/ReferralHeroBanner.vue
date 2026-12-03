@@ -220,7 +220,7 @@ async function onGenerate() {
                             <span class="text-violet-400">Descuento ({{ referrerActiveDiscountPct }}%)</span>
                             <span class="text-violet-400 font-mono">- ${{ currentDiscount.toFixed(2) }}</span>
                         </div>
-                        <Divider class="!my-1 !border-[#2a2a2a]" />
+                        <Divider class="!my-1" />
                         <div class="flex justify-between text-sm">
                             <span class="text-white font-medium">Total</span>
                             <span class="text-white font-mono font-bold">${{ costAfterDiscount.toFixed(2) }}</span>
@@ -235,12 +235,7 @@ async function onGenerate() {
                             @click="onCopy"
                             icon="pi pi-copy"
                             :label="copyFeedback ? 'Copiado!' : 'Copiar mi codigo'"
-                            :class="[
-                                'w-full !rounded-full !text-white !font-semibold transition-all duration-300',
-                                copyFeedback
-                                    ? '!bg-green-600 !border-green-600'
-                                    : '!bg-violet-600 !border-violet-600 hover:!bg-violet-500'
-                            ]"
+                            :class="'w-full !font-semibold transition-all duration-300'"
                         />
                         <!-- Feedback flotante que aparece y desaparece -->
                         <transition name="fade">
@@ -261,7 +256,7 @@ async function onGenerate() {
                     :loading="generatingCode"
                     icon="pi pi-ticket"
                     label="Generar mi codigo"
-                    class="w-full !rounded-full !bg-violet-600 !border-violet-600 hover:!bg-violet-500 !text-white !font-semibold"
+                    class="w-full !font-semibold"
                 />
             </div>
         </div>

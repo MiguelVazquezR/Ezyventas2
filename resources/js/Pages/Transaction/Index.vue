@@ -16,7 +16,7 @@ const props = defineProps({
     transactions: Object,
     filters: Object,
     availableTemplates: Array,
-    userBankAccounts: Array, 
+    userBankAccounts: Array,
 });
 
 const confirm = useConfirm();
@@ -51,8 +51,8 @@ const handleScannedCode = (code) => {
 };
 
 // --- FILTROS ---
-const dateRange = ref(props.filters.date_start && props.filters.date_end 
-    ? [new Date(props.filters.date_start), new Date(props.filters.date_end)] 
+const dateRange = ref(props.filters.date_start && props.filters.date_end
+    ? [new Date(props.filters.date_start), new Date(props.filters.date_end)]
     : null
 );
 const statusFilter = ref(props.filters.status || null);
@@ -217,7 +217,7 @@ const onRowClick = (event) => {
 const confirmDeleteTransaction = () => {
     const transaction = selectedTransactionForMenu.value;
     confirm.require({
-        message: `ADVERTENCIA: Estás a punto de eliminar la venta #${transaction.folio} de forma permanente. 
+        message: `ADVERTENCIA: Estás a punto de eliminar la venta #${transaction.folio} de forma permanente.
                   Esta acción NO se puede deshacer. Se intentará revertir el inventario pero no se ajustarán
                   los saldos del cliente y el registro desaparecerá para siempre.`,
         header: '¿Eliminar permanentemente?',
@@ -233,7 +233,7 @@ const confirmDeleteTransaction = () => {
 
 const initiateCancellation = (transaction) => {
     selectedTransactionForMenu.value = transaction;
-    
+
     const totalPaid = (Array.isArray(transaction.payments) ? transaction.payments : [])
         .reduce((sum, p) => sum + parseFloat(p.amount || 0), 0);
 
@@ -281,7 +281,7 @@ const fetchData = (options = {}) => {
         date_start: dStart,
         date_end: dEnd,
     };
-    
+
     router.get(route('transactions.index'), queryParams, { preserveState: true, replace: true });
 };
 
@@ -318,18 +318,18 @@ const getChannelConfig = (channel) => {
         'abono_a_saldo': { icon: 'pi pi-wallet', severity: 'success', label: 'Abono a saldo' },
         'whatsapp': { icon: 'pi pi-whatsapp', severity: 'success', label: 'WhatsApp' }
     };
-    
+
     if (!channel) return { icon: 'pi pi-tag', severity: 'secondary', label: 'Desconocido' };
-    return map[channel] || { 
-        icon: 'pi pi-tag', 
-        severity: 'secondary', 
-        label: channel.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase()) 
+    return map[channel] || {
+        icon: 'pi pi-tag',
+        severity: 'secondary',
+        label: channel.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase())
     };
 };
 
 const getStatusSeverity = (status) => {
-    const map = { 
-        completado: 'success', pendiente: 'warn', cancelado: 'danger', 
+    const map = {
+        completado: 'success', pendiente: 'warn', cancelado: 'danger',
         reembolsado: 'info', apartado: 'warn', por_entregar: 'info',
         en_ruta: 'info', entregado_por_pagar: 'warn', cambiado: 'secondary'
     };
@@ -408,38 +408,35 @@ const isVoidedTransaction = (transaction) => VOIDED_STATUSES.includes(transactio
 
 // --- TESLA UI PASS-THROUGH (PT) CONFIGURATIONS ---
 const menuPt = {
-    root: { class: 'dark:!bg-[#232323] !border-gray-200 dark:!border-[#3a3a3a] !rounded-2xl !p-2 !shadow-2xl' },
-    content: { class: 'dark:hover:!bg-[#1a1a1a] !rounded-xl !transition-colors' },
-    label: { class: 'text-sm font-medium text-gray-900 dark:!text-gray-200' },
-    icon: { class: 'dark:!text-gray-400 !text-sm mr-3' }
+    root: { class: '!p-2' },
+    content: { class: '!transition-colors' },
+    label: { class: 'text-sm font-medium' },
+    icon: { class: '!text-sm mr-3' }
 };
 
 const dataTablePt = {
-    root: { class: 'border border-gray-100 dark:border-[#3a3a3a] rounded-2xl overflow-hidden' },
-    headerRow: { class: 'bg-gray-50 dark:bg-[#1a1a1a]' },
-    headerCell: { class: 'bg-transparent text-2xs uppercase tracking-widest text-gray-500 font-bold py-4 px-4 border-b border-gray-100 dark:border-[#3a3a3a]' },
-    bodyRow: { class: 'dark:bg-[#232323] hover:bg-gray-50 dark:hover:bg-[#1a1a1a] transition-colors text-sm text-gray-700 dark:text-gray-300 group' },
-    bodyCell: { class: 'py-4 px-4 border-b border-gray-50 dark:border-[#2a2a2a]' },
-    paginator: { root: { class: 'dark:bg-[#1a1a1a] border-t border-gray-100 dark:border-[#3a3a3a] p-3' } }
+    root: { class: 'overflow-hidden' },
+    headerCell: { class: 'text-2xs uppercase tracking-widest font-bold py-4 px-4' },
+    bodyRow: { class: 'transition-colors text-sm group' },
+    bodyCell: { class: 'py-4 px-4' },
+    paginator: { root: { class: 'p-3' } }
 };
 
 const inputPt = {
-    root: { class: '!rounded-xl !bg-white dark:!bg-[#232323] !border-gray-200 dark:!border-[#3a3a3a] focus:dark:!border-primary-500 transition-colors !py-2 !text-sm w-full' }
+    root: { class: 'transition-colors !py-2 !text-sm w-full' }
 };
 
 const selectPt = {
-    root: { class: '!rounded-xl !bg-white dark:!bg-[#232323] !border-gray-200 dark:!border-[#3a3a3a] focus:dark:!border-primary-500 transition-colors w-full' },
-    label: { class: '!text-sm !py-2' },
-    panel: { class: 'dark:!bg-[#232323] !border-gray-200 dark:!border-[#3a3a3a] !rounded-xl' }
+    root: { class: 'transition-colors w-full' },
+    label: { class: '!text-sm !py-2' }
 };
 
 const datePickerPt = {
-    input: inputPt,
-    panel: { class: 'dark:!bg-[#232323] !border-gray-200 dark:!border-[#3a3a3a] !rounded-xl' }
+    input: inputPt
 };
 
 const tagPt = {
-    root: { class: '!rounded-full !px-3 !py-1 !text-2xs !uppercase !tracking-widest !font-bold' },
+    root: { class: '!px-3 !py-1 !text-2xs !uppercase !tracking-widest !font-bold' },
     icon: { class: '!text-2xs !mr-1.5' }
 };
 
@@ -448,9 +445,9 @@ const tagPt = {
 <template>
     <AppLayout title="Historial de ventas">
         <div class="w-full px-3 sm:px-4 lg:px-6 py-4 md:py-6 space-y-4 md:space-y-6">
-            
+
             <div class="md:bg-white md:dark:bg-[#232323] md:p-6 lg:p-8 md:rounded-3xl md:border md:border-gray-100 md:dark:border-[#3a3a3a]">
-                
+
                 <!-- Header con Título -->
                 <div class="mb-4 md:mb-8">
                     <h1 class="text-2xl md:text-4xl font-light tracking-tight text-gray-900 dark:text-white m-0">Historial de ventas</h1>
@@ -459,30 +456,30 @@ const tagPt = {
                         <span class="truncate">{{ transactions.total }} ventas · Registro operativo y financiero</span>
                     </p>
                 </div>
-                
+
                 <!-- Barra de Herramientas de Filtros (Estilo Panel de Control) -->
                 <div class="grid grid-cols-1 sm:grid-cols-2 md:flex md:flex-row md:items-center gap-2 md:gap-4 bg-gray-50 dark:bg-[#1a1a1a] p-2.5 md:p-3 rounded-2xl border border-gray-100 dark:border-[#3a3a3a] mb-4 md:mb-6">
                     <!-- Buscador -->
                     <div class="w-full min-w-0 sm:col-span-2 md:w-1/3 flex items-center gap-2">
                         <IconField iconPosition="left" class="w-full flex-1 min-w-0">
-                            <InputIcon class="pi pi-search !text-sm text-gray-400 dark:text-gray-500"></InputIcon>
+                            <InputIcon class="pi pi-search !text-sm"></InputIcon>
                             <InputText v-model="searchTerm" placeholder="Buscar por folio o cliente..." :pt="inputPt" class="!pl-10" />
                         </IconField>
 
                         <!-- Escáner por cámara: sólo vista móvil, ahí no hay lector físico -->
                         <Button @click="isScannerVisible = true" icon="pi pi-camera" severity="primary" rounded
                             aria-label="Escanear folio con la cámara" v-tooltip.top="'Escanear folio con la cámara'"
-                            class="md:!hidden !rounded-xl !size-10 !p-0 shrink-0" />
+                            class="md:!hidden !size-10 !p-0 shrink-0" />
                     </div>
 
                     <!-- Filtro de Fechas -->
                     <div class="w-full md:w-1/4 flex items-center gap-2">
                         <DatePicker v-model="dateRange" selectionMode="range" :manualInput="false" placeholder="Rango de fechas" :pt="datePickerPt" showButtonBar class="w-full flex-1" />
-                        <Button v-if="dateRange && (Array.isArray(dateRange) ? dateRange[0] : dateRange)" 
-                            icon="pi pi-times" severity="secondary" text rounded 
-                            @click="dateRange = null" 
+                        <Button v-if="dateRange && (Array.isArray(dateRange) ? dateRange[0] : dateRange)"
+                            icon="pi pi-times" severity="secondary" text rounded
+                            @click="dateRange = null"
                             v-tooltip.top="'Limpiar fechas'"
-                            class="!w-10 !h-10 !p-0 shrink-0 !text-gray-400 hover:!bg-gray-200 dark:hover:!bg-[#2a2a2a] transition-colors" />
+                            class="!w-10 !h-10 !p-0 shrink-0 transition-colors" />
                     </div>
 
                     <!-- Filtro de Estatus -->
@@ -560,13 +557,13 @@ const tagPt = {
                         <div class="mt-3 flex items-center gap-1.5" @click.stop>
                             <Button v-if="hasPermission('transactions.see_details')" label="Ver detalle" icon="pi pi-eye"
                                 size="small" outlined severity="secondary"
-                                class="flex-1 !justify-center !rounded-full !text-xs !uppercase !tracking-wider"
+                                class="flex-1 !justify-center !text-xs !uppercase !tracking-wider"
                                 @click="openTransaction(transaction)" />
                             <Button v-if="hasPermission('pos.access')" icon="pi pi-print" text rounded
-                                class="!w-9 !h-9 !text-gray-400 hover:!bg-gray-200 dark:hover:!bg-[#2a2a2a] !transition-colors"
+                                class="!w-9 !h-9 !transition-colors"
                                 aria-label="Imprimir" @click="openPrintModal(transaction)" />
                             <Button icon="pi pi-ellipsis-v" text rounded
-                                class="!w-9 !h-9 !text-gray-400 hover:!bg-gray-200 dark:hover:!bg-[#2a2a2a] !transition-colors"
+                                class="!w-9 !h-9 !transition-colors"
                                 aria-label="Más acciones" @click="toggleMenu($event, transaction)" />
                         </div>
                     </article>
@@ -584,7 +581,7 @@ const tagPt = {
                         :rows="transactions.per_page" :totalRecords="transactions.total"
                         :first="(transactions.current_page - 1) * transactions.per_page"
                         template="PrevPageLink PageLinks NextPageLink" @page="onPage"
-                        class="!rounded-2xl !border !border-gray-100 dark:!border-[#3a3a3a] !bg-white dark:!bg-[#232323]" />
+                        />
                 </div>
 
                 <!-- ═══ Tabla de transacciones (tablet y escritorio) ═══ -->
@@ -596,21 +593,21 @@ const tagPt = {
                     :pt="dataTablePt"
                     paginatorTemplate="FirstPageLink PrevPageLink PageLinks NextPageLink LastPageLink CurrentPageReport RowsPerPageDropdown"
                     currentPageReportTemplate="Mostrando {first} a {last} de {totalRecords} ventas">
-                    
+
                     <Column selectionMode="multiple" headerStyle="width: 3rem"></Column>
-                    
+
                     <Column field="folio" header="Folio" sortable>
-                        <template #body="{ data }"> 
-                            <span class="font-mono font-bold dark:text-gray-300">{{ data.folio }}</span> 
+                        <template #body="{ data }">
+                            <span class="font-mono font-bold dark:text-gray-300">{{ data.folio }}</span>
                         </template>
                     </Column>
-                    
+
                     <Column field="created_at" header="Fecha y Hora" sortable>
-                        <template #body="{ data }"> 
-                            <span class="text-gray-600 dark:text-gray-400">{{ formatDate(data.created_at) }}</span> 
+                        <template #body="{ data }">
+                            <span class="text-gray-600 dark:text-gray-400">{{ formatDate(data.created_at) }}</span>
                         </template>
                     </Column>
-                    
+
                     <Column field="customer.name" header="Cliente" sortable>
                         <template #body="{ data }">
                             <div v-if="data.customer" class="flex items-center gap-2 m-0">
@@ -626,41 +623,41 @@ const tagPt = {
                             <span v-else class="text-gray-500 italic m-0">Público en general</span>
                         </template>
                     </Column>
-                    
+
                     <Column field="channel" header="Canal" sortable>
                          <template #body="{ data }">
-                            <Tag :value="getChannelConfig(data.channel).label" 
-                                 :icon="getChannelConfig(data.channel).icon" 
+                            <Tag :value="getChannelConfig(data.channel).label"
+                                 :icon="getChannelConfig(data.channel).icon"
                                  :severity="getChannelConfig(data.channel).severity"
                                  :pt="tagPt" />
                         </template>
                     </Column>
-                    
+
                      <Column field="total" header="Total Venta" sortable class="text-right">
-                        <template #body="{ data }"> 
+                        <template #body="{ data }">
                             <span class="font-light tracking-tight text-lg dark:text-white">{{ formatCurrency(data.total) }}</span>
                         </template>
                     </Column>
-                    
+
                     <Column field="status" header="Estatus" sortable>
                         <template #body="{ data }">
                             <Tag :value="formatStatusLabel(data.status)" :severity="getStatusSeverity(data.status)" :pt="tagPt" />
                         </template>
                     </Column>
-                    
+
                     <Column field="user.name" header="Cajero" sortable>
                          <template #body="{ data }">
                             <span class="text-xs text-gray-600 dark:text-gray-400">{{ data.user?.name || 'N/A' }}</span>
                         </template>
                     </Column>
-                    
+
                     <Column headerStyle="width: 5rem; text-align: center">
-                        <template #body="{ data }"> 
+                        <template #body="{ data }">
                             <Button @click.stop="toggleMenu($event, data)" icon="pi pi-ellipsis-v"
-                                text rounded class="!w-8 !h-8 !text-gray-400 hover:!bg-gray-200 dark:hover:!bg-[#2a2a2a] !transition-colors" /> 
+                                text rounded class="!w-8 !h-8 !transition-colors" />
                         </template>
                     </Column>
-                    
+
                     <template #empty>
                         <div class="flex flex-col items-center justify-center text-center py-10">
                             <i class="pi pi-inbox !text-3xl text-gray-400 mb-3"></i>
@@ -676,18 +673,18 @@ const tagPt = {
         </div>
 
         <PrintModal v-if="printDataSource" v-model:visible="isPrintModalVisible" :data-source="printDataSource" :available-templates="availableTemplates" />
-        
+
         <TransactionDrawer v-model:visible="isDrawerVisible" :transaction="drawerTransaction" />
-        
-        <TransactionCancellationModal 
-            v-model:visible="isCancellationModalVisible" 
-            :transaction="selectedTransactionForMenu" 
-            :active-session="activeSession" 
+
+        <TransactionCancellationModal
+            v-model:visible="isCancellationModalVisible"
+            :transaction="selectedTransactionForMenu"
+            :active-session="activeSession"
             :bank-accounts="userBankAccounts"
         />
 
         <!-- Escáner de folios por cámara (móvil) -->
         <BarcodeScannerModal v-model:visible="isScannerVisible" @detected="handleScannedCode" />
-        
+
     </AppLayout>
 </template>

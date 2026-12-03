@@ -1,5 +1,4 @@
 <script setup>
-import { computed } from 'vue';
 import { router } from '@inertiajs/vue3';
 
 const props = defineProps({
@@ -22,30 +21,25 @@ const itemTypes = [
 
 // --- TESLA UI PASS-THROUGH (PT) ---
 const inputPt = {
-    root: { class: 'w-full min-w-0 !rounded-2xl !bg-gray-50 dark:!bg-[#1a1a1a] !border-gray-100 dark:!border-[#3a3a3a] focus:dark:!border-primary-500 transition-colors !py-3 !text-sm text-gray-900 dark:text-white' }
+    root: { class: 'w-full min-w-0 transition-colors !py-3 !text-sm' }
 };
 
 const selectPt = {
-    root: { class: 'w-full !rounded-2xl !bg-gray-50 dark:!bg-[#1a1a1a] !border-gray-100 dark:!border-[#3a3a3a] hover:dark:!border-[#4a4a4a] transition-colors' },
-    input: { class: '!py-3 !text-sm text-gray-900 dark:text-white' },
-    panel: { class: 'dark:!bg-[#1a1a1a] !border-gray-200 dark:!border-[#3a3a3a] !rounded-2xl !shadow-2xl' },
-    option: { class: 'dark:hover:!bg-[#232323] !transition-colors !text-sm' }
+    root: { class: 'w-full transition-colors' },
+    input: { class: '!py-3 !text-sm' },
+    option: { class: '!transition-colors !text-sm' }
 };
 
 const textareaPt = {
-    root: { class: 'w-full min-w-0 !rounded-2xl !bg-gray-50 dark:!bg-[#1a1a1a] !border-gray-100 dark:!border-[#3a3a3a] focus:dark:!border-primary-500 transition-colors !py-3 !text-sm text-gray-900 dark:text-white custom-scrollbar' }
+    root: { class: 'w-full min-w-0 transition-colors !py-3 !text-sm custom-scrollbar' }
 };
 
 const inputNumberPt = {
-    input: { root: { class: 'w-full min-w-0 !rounded-2xl !bg-gray-50 dark:!bg-[#1a1a1a] !border-gray-100 dark:!border-[#3a3a3a] focus:dark:!border-primary-500 transition-colors !py-3 !text-sm text-gray-900 dark:text-white' } }
+    input: { root: { class: 'w-full min-w-0 transition-colors !py-3 !text-sm' } }
 };
 
 const telemetryNumberPt = {
-    input: { root: { class: 'w-full min-w-0 !rounded-2xl !bg-gray-50 dark:!bg-[#1a1a1a] !border-gray-100 dark:!border-[#3a3a3a] focus:dark:!border-primary-500 transition-colors !py-4 !text-4xl !font-light tracking-tight text-gray-900 dark:!text-white' } }
-};
-
-const switchPt = {
-    slider: { class: '!rounded-full' }
+    input: { root: { class: 'w-full min-w-0 transition-colors !py-4 !text-4xl !font-light tracking-tight' } }
 };
 
 const cancel = () => {
@@ -55,7 +49,7 @@ const cancel = () => {
 
 <template>
     <form @submit.prevent="emit('submit')" class="grid grid-cols-1 lg:grid-cols-3 gap-8">
-        
+
         <!-- Columna Izquierda: Datos Principales -->
         <div class="lg:col-span-2 space-y-6">
             <div class="bg-white dark:bg-[#1a1a1a] p-6 rounded-3xl border border-gray-100 dark:border-[#3a3a3a]">
@@ -117,14 +111,14 @@ const cancel = () => {
 
         <!-- Columna Derecha: Precio, Estado y Acciones -->
         <div class="space-y-6">
-            
+
             <!-- Panel de Precio -->
             <div class="bg-white dark:bg-[#1a1a1a] p-6 rounded-3xl border border-gray-100 dark:border-[#3a3a3a]">
                 <h2 class="text-lg font-medium text-gray-900 dark:text-white tracking-tight m-0 mb-6 flex items-center gap-2">
                     <i class="pi pi-dollar !text-sm text-gray-400"></i>
                     Facturación
                 </h2>
-                
+
                 <div class="flex flex-col gap-1.5 mb-2">
                     <label class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Precio mensual *</label>
                     <InputNumber v-model="form.monthly_price" mode="currency" currency="MXN" locale="es-MX" class="w-full" :pt="telemetryNumberPt" />
@@ -142,13 +136,13 @@ const cancel = () => {
                         {{ form.is_active ? 'Ítem disponible' : 'Ítem suspendido' }}
                     </p>
                 </div>
-                <ToggleSwitch v-model="form.is_active" :pt="switchPt" />
+                <ToggleSwitch v-model="form.is_active" />
             </div>
 
             <!-- Acciones -->
             <div class="flex gap-3">
-                <Button label="Cancelar" icon="pi pi-times" @click="cancel" severity="secondary" outlined class="w-1/3 !rounded-xl !text-xs !uppercase !tracking-wider" :disabled="form.processing" />
-                <Button :label="isEdit ? 'Guardar cambios' : 'Crear ítem'" :icon="isEdit ? 'pi pi-save' : 'pi pi-check'" type="submit" severity="primary" class="w-2/3 !rounded-xl !text-xs !uppercase !tracking-wider" :loading="form.processing" />
+                <Button label="Cancelar" icon="pi pi-times" @click="cancel" severity="secondary" outlined class="w-1/3 !text-xs !uppercase !tracking-wider" :disabled="form.processing" />
+                <Button :label="isEdit ? 'Guardar cambios' : 'Crear ítem'" :icon="isEdit ? 'pi pi-save' : 'pi pi-check'" type="submit" severity="primary" class="w-2/3 !text-xs !uppercase !tracking-wider" :loading="form.processing" />
             </div>
         </div>
 

@@ -43,7 +43,7 @@ const nextCursor = ref(props.products.next_page_url);
 const isLoadingMore = ref(false);
 const productsContainer = ref(null);
 
-// MODIFICACIÓN CLAVE: Este watcher escucha los cambios reales en los props (cuando hay una venta o filtro nuevo) 
+// MODIFICACIÓN CLAVE: Este watcher escucha los cambios reales en los props (cuando hay una venta o filtro nuevo)
 // y reemplaza los productos cargados en memoria, forzando la actualización visual.
 watch(() => props.products, (newProducts) => {
     // Si no estamos en medio de una carga por scroll infinito
@@ -473,11 +473,11 @@ defineExpose({
 
 <template>
     <div class="flex flex-col h-full bg-white dark:bg-[#232323] p-4 lg:p-6 rounded-3xl border border-gray-100 dark:border-[#3a3a3a] shadow-sm">
-        
+
         <!-- HEADER -->
         <div class="flex-shrink-0">
             <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-6">
-                
+
                 <div class="flex items-center gap-4">
                     <h1 class="hidden lg:block text-2xl md:text-3xl font-light tracking-tight text-gray-900 dark:text-white m-0">Registrar ventas</h1>
 
@@ -495,22 +495,22 @@ defineExpose({
 
                 <!-- Botones de Acción Superiores -->
                 <div class="flex flex-wrap items-center gap-2">
-                     <Button @click="openOrders" icon="pi pi-truck" rounded 
+                     <Button @click="openOrders" severity="secondary" icon="pi pi-truck" rounded
                         v-tooltip.bottom="withShortcut('Pedidos', 'orders')"
-                        class="!w-10 !h-10 !bg-gray-50 dark:!bg-[#1a1a1a] !border-gray-200 dark:!border-[#3a3a3a] !text-blue-500 hover:!border-blue-500 transition-colors" />
+                        class="!w-10 !h-10 transition-colors" />
 
-                    <Button @click="openCreateProduct" icon="pi pi-plus" rounded 
+                    <Button @click="openCreateProduct" severity="secondary" icon="pi pi-plus" rounded
                         v-tooltip.bottom="withShortcut('Agregar producto', 'createProduct')"
-                        class="!w-10 !h-10 !bg-gray-50 dark:!bg-[#1a1a1a] !border-gray-200 dark:!border-[#3a3a3a] !text-gray-600 dark:!text-gray-300 hover:!border-primary-500 transition-colors" />
+                        class="!w-10 !h-10 transition-colors" />
 
                     <!-- The summary popup is anchored to this wrapper, so Alt + C opens it in place -->
                     <div ref="sessionTrigger" class="inline-flex">
-                        <Button @click="openSessionSummary" icon="pi pi-wallet" rounded 
+                        <Button @click="openSessionSummary" severity="secondary" icon="pi pi-wallet" rounded
                             v-tooltip.bottom="withShortcut('Resumen de caja', 'sessionSummary')"
-                            class="!w-10 !h-10 !bg-gray-50 dark:!bg-[#1a1a1a] !border-gray-200 dark:!border-[#3a3a3a] !text-gray-600 dark:!text-gray-300 hover:!border-primary-500 transition-colors" />
+                            class="!w-10 !h-10 transition-colors" />
                     </div>
-                    
-                    <Menu ref="menu" :model="menuItems" :popup="true" :pt="{ root: { class: 'dark:!bg-[#232323] !border-gray-200 dark:!border-[#3a3a3a] !rounded-2xl' } }">
+
+                    <Menu ref="menu" :model="menuItems" :popup="true">
                         <template #end>
                             <div class="px-4 py-3 text-sm text-gray-700 dark:text-gray-200 space-y-3 bg-gray-50 dark:bg-[#1a1a1a] m-2 rounded-xl">
                                 <div>
@@ -540,26 +540,26 @@ defineExpose({
                     </Menu>
 
                     <button ref="pendingCartsTrigger" @click="toggleOverlay" class="relative group">
-                        <Button icon="pi pi-shopping-cart" rounded aria-label="Carritos en espera" v-tooltip.bottom="withShortcut('Carritos en espera', 'pendingCarts')"
-                            class="!w-10 !h-10 !bg-gray-50 dark:!bg-[#1a1a1a] !border-gray-200 dark:!border-[#3a3a3a] !text-gray-600 dark:!text-gray-300 group-hover:!border-primary-500 transition-colors" />
+                        <Button icon="pi pi-shopping-cart" severity="secondary" rounded aria-label="Carritos en espera" v-tooltip.bottom="withShortcut('Carritos en espera', 'pendingCarts')"
+                            class="!w-10 !h-10 transition-colors" />
                         <Badge v-if="pendingCarts.length" :value="pendingCarts.length" severity="contrast"
                             class="absolute top-0 right-0 transform translate-x-1/4 -translate-y-1/4 !text-2xs" size="small">
                         </Badge>
                     </button>
 
                     <Button v-if="isFullscreenSupported" @click="$emit('toggleFullscreen')"
-                        :icon="isFullscreen ? 'pi pi-window-minimize' : 'pi pi-expand'" rounded
+                        :icon="isFullscreen ? 'pi pi-window-minimize' : 'pi pi-expand'" severity="secondary" rounded
                         v-tooltip.bottom="isFullscreen ? 'Salir de pantalla completa (F11)' : 'Pantalla completa (F11)'"
-                        class="!w-10 !h-10 !bg-gray-50 dark:!bg-[#1a1a1a] !border-gray-200 dark:!border-[#3a3a3a] !text-gray-600 dark:!text-gray-300 hover:!border-primary-500 transition-colors" />
+                        class="!w-10 !h-10 transition-colors" />
 
                     <!-- More options: sales mode, virtual keypad, bulk scale and shortcuts -->
-                    <Button @click="toggleMoreOptions" icon="pi pi-ellipsis-v" rounded aria-haspopup="true"
+                    <Button @click="toggleMoreOptions" icon="pi pi-ellipsis-v" severity="secondary" rounded aria-haspopup="true"
                         v-tooltip.bottom="'Más opciones'"
-                        class="!w-10 !h-10 !bg-gray-50 dark:!bg-[#1a1a1a] !border-gray-200 dark:!border-[#3a3a3a] !text-gray-600 dark:!text-gray-300 hover:!border-primary-500 transition-colors" />
+                        class="!w-10 !h-10 transition-colors" />
 
                     <!-- The `#item` slot prints the shortcut on the right: PrimeVue 4 no longer renders `item.shortcut` on its own -->
                     <Menu ref="moreOptionsMenu" :model="moreOptionsItems" :popup="true"
-                        :pt="{ root: { class: 'dark:!bg-[#232323] !border-gray-200 dark:!border-[#3a3a3a] !rounded-2xl' } }">
+                        >
                         <template #item="{ item, label, props }">
                             <div v-bind="props.action">
                                 <div class="flex w-full items-center justify-between gap-4">
@@ -576,11 +576,11 @@ defineExpose({
                         </template>
                     </Menu>
 
-                    <Button @click="openCloseSessionModal" icon="pi pi-power-off" rounded 
+                    <Button @click="openCloseSessionModal" severity="danger" icon="pi pi-power-off" rounded
                         v-tooltip.bottom="withShortcut('Cerrar caja', 'closeSession')"
-                        class="!w-10 !h-10 !bg-red-50 dark:!bg-red-900/20 !border-red-200 dark:!border-red-900/50 !text-red-500 hover:!bg-red-500 hover:!text-white transition-all ml-2" />
-                    
-                    <Popover ref="op" :pt="{ root: { class: 'dark:!bg-[#232323] !border-gray-200 dark:!border-[#3a3a3a] !rounded-3xl !rounded-tl-none' } }">
+                        class="!w-10 !h-10 transition-all ml-2" />
+
+                    <Popover ref="op">
                         <PendingCartsPopover :carts="pendingCarts" @resume-cart="$emit('resumeCart', $event)"
                             @delete-cart="$emit('deleteCart', $event)" />
                     </Popover>
@@ -592,11 +592,11 @@ defineExpose({
                 <div class="flex flex-grow items-center gap-2">
                     <div class="relative flex-grow">
                         <IconField iconPosition="left" class="w-full">
-                            <InputIcon v-if="!isCheckingEntity" class="pi pi-search text-gray-400" />
-                            <InputIcon v-else class="pi pi-spin pi-spinner text-primary-500 font-bold" />
+                            <InputIcon v-if="!isCheckingEntity" class="pi pi-search" />
+                            <InputIcon v-else class="pi pi-spin pi-spinner font-bold" />
                             <InputText v-model="searchTerm" @keydown.enter="handleManualSearch"
                                 placeholder="Escanear o buscar producto..."
-                                class="w-full pos-search-input !bg-transparent !border-none !shadow-none !pl-10 !py-3 focus:!ring-0 dark:!text-white" />
+                                class="w-full pos-search-input !pl-10 !py-3" />
                         </IconField>
 
                         <button v-if="searchTerm" @click="clearSearch"
@@ -609,12 +609,12 @@ defineExpose({
                     <!-- Escáner por cámara: los terminales móviles no tienen lector físico -->
                     <Button v-if="isTouchTerminal" @click="isScannerVisible = true" icon="pi pi-camera" rounded
                         aria-label="Escanear con la cámara" v-tooltip.bottom="'Escanear con la cámara'"
-                        class="!w-11 !h-11 !shrink-0 !bg-white dark:!bg-[#232323] !border-gray-200 dark:!border-[#3a3a3a] !text-gray-600 dark:!text-gray-300 hover:!border-primary-500 transition-colors" />
+                        class="!w-11 !h-11 !shrink-0 transition-colors" />
                 </div>
 
-                <Button label="Búsqueda inteligente" icon="pi pi-sparkles" 
+                <Button label="Búsqueda inteligente" severity="secondary" icon="pi pi-sparkles"
                     @click="isSmartSearchHelpVisible = true"
-                    class="!rounded-2xl !bg-white dark:!bg-[#232323] !border-gray-200 dark:!border-[#3a3a3a] !text-gray-700 dark:!text-gray-300 hover:!border-primary-500 !text-xs !uppercase !tracking-widest !font-bold transition-all md:w-auto w-full" />
+                    class="!text-xs !uppercase !tracking-widest !font-bold transition-all md:w-auto w-full" />
             </div>
 
             <!-- FILTROS DE CATEGORÍA -->
@@ -639,7 +639,7 @@ defineExpose({
                         @addToCart="$emit('addToCart', $event)" />
                 </div>
             </template>
-            
+
             <div v-else-if="!isLoadingMore" class="flex flex-col items-center justify-center h-full text-center py-12">
                 <div class="w-16 h-16 bg-gray-50 dark:bg-[#1a1a1a] rounded-full flex items-center justify-center mb-4 border border-gray-100 dark:border-[#3a3a3a]">
                     <i class="pi pi-box !text-2xl text-gray-400"></i>
@@ -647,7 +647,7 @@ defineExpose({
                 <h3 class="text-xl font-light text-gray-900 dark:text-white tracking-tight m-0 mb-2">Sin resultados</h3>
                 <p class="text-sm text-gray-500">No se encontraron productos con esos filtros.</p>
             </div>
-            
+
             <div v-if="isLoadingMore" class="flex justify-center items-center py-8">
                 <i class="pi pi-spin pi-spinner-dotted !text-3xl text-primary-500"></i>
             </div>
@@ -672,13 +672,13 @@ defineExpose({
             class="w-full max-w-3xl"
             :breakpoints="{ '960px': '75vw', '640px': '95vw' }"
             :pt="{
-                root: { class: 'dark:bg-[#232323] border-none shadow-2xl rounded-3xl overflow-hidden' },
-                header: { class: 'dark:bg-[#232323] border-b border-gray-100 dark:border-[#3a3a3a] px-8 py-6' },
-                title: { class: 'text-xl md:text-2xl font-light tracking-tight text-gray-900 dark:text-white m-0' },
-                content: { class: 'dark:bg-[#232323] px-8 py-6' },
-                footer: { class: 'dark:bg-[#232323] border-t border-gray-100 dark:border-[#3a3a3a] px-8 py-4' }
+                root: { class: 'overflow-hidden' },
+                header: { class: 'px-8 py-6' },
+                title: { class: 'text-xl md:text-2xl font-light tracking-tight m-0' },
+                content: { class: 'px-8 py-6' },
+                footer: { class: 'px-8 py-4' }
             }">
-            
+
             <div class="space-y-6">
                 <!-- Info Banner -->
                 <div class="bg-blue-50 dark:bg-blue-900/10 p-5 rounded-2xl flex gap-4 items-start border border-blue-100 dark:border-blue-900/30">
@@ -688,7 +688,7 @@ defineExpose({
                     <div>
                         <h4 class="font-medium text-lg text-blue-900 dark:text-blue-300 m-0 mb-1 tracking-tight">¿Cómo funciona?</h4>
                         <p class="text-sm text-blue-800 dark:text-blue-200/70 m-0 leading-relaxed">
-                            La barra principal no solo encuentra productos. Detecta automáticamente códigos de tickets o teléfonos de clientes. 
+                            La barra principal no solo encuentra productos. Detecta automáticamente códigos de tickets o teléfonos de clientes.
                             Escribe o escanea y presiona <kbd class="bg-white dark:bg-[#1a1a1a] text-xs px-2 py-1 rounded-md shadow-sm border border-blue-200 dark:border-blue-800 font-mono text-blue-900 dark:text-blue-300 mx-1">Enter</kbd> para activar la búsqueda.
                         </p>
                     </div>
@@ -733,10 +733,10 @@ defineExpose({
                     </div>
                 </div>
             </div>
-            
+
             <template #footer>
                 <div class="flex justify-end">
-                    <Button label="Entendido" icon="pi pi-check" @click="isSmartSearchHelpVisible = false" autofocus class="!rounded-xl !uppercase !tracking-widest !text-xs !font-bold px-8" />
+                    <Button label="Entendido" icon="pi pi-check" @click="isSmartSearchHelpVisible = false" autofocus class="!uppercase !tracking-widest !text-xs !font-bold px-8" />
                 </div>
             </template>
         </Dialog>

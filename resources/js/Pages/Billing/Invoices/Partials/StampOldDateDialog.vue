@@ -26,7 +26,6 @@ const emit = defineEmits(['update:visible', 'stamp-today', 'edit']);
         class="!w-full !max-w-md"
         @update:visible="(value) => emit('update:visible', value)"
         :pt="{
-            root: { class: '!rounded-3xl' },
             header: { class: '!px-6 !pt-5 !pb-0' },
             content: { class: '!px-6 !pt-5 !pb-2' },
             footer: { class: '!px-6 !pb-5 !pt-4' },
@@ -46,8 +45,8 @@ const emit = defineEmits(['update:visible', 'stamp-today', 'edit']);
 
         <template #footer>
             <div class="flex flex-wrap justify-end gap-2">
-                <Button label="Editar fecha" icon="pi pi-pencil" severity="secondary" outlined class="!rounded-full !uppercase !tracking-widest !text-xs !font-bold" @click="emit('edit')" />
-                <Button label="Timbrar con fecha de hoy" icon="pi pi-check-circle" severity="warning" class="!rounded-full !uppercase !tracking-widest !text-xs !font-bold" @click="emit('stamp-today')" />
+                <Button label="Editar fecha" icon="pi pi-pencil" severity="secondary" outlined class="!uppercase !tracking-widest !text-xs !font-bold" @click="emit('edit')" />
+                <Button label="Timbrar con fecha de hoy" icon="pi pi-check-circle" severity="warning" class="!uppercase !tracking-widest !text-xs !font-bold" @click="emit('stamp-today')" />
             </div>
         </template>
     </Dialog>

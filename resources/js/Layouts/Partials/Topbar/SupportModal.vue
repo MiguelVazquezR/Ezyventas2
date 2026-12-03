@@ -20,9 +20,9 @@ const whatsappLabel = computed(() => support.value.whatsapp_label ?? 'WhatsApp')
 
 // --- Tesla UI Dialog PT ---
 const dialogPt = {
-    root: { class: 'dark:bg-[#232323] border border-gray-100 dark:border-[#3a3a3a] rounded-3xl shadow-2xl overflow-hidden' },
-    header: { class: 'bg-gray-50 dark:bg-[#1a1a1a] border-b border-gray-100 dark:border-[#3a3a3a] px-5 py-4' },
-    content: { class: 'p-0 dark:bg-[#232323]' },
+    root: { class: 'overflow-hidden' },
+    header: { class: 'px-5 py-4' },
+    content: { class: 'p-0' },
 };
 </script>
 

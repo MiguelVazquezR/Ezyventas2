@@ -245,21 +245,20 @@ function formatDate(date) {
 // Tesla UI PT configs
 // ──────────────────────────────────────
 const dialogPt = {
-    root: { class: 'dark:!bg-[#232323] !border !border-gray-100 dark:!border-[#3a3a3a] !rounded-3xl !shadow-2xl !overflow-hidden' },
-    header: { class: 'dark:!bg-[#232323] !border-b !border-gray-100 dark:!border-[#3a3a3a] !px-6 !py-5' },
-    title: { class: '!text-lg !font-medium !text-gray-900 dark:!text-white !tracking-tight !m-0' },
-    content: { class: 'dark:!bg-[#232323] !p-6 lg:!p-8' },
-    closeButton: { class: '!hover:bg-gray-100 dark:!hover:bg-[#1a1a1a] !transition-colors !rounded-full !w-8 !h-8 !flex !items-center !justify-center' },
-    closeButtonIcon: { class: 'dark:!text-gray-400 !text-sm' },
-    mask: { class: '!bg-gray-900/60 dark:!bg-black/80' },
+    root: { class: '!overflow-hidden' },
+    header: { class: '!px-6 !py-5' },
+    title: { class: '!text-lg !font-medium !tracking-tight !m-0' },
+    content: { class: '!p-6 lg:!p-8' },
+    closeButton: { class: '!transition-colors !w-8 !h-8 !flex !items-center !justify-center' },
+    closeButtonIcon: { class: '!text-sm' },
 };
 
 const tagPt = {
-    root: { class: '!rounded-full !px-3 !py-1 !text-2xs !uppercase !tracking-widest !font-bold' },
+    root: { class: '!px-3 !py-1 !text-2xs !uppercase !tracking-widest !font-bold' },
 };
 
 const rejectionPopoverPt = {
-    root: { class: '!bg-white dark:!bg-[#232323] !border !border-gray-100 dark:!border-[#3a3a3a] !rounded-3xl !shadow-2xl dark:!shadow-[0_8px_32px_rgba(0,0,0,0.4)] !p-0 !overflow-hidden !max-w-[20rem]' },
+    root: { class: '!p-0 !overflow-hidden !max-w-[20rem]' },
     content: { class: '!p-0' },
 };
 </script>
@@ -317,8 +316,7 @@ const rejectionPopoverPt = {
                                     :severity="fiscalProfile.certificate_number ? 'success' : 'primary'"
                                     outlined
                                     size="small"
-                                    class="!rounded-full !bg-white dark:!bg-[#232323]"
-                                    :class="tutorialStep === 'csd' ? '!ring-2 !ring-primary-400 !ring-offset-2 !ring-offset-white dark:!ring-offset-[#232323] !shadow-lg !shadow-primary-500/30 !scale-105 !z-50' : ''"
+                                    :class="tutorialStep === 'csd' ? '!scale-105 !z-50' : ''"
                                     @click="openCsdDialog"
                                     v-tooltip.top="fiscalProfile.certificate_number ? 'Ver o actualizar certificado CSD' : 'Cargar certificados CSD (.cer y .key)'"
                                 />
@@ -330,14 +328,13 @@ const rejectionPopoverPt = {
                                         outlined
                                         size="small"
                                         disabled
-                                        class="!rounded-full !bg-white dark:!bg-[#232323] !opacity-50 !cursor-not-allowed"
+                                        class="!opacity-50 !cursor-not-allowed"
                                     />
                                 </span>
                                 <Button
                                     v-if="canPurchaseStamps && fiscalProfile.is_active"
                                     icon="pi pi-ticket"
                                     label="Comprar timbres"
-                                    class="!rounded-full"
                                     @click="purchaseModalRef?.open()"
                                 />
                             </div>
@@ -404,14 +401,14 @@ const rejectionPopoverPt = {
                                     <Button
                                         v-if="!fiscalProfile.requires_manifest"
                                         label="Entendido"
-                                        class="!rounded-full !text-xs"
+                                        class="!text-xs"
                                         size="small"
                                         @click="dismissTutorial"
                                     />
                                     <Button
                                         v-else
                                         icon="pi pi-arrow-right"
-                                        class="!rounded-full !w-8 !h-8 !p-0"
+                                        class="!w-8 !h-8 !p-0"
                                         severity="secondary"
                                         size="small"
                                         @click="goToNextTutorialStep"
@@ -454,7 +451,7 @@ const rejectionPopoverPt = {
                                     <span class="text-2xs text-gray-400">3/3</span>
                                     <Button
                                         icon="pi pi-arrow-left"
-                                        class="!rounded-full !w-8 !h-8 !p-0"
+                                        class="!w-8 !h-8 !p-0"
                                         severity="secondary"
                                         size="small"
                                         @click="goToPrevTutorialStep"
@@ -462,7 +459,7 @@ const rejectionPopoverPt = {
                                     />
                                     <Button
                                         label="Entendido"
-                                        class="!rounded-full !text-xs"
+                                        class="!text-xs"
                                         size="small"
                                         @click="dismissTutorial"
                                     />
@@ -494,7 +491,6 @@ const rejectionPopoverPt = {
                             icon="pi pi-download"
                             label="Descargar PDF"
                             severity="secondary"
-                            class="!rounded-full"
                         />
                         <Button
                             label="Volver a firmar"
@@ -502,7 +498,6 @@ const rejectionPopoverPt = {
                             severity="secondary"
                             outlined
                             size="small"
-                            class="!rounded-full"
                             @click="manifestModalRef?.open()"
                         />
                     </div>
@@ -524,8 +519,7 @@ const rejectionPopoverPt = {
                         ref="manifestBtnRef"
                         label="Firmar manifiesto"
                         icon="pi pi-pen-to-square"
-                        class="!rounded-full"
-                        :class="tutorialStep === 'manifest' ? '!ring-2 !ring-primary-400 !ring-offset-2 !ring-offset-white dark:!ring-offset-[#232323] !shadow-lg !shadow-primary-500/30 !scale-105 !z-50' : ''"
+                        :class="tutorialStep === 'manifest' ? '!scale-105 !z-50' : ''"
                         @click="manifestModalRef?.open()"
                     />
                 </div>
@@ -547,7 +541,7 @@ const rejectionPopoverPt = {
                         <span class="text-xs text-gray-500 dark:text-gray-400">
                             Total por facturar: <span class="font-semibold text-gray-700 dark:text-gray-200">{{ formatCurrency(invoiceStats.draftAmount) }}</span>
                         </span>
-                    </div>  
+                    </div>
                 </Link>
 
                 <!-- Facturas timbradas -->
@@ -616,7 +610,7 @@ const rejectionPopoverPt = {
                 <div v-if="balanceError" class="flex items-center gap-3 text-red-500">
                     <i class="pi pi-exclamation-triangle" />
                     <span class="text-sm">{{ balanceError }}</span>
-                    <Button label="Reintentar" size="small" severity="secondary" class="!rounded-full" @click="router.reload()" />
+                    <Button label="Reintentar" size="small" severity="secondary" @click="router.reload()" />
                 </div>
                 <div v-else-if="!fiscalProfile.is_active" class="text-sm text-gray-500">
                     Este emisor está inactivo. Actívalo para continuar gestionando sus timbres.
@@ -661,7 +655,6 @@ const rejectionPopoverPt = {
                     stripedRows
                     class="w-full"
                     tableStyle="min-width: 36rem"
-                    :pt="{ root: { class: '!bg-transparent' }, headerRow: { class: '!bg-transparent' } }"
                 >
                     <Column field="created_at" header="Fecha">
                         <template #body="{ data }">
@@ -681,7 +674,7 @@ const rejectionPopoverPt = {
                                         v-if="data.metadata.status"
                                         :value="statusLabel(data.metadata.status)"
                                         :severity="statusSeverity(data.metadata.status)"
-                                        class="!rounded-full !ml-2 !text-3xs !uppercase !tracking-widest !font-bold"
+                                        class="!ml-2 !text-3xs !uppercase !tracking-widest !font-bold"
                                     />
                                     <i v-if="data.metadata.rejection_reason"
                                        class="pi pi-comment !text-xs text-gray-400 ml-1 cursor-pointer hover:text-primary-500 dark:hover:text-primary-400 transition-colors"
@@ -697,7 +690,6 @@ const rejectionPopoverPt = {
                             <Tag
                                 :value="movementTypeLabel(data.type)"
                                 :severity="movementTypeSeverity(data.type)"
-                                class="!rounded-full"
                             />
                         </template>
                     </Column>

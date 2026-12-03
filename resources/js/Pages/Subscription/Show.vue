@@ -16,7 +16,7 @@ const props = defineProps({
     planItems: Array,
     usageData: Object,
     subscriptionStatus: Object,
-    pendingPayment: Object, 
+    pendingPayment: Object,
     lastRejectedPayment: Object,
     fiscalDocumentUrl: String,
 });
@@ -53,9 +53,9 @@ const formatCurrency = (value) => new Intl.NumberFormat('es-MX', { style: 'curre
 <template>
     <Head title="Mi suscripción" />
     <AppLayout>
-        
+
         <div class="p-3 sm:p-4 lg:p-8 max-w-[1600px] mx-auto space-y-4 md:space-y-6">
-            
+
             <!-- Breadcrumb / Botón de regreso -->
             <div class="flex items-center">
                 <Link :href="route('dashboard')" class="inline-flex items-center gap-2 text-2xs uppercase tracking-widest font-bold text-gray-500 hover:text-gray-900 dark:hover:text-white transition-colors">
@@ -90,7 +90,7 @@ const formatCurrency = (value) => new Intl.NumberFormat('es-MX', { style: 'curre
                         </span>
                     </div>
                     <p v-else class="text-sm text-blue-900 dark:text-blue-200 m-0 leading-relaxed tracking-tight">
-                        Tu pago de <strong class="font-bold font-mono">{{ formatCurrency(pendingPayment.amount) }}</strong> por transferencia está en revisión. 
+                        Tu pago de <strong class="font-bold font-mono">{{ formatCurrency(pendingPayment.amount) }}</strong> por transferencia está en revisión.
                         Tu plan se activará automáticamente una vez aprobado por nuestro equipo.
                     </p>
                 </div>
@@ -107,7 +107,7 @@ const formatCurrency = (value) => new Intl.NumberFormat('es-MX', { style: 'curre
                         Tu último pago fue rechazado por el siguiente motivo: <strong class="font-bold">{{ lastRejectedPayment.payment_details.rejection_reason }}</strong>
                     </p>
                     <Link :href="route('subscription.manage')">
-                        <Button label="Gestionar pago nuevamente" size="small" severity="danger" outlined class="!rounded-xl !text-2xs !uppercase !tracking-widest !font-bold" />
+                        <Button label="Gestionar pago nuevamente" size="small" severity="danger" outlined class="!text-2xs !uppercase !tracking-widest !font-bold" />
                     </Link>
                 </div>
             </div>
@@ -115,16 +115,16 @@ const formatCurrency = (value) => new Intl.NumberFormat('es-MX', { style: 'curre
             <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 lg:gap-8">
                 <!-- Columna Izquierda -->
                 <div class="lg:col-span-1 space-y-6 lg:space-y-8">
-                    <GeneralInfoCard 
-                        :subscription="subscription" 
-                        :main-branch="mainBranch" 
-                        :pending-payment="pendingPayment" 
+                    <GeneralInfoCard
+                        :subscription="subscription"
+                        :main-branch="mainBranch"
+                        :pending-payment="pendingPayment"
                     />
                 </div>
 
                 <!-- Columna Derecha -->
                 <div class="lg:col-span-2 space-y-6 lg:space-y-8">
-                    <PlanDetailsCard 
+                    <PlanDetailsCard
                         :current-version="currentVersion"
                         :plan-items="planItems"
                         :usage-data="usageData"
@@ -134,20 +134,20 @@ const formatCurrency = (value) => new Intl.NumberFormat('es-MX', { style: 'curre
                         :last-rejected-payment="lastRejectedPayment"
                     />
 
-                    <BranchesCard 
+                    <BranchesCard
                         :subscription="subscription"
                         :branch-limit="branchLimit"
                         :branch-usage="branchUsage"
                         :branch-limit-reached="branchLimitReached"
                     />
 
-                    <BankAccountsCard 
-                        :subscription="subscription" 
+                    <BankAccountsCard
+                        :subscription="subscription"
                     />
 
-                    <HistoryCard 
-                        :subscription="subscription" 
-                        :fiscal-document-url="fiscalDocumentUrl" 
+                    <HistoryCard
+                        :subscription="subscription"
+                        :fiscal-document-url="fiscalDocumentUrl"
                     />
                 </div>
             </div>

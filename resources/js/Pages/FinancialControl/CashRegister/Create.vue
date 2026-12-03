@@ -57,7 +57,7 @@ const submit = () => {
 
         <!-- Formulario de creación original -->
         <div v-else class="p-4 md:p-6 lg:p-8">
-            <Breadcrumb :home="home" :model="breadcrumbItems" class="!bg-transparent !p-0" />
+            <Breadcrumb :home="home" :model="breadcrumbItems" class="!p-0" />
             <div class="mt-4"><h1 class="text-2xl font-bold">Crear nueva caja Registradora</h1></div>
 
             <form @submit.prevent="submit" class="mt-6 max-w-lg mx-auto bg-white p-6 rounded-lg shadow-md">

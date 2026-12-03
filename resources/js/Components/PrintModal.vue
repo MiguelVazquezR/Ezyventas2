@@ -682,7 +682,6 @@ const onEnter = (event) => {
         :style="{ width: '30rem' }"
         :breakpoints="{ '640px': '95vw' }"
         :pt="{
-            root: { class: '!rounded-3xl !border !border-gray-100 dark:!border-[#3a3a3a] !bg-white dark:!bg-[#232323]' },
             header: { class: '!px-5 !pb-2 !pt-4' },
             content: { class: '!px-5 !pb-3 !pt-0' },
             footer: { class: '!px-5 !pb-5 !pt-2' },
@@ -746,7 +745,7 @@ const onEnter = (event) => {
                     text
                     class="w-full"
                     :pt="{
-                        root: { class: '!w-full !justify-between !rounded-2xl !px-3 !py-2 hover:!bg-gray-50 dark:hover:!bg-[#262626]' },
+                        root: { class: '!w-full !justify-between !px-3 !py-2' },
                         label: { class: '!w-full' },
                     }"
                     @click="isSetupVisible = true"
@@ -800,8 +799,7 @@ const onEnter = (event) => {
         :model="menuItems"
         popup
         :pt="{
-            root: { class: '!rounded-2xl !border !border-gray-100 dark:!border-[#3a3a3a] !bg-white dark:!bg-[#232323] !p-1' },
-            item: { class: '!rounded-xl' },
+            root: { class: '!p-1' },
         }"
     />
 
@@ -847,7 +845,6 @@ const onEnter = (event) => {
         :style="{ width: '26rem' }"
         :breakpoints="{ '640px': '95vw' }"
         :pt="{
-            root: { class: '!rounded-3xl !border !border-gray-100 dark:!border-[#3a3a3a] !bg-white dark:!bg-[#232323]' },
             header: { class: '!px-5 !pb-2 !pt-5' },
             content: { class: '!px-5 !pb-4 !pt-2' },
             footer: { class: '!px-5 !pb-5 !pt-0' },
@@ -869,7 +866,6 @@ const onEnter = (event) => {
                     v-model="whatsappPhone"
                     placeholder="Ej. 33 1234 5678"
                     class="w-full"
-                    :pt="{ root: { class: '!rounded-2xl !border-gray-100 !bg-gray-50 dark:!border-[#3a3a3a] dark:!bg-[#1a1a1a]' } }"
                 />
                 <Message v-if="whatsappPhoneError" severity="error" variant="simple" size="small">
                     {{ whatsappPhoneError }}
@@ -889,7 +885,6 @@ const onEnter = (event) => {
                 icon="pi pi-whatsapp"
                 severity="success"
                 :loading="isSavingWhatsAppPhone"
-                :pt="{ root: { class: '!rounded-full' } }"
                 @click="submitWhatsAppPhone"
             />
         </template>

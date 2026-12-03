@@ -104,14 +104,14 @@ const toggleMenu = (event) => {
 };
 
 const menuPt = {
-    root: { class: 'dark:!bg-[#232323] !border-gray-200 dark:!border-[#3a3a3a] !rounded-2xl !p-2 !shadow-2xl' },
-    content: { class: 'dark:hover:!bg-[#1a1a1a] !rounded-xl !transition-colors' },
-    label: { class: 'text-sm font-medium text-gray-900 dark:!text-gray-200' },
-    icon: { class: 'dark:!text-gray-400 !text-sm mr-3' },
+    root: { class: '!p-2' },
+    content: { class: '!transition-colors' },
+    label: { class: 'text-sm font-medium' },
+    icon: { class: '!text-sm mr-3' },
 };
 
 const tagPt = {
-    root: { class: '!rounded-full !px-3 !py-1 !text-2xs !uppercase !tracking-widest !font-bold' },
+    root: { class: '!px-3 !py-1 !text-2xs !uppercase !tracking-widest !font-bold' },
 };
 </script>
 
@@ -159,14 +159,14 @@ const tagPt = {
                 <div class="w-full md:w-auto shrink-0 flex gap-2">
                     <a :href="order.whats_app_link" target="_blank">
                         <Button icon="pi pi-whatsapp" label="WhatsApp" size="small" severity="success"
-                            class="!rounded-xl !uppercase !tracking-widest !text-2xs !font-bold" />
+                            class="!uppercase !tracking-widest !text-2xs !font-bold" />
                     </a>
                     <a :href="`tel:${order.customer_phone}`">
                         <Button icon="pi pi-phone" label="Llamar" size="small" severity="secondary" outlined
-                            class="!rounded-xl !uppercase !tracking-widest !text-2xs !font-bold" />
+                            class="!uppercase !tracking-widest !text-2xs !font-bold" />
                     </a>
                     <Button @click="toggleMenu" icon="pi pi-ellipsis-h" severity="secondary" outlined
-                        class="!rounded-xl !w-10" />
+                        class="!w-10" />
                     <Menu ref="menu" :model="actionItems" :popup="true" :pt="menuPt" />
                 </div>
             </div>
@@ -303,16 +303,15 @@ const tagPt = {
                             Cambiar estado
                         </h2>
                         <SelectButton v-model="selectedStatus" :options="transitionOptions"
-                            optionLabel="label" optionValue="value" class="w-full mb-4"
-                            :pt="{ button: { class: '!text-2xs !uppercase !tracking-widest !font-bold !rounded-xl flex-1' } }" />
+                            optionLabel="label" optionValue="value" fluid class="mb-4" />
                         <Textarea v-model="note" placeholder="Nota opcional..." rows="2"
-                            class="w-full mb-4 !rounded-xl !bg-gray-50 dark:!bg-[#1a1a1a] !border-gray-200 dark:!border-[#3a3a3a] !text-xs"
+                            class="w-full mb-4 !text-xs"
                             autoResize />
                         <Button
                             :label="selectedStatus ? `Marcar como ${statusLabelMap[selectedStatus]}` : 'Selecciona un estado'"
                             icon="pi pi-check" :loading="loading" :disabled="!selectedStatus"
                             @click="updateStatus"
-                            class="w-full !rounded-xl !text-2xs !uppercase !tracking-widest !font-bold"
+                            class="w-full !text-2xs !uppercase !tracking-widest !font-bold"
                             :pt="{ root: { class: '!py-3' } }" />
                     </div>
 

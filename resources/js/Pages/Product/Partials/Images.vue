@@ -48,11 +48,11 @@ const attributesRequiringImages = computed(() => {
 // 2. Extraer opciones ÚNICAS de la matriz
 const requiredVariantImagesList = computed(() => {
     const list = [];
-    
+
     attributesRequiringImages.value.forEach(attr => {
         const attrName = attr.name;
         const uniqueValues = new Set();
-        
+
         if (props.form.variants_matrix) {
             props.form.variants_matrix.forEach(variant => {
                 if (variant.attributes && variant.attributes[attrName]) {
@@ -60,16 +60,16 @@ const requiredVariantImagesList = computed(() => {
                 }
             });
         }
-        
+
         uniqueValues.forEach(val => {
             list.push({
                 attribute: attrName,
                 value: val,
-                key: `${attrName}_${val}` 
+                key: `${attrName}_${val}`
             });
         });
     });
-    
+
     return list;
 });
 
@@ -84,7 +84,7 @@ const fileInputs = ref({});
 
 watch(requiredVariantImagesList, (newList) => {
     const validKeys = newList.map(item => item.key);
-    
+
     if (props.form.variant_images) {
         Object.keys(props.form.variant_images).forEach(key => {
             if (!validKeys.includes(key)) {
@@ -107,7 +107,7 @@ const onVariantImageSelect = (event, key) => {
         if (Array.isArray(props.form.variant_images)) {
             props.form.variant_images = {};
         }
-        
+
         props.form.variant_images[key] = file;
         previews.value[key] = URL.createObjectURL(file);
     }
@@ -134,7 +134,7 @@ const removeVariantImage = (key) => {
                     Estas son las fotos principales que verán tus clientes al entrar al producto. Se recomienda usar fondo blanco y buena iluminación.
                 </p>
             </div>
-            
+
             <!-- MODO EDICIÓN: Cuadrícula de fotos generales existentes -->
             <div v-if="existingGeneralImages.length > 0" class="flex flex-wrap gap-4 mb-4">
                 <div v-for="img in existingGeneralImages" :key="img.id" class="relative group w-24 h-24">
@@ -145,16 +145,15 @@ const removeVariantImage = (key) => {
                 </div>
             </div>
 
-            <FileUpload 
-                name="general_images[]" 
-                @select="onGeneralImagesSelect" 
-                :multiple="true" 
-                accept="image/*" 
-                :maxFileSize="10000000" 
-                :showUploadButton="false" 
+            <FileUpload
+                name="general_images[]"
+                @select="onGeneralImagesSelect"
+                :multiple="true"
+                accept="image/*"
+                :maxFileSize="10000000"
+                :showUploadButton="false"
                 :showCancelButton="false"
                 chooseLabel="Seleccionar nuevas imágenes"
-                class="border border-gray-100 dark:border-[#3a3a3a] rounded-2xl"
             >
                 <template #empty>
                     <div class="flex flex-col items-center justify-center p-6 text-gray-500">
@@ -168,13 +167,13 @@ const removeVariantImage = (key) => {
 
         <!-- SECCIÓN: IMÁGENES POR ATRIBUTO -->
         <div v-if="attributesRequiringImages.length > 0 && requiredVariantImagesList.length > 0" class="mt-8 pt-6 border-t border-gray-100 dark:border-[#3a3a3a]">
-            
+
             <div class="mb-5 bg-blue-50 dark:bg-blue-900/10 p-4 rounded-2xl border border-blue-100 dark:border-blue-900/30 flex gap-3 items-start">
                 <i class="pi pi-camera text-blue-500 !text-xl mt-0.5"></i>
                 <div>
                     <h5 class="font-bold text-blue-800 dark:text-blue-300 m-0">Fotografías específicas requeridas</h5>
                     <p class="text-xs text-blue-600 dark:text-blue-400 m-0 mt-1">
-                        El sistema ha detectado que debes subir una imagen por cada opción de 
+                        El sistema ha detectado que debes subir una imagen por cada opción de
                         <strong v-for="(attr, idx) in attributesRequiringImages" :key="attr.id">
                             "{{ attr.name }}"<span v-if="idx < attributesRequiringImages.length - 1">, </span>
                         </strong>.
@@ -185,25 +184,25 @@ const removeVariantImage = (key) => {
             <!-- CUADRÍCULA DE FOTOS -->
             <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-4">
                 <div v-for="item in requiredVariantImagesList" :key="item.key" class="flex flex-col gap-2">
-                    
+
                     <div class="bg-gray-100 dark:bg-[#1a1a1a] text-center py-1.5 px-2 rounded-xl font-semibold text-xs text-gray-700 dark:text-gray-300 truncate" :title="item.value">
                         {{ item.attribute }}: <span class="text-blue-600 dark:text-blue-400">{{ item.value }}</span>
                     </div>
 
                     <div class="relative w-full aspect-square border-2 rounded-2xl overflow-hidden transition-all group"
                         :class="previews[item.key] || getExistingVariantImage(item.key) ? 'border-gray-100 dark:border-[#3a3a3a]' : 'border-dashed border-gray-200 dark:border-[#3a3a3a] hover:bg-gray-50 dark:hover:bg-[#1a1a1a] cursor-pointer'">
-                        
+
                         <!-- Si YA hay imagen (Local o en Base de Datos): Vista previa -->
                         <template v-if="previews[item.key] || getExistingVariantImage(item.key)">
                             <img :src="previews[item.key] || getExistingVariantImage(item.key).original_url" class="w-full h-full object-cover" />
                             <!-- Overlay oscuro -->
                             <div class="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-                                <Button 
-                                    icon="pi pi-trash" 
-                                    severity="danger" 
-                                    rounded 
-                                    @click="previews[item.key] ? removeVariantImage(item.key) : deleteExistingImage(getExistingVariantImage(item.key).id)" 
-                                    v-tooltip.top="'Quitar imagen'" 
+                                <Button
+                                    icon="pi pi-trash"
+                                    severity="danger"
+                                    rounded
+                                    @click="previews[item.key] ? removeVariantImage(item.key) : deleteExistingImage(getExistingVariantImage(item.key).id)"
+                                    v-tooltip.top="'Quitar imagen'"
                                 />
                             </div>
                         </template>
@@ -218,7 +217,7 @@ const removeVariantImage = (key) => {
                     </div>
                 </div>
             </div>
-            
+
             <InputError :message="form.errors.variant_images" class="mt-2" />
         </div>
     </div>

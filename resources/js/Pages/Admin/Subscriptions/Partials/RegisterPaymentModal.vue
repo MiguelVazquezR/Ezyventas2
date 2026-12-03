@@ -78,26 +78,21 @@ const submit = () => {
 
 // --- TESLA UI PT ---
 const dialogPt = {
-    root: { class: 'dark:bg-[#232323] border border-gray-100 dark:border-[#3a3a3a] rounded-3xl shadow-2xl overflow-hidden' },
-    header: { class: 'bg-gray-50 dark:bg-[#1a1a1a] border-b border-gray-100 dark:border-[#3a3a3a] px-6 py-5' },
-    title: { class: 'text-lg font-medium text-gray-900 dark:text-white tracking-tight m-0' },
-    content: { class: 'p-6 dark:bg-[#232323]' },
-    footer: { class: 'bg-gray-50 dark:bg-[#1a1a1a] border-t border-gray-100 dark:border-[#3a3a3a] px-6 py-4' },
+    root: { class: 'overflow-hidden' },
+    header: { class: 'px-6 py-5' },
+    title: { class: 'text-lg font-medium tracking-tight m-0' },
+    content: { class: 'p-6' },
+    footer: { class: 'px-6 py-4' },
 };
 
 const inputNumberPt = {
-    input: { root: { class: 'w-full min-w-0 !rounded-xl !bg-white dark:!bg-[#1a1a1a] !border-gray-200 dark:!border-[#3a3a3a] focus:dark:!border-primary-500 transition-colors !py-2.5 !text-sm text-gray-900 dark:text-white' } },
+    input: { root: { class: 'w-full min-w-0 transition-colors !py-2.5 !text-sm' } },
 };
 
 const inputDatePt = 'w-full min-w-0 rounded-xl bg-white dark:bg-[#1a1a1a] border-gray-200 dark:border-[#3a3a3a] focus:dark:border-primary-500 transition-colors py-2.5 text-sm text-gray-900 dark:text-white dark:[color-scheme:dark]';
 
-const selectPt = {
-    root: { class: '!rounded-xl !bg-white dark:!bg-[#1a1a1a] !border-gray-200 dark:!border-[#3a3a3a]' },
-};
-
 const togglePt = {
     root: { class: '!w-10 !h-5' },
-    input: { class: '!rounded-full' },
 };
 </script>
 
@@ -147,7 +142,6 @@ const togglePt = {
                             optionLabel="label"
                             optionValue="value"
                             fluid
-                            :pt="selectPt"
                         />
                     </div>
                     <div class="flex flex-col gap-1.5">
@@ -158,7 +152,6 @@ const togglePt = {
                             optionLabel="label"
                             optionValue="value"
                             fluid
-                            :pt="selectPt"
                         />
                     </div>
                 </div>
@@ -231,7 +224,7 @@ const togglePt = {
                     @click="emit('update:visible', false)"
                     severity="secondary"
                     outlined
-                    class="!rounded-xl !text-xs !uppercase !tracking-wider"
+                    class="!text-xs !uppercase !tracking-wider"
                     :disabled="registerForm.processing"
                 />
                 <Button
@@ -239,7 +232,7 @@ const togglePt = {
                     icon="pi pi-check"
                     type="submit"
                     severity="primary"
-                    class="!rounded-xl !text-xs !uppercase !tracking-wider"
+                    class="!text-xs !uppercase !tracking-wider"
                     :loading="registerForm.processing"
                 />
             </div>

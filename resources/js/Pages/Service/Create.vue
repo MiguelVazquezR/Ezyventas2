@@ -145,7 +145,7 @@ const submit = () => {
 
 <template>
     <AppLayout title="Crear servicio">
-        <Breadcrumb :home="home" :model="breadcrumbItems" class="!bg-transparent !p-0" />
+        <Breadcrumb :home="home" :model="breadcrumbItems" class="!p-0" />
         <div class="mt-4">
             <h1 class="text-2xl font-bold">Registrar nuevo servicio</h1>
         </div>
@@ -266,28 +266,28 @@ const submit = () => {
 
                 <!-- SECCIÓN: CON VARIANTES (OPTIMIZADA CON PAGINACIÓN) -->
                 <div v-else class="md:col-span-2 bg-gray-50 dark:bg-gray-900 p-4 rounded-lg border dark:border-gray-700">
-                    
+
                     <div class="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4 mb-4">
                         <h6 class="font-bold text-gray-700 dark:text-gray-200 m-0">Variantes del servicio ({{ filteredVariants.length }})</h6>
-                        
+
                         <div class="flex items-center gap-2 w-full sm:w-auto">
                             <IconField iconPosition="left" class="w-full sm:w-auto">
                                 <InputIcon class="pi pi-search"></InputIcon>
-                                <InputText v-model="variantSearch" placeholder="Buscar variante/modelo..." class="w-60 bg-white dark:bg-gray-800" />
+                                <InputText v-model="variantSearch" placeholder="Buscar variante/modelo..." class="w-60" />
                             </IconField>
                             <Button @click="addVariant" label="Añadir" icon="pi pi-plus" severity="secondary" outlined />
                         </div>
                     </div>
 
                     <!-- Paginador Superior (Solo si hay más de una página) -->
-                    <Paginator 
-                        v-if="filteredVariants.length > rows" 
-                        :rows="rows" 
-                        :totalRecords="filteredVariants.length" 
-                        :first="first" 
-                        @page="onPage" 
-                        :rowsPerPageOptions="[10, 25, 50, 100]" 
-                        class="mb-2 !bg-transparent" 
+                    <Paginator
+                        v-if="filteredVariants.length > rows"
+                        :rows="rows"
+                        :totalRecords="filteredVariants.length"
+                        :first="first"
+                        @page="onPage"
+                        :rowsPerPageOptions="[10, 25, 50, 100]"
+                        class="mb-2"
                     />
 
                     <div class="flex flex-col gap-3">
@@ -322,18 +322,18 @@ const submit = () => {
                             </div>
                         </div>
                     </div>
-                    
+
                     <InputError :message="form.errors.variants" class="mt-2" />
 
                     <!-- Paginador Inferior -->
-                    <Paginator 
-                        v-if="filteredVariants.length > rows && paginatedVariants.length > 5" 
-                        :rows="rows" 
-                        :totalRecords="filteredVariants.length" 
-                        :first="first" 
-                        @page="onPage" 
-                        :rowsPerPageOptions="[10, 25, 50, 100]" 
-                        class="mt-2 !bg-transparent" 
+                    <Paginator
+                        v-if="filteredVariants.length > rows && paginatedVariants.length > 5"
+                        :rows="rows"
+                        :totalRecords="filteredVariants.length"
+                        :first="first"
+                        @page="onPage"
+                        :rowsPerPageOptions="[10, 25, 50, 100]"
+                        class="mt-2"
                     />
                 </div>
 

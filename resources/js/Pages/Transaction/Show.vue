@@ -132,7 +132,7 @@ const phoneMenuItems = computed(() => [
         label: 'Mandar WhatsApp',
         icon: 'pi pi-whatsapp',
         command: () => {
-            const cleanNumber = targetPhone.value.replace(/\D/g, ''); 
+            const cleanNumber = targetPhone.value.replace(/\D/g, '');
             window.open(`https://wa.me/${cleanNumber}`, '_blank');
         }
     }
@@ -294,10 +294,10 @@ const formatCurrency = (val) => new Intl.NumberFormat('es-MX', { style: 'currenc
 
 // --- TESLA UI PASS-THROUGH (PT) ---
 const menuPt = {
-    root: { class: 'dark:!bg-[#232323] !border-gray-200 dark:!border-[#3a3a3a] !rounded-2xl !p-2 !shadow-2xl mt-1' },
-    content: { class: 'dark:hover:!bg-[#1a1a1a] !rounded-xl !transition-colors' },
-    label: { class: 'text-sm font-medium text-gray-900 dark:!text-gray-200' },
-    icon: { class: 'dark:!text-gray-400 !text-sm mr-3' }
+    root: { class: '!p-2 mt-1' },
+    content: { class: '!transition-colors' },
+    label: { class: 'text-sm font-medium' },
+    icon: { class: '!text-sm mr-3' }
 };
 </script>
 
@@ -305,7 +305,7 @@ const menuPt = {
     <Head :title="`Venta #${transaction.folio}`" />
     <AppLayout>
         <div class="p-4 md:p-6 lg:p-8 max-w-[1600px] mx-auto space-y-6">
-            
+
             <!-- Breadcrumb / Botón de regreso -->
             <div class="flex items-center">
                 <Link :href="route('transactions.index')" class="inline-flex items-center gap-2 text-2xs uppercase tracking-widest font-bold text-gray-500 hover:text-gray-900 dark:hover:text-white transition-colors">
@@ -324,29 +324,29 @@ const menuPt = {
                             <span class="w-1.5 h-1.5 rounded-full" :class="['cancelado', 'reembolsado'].includes(transaction.status) ? 'bg-red-500 shadow-[0_0_8px_rgba(239,68,68,0.8)] animate-pulse' : 'bg-green-500 shadow-[0_0_8px_rgba(34,197,94,0.8)] animate-pulse'"></span>
                             <span class="capitalize">{{ (transaction.status || '').replace('_', ' ') }}</span>
                         </p>
-                        
+
                         <span class="text-gray-300 dark:text-gray-700 hidden sm:block">|</span>
-                        
+
                         <div class="flex items-center gap-2">
                             <span class="text-2xs uppercase tracking-widest font-bold text-gray-400 m-0">Fecha:</span>
                             <span class="text-xs font-medium text-gray-900 dark:text-gray-100 flex items-center gap-1.5">
                                 <i class="pi pi-calendar !text-2xs text-gray-400"></i>
                                 {{ formatDate(transaction.created_at) }}
                             </span>
-                            <Button 
-                                icon="pi pi-pencil" 
+                            <Button
+                                icon="pi pi-pencil"
                                 text
-                                rounded 
-                                class="!w-6 !h-6 !p-0 text-gray-400 hover:text-primary-500"
+                                rounded
+                                class="!w-6 !h-6 !p-0"
                                 v-tooltip.bottom="'Editar fecha'"
                                 @click="openEditDateModal"
                             />
                         </div>
                     </div>
                 </div>
-                
+
                 <div class="w-full sm:w-auto shrink-0 flex gap-2">
-                    <Button type="button" label="Opciones" icon="pi pi-chevron-down" iconPos="right" @click="toggleActionsMenu" severity="secondary" outlined class="!rounded-xl !uppercase !tracking-widest !text-xs !font-bold w-full sm:w-auto" />
+                    <Button type="button" label="Opciones" icon="pi pi-chevron-down" iconPos="right" @click="toggleActionsMenu" severity="secondary" outlined class="!uppercase !tracking-widest !text-xs !font-bold w-full sm:w-auto" />
                     <Menu ref="actionsMenu" :model="actionItems" :popup="true" :pt="menuPt" />
                 </div>
             </div>
@@ -366,7 +366,7 @@ const menuPt = {
                         </span>
                     </div>
                 </div>
-                <Button type="button" :label="invoiceLinkInfo(localTransaction.invoice)?.label" :icon="invoiceLinkInfo(localTransaction.invoice)?.icon" severity="secondary" outlined class="!rounded-xl !uppercase !tracking-widest !text-xs !font-bold shrink-0" @click="goToInvoiceShow(localTransaction.invoice)" />
+                <Button type="button" :label="invoiceLinkInfo(localTransaction.invoice)?.label" :icon="invoiceLinkInfo(localTransaction.invoice)?.icon" severity="secondary" outlined class="!uppercase !tracking-widest !text-xs !font-bold shrink-0" @click="goToInvoiceShow(localTransaction.invoice)" />
             </div>
 
             <!-- Contenedor Principal (Grid Layout) -->
@@ -375,11 +375,11 @@ const menuPt = {
                 <div class="lg:col-span-2 space-y-6 lg:space-y-8 flex flex-col">
                     <TransactionItemsPanel :transaction="transaction" />
                 </div>
-                
+
                 <!-- Columna Derecha -->
                 <div class="lg:col-span-1 space-y-6 lg:space-y-8 flex flex-col">
-                    <TransactionFinancialPanel 
-                        :transaction="transaction" 
+                    <TransactionFinancialPanel
+                        :transaction="transaction"
                         :total-amount="totalAmount"
                         :total-paid="totalPaid"
                         :pending-amount="pendingAmount"
@@ -387,7 +387,7 @@ const menuPt = {
                         @open-payment-modal="openPaymentModal"
                     />
 
-                    <TransactionInfoPanel 
+                    <TransactionInfoPanel
                         :transaction="transaction"
                         :local-transaction="localTransaction"
                         :can-extend-expiration="canExtendExpiration"
@@ -397,7 +397,7 @@ const menuPt = {
                         @open-extend-layaway-modal="openExtendLayawayModal"
                     />
 
-                    <TransactionPaymentsPanel 
+                    <TransactionPaymentsPanel
                         :local-transaction="localTransaction"
                         @open-edit-payment-modal="openEditPaymentModal"
                         @confirm-delete-payment="confirmDeletePayment"
@@ -409,7 +409,7 @@ const menuPt = {
         <!-- Componentes Globales y Modales Externos -->
         <PrintModal v-if="printDataSource" v-model:visible="isPrintModalVisible" :data-source="printDataSource" :available-templates="availableTemplates" />
         <Menu ref="phoneMenu" :model="phoneMenuItems" :popup="true" :pt="menuPt" />
-        
+
         <PaymentModal v-if="isPaymentModalVisible" v-model:visible="isPaymentModalVisible" :total-amount="pendingAmount" :client="transaction.customer" :loading="isPaymentProcessing" payment-mode="flexible" @submit="handlePaymentSubmit" />
         <StartSessionModal v-model:visible="isStartSessionModalVisible" :cash-registers="availableCashRegisters" :user-bank-accounts="safeBankAccounts" />
         <JoinSessionModal v-model:visible="isJoinSessionModalVisible" :sessions="joinableSessions" />
@@ -418,7 +418,7 @@ const menuPt = {
         <ProductExchangeModal v-if="transaction" v-model:visible="isProductExchangeModalVisible" :transaction="transaction" :user-bank-accounts="safeBankAccounts" @success="router.reload()" />
         <LayawayExchangeModal v-if="transaction" v-model:visible="isLayawayExchangeModalVisible" :transaction="transaction" :user-bank-accounts="safeBankAccounts" @success="router.reload()" />
         <TransactionCancellationModal v-model:visible="isCancellationModalVisible" :transaction="localTransaction" :active-session="activeSession" :bank-accounts="safeBankAccounts" />
-        
+
         <EditPaymentModal v-model:visible="isEditPaymentModalVisible" :transaction-id="transaction.id" :payment="paymentToEdit" :bank-accounts="safeBankAccounts" />
         <ExtendLayawayModal v-model:visible="isExtendLayawayModalVisible" :transaction-id="transaction.id" :current-date="transaction.layaway_expiration_date" />
         <RescheduleOrderModal v-model:visible="isRescheduleOrderModalVisible" :transaction-id="transaction.id" :current-date="transaction.delivery_date" />

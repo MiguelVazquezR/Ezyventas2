@@ -134,10 +134,8 @@ watch(searchTerm, (value) => {
         modal
         :style="{ width: '580px', maxWidth: '96vw' }"
         :pt="{
-            root: { class: '!rounded-3xl !border !border-gray-100 dark:!border-[#3a3a3a] !bg-white dark:!bg-[#232323] !shadow-2xl' },
-            header: { class: '!px-6 !pt-6 !pb-2 !border-none' },
+            header: { class: '!px-6 !pt-6 !pb-2' },
             content: { class: '!px-6 !pt-2 !pb-6' },
-            closeButton: { class: '!text-gray-400 hover:!text-gray-600 dark:hover:!text-gray-200' },
         }"
         :draggable="false"
         @keydown.enter.prevent="confirm"
@@ -175,7 +173,7 @@ watch(searchTerm, (value) => {
                 size="small"
                 aria-label="Tipo de báscula"
                 class="!text-xs"
-                :pt="{ root: { class: '!rounded-xl !bg-gray-50 dark:!bg-[#1a1a1a] !border-gray-200 dark:!border-[#3a3a3a] !text-xs' } }"
+                :pt="{ root: { class: '!text-xs' } }"
             />
 
             <div class="flex items-center gap-1.5 ml-auto">
@@ -185,7 +183,7 @@ watch(searchTerm, (value) => {
                     label="Conectar"
                     size="small"
                     :loading="scale.connecting.value"
-                    class="!rounded-xl !text-xs !font-bold"
+                    class="!text-xs !font-bold"
                     @click="scale.connect()"
                 />
                 <Button
@@ -195,7 +193,6 @@ watch(searchTerm, (value) => {
                     rounded
                     size="small"
                     aria-label="Configurar báscula"
-                    class="!text-gray-500 dark:!text-gray-300"
                     @click="emit('open-settings')"
                 />
             </div>
@@ -218,7 +215,7 @@ watch(searchTerm, (value) => {
             <InputText
                 v-model="searchTerm"
                 placeholder="Buscar producto a granel..."
-                class="w-full !rounded-2xl !bg-gray-50 dark:!bg-[#1a1a1a] !border-gray-200 dark:!border-[#3a3a3a]"
+                class="w-full"
                 @keydown.enter.prevent.stop
             />
             <div class="max-h-72 overflow-y-auto pr-1 space-y-2">
@@ -271,7 +268,7 @@ watch(searchTerm, (value) => {
                         label="Tara"
                         size="small"
                         :disabled="!scale.connected.value"
-                        class="!rounded-xl !text-xs !font-bold !bg-white dark:!bg-[#232323] !text-gray-700 dark:!text-gray-200 !border-gray-200 dark:!border-[#3a3a3a]"
+                        class="!text-xs !font-bold"
                         @click="scale.tare()"
                     />
                     <span class="text-xs text-gray-400">
@@ -295,14 +292,13 @@ watch(searchTerm, (value) => {
                         :minFractionDigits="0"
                         placeholder="0.000"
                         class="w-full"
-                        :inputClass="'!rounded-2xl !bg-gray-50 dark:!bg-[#1a1a1a] !border-gray-200 dark:!border-[#3a3a3a]'"
                         @keydown.enter.prevent.stop="applyManual"
                     />
                 </div>
                 <Button
                     label="Capturar"
                     icon="pi pi-check"
-                    class="!rounded-xl !font-bold"
+                    class="!font-bold"
                     :disabled="!manualWeight"
                     @click="applyManual"
                 />
@@ -319,11 +315,11 @@ watch(searchTerm, (value) => {
                     <i :class="showSimulator ? 'pi pi-chevron-up' : 'pi pi-chevron-down'" aria-hidden="true"></i>
                 </button>
                 <div v-if="showSimulator" class="grid grid-cols-3 gap-2 mt-3">
-                    <Button label="0.250" size="small" outlined class="!rounded-xl" @click="scale.simulate(0.25, 'kg', true)" />
-                    <Button label="0.750" size="small" outlined class="!rounded-xl" @click="scale.simulate(0.75, 'kg', true)" />
-                    <Button label="1.500" size="small" outlined class="!rounded-xl" @click="scale.simulate(1.5, 'kg', true)" />
-                    <Button label="Inestable" size="small" severity="warn" outlined class="!rounded-xl col-span-2" @click="scale.simulate(scale.reading.value.weight || 0.5, 'kg', false)" />
-                    <Button label="Cero" size="small" text class="!rounded-xl" @click="scale.simulate(0, 'kg', true)" />
+                    <Button label="0.250" size="small" outlined @click="scale.simulate(0.25, 'kg', true)" />
+                    <Button label="0.750" size="small" outlined @click="scale.simulate(0.75, 'kg', true)" />
+                    <Button label="1.500" size="small" outlined @click="scale.simulate(1.5, 'kg', true)" />
+                    <Button label="Inestable" size="small" severity="warn" outlined class="col-span-2" @click="scale.simulate(scale.reading.value.weight || 0.5, 'kg', false)" />
+                    <Button label="Cero" size="small" text @click="scale.simulate(0, 'kg', true)" />
                 </div>
             </div>
 
@@ -348,13 +344,13 @@ watch(searchTerm, (value) => {
                     label="Cancelar"
                     severity="secondary"
                     outlined
-                    class="!rounded-xl !font-bold"
+                    class="!font-bold"
                     @click="isOpen = false"
                 />
                 <Button
                     :label="line.ok ? `Agregar ${formatMoney(line.total)}` : 'Agregar al carrito'"
                     icon="pi pi-shopping-cart"
-                    class="!rounded-xl !font-bold flex-1"
+                    class="!font-bold flex-1"
                     :disabled="!canAdd"
                     @click="confirm"
                 />

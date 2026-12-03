@@ -40,15 +40,14 @@ const confirmDeleteBranch = (branch) => {
 
 // --- TESLA UI PASS-THROUGH (PT) ---
 const dataTablePt = {
-    root: { class: 'border border-gray-100 dark:border-[#3a3a3a] rounded-2xl overflow-hidden' },
-    headerRow: { class: 'bg-gray-50 dark:bg-[#1a1a1a]' },
-    headerCell: { class: 'bg-transparent text-2xs uppercase tracking-widest text-gray-500 font-bold py-4 px-4 border-b border-gray-100 dark:border-[#3a3a3a]' },
-    bodyRow: { class: 'dark:bg-[#232323] hover:bg-gray-50 dark:hover:bg-[#1a1a1a] transition-colors text-sm text-gray-700 dark:text-gray-300 group' },
-    bodyCell: { class: 'py-4 px-4 border-b border-gray-50 dark:border-[#2a2a2a]' },
+    root: { class: 'overflow-hidden' },
+    headerCell: { class: 'text-2xs uppercase tracking-widest font-bold py-4 px-4' },
+    bodyRow: { class: 'transition-colors text-sm group' },
+    bodyCell: { class: 'py-4 px-4' },
 };
 
 const tagPt = {
-    root: { class: '!rounded-full !px-3 !py-1 !text-3xs !uppercase !tracking-widest !font-bold' }
+    root: { class: '!px-3 !py-1 !text-3xs !uppercase !tracking-widest !font-bold' }
 };
 </script>
 
@@ -73,7 +72,7 @@ const tagPt = {
             <Button @click="openCreateBranchModal" label="Nueva sucursal" icon="pi pi-plus"
                 :disabled="branchLimitReached"
                 severity="primary"
-                class="!rounded-xl !uppercase !tracking-widest !text-2xs !font-bold w-full sm:w-auto shadow-sm"
+                class="!uppercase !tracking-widest !text-2xs !font-bold w-full sm:w-auto"
                 v-tooltip.bottom="branchLimitReached ? 'Límite de sucursales alcanzado' : 'Añadir nueva sucursal'" />
         </div>
 
@@ -109,10 +108,10 @@ const tagPt = {
 
                 <div class="mt-3 pt-3 border-t border-gray-200 dark:border-[#2a2a2a] flex items-center justify-end gap-1">
                     <Button @click="openEditBranchModal(branch)" icon="pi pi-pencil" text rounded size="small"
-                        class="!w-8 !h-8 !text-gray-400 hover:!text-primary-500 hover:!bg-gray-200 dark:hover:!bg-[#2a2a2a] !transition-colors"
+                        class="!w-8 !h-8 !transition-colors"
                         v-tooltip.top="'Editar sucursal'" />
                     <Button @click="confirmDeleteBranch(branch)" icon="pi pi-trash" text rounded size="small"
-                        class="!w-8 !h-8 !text-gray-400 hover:!text-red-500 hover:!bg-gray-200 dark:hover:!bg-[#2a2a2a] !transition-colors"
+                        class="!w-8 !h-8 !transition-colors"
                         :disabled="branch.is_main"
                         v-tooltip.top="branch.is_main ? 'La sucursal principal no se puede eliminar' : 'Eliminar sucursal'" />
                 </div>
@@ -158,8 +157,8 @@ const tagPt = {
                 <Column headerStyle="width: 6rem; text-align: right;">
                     <template #body="{ data }">
                         <div class="flex justify-end gap-1 opacity-100 sm:opacity-0 group-hover:opacity-100 transition-opacity">
-                            <Button @click="openEditBranchModal(data)" icon="pi pi-pencil" text rounded class="!w-8 !h-8 !p-0 text-gray-400 hover:text-primary-500" v-tooltip.top="'Editar'" />
-                            <Button @click="confirmDeleteBranch(data)" icon="pi pi-trash" text rounded class="!w-8 !h-8 !p-0 text-gray-400 hover:text-red-500" :disabled="data.is_main" v-tooltip.top="data.is_main ? 'La sucursal principal no se puede eliminar' : 'Eliminar'" />
+                            <Button @click="openEditBranchModal(data)" icon="pi pi-pencil" text rounded class="!w-8 !h-8 !p-0" v-tooltip.top="'Editar'" />
+                            <Button @click="confirmDeleteBranch(data)" icon="pi pi-trash" text rounded class="!w-8 !h-8 !p-0" :disabled="data.is_main" v-tooltip.top="data.is_main ? 'La sucursal principal no se puede eliminar' : 'Eliminar'" />
                         </div>
                     </template>
                 </Column>

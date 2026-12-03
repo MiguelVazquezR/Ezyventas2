@@ -22,9 +22,6 @@ const placeholder = computed(() => {
     return 'Selecciona una impresora';
 });
 
-const selectPt = {
-    root: { class: '!rounded-2xl !border-gray-100 dark:!border-[#3a3a3a] !bg-gray-50 dark:!bg-[#1a1a1a]' },
-};
 </script>
 
 <template>
@@ -64,7 +61,6 @@ const selectPt = {
                     :loading="loading"
                     :disabled="printers.length === 0 || loading"
                     class="w-full"
-                    :pt="selectPt"
                     @update:model-value="$emit('update:ticketPrinter', $event)"
                 />
             </div>
@@ -80,7 +76,6 @@ const selectPt = {
                     :loading="loading"
                     :disabled="printers.length === 0 || loading"
                     class="w-full"
-                    :pt="selectPt"
                     @update:model-value="$emit('update:labelPrinter', $event)"
                 />
             </div>

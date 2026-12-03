@@ -1,5 +1,5 @@
 <script setup>
-import { ref, watch, computed } from 'vue';
+import { ref, watch } from 'vue';
 import { Head, router } from '@inertiajs/vue3';
 import AppLayout from '@/Layouts/AppLayout.vue';
 import ProductNavigation from './Partials/ProductNavigation.vue';
@@ -75,9 +75,9 @@ const toggleSelectAllPage = () => {
     const importableIds = props.products.data
         .filter(p => !p.is_imported)
         .map(p => p.id);
-        
+
     const allSelected = importableIds.every(id => selectedProducts.value.includes(id));
-    
+
     if (allSelected) {
         selectedProducts.value = selectedProducts.value.filter(id => !importableIds.includes(id));
     } else {
@@ -91,9 +91,9 @@ const importProducts = () => {
     if (selectedProducts.value.length === 0) return;
 
     loadingImport.value = true;
-    
-    router.post(route('products.base-catalog.import'), { 
-        products: selectedProducts.value 
+
+    router.post(route('products.base-catalog.import'), {
+        products: selectedProducts.value
     }, {
         preserveScroll: true,
         onSuccess: () => {
@@ -112,20 +112,16 @@ const clearSelection = () => selectedProducts.value = [];
 
 // --- TESLA UI PASS-THROUGH (PT) ---
 const inputPt = {
-    root: { class: '!rounded-xl !bg-white dark:!bg-[#1a1a1a] !border-gray-200 dark:!border-[#3a3a3a] focus:dark:!border-primary-500 transition-colors !py-2 !text-sm w-full' }
+    root: { class: 'transition-colors !py-2 !text-sm w-full' }
 };
 
 const checkboxPt = {
-    box: { class: 'dark:!bg-[#232323] dark:!border-[#3a3a3a] hover:dark:!border-primary-500 !rounded-md transition-colors' }
+    box: { class: 'transition-colors' }
 };
 
-const paginatorPt = { 
-    root: { class: 'dark:!bg-[#1a1a1a] border border-gray-100 dark:border-[#3a3a3a] !rounded-2xl !p-2 mt-6' },
-    pageButton: ({context}) => ({ class: context.active ? '!bg-primary-500 !text-white !font-bold !rounded-xl' : '!rounded-xl dark:!text-gray-400 hover:dark:!bg-[#2a2a2a]' }),
-    firstPageButton: { class: '!rounded-xl dark:!text-gray-400 hover:dark:!bg-[#2a2a2a]' },
-    previousPageButton: { class: '!rounded-xl dark:!text-gray-400 hover:dark:!bg-[#2a2a2a]' },
-    nextPageButton: { class: '!rounded-xl dark:!text-gray-400 hover:dark:!bg-[#2a2a2a]' },
-    lastPageButton: { class: '!rounded-xl dark:!text-gray-400 hover:dark:!bg-[#2a2a2a]' },
+const paginatorPt = {
+    root: { class: '!p-2 mt-6' },
+    pageButton: ({context}) => ({ class: context.active ? '!font-bold' : '' }),
 };
 </script>
 
@@ -134,9 +130,9 @@ const paginatorPt = {
     <AppLayout>
         <div class="p-4 md:p-6 lg:p-8 max-w-[1600px] mx-auto space-y-6 relative pb-32">
             <Toast />
-            
+
             <div class="bg-white dark:bg-[#232323] p-6 lg:p-8 rounded-3xl border border-gray-100 dark:border-[#3a3a3a] flex flex-col">
-                
+
                 <!-- Header con Título -->
                 <div class="mb-8">
                     <h1 class="text-3xl md:text-4xl font-light tracking-tight text-gray-900 dark:text-white m-0">Catálogo base</h1>
@@ -150,10 +146,10 @@ const paginatorPt = {
 
                 <!-- Layout Principal: Sidebar y Grid -->
                 <div class="flex flex-col lg:flex-row gap-6 lg:gap-8">
-                    
+
                     <!-- Sidebar Filtros -->
                     <div class="w-full lg:w-72 flex-shrink-0 flex flex-col gap-6">
-                        
+
                         <!-- Tarjeta Informativa -->
                         <div class="bg-blue-50 dark:bg-blue-900/10 p-5 rounded-2xl border border-blue-100 dark:border-blue-900/30">
                             <div class="flex items-center gap-4 mb-3">
@@ -176,11 +172,11 @@ const paginatorPt = {
                         <div class="bg-gray-50 dark:bg-[#1a1a1a] p-5 rounded-2xl border border-gray-100 dark:border-[#3a3a3a]">
                             <span class="text-2xs uppercase tracking-widest font-bold text-gray-500 block mb-3 m-0">Búsqueda global</span>
                             <IconField iconPosition="left">
-                                <InputIcon class="pi pi-search !text-sm text-gray-400"></InputIcon>
+                                <InputIcon class="pi pi-search !text-sm"></InputIcon>
                                 <InputText v-model="search" @input="onSearch" placeholder="Nombre o SKU..." :pt="inputPt" class="!pl-10" />
                             </IconField>
                         </div>
-                        
+
                         <!-- Categorías -->
                         <div class="bg-gray-50 dark:bg-[#1a1a1a] p-5 rounded-2xl border border-gray-100 dark:border-[#3a3a3a] flex-grow flex flex-col max-h-[500px]">
                             <div class="flex justify-between items-center mb-4">
@@ -204,31 +200,31 @@ const paginatorPt = {
 
                     <!-- Main Grid -->
                     <div class="flex-1 flex flex-col min-w-0">
-                        
+
                         <!-- Top Bar del Grid -->
                         <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-gray-50 dark:bg-[#1a1a1a] p-4 rounded-2xl border border-gray-100 dark:border-[#3a3a3a] mb-6">
                             <div class="text-sm text-gray-600 dark:text-gray-400">
                                 Explorando <span class="font-bold text-gray-900 dark:text-white font-mono">{{ formatNumber(products.total) }}</span> productos base
                             </div>
-                            <Button label="Seleccionar todos (página)" icon="pi pi-check-square" size="small" severity="secondary" outlined class="!rounded-xl !uppercase !tracking-widest !text-2xs !font-bold w-full sm:w-auto" @click="toggleSelectAllPage" />
+                            <Button label="Seleccionar todos (página)" icon="pi pi-check-square" size="small" severity="secondary" outlined class="!uppercase !tracking-widest !text-2xs !font-bold w-full sm:w-auto" @click="toggleSelectAllPage" />
                         </div>
 
                         <!-- DataView Grid -->
-                        <DataView :value="products.data" layout="grid" :pt="{ content: { class: '!bg-transparent' } }">
+                        <DataView :value="products.data" layout="grid">
                             <template #grid="slotProps">
                                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 w-full">
-                                    <div v-for="item in slotProps.items" :key="item.id" 
+                                    <div v-for="item in slotProps.items" :key="item.id"
                                          class="group relative bg-gray-50 dark:bg-[#1a1a1a] rounded-2xl transition-all duration-200 overflow-hidden flex flex-col select-none border cursor-pointer h-[280px]"
                                          :class="[
-                                            isSelected(item.id) 
-                                                ? 'border-primary-500 bg-primary-50 dark:bg-primary-900/10 shadow-[0_0_15px_rgba(59,130,246,0.15)] z-10' 
-                                                : (item.is_imported 
-                                                    ? 'border-green-500 dark:border-green-800/60 bg-green-50/50 dark:bg-green-900/10 opacity-80' 
+                                            isSelected(item.id)
+                                                ? 'border-primary-500 bg-primary-50 dark:bg-primary-900/10 shadow-[0_0_15px_rgba(59,130,246,0.15)] z-10'
+                                                : (item.is_imported
+                                                    ? 'border-green-500 dark:border-green-800/60 bg-green-50/50 dark:bg-green-900/10 opacity-80'
                                                     : 'border-gray-200 dark:border-[#3a3a3a] hover:border-gray-300 dark:hover:border-gray-500')
                                          ]"
                                          @click="!item.is_imported && toggleSelection(item.id)"
                                     >
-                                        
+
                                         <!-- Etiqueta Importado -->
                                         <div v-if="item.is_imported" class="absolute top-0 inset-x-0 bg-green-500 text-white text-3xs font-bold text-center py-1 z-20 shadow-sm tracking-widest uppercase">
                                             <i class="pi pi-check-circle !text-3xs mr-1"></i> Ya en tu tienda
@@ -243,10 +239,10 @@ const paginatorPt = {
                                         </div>
 
                                         <!-- Imagen -->
-                                        <div class="relative h-40 flex items-center justify-center p-4 bg-white dark:bg-[#232323] border-b border-gray-100 dark:border-[#2a2a2a] shrink-0" :class="item.is_imported ? 'mt-6' : ''"> 
+                                        <div class="relative h-40 flex items-center justify-center p-4 bg-white dark:bg-[#232323] border-b border-gray-100 dark:border-[#2a2a2a] shrink-0" :class="item.is_imported ? 'mt-6' : ''">
                                             <img v-if="item.image_url" :src="item.image_url" class="max-h-full max-w-full object-contain mix-blend-multiply dark:mix-blend-normal" :class="item.is_imported ? 'grayscale-[0.5]' : ''" />
                                             <i v-else class="pi pi-image !text-4xl text-gray-300 dark:text-gray-600"></i>
-                                            
+
                                             <span class="absolute bottom-2 left-2 text-3xs uppercase tracking-widest font-bold bg-gray-100 dark:bg-[#1a1a1a] text-gray-600 dark:text-gray-400 px-2 py-1 rounded-full border border-gray-200 dark:border-[#3a3a3a] max-w-[80%] truncate">
                                                 {{ item.category }}
                                             </span>
@@ -257,7 +253,7 @@ const paginatorPt = {
                                             <h4 class="font-medium text-gray-900 dark:text-gray-100 text-sm leading-snug line-clamp-2 m-0" :title="item.name">
                                                 {{ item.name }}
                                             </h4>
-                                            
+
                                             <div class="mt-auto flex items-end justify-between pt-2">
                                                 <div class="flex flex-col">
                                                     <span class="text-2xs text-gray-500 font-mono m-0 mb-0.5">SKU: {{ item.sku }}</span>
@@ -278,27 +274,27 @@ const paginatorPt = {
             </div>
 
             <!-- Floating Action Bar (Aparece cuando hay items seleccionados) -->
-            <transition 
-                enter-active-class="transform transition duration-300 ease-out" 
-                enter-from-class="translate-y-full opacity-0" 
-                enter-to-class="translate-y-0 opacity-100" 
-                leave-active-class="transform transition duration-200 ease-in" 
+            <transition
+                enter-active-class="transform transition duration-300 ease-out"
+                enter-from-class="translate-y-full opacity-0"
+                enter-to-class="translate-y-0 opacity-100"
+                leave-active-class="transform transition duration-200 ease-in"
                 leave-from-class="translate-y-0 opacity-100" leave-to-class="translate-y-full opacity-0">
-                
+
                 <div v-if="selectedProducts.length > 0" class="fixed bottom-8 left-1/2 transform -translate-x-1/2 z-50 bg-white dark:bg-[#232323] p-3 rounded-full shadow-2xl border border-gray-200 dark:border-[#4a4a4a] flex items-center gap-4 max-w-[95vw] sm:max-w-[90vw]">
-                    
+
                     <div class="flex items-center gap-3 pl-3">
                         <div class="w-8 h-8 rounded-full bg-primary-500 text-white flex items-center justify-center font-bold text-sm shadow-[0_0_10px_rgba(59,130,246,0.5)]">
                             {{ selectedProducts.length }}
                         </div>
                         <span class="text-2xs uppercase tracking-widest font-bold text-gray-500 dark:text-gray-400 hidden sm:inline m-0">productos seleccionados</span>
                     </div>
-                    
+
                     <div class="h-8 w-px bg-gray-200 dark:bg-[#3a3a3a]"></div>
-                    
+
                     <div class="flex items-center gap-2 pr-1">
-                        <Button icon="pi pi-times" text rounded severity="secondary" v-tooltip.top="'Limpiar selección'" @click="clearSelection" class="!w-10 !h-10 !text-gray-400 hover:!bg-gray-100 dark:hover:!bg-[#1a1a1a]" />
-                        <Button :label="loadingImport ? 'Importando...' : 'Importar al inventario'" icon="pi pi-download" :loading="loadingImport" @click="importProducts()" severity="primary" class="!rounded-full !uppercase !tracking-widest !text-xs !font-bold px-6 shadow-sm" />
+                        <Button icon="pi pi-times" text rounded severity="secondary" v-tooltip.top="'Limpiar selección'" @click="clearSelection" class="!w-10 !h-10" />
+                        <Button :label="loadingImport ? 'Importando...' : 'Importar al inventario'" icon="pi pi-download" :loading="loadingImport" @click="importProducts()" severity="primary" class="!uppercase !tracking-widest !text-xs !font-bold px-6" />
                     </div>
                 </div>
             </transition>

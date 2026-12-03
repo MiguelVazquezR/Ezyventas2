@@ -1,5 +1,5 @@
 <script setup>
-import { computed, ref, watch, onMounted, onUnmounted } from 'vue';
+import { ref, watch, onMounted, onUnmounted } from 'vue';
 import { useVirtualNumpad } from '@/Composables/useVirtualNumpad';
 
 const { isVisible, activeLabel, activeMode, anchorRect, close, handleKey } = useVirtualNumpad();

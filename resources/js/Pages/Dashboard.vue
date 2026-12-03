@@ -1,12 +1,12 @@
 <script setup>
 import { Link, router } from '@inertiajs/vue3';
 import { computed, ref } from 'vue';
-import axios from 'axios'; 
+import axios from 'axios';
 import AppLayout from '@/Layouts/AppLayout.vue';
 import BankAccountHistoryModal from '@/Components/BankAccountHistoryModal.vue';
 import BankAccountTransferModal from '@/Components/BankAccountTransferModal.vue';
 import BannerOverlay from '@/Components/BannerOverlay.vue';
-import { usePermissions } from '@/Composables'; 
+import { usePermissions } from '@/Composables';
 
 const props = defineProps({
     stats: Object,
@@ -136,8 +136,8 @@ const filteredModalItems = computed(() => {
 });
 
 const modalTitle = computed(() => {
-    return activeModalType.value === 'layaways' 
-        ? 'Vencimientos próximos (Apartados y Créditos)' 
+    return activeModalType.value === 'layaways'
+        ? 'Vencimientos próximos (Apartados y Créditos)'
         : 'Próximas entregas de pedidos';
 });
 
@@ -148,7 +148,7 @@ const fetchExpiringLayaways = async () => {
     isInfoModalVisible.value = true;
     isLoadingModal.value = true;
     modalItems.value = [];
-    
+
     try {
         const response = await axios.get(route('dashboard.expiring-layaways'));
         modalItems.value = response.data;
@@ -166,7 +166,7 @@ const fetchUpcomingDeliveries = async () => {
     isInfoModalVisible.value = true;
     isLoadingModal.value = true;
     modalItems.value = [];
-    
+
     try {
         const response = await axios.get(route('dashboard.upcoming-deliveries'));
         modalItems.value = response.data;
@@ -178,9 +178,9 @@ const fetchUpcomingDeliveries = async () => {
 };
 
 const getExpirationSeverity = (days) => {
-    if (days < 0) return 'danger'; 
-    if (days <= 2) return 'danger'; 
-    return 'warning'; 
+    if (days < 0) return 'danger';
+    if (days <= 2) return 'danger';
+    return 'warning';
 };
 
 </script>
@@ -189,14 +189,14 @@ const getExpirationSeverity = (days) => {
     <AppLayout title="Dashboard">
 
         <!-- Banner Overlay invasivo -->
-        <BannerOverlay 
-            v-if="showBanner && activeBanner" 
-            :banner="activeBanner" 
-            @dismissed="onBannerDismissed" 
+        <BannerOverlay
+            v-if="showBanner && activeBanner"
+            :banner="activeBanner"
+            @dismissed="onBannerDismissed"
         />
 
         <div class="p-4 md:p-6 lg:p-8 space-y-6 max-w-[1600px] mx-auto">
-            
+
             <!-- Encabezado estilo Dashboard Automotriz -->
             <div class="flex flex-col md:flex-row justify-between items-start md:items-end gap-4 mb-8">
                 <div>
@@ -214,7 +214,7 @@ const getExpirationSeverity = (days) => {
             <div v-if="hasStatsToShow" class="space-y-6">
                 <!-- Fila 1: KPIs Principales (Diseño de Módulos Telemétricos) -->
                 <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-                    
+
                     <!-- Ventas de Hoy -->
                     <Link v-if="stats.today_sales !== undefined && hasPermission('dashboard.see_sales')" :href="route('transactions.index')"
                         class="relative bg-white dark:bg-[#232323] p-6 rounded-3xl border border-gray-100 dark:border-[#3a3a3a] hover:border-green-500/50 transition-all duration-300 group overflow-hidden">
@@ -236,9 +236,9 @@ const getExpirationSeverity = (days) => {
                             </span>
                         </div>
                     </Link>
-                    
+
                     <!-- Apartados y Créditos -->
-                    <div v-if="stats.expiring_debts_count !== undefined && hasPermission('dashboard.see_layaways')" 
+                    <div v-if="stats.expiring_debts_count !== undefined && hasPermission('dashboard.see_layaways')"
                         @click="fetchExpiringLayaways"
                         class="relative bg-white dark:bg-[#232323] p-6 rounded-3xl border border-gray-100 dark:border-[#3a3a3a] hover:border-purple-500/50 transition-all duration-300 cursor-pointer group overflow-hidden">
                         <div class="absolute -right-6 -top-6 w-24 h-24 bg-purple-500/10 rounded-full blur-2xl group-hover:bg-purple-500/20 transition-all"></div>
@@ -259,7 +259,7 @@ const getExpirationSeverity = (days) => {
                     </div>
 
                     <!-- Próximas Entregas -->
-                    <div v-if="stats.upcoming_deliveries_count !== undefined && hasPermission('dashboard.see_orders')" 
+                    <div v-if="stats.upcoming_deliveries_count !== undefined && hasPermission('dashboard.see_orders')"
                         @click="fetchUpcomingDeliveries"
                         class="relative bg-white dark:bg-[#232323] p-6 rounded-3xl border border-gray-100 dark:border-[#3a3a3a] hover:border-blue-500/50 transition-all duration-300 cursor-pointer group overflow-hidden">
                         <div class="absolute -right-6 -top-6 w-24 h-24 bg-blue-500/10 rounded-full blur-2xl group-hover:bg-blue-500/20 transition-all"></div>
@@ -409,7 +409,7 @@ const getExpirationSeverity = (days) => {
                                     <Button icon="pi pi-ellipsis-v" text rounded severity="secondary" @click="toggleMenu($event, account)" class="!w-8 !h-8" />
                                 </div>
                             </div>
-                            <Menu ref="menu" :model="menuItems" :popup="true" class="!rounded-xl !border-gray-200 dark:!border-[#3a3a3a] dark:!bg-[#232323]" />
+                            <Menu ref="menu" :model="menuItems" :popup="true" />
                         </div>
                         <div v-else class="text-center py-10 bg-gray-50 dark:bg-[#1a1a1a] rounded-2xl">
                             <i class="pi pi-wallet !text-3xl text-gray-400 mb-3"></i>
@@ -434,7 +434,7 @@ const getExpirationSeverity = (days) => {
                                     <div class="relative">
                                         <img v-if="product.image" :src="product.image" :alt="product.name"
                                             class="w-12 h-12 rounded-xl object-cover shadow-sm group-hover:shadow-md transition-shadow">
-                                        <Avatar v-else :label="getInitials(product.name)" shape="circle" size="large" class="!rounded-xl !bg-gray-100 dark:!bg-[#3a3a3a] !text-gray-600 dark:!text-gray-300" />
+                                        <Avatar v-else :label="getInitials(product.name)" shape="circle" size="large" />
                                         <div class="absolute -top-2 -right-2 w-5 h-5 bg-gray-900 dark:bg-white text-white dark:text-gray-900 rounded-full flex items-center justify-center text-2xs font-bold shadow-sm">
                                             {{ index + 1 }}
                                         </div>
@@ -451,7 +451,7 @@ const getExpirationSeverity = (days) => {
                             </li>
                         </ul>
                         <Link :href="route('products.index')" class="block mt-4">
-                            <Button label="Ver catálogo completo" severity="secondary" text class="w-full !rounded-xl !text-xs !uppercase !tracking-wider" />
+                            <Button label="Ver catálogo completo" severity="secondary" text class="w-full !text-xs !uppercase !tracking-wider" />
                         </Link>
                     </div>
 
@@ -469,7 +469,7 @@ const getExpirationSeverity = (days) => {
                                     class="flex items-center gap-4 hover:bg-gray-50 dark:hover:bg-[#1a1a1a] p-3 rounded-2xl transition-colors">
                                     <img v-if="product.image" :src="product.image" :alt="product.name"
                                         class="w-10 h-10 rounded-xl object-cover grayscale opacity-70">
-                                    <Avatar v-else :label="getInitials(product.name)" shape="circle" class="!rounded-xl !bg-gray-100 dark:!bg-[#3a3a3a] !text-gray-500" />
+                                    <Avatar v-else :label="getInitials(product.name)" shape="circle" />
                                     <div class="flex-grow overflow-hidden">
                                         <p class="font-medium text-sm text-gray-900 dark:text-gray-300 truncate">{{ product.name }}</p>
                                         <div class="flex items-center gap-2 mt-1">
@@ -498,18 +498,18 @@ const getExpirationSeverity = (days) => {
 
                 <!-- Fila 4: Clientes e Inventario -->
                 <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-6">
-                    
+
                     <!-- Actividad Clientes -->
                     <div v-if="stats.recent_customers" class="bg-white dark:bg-[#232323] p-6 rounded-3xl border border-gray-100 dark:border-[#3a3a3a]">
                         <h2 class="text-xs font-bold text-gray-400 dark:text-gray-500 tracking-widest uppercase mb-6">Radar de Clientes</h2>
-                        
+
                         <div class="mb-6">
                             <h3 class="text-2xs uppercase tracking-wider text-gray-500 mb-3 border-b border-gray-100 dark:border-[#3a3a3a] pb-1">Nuevos Registros</h3>
                             <div class="flex flex-wrap gap-2">
                                 <Link v-for="customer in stats.recent_customers" :key="customer.id"
                                     :href="route('customers.show', customer.id)"
                                     class="flex items-center gap-2 bg-gray-50 dark:bg-[#1a1a1a] pr-3 py-1 pl-1 rounded-full hover:bg-gray-100 dark:hover:bg-[#2a2a2a] transition-colors border border-transparent hover:border-gray-200 dark:hover:border-gray-700">
-                                    <Avatar :label="getInitials(customer.name)" shape="circle" size="small" class="!bg-blue-100 !text-blue-600 dark:!bg-blue-900/30 dark:!text-blue-400 !text-xs" />
+                                    <Avatar :label="getInitials(customer.name)" shape="circle" size="small" class="!text-xs" />
                                     <span class="text-xs font-medium text-gray-700 dark:text-gray-300">{{ customer.name.split(' ')[0] }}</span>
                                 </Link>
                             </div>
@@ -522,7 +522,7 @@ const getExpirationSeverity = (days) => {
                                     :href="route('customers.show', customer.id)"
                                     class="flex items-center justify-between p-3 rounded-2xl bg-gray-50 dark:bg-[#1a1a1a] hover:bg-gray-100 dark:hover:bg-[#2a2a2a] transition-colors border border-transparent hover:border-gray-200 dark:hover:border-gray-700">
                                     <div class="flex items-center gap-3">
-                                        <Avatar :label="getInitials(customer.name)" shape="circle" class="!bg-purple-100 !text-purple-600 dark:!bg-purple-900/30 dark:!text-purple-400" />
+                                        <Avatar :label="getInitials(customer.name)" shape="circle" />
                                         <span class="text-sm font-medium text-gray-900 dark:text-gray-100">{{ customer.name }}</span>
                                     </div>
                                     <div class="flex flex-col items-end">
@@ -535,14 +535,14 @@ const getExpirationSeverity = (days) => {
                     </div>
 
                     <!-- Resumen Inventario (Estilo Batería/Almacenamiento) -->
-                    <div v-if="stats.inventory_summary && hasPermission('dashboard.see_inventory_details')" 
+                    <div v-if="stats.inventory_summary && hasPermission('dashboard.see_inventory_details')"
                         class="bg-white dark:bg-[#232323] p-6 lg:p-8 rounded-3xl border border-gray-100 dark:border-[#3a3a3a] flex flex-col justify-between relative overflow-hidden">
                         <!-- Icono de fondo marca de agua -->
                         <i class="pi pi-box absolute -right-10 -bottom-10 !text-[150px] text-gray-50 dark:text-[#2a2a2a] z-0 pointer-events-none"></i>
-                        
+
                         <div class="relative z-10">
                             <h2 class="text-xs font-bold text-gray-400 dark:text-gray-500 tracking-widest uppercase mb-6">Estado de Almacén</h2>
-                            
+
                             <div class="grid grid-cols-2 gap-4 mb-8">
                                 <div>
                                     <p class="text-2xs text-gray-500 uppercase tracking-widest mb-1">Valor Venta</p>
@@ -565,7 +565,7 @@ const getExpirationSeverity = (days) => {
                                     <div class="bg-yellow-500 hover:brightness-110 transition-all" :style="{ width: `${inventoryPercentages.lowStock}%` }" title="Stock Bajo"></div>
                                     <div class="bg-red-500 hover:brightness-110 transition-all" :style="{ width: `${inventoryPercentages.outOfStock}%` }" title="Agotado"></div>
                                 </div>
-                                
+
                                 <div class="flex justify-between pt-2">
                                     <div class="text-center">
                                         <div class="flex items-center justify-center gap-1.5 mb-1">
@@ -613,15 +613,15 @@ const getExpirationSeverity = (days) => {
             @transfer-success="onTransferSuccess" />
 
         <!-- MODAL UNIFICADO: Apartados y Entregas (Estilo Pop-up Sistema) -->
-        <Dialog v-model:visible="isInfoModalVisible" :header="modalTitle" 
+        <Dialog v-model:visible="isInfoModalVisible" :header="modalTitle"
             modal :style="{ width: '55rem' }" :breakpoints="{ '960px': '75vw', '640px': '95vw' }"
             :pt="{
-                root: { class: 'dark:bg-[#232323] border-none shadow-2xl rounded-3xl overflow-hidden' },
-                header: { class: 'dark:bg-[#232323] border-b border-gray-100 dark:border-[#3a3a3a] px-8 py-6' },
+                root: { class: 'overflow-hidden' },
+                header: { class: 'px-8 py-6' },
                 title: { class: 'text-xl font-light tracking-tight' },
-                content: { class: 'dark:bg-[#232323] px-8 py-6' }
+                content: { class: 'px-8 py-6' }
             }">
-            
+
             <div v-if="isLoadingModal" class="flex flex-col items-center justify-center py-12">
                 <i class="pi pi-spin pi-spinner-dotted !text-4xl text-primary-500 mb-4"></i>
                 <span class="text-sm text-gray-500 uppercase tracking-widest animate-pulse">Sincronizando...</span>
@@ -643,35 +643,22 @@ const getExpirationSeverity = (days) => {
 
                 <!-- Filtros (tipo y cliente) debajo de la guía -->
                 <div v-if="activeModalType === 'layaways'" class="mb-6 flex flex-col sm:flex-row gap-3">
-                    <SelectButton v-model="modalFilter" :options="modalFilterOptions" optionLabel="label" optionValue="value" :allowEmpty="false" class="w-full sm:w-auto"
-                        :pt="{
-                            root: { class: 'bg-gray-50 dark:bg-[#1a1a1a] rounded-full p-1 border border-gray-100 dark:border-[#3a3a3a] flex' },
-                            button: ({ context }) => ({
-                                class: [
-                                    'rounded-full px-4 py-1.5 transition-colors focus:ring-0 !border-none text-xs font-bold uppercase tracking-widest flex-1 justify-center',
-                                    context.active ? '!bg-primary-500 !text-white' : '!bg-transparent !text-gray-500 dark:!text-gray-400 hover:!text-gray-700 dark:hover:!text-gray-200'
-                                ]
-                            })
-                        }" />
+                    <SelectButton v-model="modalFilter" :options="modalFilterOptions" optionLabel="label" optionValue="value" :allowEmpty="false" />
 
                     <Select v-model="customerFilter" :options="customerFilterOptions" optionLabel="label" optionValue="value" placeholder="Todos los clientes" showClear filter class="w-full sm:w-72"
                         :pt="{
-                            root: { class: 'h-10 w-full min-w-0 !rounded-xl !bg-gray-50 dark:!bg-[#1a1a1a] !border-gray-100 dark:!border-[#3a3a3a] focus:dark:!border-primary-500 !transition-colors flex items-center' },
-                            label: { class: '!text-sm !text-gray-900 dark:!text-white' },
-                            clearIcon: { class: '!text-gray-400' },
-                            dropdown: { class: '!bg-transparent !text-gray-500 dark:!text-gray-400' },
-                            overlay: { class: 'dark:!bg-[#232323] !rounded-2xl !border-gray-100 dark:!border-[#3a3a3a]' }
+                            root: { class: 'h-10 w-full min-w-0 !transition-colors flex items-center' },
+                            label: { class: '!text-sm' }
                         }" />
                 </div>
 
                 <div v-if="filteredModalItems.length > 0">
-                <DataTable :value="filteredModalItems" responsiveLayout="scroll" paginator :rows="5" 
+                <DataTable :value="filteredModalItems" responsiveLayout="scroll" paginator :rows="5"
                     :pt="{
-                        root: { class: 'border border-gray-100 dark:border-[#3a3a3a] rounded-2xl overflow-hidden' },
-                        headerRow: { class: 'bg-gray-50 dark:bg-[#1a1a1a]' },
-                        headerCell: { class: 'bg-transparent text-xs uppercase tracking-widest text-gray-500 font-bold py-4 border-b border-gray-100 dark:border-[#3a3a3a]' },
-                        row: { class: 'dark:bg-[#232323] hover:bg-gray-50 dark:hover:bg-[#2a2a2a] transition-colors' },
-                        bodyCell: { class: 'py-4 border-b border-gray-50 dark:border-[#2a2a2a]' }
+                        root: { class: 'overflow-hidden' },
+                        headerCell: { class: 'text-xs uppercase tracking-widest font-bold py-4' },
+                        row: { class: 'transition-colors' },
+                        bodyCell: { class: 'py-4' }
                     }">
                     <Column field="folio" header="Folio" sortable>
                         <template #body="{ data }">
@@ -679,13 +666,13 @@ const getExpirationSeverity = (days) => {
                                 <Link :href="route('transactions.show', data.id)" class="text-primary-600 dark:text-primary-400 hover:text-primary-500 font-mono font-bold transition-colors">
                                     {{ data.folio }}
                                 </Link>
-                                <Tag :value="data.type === 'apartado' ? 'Apartado' : 'Crédito'" 
-                                     :severity="data.type === 'apartado' ? 'info' : 'warn'" 
-                                     class="!text-3xs !px-2 !py-0.5 !rounded-full !uppercase !tracking-wider" />
+                                <Tag :value="data.type === 'apartado' ? 'Apartado' : 'Crédito'"
+                                     :severity="data.type === 'apartado' ? 'info' : 'warn'"
+                                     class="!text-3xs !px-2 !py-0.5 !uppercase !tracking-wider" />
                             </div>
                         </template>
                     </Column>
-                    
+
                     <Column field="customer_name" header="Contacto" sortable>
                         <template #body="{ data }">
                             <Link v-if="data.customer_id" :href="route('customers.show', data.customer_id)" class="text-gray-900 dark:text-white hover:text-primary-500 font-medium transition-colors">
@@ -700,13 +687,13 @@ const getExpirationSeverity = (days) => {
 
                     <Column v-if="activeModalType === 'layaways'" field="expiration_date" header="Estado" sortable>
                         <template #body="{ data }">
-                            <Tag :value="data.expiration_date" :severity="getExpirationSeverity(data.days_remaining)" class="!rounded-md !font-mono !text-xs" />
+                            <Tag :value="data.expiration_date" :severity="getExpirationSeverity(data.days_remaining)" class="!font-mono !text-xs" />
                             <div class="text-xs font-medium mt-1" :class="data.days_remaining < 0 ? 'text-red-500' : 'text-gray-500'">
                                 {{ data.days_remaining < 0 ? `Venció hace ${Math.abs(data.days_remaining)} d` : (data.days_remaining == 0 ? 'Vence hoy' : `En ${data.days_remaining} d`) }}
                             </div>
                         </template>
                     </Column>
-                    
+
                     <Column v-else field="delivery_date" header="Logística" sortable>
                         <template #body="{ data }">
                             <span class="font-mono text-sm block text-gray-900 dark:text-white">{{ data.delivery_date }}</span>
@@ -726,7 +713,7 @@ const getExpirationSeverity = (days) => {
                             </span>
                         </template>
                     </Column>
-                    
+
                     <Column v-else header="Destino">
                         <template #body="{ data }">
                             <div class="text-xs max-w-[180px] text-gray-600 dark:text-gray-400 leading-tight">

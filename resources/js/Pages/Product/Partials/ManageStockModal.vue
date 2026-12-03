@@ -430,7 +430,7 @@ const submit = () => {
                         <InputLabel value="Fecha de compra / del gasto" />
                         <DatePicker v-model="form.expense_date" dateFormat="dd/mm/yy" :maxDate="new Date()"
                             showIcon class="w-full mt-1"
-                            :pt="{ root: { class: '!rounded-2xl !bg-gray-50 dark:!bg-[#1a1a1a] !border-gray-100 dark:!border-[#3a3a3a]' } }" />
+                            />
                         <InputError :message="form.errors.expense_date" class="mt-1" />
                     </div>
 

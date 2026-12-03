@@ -11,7 +11,7 @@ const props = defineProps({
     quote: Object,
     activities: Array,
     customFieldDefinitions: Array,
-    printTemplates: Array, 
+    printTemplates: Array,
 });
 
 const confirm = useConfirm();
@@ -100,7 +100,7 @@ const selectedTemplate = ref(null);
 
 const handlePrintAction = () => {
     if (props.printTemplates && props.printTemplates.length > 0) {
-        selectedTemplate.value = null; 
+        selectedTemplate.value = null;
         showTemplateDialog.value = true;
     } else {
         openPrintWindow();
@@ -110,7 +110,7 @@ const handlePrintAction = () => {
 const openPrintWindow = () => {
     const url = route('quotes.print', {
         quote: props.quote.id,
-        template_id: selectedTemplate.value 
+        template_id: selectedTemplate.value
     });
     window.open(url, '_blank');
     showTemplateDialog.value = false;
@@ -168,8 +168,8 @@ const getStatusSeverity = (status) => {
 
 const getItemType = (itemableType) => {
     if (!itemableType) return { text: 'Servicio', icon: 'pi-wrench', severity: 'success' };
-    return itemableType.includes('Product') 
-        ? { text: 'Producto', icon: 'pi pi-box', severity: 'info' } 
+    return itemableType.includes('Product')
+        ? { text: 'Producto', icon: 'pi pi-box', severity: 'info' }
         : { text: 'Servicio', icon: 'pi pi-wrench', severity: 'success' };
 };
 
@@ -196,45 +196,43 @@ const hasDetails = computed(() => {
 
 // --- TESLA UI PASS-THROUGH (PT) ---
 const menuPt = {
-    root: { class: 'dark:!bg-[#232323] !border-gray-200 dark:!border-[#3a3a3a] !rounded-2xl !p-2 !shadow-2xl mt-1' },
-    content: { class: 'dark:hover:!bg-[#1a1a1a] !rounded-xl !transition-colors' },
-    label: { class: 'text-sm font-medium text-gray-900 dark:!text-gray-200' },
-    icon: { class: 'dark:!text-gray-400 !text-sm mr-3' }
+    root: { class: '!p-2 mt-1' },
+    content: { class: '!transition-colors' },
+    label: { class: 'text-sm font-medium' },
+    icon: { class: '!text-sm mr-3' }
 };
 
 const dialogPt = {
-    root: { class: 'dark:bg-[#232323] border border-gray-100 dark:border-[#3a3a3a] rounded-3xl shadow-2xl overflow-hidden' },
-    header: { class: 'dark:bg-[#232323] border-b border-gray-100 dark:border-[#3a3a3a] px-6 py-5' },
-    title: { class: 'text-lg font-medium text-gray-900 dark:text-white tracking-tight m-0' },
-    content: { class: 'dark:bg-[#232323] p-6 lg:p-8' },
-    closeButton: { class: 'hover:bg-gray-100 dark:hover:bg-[#1a1a1a] transition-colors rounded-full w-8 h-8 flex items-center justify-center' },
-    closeButtonIcon: { class: 'dark:text-gray-400 !text-sm' },
-    mask: { class: 'bg-gray-900/60 dark:bg-black/80' } 
+    root: { class: 'overflow-hidden' },
+    header: { class: 'px-6 py-5' },
+    title: { class: 'text-lg font-medium tracking-tight m-0' },
+    content: { class: 'p-6 lg:p-8' },
+    closeButton: { class: 'transition-colors w-8 h-8 flex items-center justify-center' },
+    closeButtonIcon: { class: '!text-sm' }
 };
 
 const dataTablePt = {
-    root: { class: 'border border-gray-100 dark:border-[#3a3a3a] rounded-2xl overflow-hidden' },
-    headerRow: { class: 'bg-gray-50 dark:bg-[#1a1a1a]' },
-    headerCell: { class: 'bg-transparent text-2xs uppercase tracking-widest text-gray-500 font-bold py-4 px-4 border-b border-gray-100 dark:border-[#3a3a3a]' },
-    bodyRow: { class: 'dark:bg-[#232323] hover:bg-gray-50 dark:hover:bg-[#1a1a1a] transition-colors text-sm text-gray-700 dark:text-gray-300 group' },
-    bodyCell: { class: 'py-4 px-4 border-b border-gray-50 dark:border-[#2a2a2a]' },
+    root: { class: 'overflow-hidden' },
+    headerCell: { class: 'text-2xs uppercase tracking-widest font-bold py-4 px-4' },
+    bodyRow: { class: 'transition-colors text-sm group' },
+    bodyCell: { class: 'py-4 px-4' },
 };
 
 const tagPt = {
-    root: { class: '!rounded-full !px-3 !py-1 !text-3xs !uppercase !tracking-widest !font-bold' },
+    root: { class: '!px-3 !py-1 !text-3xs !uppercase !tracking-widest !font-bold' },
     icon: { class: '!text-3xs !mr-1.5' }
 };
 
 const stepperPt = { root: { class: 'w-full' } };
-const stepListPt = { root: { class: 'flex justify-between items-center w-full !bg-transparent !p-0 !border-none' } };
-const stepPt = { root: { class: 'flex-1 first:flex-initial last:flex-initial !bg-transparent !border-none !p-0' } };
+const stepListPt = { root: { class: 'flex justify-between items-center w-full !p-0' } };
+const stepPt = { root: { class: 'flex-1 first:flex-initial last:flex-initial !p-0' } };
 </script>
 
 <template>
     <Head :title="`Cotización #${quote.folio}`" />
     <AppLayout>
         <div class="p-4 md:p-6 lg:p-8 max-w-[1600px] mx-auto space-y-6">
-            
+
             <!-- Breadcrumb / Botón de regreso -->
             <div class="flex items-center">
                 <Link :href="route('quotes.index')" class="inline-flex items-center gap-2 text-2xs uppercase tracking-widest font-bold text-gray-500 hover:text-gray-900 dark:hover:text-white transition-colors">
@@ -250,9 +248,9 @@ const stepPt = { root: { class: 'flex-1 first:flex-initial last:flex-initial !bg
                     </h1>
                     <div class="flex items-center gap-4 mt-3 flex-wrap">
                         <Tag :value="quote.status.replace('_', ' ')" :severity="getStatusSeverity(quote.status)" class="capitalize" :pt="tagPt" />
-                        
+
                         <span class="text-gray-300 dark:text-gray-700 hidden sm:block">|</span>
-                        
+
                         <div class="flex items-center gap-2">
                             <span class="text-2xs uppercase tracking-widest font-bold text-gray-400 m-0">Cliente:</span>
                             <span class="text-xs font-medium text-gray-900 dark:text-gray-100 flex items-center gap-1.5">
@@ -262,19 +260,19 @@ const stepPt = { root: { class: 'flex-1 first:flex-initial last:flex-initial !bg
                         </div>
                     </div>
                 </div>
-                
+
                 <div class="w-full sm:w-auto shrink-0 flex gap-2">
-                    <Button type="button" label="Opciones" icon="pi pi-chevron-down" iconPos="right" @click="toggleActionsMenu" severity="secondary" outlined class="!rounded-xl !uppercase !tracking-widest !text-xs !font-bold w-full sm:w-auto" />
+                    <Button type="button" label="Opciones" icon="pi pi-chevron-down" iconPos="right" @click="toggleActionsMenu" severity="secondary" outlined class="!uppercase !tracking-widest !text-xs !font-bold w-full sm:w-auto" />
                     <Menu ref="actionsMenu" :model="actionItems" :popup="true" :pt="menuPt" />
                 </div>
             </div>
 
             <!-- Grid Content -->
             <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 lg:gap-8">
-                
+
                 <!-- Columna Principal -->
                 <div class="lg:col-span-2 space-y-6 lg:space-y-8 flex flex-col">
-                    
+
                     <!-- Stepper -->
                     <div class="bg-white dark:bg-[#232323] p-6 lg:p-8 rounded-3xl border border-gray-100 dark:border-[#3a3a3a] flex flex-col w-full overflow-hidden">
                         <div class="mb-8 flex items-center gap-3">
@@ -289,48 +287,48 @@ const stepPt = { root: { class: 'flex-1 first:flex-initial last:flex-initial !bg
 
                         <!-- Banners de Estados Terminales -->
                         <div v-if="showStatusBanner" class="p-6 rounded-2xl border flex flex-col items-center justify-center text-center"
-                            :class="{ 
-                                'bg-red-50 dark:bg-red-900/10 border-red-100 dark:border-red-900/30 text-red-700 dark:text-red-400': ['rechazada', 'cancelada'].includes(quote.status), 
-                                'bg-orange-50 dark:bg-orange-900/10 border-orange-100 dark:border-orange-900/30 text-orange-700 dark:text-orange-400': quote.status === 'expirada' 
+                            :class="{
+                                'bg-red-50 dark:bg-red-900/10 border-red-100 dark:border-red-900/30 text-red-700 dark:text-red-400': ['rechazada', 'cancelada'].includes(quote.status),
+                                'bg-orange-50 dark:bg-orange-900/10 border-orange-100 dark:border-orange-900/30 text-orange-700 dark:text-orange-400': quote.status === 'expirada'
                             }">
                             <i class="pi pi-times-circle !text-4xl mb-3" v-if="['rechazada', 'cancelada'].includes(quote.status)"></i>
                             <i class="pi pi-clock !text-4xl mb-3" v-if="quote.status === 'expirada'"></i>
-                            
+
                             <p class="font-bold text-sm m-0 tracking-tight">
                                 <span v-if="quote.status === 'cancelada'">Esta venta ha sido cancelada y el inventario ha sido liberado.</span>
                                 <span v-else>Esta cotización se encuentra: "{{ quote.status.replace('_', ' ').toUpperCase() }}".</span>
                             </p>
                         </div>
-                        
+
                         <!-- Stepper Visual -->
                         <div v-if="!isTerminalStatus" class="w-full overflow-x-auto custom-scrollbar pb-2">
                             <Stepper v-model:value="activeIndex" class="min-w-[500px]" :pt="stepperPt">
                                 <StepList :pt="stepListPt">
                                     <Step v-for="(step, index) in steps" :key="step.label" :value="index + 1" v-slot="{ value }" asChild :pt="stepPt">
                                         <div class="flex flex-row items-center" :class="index !== steps.length - 1 ? 'w-full' : 'w-auto'">
-                                            
+
                                             <button class="bg-transparent border-0 inline-flex flex-col gap-3 items-center justify-center focus:outline-none shrink-0 w-24"
-                                                @click="changeStatus(step.value, value)" 
+                                                @click="changeStatus(step.value, value)"
                                                 :disabled="!hasPermission('quotes.change_status')">
-                                                
+
                                                 <span :class="[
-                                                    'w-12 h-12 rounded-full border-2 flex items-center justify-center transition-all duration-300 relative z-10', 
-                                                    { 
+                                                    'w-12 h-12 rounded-full border-2 flex items-center justify-center transition-all duration-300 relative z-10',
+                                                    {
                                                         'bg-blue-500 border-blue-500 text-white shadow-[0_0_12px_rgba(59,130,246,0.6)] scale-110': value === activeIndex,
                                                         'bg-blue-500 border-blue-500 text-white': value < activeIndex,
-                                                        'bg-gray-50 dark:bg-[#1a1a1a] border-gray-200 dark:border-[#3a3a3a] text-gray-400': value > activeIndex, 
+                                                        'bg-gray-50 dark:bg-[#1a1a1a] border-gray-200 dark:border-[#3a3a3a] text-gray-400': value > activeIndex,
                                                         'cursor-pointer hover:border-blue-400 hover:text-blue-500 dark:hover:border-blue-500': value > activeIndex && hasPermission('quotes.change_status'),
                                                         'cursor-not-allowed': !hasPermission('quotes.change_status')
                                                     }
                                                 ]">
                                                     <i :class="step.icon" class="!text-lg" />
                                                 </span>
-                                                
+
                                                 <span :class="[
-                                                    'text-2xs uppercase tracking-widest text-center leading-tight m-0', 
-                                                    { 
-                                                        'text-blue-600 dark:text-blue-400 font-bold': value <= activeIndex, 
-                                                        'text-gray-500 font-medium': value > activeIndex 
+                                                    'text-2xs uppercase tracking-widest text-center leading-tight m-0',
+                                                    {
+                                                        'text-blue-600 dark:text-blue-400 font-bold': value <= activeIndex,
+                                                        'text-gray-500 font-medium': value > activeIndex
                                                     }
                                                 ]">
                                                     {{ step.label }}
@@ -338,7 +336,7 @@ const stepPt = { root: { class: 'flex-1 first:flex-initial last:flex-initial !bg
                                             </button>
 
                                             <!-- Línea Conectora -->
-                                            <div v-if="index !== steps.length - 1" 
+                                            <div v-if="index !== steps.length - 1"
                                                  class="h-1 flex-grow rounded-full mx-2 transition-all duration-500 relative -top-3"
                                                  :class="value < activeIndex ? 'bg-blue-500 shadow-[0_0_8px_rgba(59,130,246,0.5)]' : 'bg-gray-100 dark:bg-[#3a3a3a]'">
                                             </div>
@@ -364,11 +362,11 @@ const stepPt = { root: { class: 'flex-1 first:flex-initial last:flex-initial !bg
                         <DataTable :value="quote.items" responsiveLayout="scroll" :pt="dataTablePt">
                             <Column header="Tipo" style="width: 8rem">
                                 <template #body="{ data }">
-                                    <Tag 
-                                        :value="getItemType(data.itemable_type).text" 
-                                        :severity="getItemType(data.itemable_type).severity" 
+                                    <Tag
+                                        :value="getItemType(data.itemable_type).text"
+                                        :severity="getItemType(data.itemable_type).severity"
                                         :icon="getItemType(data.itemable_type).icon"
-                                        :pt="tagPt" 
+                                        :pt="tagPt"
                                     />
                                 </template>
                             </Column>
@@ -390,7 +388,7 @@ const stepPt = { root: { class: 'flex-1 first:flex-initial last:flex-initial !bg
                                 <template #body="{ data }"><span class="font-mono text-base font-bold text-gray-900 dark:text-white m-0">{{ formatCurrency(data.line_total) }}</span></template>
                             </Column>
                         </DataTable>
-                        
+
                         <!-- Totales -->
                         <div class="flex justify-end mt-6">
                             <div class="w-full sm:w-80 bg-gray-50 dark:bg-[#1a1a1a] p-4 lg:p-5 rounded-2xl border border-gray-100 dark:border-[#3a3a3a] flex flex-col gap-3">
@@ -398,7 +396,7 @@ const stepPt = { root: { class: 'flex-1 first:flex-initial last:flex-initial !bg
                                     <span class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Subtotal</span>
                                     <span class="font-mono text-sm text-gray-900 dark:text-gray-300 m-0">{{ formatCurrency(quote.subtotal) }}</span>
                                 </div>
-                                
+
                                 <div v-if="quote.total_discount > 0" class="flex justify-between items-center">
                                     <span class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0 flex items-center gap-1">
                                         <i class="pi pi-tag !text-3xs"></i> Descuento
@@ -419,9 +417,9 @@ const stepPt = { root: { class: 'flex-1 first:flex-initial last:flex-initial !bg
                                     <span class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Envío / Visita</span>
                                     <span class="font-mono text-sm text-gray-900 dark:text-gray-300 m-0">+ {{ formatCurrency(quote.shipping_cost) }}</span>
                                 </div>
-                                
+
                                 <div class="border-t border-gray-200 dark:border-[#2a2a2a] my-1"></div>
-                                
+
                                 <div class="flex justify-between items-center">
                                     <span class="text-2xs uppercase tracking-widest font-bold text-gray-900 dark:text-gray-100 m-0">Total neto</span>
                                     <span class="font-light tracking-tight text-xl text-primary-600 dark:text-primary-400 m-0">{{ formatCurrency(quote.total_amount) }}</span>
@@ -466,7 +464,7 @@ const stepPt = { root: { class: 'flex-1 first:flex-initial last:flex-initial !bg
                                 <p class="text-2xs text-gray-500 uppercase tracking-widest mt-1 m-0">Auditoría y registro de cambios</p>
                             </div>
                         </div>
-                        
+
                         <div class="bg-gray-50 dark:bg-[#1a1a1a] rounded-2xl border border-gray-100 dark:border-[#3a3a3a] p-4 lg:p-6 overflow-hidden">
                             <ActivityHistory :activities="activities" />
                         </div>
@@ -475,11 +473,11 @@ const stepPt = { root: { class: 'flex-1 first:flex-initial last:flex-initial !bg
 
                 <!-- Columna Secundaria (Derecha) -->
                 <div class="lg:col-span-1 space-y-6 lg:space-y-8 flex flex-col">
-                    
+
                     <!-- Tarjeta de Detalles (Contacto / Envío) -->
                     <div class="bg-white dark:bg-[#232323] p-6 lg:p-8 rounded-3xl border border-gray-100 dark:border-[#3a3a3a] flex flex-col">
                         <h2 class="text-xs font-bold text-gray-400 dark:text-gray-500 tracking-widest uppercase m-0 mb-5">Detalles comerciales</h2>
-                        
+
                         <ul v-if="hasDetails" class="m-0 p-0 list-none space-y-4">
                             <li v-if="quote.recipient_name" class="flex flex-col border-b border-gray-100 dark:border-[#2a2a2a] pb-3">
                                 <span class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0 mb-1">Atención a:</span>
@@ -522,13 +520,13 @@ const stepPt = { root: { class: 'flex-1 first:flex-initial last:flex-initial !bg
                             </div>
                             <h2 class="text-xs font-bold text-gray-400 dark:text-gray-500 tracking-widest uppercase m-0">Versiones previas</h2>
                         </div>
-                        
+
                         <ul class="m-0 p-0 list-none space-y-3">
                             <li v-for="version in allVersions" :key="version.id">
                                 <Link :href="route('quotes.show', version.id)"
                                     class="block p-4 rounded-2xl border transition-colors group"
                                     :class="version.id === quote.id ? 'bg-primary-50 dark:bg-primary-900/10 border-primary-200 dark:border-primary-800' : 'bg-gray-50 dark:bg-[#1a1a1a] border-gray-100 dark:border-[#3a3a3a] hover:border-gray-300 dark:hover:border-gray-600'">
-                                    
+
                                     <div class="flex justify-between items-center mb-1">
                                         <span class="font-bold text-sm tracking-tight" :class="version.id === quote.id ? 'text-primary-700 dark:text-primary-400' : 'text-gray-900 dark:text-white'">
                                             Versión {{ version.version_number }}
@@ -592,8 +590,8 @@ const stepPt = { root: { class: 'flex-1 first:flex-initial last:flex-initial !bg
                         <i class="pi pi-plus !text-3xs"></i> Crear diseño nuevo
                     </Link>
                     <div class="flex justify-end gap-3 order-1 sm:order-2 w-full sm:w-auto">
-                        <Button label="Cancelar" text @click="showTemplateDialog = false" class="!rounded-xl !uppercase !tracking-widest !text-xs !font-bold" />
-                        <Button label="Generar PDF" icon="pi pi-file-pdf" @click="openPrintWindow" class="!rounded-xl !uppercase !tracking-widest !text-xs !font-bold px-6 shadow-sm" severity="primary" />
+                        <Button label="Cancelar" text @click="showTemplateDialog = false" class="!uppercase !tracking-widest !text-xs !font-bold" />
+                        <Button label="Generar PDF" icon="pi pi-file-pdf" @click="openPrintWindow" class="!uppercase !tracking-widest !text-xs !font-bold px-6" severity="primary" />
                     </div>
                 </div>
             </template>

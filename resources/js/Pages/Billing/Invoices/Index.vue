@@ -351,32 +351,31 @@ const onRowClick = (event) => {
 // Tesla UI Pass-Through configurations
 // ──────────────────────────────────────
 const dataTablePt = {
-    root: { class: 'border border-gray-100 dark:border-[#3a3a3a] rounded-2xl overflow-hidden' },
-    headerRow: { class: 'bg-gray-50 dark:bg-[#1a1a1a]' },
-    headerCell: { class: 'bg-transparent !text-2xs !uppercase !tracking-widest !font-bold !text-gray-400 py-4 px-4 border-b border-gray-100 dark:border-[#3a3a3a]' },
-    bodyRow: { class: 'dark:bg-[#232323] hover:bg-gray-50 dark:hover:bg-[#1a1a1a] transition-colors text-sm text-gray-700 dark:text-gray-300' },
-    bodyCell: { class: 'py-4 px-4 border-b border-gray-50 dark:border-[#2a2a2a]' },
-    paginator: { root: { class: 'dark:bg-[#1a1a1a] border-t border-gray-100 dark:border-[#3a3a3a] p-3' } },
+    root: { class: 'overflow-hidden' },
+    headerCell: { class: '!text-2xs !uppercase !tracking-widest !font-bold py-4 px-4' },
+    bodyRow: { class: 'transition-colors text-sm' },
+    bodyCell: { class: 'py-4 px-4' },
+    paginator: { root: { class: 'p-3' } },
 };
 
 const inputPt = {
-    root: { class: '!rounded-xl !bg-white dark:!bg-[#232323] !border-gray-200 dark:!border-[#3a3a3a] focus:dark:!border-primary-500 transition-colors !py-2 !text-sm w-full' },
+    root: { class: 'transition-colors !py-2 !text-sm w-full' },
 };
 
 const selectPt = {
-    root: { class: '!rounded-xl !bg-white dark:!bg-[#1a1a1a] !border-gray-200 dark:!border-[#3a3a3a] focus:dark:!border-primary-500 transition-colors !text-sm' },
+    root: { class: 'transition-colors !text-sm' },
 };
 
 const tagPt = {
-    root: { class: '!rounded-full !px-3 !py-1 !text-2xs !uppercase !tracking-widest !font-bold' },
+    root: { class: '!px-3 !py-1 !text-2xs !uppercase !tracking-widest !font-bold' },
     icon: { class: '!text-2xs !mr-1.5' },
 };
 
 const menuPt = {
-    root: { class: 'dark:!bg-[#232323] !border-gray-200 dark:!border-[#3a3a3a] !rounded-2xl !p-2 !shadow-2xl mt-1' },
-    content: { class: 'dark:hover:!bg-[#1a1a1a] !rounded-xl !transition-colors' },
-    label: { class: 'text-sm font-medium text-gray-900 dark:!text-gray-200' },
-    icon: { class: 'dark:!text-gray-400 !text-sm mr-3' },
+    root: { class: '!p-2 mt-1' },
+    content: { class: '!transition-colors' },
+    label: { class: 'text-sm font-medium' },
+    icon: { class: '!text-sm mr-3' },
 };
 </script>
 
@@ -414,7 +413,7 @@ const menuPt = {
                             outlined
                             severity="secondary"
                             @click="toggleHeaderMenu"
-                            class="!rounded-xl !text-xs !uppercase !tracking-wider !bg-transparent !border-gray-300 dark:!border-[#3a3a3a] !text-gray-500 dark:!text-gray-400 hover:!bg-gray-50 dark:hover:!bg-[#1a1a1a] !justify-center w-full sm:w-auto"
+                            class="!text-xs !uppercase !tracking-wider !justify-center w-full sm:w-auto"
                         />
                         <Menu ref="headerMenu" :model="headerMenuItems" :popup="true" :pt="menuPt" />
                         <Button
@@ -422,7 +421,7 @@ const menuPt = {
                             label="Emitir factura"
                             icon="pi pi-plus"
                             @click="router.get(route('billing.invoices.create'))"
-                            class="!rounded-xl !text-xs !uppercase !tracking-wider !justify-center w-full sm:w-auto"
+                            class="!text-xs !uppercase !tracking-wider !justify-center w-full sm:w-auto"
                         />
                     </div>
                 </div>
@@ -431,7 +430,7 @@ const menuPt = {
                 <div class="flex flex-col md:flex-row gap-4 items-center justify-between bg-gray-50 dark:bg-[#1a1a1a] p-3 rounded-2xl border border-gray-100 dark:border-[#3a3a3a] mb-6">
                     <!-- Search -->
                     <IconField iconPosition="left" class="w-full md:w-1/2 lg:w-1/3">
-                        <InputIcon class="pi pi-search !text-sm text-gray-400 dark:text-gray-500" />
+                        <InputIcon class="pi pi-search !text-sm" />
                         <InputText
                             v-model="searchTerm"
                             placeholder="Buscar por folio, cliente, razón social, RFC o UUID..."
@@ -539,7 +538,7 @@ const menuPt = {
                                     text
                                     rounded
                                     @click.stop="openUrl(route('billing.invoices.pdf', inv.id))"
-                                    class="!w-9 !h-9 !text-red-500 hover:!bg-red-50 dark:hover:!bg-red-900/20 !transition-colors"
+                                    class="!w-9 !h-9 !transition-colors"
                                     aria-label="Ver PDF"
                                 />
                                 <Button
@@ -548,7 +547,7 @@ const menuPt = {
                                     text
                                     rounded
                                     @click.stop="downloadFile(route('billing.invoices.xml', inv.id))"
-                                    class="!w-9 !h-9 !text-green-600 hover:!bg-green-50 dark:hover:!bg-green-900/20 !transition-colors"
+                                    class="!w-9 !h-9 !transition-colors"
                                     aria-label="Descargar XML"
                                 />
                                 <Button
@@ -556,7 +555,7 @@ const menuPt = {
                                     text
                                     rounded
                                     @click.stop="toggleMenu($event, inv)"
-                                    class="!w-9 !h-9 !text-gray-500 hover:!bg-gray-200 dark:hover:!bg-[#2a2a2a] !transition-colors"
+                                    class="!w-9 !h-9 !transition-colors"
                                     aria-label="Más acciones"
                                 />
                             </div>
@@ -580,7 +579,6 @@ const menuPt = {
                         :rowsPerPageOptions="[20, 50, 100]"
                         @page="onPage"
                         template="PrevPageLink PageLinks NextPageLink"
-                        class="!rounded-2xl !border !border-gray-100 dark:!border-[#3a3a3a] !bg-white dark:!bg-[#232323]"
                     />
                 </div>
 
@@ -738,7 +736,7 @@ const menuPt = {
                                     text
                                     rounded
                                     @click.stop="openUrl(route('billing.invoices.pdf', data.id))"
-                                    class="!w-8 !h-8 !text-red-500 hover:!bg-red-50 dark:hover:!bg-red-900/20 !transition-colors"
+                                    class="!w-8 !h-8 !transition-colors"
                                     v-tooltip.top="'Ver PDF'"
                                 />
                                 <Button
@@ -747,7 +745,7 @@ const menuPt = {
                                     text
                                     rounded
                                     @click.stop="downloadFile(route('billing.invoices.xml', data.id))"
-                                    class="!w-8 !h-8 !text-green-600 hover:!bg-green-50 dark:hover:!bg-green-900/20 !transition-colors"
+                                    class="!w-8 !h-8 !transition-colors"
                                     v-tooltip.top="'Descargar XML'"
                                 />
                                 <span v-else class="w-8 h-8 shrink-0"></span>
@@ -756,7 +754,7 @@ const menuPt = {
                                     text
                                     rounded
                                     @click.stop="toggleMenu($event, data)"
-                                    class="!w-8 !h-8 !text-gray-500 hover:!bg-gray-200 dark:hover:!bg-[#2a2a2a] !transition-colors"
+                                    class="!w-8 !h-8 !transition-colors"
                                     v-tooltip.top="'Más acciones'"
                                 />
                             </div>

@@ -54,32 +54,31 @@ const submit = () => {
 
 // --- TESLA UI PASS-THROUGH (PT) ---
 const dialogPt = {
-    root: { class: 'dark:bg-[#232323] border border-gray-100 dark:border-[#3a3a3a] rounded-3xl shadow-2xl overflow-hidden' },
-    header: { class: 'dark:bg-[#232323] border-b border-gray-100 dark:border-[#3a3a3a] px-6 py-5' },
-    title: { class: 'text-lg font-medium text-gray-900 dark:text-white tracking-tight m-0' },
-    content: { class: 'dark:bg-[#232323] p-6 lg:p-8' },
-    closeButton: { class: 'hover:bg-gray-100 dark:hover:bg-[#1a1a1a] transition-colors rounded-full w-8 h-8 flex items-center justify-center' },
-    closeButtonIcon: { class: 'dark:text-gray-400 !text-sm' },
+    root: { class: 'overflow-hidden' },
+    header: { class: 'px-6 py-5' },
+    title: { class: 'text-lg font-medium tracking-tight m-0' },
+    content: { class: 'p-6 lg:p-8' },
+    closeButton: { class: 'transition-colors w-8 h-8 flex items-center justify-center' },
+    closeButtonIcon: { class: '!text-sm' },
 };
 
 const selectPt = {
-    root: { class: '!rounded-xl !bg-white dark:!bg-[#1a1a1a] !border-gray-200 dark:!border-[#3a3a3a] focus:dark:!border-primary-500 transition-colors w-full' },
-    label: { class: '!text-sm !py-2.5' },
-    panel: { class: 'dark:!bg-[#232323] !border-gray-200 dark:!border-[#3a3a3a] !rounded-xl' }
+    root: { class: 'transition-colors w-full' },
+    label: { class: '!text-sm !py-2.5' }
 };
 
 const inputPt = {
-    root: { class: '!rounded-xl !bg-white dark:!bg-[#1a1a1a] !border-gray-200 dark:!border-[#3a3a3a] focus:dark:!border-primary-500 transition-colors !py-2.5 !text-sm w-full font-mono' }
+    root: { class: 'transition-colors !py-2.5 !text-sm w-full font-mono' }
 };
 
 const tagPt = {
-    root: { class: '!rounded-full !px-3 !py-1 !text-2xs !uppercase !tracking-widest !font-bold' }
+    root: { class: '!px-3 !py-1 !text-2xs !uppercase !tracking-widest !font-bold' }
 };
 </script>
 
 <template>
     <Dialog :visible="visible" @update:visible="closeModal" modal class="w-full max-w-md mx-4" :pt="dialogPt">
-        
+
         <!-- Custom Header -->
         <template #header>
             <div class="flex items-center gap-4">
@@ -108,7 +107,7 @@ const tagPt = {
             </div>
 
             <div class="max-h-[50vh] overflow-y-auto custom-scrollbar pr-2 space-y-5">
-                
+
                 <!-- Operador -->
                 <div>
                     <span class="text-2xs uppercase tracking-widest font-bold text-gray-400 dark:text-gray-500 block mb-2">
@@ -160,11 +159,11 @@ const tagPt = {
                 </div>
 
             </div>
-            
+
             <!-- Acciones -->
             <div class="flex justify-end gap-3 mt-8 pt-6 border-t border-gray-100 dark:border-[#3a3a3a]">
-                <Button type="button" label="Cancelar" text @click="closeModal" class="!rounded-xl !uppercase !tracking-widest !text-xs !font-bold" />
-                <Button type="submit" label="Abrir caja" :loading="form.processing" severity="success" class="!rounded-xl !uppercase !tracking-widest !text-xs !font-bold px-6" />
+                <Button type="button" label="Cancelar" text @click="closeModal" class="!uppercase !tracking-widest !text-xs !font-bold" />
+                <Button type="submit" label="Abrir caja" :loading="form.processing" severity="success" class="!uppercase !tracking-widest !text-xs !font-bold px-6" />
             </div>
         </form>
     </Dialog>

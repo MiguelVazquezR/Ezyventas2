@@ -740,7 +740,7 @@ usePosShortcuts({
 <template>
     <Head title="Punto de venta" />
     <AppLayout>
-        
+
         <!-- Sesión Activa -->
         <template v-if="activeSession">
             <div class="flex flex-col lg:flex-row gap-4 h-[calc(100vh-98px)] max-w-[1920px] mx-auto">
@@ -776,7 +776,7 @@ usePosShortcuts({
         <template v-else>
             <div class="flex items-center justify-center min-h-[80vh] px-4">
                 <div class="bg-white dark:bg-[#232323] border border-gray-100 dark:border-[#3a3a3a] rounded-3xl p-10 md:p-14 max-w-xl w-full text-center shadow-2xl relative overflow-hidden group">
-                    
+
                     <!-- Glow effect interactivo -->
                     <div class="absolute -top-32 -left-32 w-72 h-72 bg-primary-500/10 rounded-full blur-3xl group-hover:bg-primary-500/20 transition-all duration-700 pointer-events-none"></div>
 
@@ -800,27 +800,27 @@ usePosShortcuts({
 
                         <div class="flex flex-col sm:flex-row gap-4 justify-center">
                             <Button v-if="joinableSessions?.length"
-                                @click="isJoinSessionModalVisible = true" 
-                                label="Unirse a sesión activa" 
+                                @click="isJoinSessionModalVisible = true"
+                                label="Unirse a sesión activa"
                                 icon="pi pi-users"
-                                class="!rounded-xl !uppercase !tracking-widest !text-xs !font-bold px-6 py-3" />
+                                class="!uppercase !tracking-widest !text-xs !font-bold px-6 py-3" />
 
                             <Button v-if="availableCashRegisters?.length"
-                                @click="isStartSessionModalVisible = true" 
+                                @click="isStartSessionModalVisible = true"
                                 label="Inicializar caja"
-                                icon="pi pi-power-off" 
+                                icon="pi pi-power-off"
                                 severity="contrast"
-                                class="!rounded-xl !uppercase !tracking-widest !text-xs !font-bold px-6 py-3" />
+                                class="!uppercase !tracking-widest !text-xs !font-bold px-6 py-3" />
                         </div>
 
                         <div v-if="!joinableSessions?.length && !availableCashRegisters?.length"
                             class="mt-8 pt-6 border-t border-gray-100 dark:border-[#3a3a3a]">
-                            <Button @click="$inertia.visit(route('cash-registers.create'))" 
+                            <Button @click="$inertia.visit(route('cash-registers.create'))"
                                 label="Crear nueva caja"
-                                icon="pi pi-inbox" 
-                                text 
+                                icon="pi pi-inbox"
+                                text
                                 severity="secondary"
-                                class="!rounded-xl !uppercase !tracking-widest !text-2xs !font-bold" />
+                                class="!uppercase !tracking-widest !text-2xs !font-bold" />
                         </div>
                     </div>
                 </div>

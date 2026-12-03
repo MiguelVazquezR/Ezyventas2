@@ -150,34 +150,32 @@ const getTransactionStatusTagSeverity = (status) => {
 
 // --- TESLA UI PASS-THROUGH (PT) CONFIGURATIONS ---
 const dialogPt = {
-    root: { class: 'dark:bg-[#232323] border border-gray-100 dark:border-[#3a3a3a] rounded-3xl shadow-2xl overflow-hidden' },
-    header: { class: 'dark:bg-[#232323] border-b border-gray-100 dark:border-[#3a3a3a] px-6 py-5' },
-    title: { class: 'text-lg font-medium text-gray-900 dark:text-white tracking-tight m-0' },
-    content: { class: 'dark:bg-[#232323] p-6 lg:p-8' },
-    closeButton: { class: 'hover:bg-gray-100 dark:hover:bg-[#1a1a1a] transition-colors rounded-full w-8 h-8 flex items-center justify-center' },
-    closeButtonIcon: { class: 'dark:text-gray-400 !text-sm' },
-    mask: { class: 'backdrop-blur-sm bg-gray-900/40 dark:bg-black/60' }
+    root: { class: 'overflow-hidden' },
+    header: { class: 'px-6 py-5' },
+    title: { class: 'text-lg font-medium tracking-tight m-0' },
+    content: { class: 'p-6 lg:p-8' },
+    closeButton: { class: 'transition-colors w-8 h-8 flex items-center justify-center' },
+    closeButtonIcon: { class: '!text-sm' },
+    mask: { class: 'backdrop-blur-sm' }
 };
 
 const dataTablePt = {
-    root: { class: 'border border-gray-100 dark:border-[#3a3a3a] rounded-2xl overflow-hidden' },
-    headerRow: { class: 'bg-gray-50 dark:bg-[#1a1a1a]' },
-    headerCell: { class: 'bg-transparent text-2xs uppercase tracking-widest text-gray-500 font-bold py-4 px-4 border-b border-gray-100 dark:border-[#3a3a3a]' },
-    bodyRow: { class: 'dark:bg-[#232323] hover:bg-gray-50 dark:hover:bg-[#1a1a1a] transition-colors text-sm text-gray-700 dark:text-gray-300' },
-    bodyCell: { class: 'py-4 px-4 border-b border-gray-50 dark:border-[#2a2a2a]' },
-    paginator: { root: { class: 'dark:bg-[#1a1a1a] border-t border-gray-100 dark:border-[#3a3a3a] p-3' } }
+    root: { class: 'overflow-hidden' },
+    headerCell: { class: 'text-2xs uppercase tracking-widest font-bold py-4 px-4' },
+    bodyRow: { class: 'transition-colors text-sm' },
+    bodyCell: { class: 'py-4 px-4' },
+    paginator: { root: { class: 'p-3' } }
 };
 
 const accordionPt = {
     root: { class: 'space-y-4' },
-    panel: { class: 'border border-gray-100 dark:border-[#3a3a3a] rounded-2xl bg-gray-50 dark:bg-[#1a1a1a] overflow-hidden' },
-    header: { class: 'bg-transparent dark:text-white' },
-    headerAction: { class: 'p-5 hover:bg-gray-100 dark:hover:bg-[#2a2a2a] transition-colors flex items-center justify-between outline-none focus:ring-0 text-sm font-medium dark:text-gray-200' },
-    content: { class: 'p-5 pt-0 bg-transparent dark:text-gray-400' }
+    panel: { class: 'overflow-hidden' },
+    headerAction: { class: 'p-5 transition-colors flex items-center justify-between text-sm font-medium' },
+    content: { class: 'p-5 pt-0' }
 };
 
 const tagPt = {
-    root: { class: '!rounded-full !px-3 !py-1 !text-2xs !uppercase !tracking-widest !font-bold' }
+    root: { class: '!px-3 !py-1 !text-2xs !uppercase !tracking-widest !font-bold' }
 };
 </script>
 
@@ -192,25 +190,25 @@ const tagPt = {
             <Column field="folio" header="Folio" sortable>
                 <template #body="{ data }"> <span class="font-mono text-base dark:text-gray-400">{{ data.folio }}</span> </template>
             </Column>
-            <Column field="created_at" header="Fecha" sortable> 
-                <template #body="{ data }"> <span class="text-base">{{ formatDateTime(data.created_at) }}</span> </template> 
+            <Column field="created_at" header="Fecha" sortable>
+                <template #body="{ data }"> <span class="text-base">{{ formatDateTime(data.created_at) }}</span> </template>
             </Column>
-            <Column field="customer.name" header="Cliente" sortable> 
-                <template #body="{ data }"> <span class="font-medium">{{ data.customer?.name || 'Público general' }}</span> </template> 
+            <Column field="customer.name" header="Cliente" sortable>
+                <template #body="{ data }"> <span class="font-medium">{{ data.customer?.name || 'Público general' }}</span> </template>
             </Column>
-            <Column field="channel" header="Canal" sortable> 
+            <Column field="channel" header="Canal" sortable>
                 <template #body="{ data }">
                     <div class="flex items-center gap-2">
                         <i :class="getChannelDetails(data.channel).icon" class="!text-2xs text-gray-400"></i>
                         <span class="text-base">{{ getChannelDetails(data.channel).name }}</span>
                     </div>
-                </template> 
+                </template>
             </Column>
-            <Column field="total" header="Total" sortable> 
-                <template #body="{ data }"> <span class="text-lg font-light tracking-tight dark:text-white">{{ formatCurrency(data.total) }}</span> </template> 
+            <Column field="total" header="Total" sortable>
+                <template #body="{ data }"> <span class="text-lg font-light tracking-tight dark:text-white">{{ formatCurrency(data.total) }}</span> </template>
             </Column>
-            <Column field="status" header="Estado" sortable> 
-                <template #body="{ data }"> <Tag :value="data.status" :severity="getTransactionStatusTagSeverity(data.status)" :pt="tagPt" /> </template> 
+            <Column field="status" header="Estado" sortable>
+                <template #body="{ data }"> <Tag :value="data.status" :severity="getTransactionStatusTagSeverity(data.status)" :pt="tagPt" /> </template>
             </Column>
             <template #empty>
                 <div class="py-10 flex flex-col items-center justify-center text-center">
@@ -242,31 +240,31 @@ const tagPt = {
 
         <DataTable :value="detailedPayments" paginator :rows="15" sortMode="multiple"
             :multiSortMeta="[{ field: 'payment_date', order: -1 }]" responsiveLayout="scroll" :pt="dataTablePt">
-            <Column field="payment_date" header="Fecha" sortable> 
-                <template #body="{ data }"> <span class="text-base">{{ formatDateTime(data.payment_date) }}</span> </template> 
+            <Column field="payment_date" header="Fecha" sortable>
+                <template #body="{ data }"> <span class="text-base">{{ formatDateTime(data.payment_date) }}</span> </template>
             </Column>
             <Column field="transaction.folio" header="Venta folio" sortable>
                 <template #body="{ data }"> <span class="font-mono text-base dark:text-gray-400">{{ data.transaction?.folio }}</span> </template>
             </Column>
-            <Column field="transaction.customer.name" header="Cliente" sortable> 
-                <template #body="{ data }"> <span class="font-medium">{{ data.transaction?.customer?.name || 'Público general' }}</span> </template> 
+            <Column field="transaction.customer.name" header="Cliente" sortable>
+                <template #body="{ data }"> <span class="font-medium">{{ data.transaction?.customer?.name || 'Público general' }}</span> </template>
             </Column>
             <Column field="payment_method" header="Método" sortable>
                 <template #body="{ data }">
                     <div class="flex flex-col gap-1">
-                        <div class="flex items-center gap-2"> 
+                        <div class="flex items-center gap-2">
                             <i :class="`${getPaymentMethodDetails(data.payment_method).icon} ${getPaymentMethodDetails(data.payment_method).textColor} !text-base`"></i>
-                            <span class="text-base">{{ getPaymentMethodDetails(data.payment_method).name }}</span> 
+                            <span class="text-base">{{ getPaymentMethodDetails(data.payment_method).name }}</span>
                         </div>
                         <div v-if="(data.payment_method === 'tarjeta' || data.payment_method === 'transferencia') && data.bank_account"
-                            class="text-2xs text-gray-500 dark:text-gray-500 uppercase tracking-widest flex items-center gap-1" v-tooltip.bottom="`${data.bank_account.bank_name}`"> 
-                            <i class="pi pi-building !text-3xs"></i> {{ data.bank_account.account_name }} 
+                            class="text-2xs text-gray-500 dark:text-gray-500 uppercase tracking-widest flex items-center gap-1" v-tooltip.bottom="`${data.bank_account.bank_name}`">
+                            <i class="pi pi-building !text-3xs"></i> {{ data.bank_account.account_name }}
                         </div>
                     </div>
                 </template>
             </Column>
-            <Column field="amount" header="Monto" sortable> 
-                <template #body="{ data }"> <span class="text-lg font-light tracking-tight dark:text-white">{{ formatCurrency(data.amount) }}</span> </template> 
+            <Column field="amount" header="Monto" sortable>
+                <template #body="{ data }"> <span class="text-lg font-light tracking-tight dark:text-white">{{ formatCurrency(data.amount) }}</span> </template>
             </Column>
             <template #empty>
                 <div class="py-10 flex flex-col items-center justify-center text-center">
@@ -324,8 +322,8 @@ const tagPt = {
             <Column field="folio" header="Folio" sortable>
                 <template #body="{ data }"> <span class="font-mono text-base dark:text-gray-400">{{ data.folio }}</span> </template>
             </Column>
-            <Column field="expense_date" header="Fecha" sortable> 
-                <template #body="{ data }"> <span class="text-base">{{ formatDate(data.expense_date) }}</span> </template> 
+            <Column field="expense_date" header="Fecha" sortable>
+                <template #body="{ data }"> <span class="text-base">{{ formatDate(data.expense_date) }}</span> </template>
             </Column>
             <Column field="category.name" header="Categoría" sortable>
                 <template #body="{ data }"> <span class="text-2xs uppercase tracking-widest font-bold text-gray-500">{{ data.category?.name }}</span> </template>
@@ -336,13 +334,13 @@ const tagPt = {
             <Column field="payment_method" header="Método de pago" sortable>
                 <template #body="{ data }">
                     <div class="flex flex-col gap-1">
-                        <div class="flex items-center gap-2"> 
+                        <div class="flex items-center gap-2">
                             <i :class="`${getPaymentMethodDetails(data.payment_method).icon} ${getPaymentMethodDetails(data.payment_method).textColor} !text-base`"></i>
-                            <span class="text-base">{{ getPaymentMethodDetails(data.payment_method).name }}</span> 
+                            <span class="text-base">{{ getPaymentMethodDetails(data.payment_method).name }}</span>
                         </div>
                         <div v-if="(data.payment_method === 'tarjeta' || data.payment_method === 'transferencia') && data.bank_account"
-                            class="text-2xs text-gray-500 dark:text-gray-500 uppercase tracking-widest flex items-center gap-1" v-tooltip.bottom="`${data.bank_account.bank_name}`"> 
-                            <i class="pi pi-building !text-3xs"></i> {{ data.bank_account.account_name }} 
+                            class="text-2xs text-gray-500 dark:text-gray-500 uppercase tracking-widest flex items-center gap-1" v-tooltip.bottom="`${data.bank_account.bank_name}`">
+                            <i class="pi pi-building !text-3xs"></i> {{ data.bank_account.account_name }}
                         </div>
                     </div>
                 </template>
@@ -354,8 +352,8 @@ const tagPt = {
                     </Tag>
                 </template>
             </Column>
-            <Column field="amount" header="Monto" sortable> 
-                <template #body="{ data }"> <span class="text-lg font-light tracking-tight dark:text-white">{{ formatCurrency(data.amount) }}</span> </template> 
+            <Column field="amount" header="Monto" sortable>
+                <template #body="{ data }"> <span class="text-lg font-light tracking-tight dark:text-white">{{ formatCurrency(data.amount) }}</span> </template>
             </Column>
             <template #empty>
                 <div class="py-10 flex flex-col items-center justify-center text-center">
@@ -370,7 +368,7 @@ const tagPt = {
     <!-- MODAL DE AYUDA -->
     <Dialog v-model:visible="isHelpVisible" header="Glosario de métricas financieras" modal class="w-full max-w-3xl mx-4" :pt="dialogPt">
         <Accordion value="0" :pt="accordionPt">
-            
+
             <AccordionPanel value="0">
                 <AccordionHeader>Ganancia neta</AccordionHeader>
                 <AccordionContent>
@@ -393,7 +391,7 @@ const tagPt = {
                     </div>
                 </AccordionContent>
             </AccordionPanel>
-            
+
             <AccordionPanel value="3">
                 <AccordionHeader>% Margen de utilidad</AccordionHeader>
                 <AccordionContent>

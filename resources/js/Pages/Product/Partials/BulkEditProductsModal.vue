@@ -19,7 +19,7 @@ const form = useForm({
 
 const buildFlatList = () => {
     const flatList = [];
-    
+
     props.products.forEach(p => {
         const basePrice = parseFloat(p.selling_price) || 0;
 
@@ -43,7 +43,7 @@ const buildFlatList = () => {
         if (p.product_attributes && p.product_attributes.length > 0) {
             p.product_attributes.forEach(v => {
                 const modifier = parseFloat(v.selling_price_modifier) || 0;
-                
+
                 flatList.push({
                     id: v.id,
                     type: 'variant',
@@ -57,7 +57,7 @@ const buildFlatList = () => {
             });
         }
     });
-    
+
     form.items = flatList;
 };
 
@@ -95,8 +95,8 @@ const submitBulkUpdate = () => {
 <template>
     <Dialog :visible="visible" @update:visible="closeModal" modal header="Edición Masiva de Productos"
         :style="{ width: '90vw', maxWidth: '1300px' }" :closable="!form.processing"
-        :pt="{ root: { class: '!rounded-3xl dark:!bg-[#232323] dark:!border-[#3a3a3a]' }, header: { class: 'dark:!bg-[#232323] dark:!text-white dark:!border-[#3a3a3a]' }, content: { class: 'dark:!bg-[#232323]' } }">
-        
+        >
+
         <div class="mb-4 text-xs text-gray-600 dark:text-gray-400 bg-blue-50 dark:bg-blue-900/10 p-3 rounded-2xl border border-blue-100 dark:border-blue-900/30">
             <i class="pi pi-info-circle mr-2 text-blue-500"></i>
             Las variantes se muestran debajo de su producto principal. Los campos bloqueados son heredados del producto base.
@@ -123,7 +123,7 @@ const submitBulkUpdate = () => {
                             'border-b dark:border-[#2a2a2a] hover:bg-gray-50 dark:hover:bg-[#1a1a1a]',
                             item.type === 'variant' ? 'bg-gray-50/50 dark:bg-[#1a1a1a]/50' : 'bg-white dark:bg-[#232323]'
                         ]">
-                        
+
                         <!-- Nombre -->
                         <td class="px-4 py-2">
                             <div class="flex items-center gap-2">

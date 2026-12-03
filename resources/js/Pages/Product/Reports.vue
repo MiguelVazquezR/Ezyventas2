@@ -254,16 +254,16 @@ function formatRowValue(row, header) {
                 </h2>
 
                 <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4 mb-6">
-                    <div v-for="rt in reportTypes" :key="rt.value" 
+                    <div v-for="rt in reportTypes" :key="rt.value"
                         class="cursor-pointer rounded-2xl border-2 p-4 transition-all hover:border-primary-400"
-                        :class="selectedReportType === rt.value 
-                            ? 'border-primary-500 bg-primary-50 dark:bg-primary-900/10 dark:border-primary-400' 
+                        :class="selectedReportType === rt.value
+                            ? 'border-primary-500 bg-primary-50 dark:bg-primary-900/10 dark:border-primary-400'
                             : 'border-gray-100 dark:border-[#3a3a3a] bg-gray-50 dark:bg-[#1a1a1a]'"
                         @click="selectedReportType = rt.value">
                         <div class="flex items-start gap-3">
                             <div class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0"
-                                :class="selectedReportType === rt.value 
-                                    ? 'bg-primary-500 text-white' 
+                                :class="selectedReportType === rt.value
+                                    ? 'bg-primary-500 text-white'
                                     : 'bg-gray-200 dark:bg-gray-700 text-gray-500 dark:text-gray-400'">
                                 <i :class="rt.icon" class="!text-sm"></i>
                             </div>
@@ -295,10 +295,10 @@ function formatRowValue(row, header) {
                         <!-- Category -->
                         <div class="flex flex-col gap-1.5">
                             <label class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Categoría</label>
-                            <Select v-model="categoryId" :options="categories" optionLabel="name" optionValue="id" 
+                            <Select v-model="categoryId" :options="categories" optionLabel="name" optionValue="id"
                                 placeholder="Todas las categorías" showClear
                                 class="w-full"
-                                :pt="{ root: { class: '!rounded-2xl' } }" />
+                                />
                         </div>
 
                         <!-- Order By (top sellers) -->
@@ -306,7 +306,7 @@ function formatRowValue(row, header) {
                             <label class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Ordenar por</label>
                             <Select v-model="orderBy" :options="orderByOptions" optionLabel="label" optionValue="value"
                                 class="w-full"
-                                :pt="{ root: { class: '!rounded-2xl' } }" />
+                                />
                         </div>
 
                         <!-- Group By (valuation) -->
@@ -314,23 +314,23 @@ function formatRowValue(row, header) {
                             <label class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Agrupar por</label>
                             <Select v-model="groupBy" :options="groupByOptions" optionLabel="label" optionValue="value"
                                 class="w-full"
-                                :pt="{ root: { class: '!rounded-2xl' } }" />
+                                />
                         </div>
 
                         <!-- Min Stock (dead stock) -->
                         <div v-if="selectedReport.needsMinStock" class="flex flex-col gap-1.5">
                             <label class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Stock mínimo</label>
                             <InputNumber v-model="minStock" :min="0" class="w-full"
-                                :pt="{ input: { root: { class: 'w-full !rounded-2xl' } } }" />
+                                :pt="{ input: { root: { class: 'w-full' } } }" />
                         </div>
                     </div>
 
                     <!-- Action buttons -->
                     <div class="flex flex-wrap items-center gap-3 pt-2">
                         <Button :label="'Generar reporte'" icon="pi pi-play" @click="generateReport" :loading="isLoading"
-                            class="!rounded-full" />
+                            />
                         <Button label="Abrir para imprimir" icon="pi pi-print" @click="openPrintableReport"
-                            severity="secondary" outlined class="!rounded-full"
+                            severity="secondary" outlined
                             :disabled="!selectedReportType" />
                     </div>
                 </div>
@@ -344,7 +344,7 @@ function formatRowValue(row, header) {
 
             <!-- Report Result (inline) -->
             <div v-if="showReportInline && generatedReport" class="bg-white dark:bg-[#232323] p-6 lg:p-8 rounded-3xl border border-gray-100 dark:border-[#3a3a3a] print:shadow-none print:border-none">
-                
+
                 <!-- Report header -->
                 <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-6 pb-4 border-b border-gray-100 dark:border-[#3a3a3a]">
                     <div>
@@ -353,7 +353,7 @@ function formatRowValue(row, header) {
                     </div>
                     <div class="flex items-center gap-3 shrink-0">
                         <Button label="Imprimir / PDF" icon="pi pi-print" @click="openPrintableReport"
-                            severity="secondary" outlined class="!rounded-full" size="small" />
+                            severity="secondary" outlined size="small" />
                     </div>
                 </div>
 
@@ -361,7 +361,7 @@ function formatRowValue(row, header) {
                 <div v-if="generatedReport.summary" class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-6">
                     <div v-for="(value, key) in generatedReport.summary" :key="key"
                         class="bg-gray-50 dark:bg-[#1a1a1a] rounded-2xl p-4 border border-gray-100 dark:border-[#3a3a3a]">
-                        <p class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">{{ 
+                        <p class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">{{
                             key === 'total_products' ? 'Productos' :
                             key === 'total_value' ? 'Valor total' :
                             key === 'total_stock' ? 'Unidades' :
@@ -406,7 +406,7 @@ function formatRowValue(row, header) {
                                     :class="{
                                         'font-medium text-gray-900 dark:text-white': hIdx === 0,
                                         'text-gray-600 dark:text-gray-400': hIdx !== 0,
-                                        'text-red-500 dark:text-red-400 font-medium': 
+                                        'text-red-500 dark:text-red-400 font-medium':
                                             (header === 'Margen bruto' || header === 'Margen %') && getRowValue(row, header) < 0,
                                         'text-green-600 dark:text-green-400 font-medium':
                                             (header === 'Margen bruto' || header === 'Margen %') && getRowValue(row, header) > 0,

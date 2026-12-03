@@ -28,13 +28,13 @@ watch(() => props.visible, (newVal) => {
     if (newVal && props.currentVersion) {
         editForm.start_date = toInputDate(props.currentVersion.start_date);
         editForm.end_date = toInputDate(props.currentVersion.end_date);
-        
+
         const limitsObj = {};
         props.planItems.filter(p => p.type === 'limit').forEach(planItem => {
             const existing = props.currentVersion.items.find(i => i.item_key === planItem.key);
             limitsObj[planItem.key] = existing ? existing.quantity : (planItem.meta?.quantity || 1);
         });
-        
+
         editForm.limits = limitsObj;
     }
 });
@@ -50,17 +50,17 @@ const submitEditVersion = () => {
 
 // --- TESLA UI PT ---
 const dialogPt = {
-    root: { class: 'dark:bg-[#232323] border border-gray-100 dark:border-[#3a3a3a] rounded-3xl shadow-2xl overflow-hidden custom-scrollbar' },
-    header: { class: 'bg-gray-50 dark:bg-[#1a1a1a] border-b border-gray-100 dark:border-[#3a3a3a] px-6 py-5' },
-    title: { class: 'text-lg font-medium text-gray-900 dark:text-white tracking-tight m-0' },
-    content: { class: 'p-6 dark:bg-[#232323] custom-scrollbar' },
-    footer: { class: 'bg-gray-50 dark:bg-[#1a1a1a] border-t border-gray-100 dark:border-[#3a3a3a] px-6 py-4' },
-    closeButton: { class: 'hover:bg-gray-200 dark:hover:bg-[#2a2a2a] transition-colors rounded-full w-8 h-8 flex items-center justify-center' },
-    closeButtonIcon: { class: 'dark:text-gray-400 !text-sm' },
+    root: { class: 'overflow-hidden custom-scrollbar' },
+    header: { class: 'px-6 py-5' },
+    title: { class: 'text-lg font-medium tracking-tight m-0' },
+    content: { class: 'p-6 custom-scrollbar' },
+    footer: { class: 'px-6 py-4' },
+    closeButton: { class: 'transition-colors w-8 h-8 flex items-center justify-center' },
+    closeButtonIcon: { class: '!text-sm' },
 };
 
 const inputNumberPt = {
-    input: { root: { class: 'w-full min-w-0 !rounded-xl !bg-white dark:!bg-[#1a1a1a] !border-gray-200 dark:!border-[#3a3a3a] focus:dark:!border-primary-500 transition-colors !py-2.5 !text-sm text-gray-900 dark:text-white' } }
+    input: { root: { class: 'w-full min-w-0 transition-colors !py-2.5 !text-sm' } }
 };
 
 const inputDatePt = 'w-full min-w-0 rounded-xl bg-white dark:bg-[#1a1a1a] border-gray-200 dark:border-[#3a3a3a] focus:dark:border-primary-500 transition-colors py-2.5 text-sm text-gray-900 dark:text-white dark:[color-scheme:dark]';
@@ -79,7 +79,7 @@ const inputDatePt = 'w-full min-w-0 rounded-xl bg-white dark:bg-[#1a1a1a] border
                 </div>
             </div>
         </template>
-        
+
         <form @submit.prevent="submitEditVersion" class="space-y-6">
             <!-- Ajuste de Fechas -->
             <div class="bg-gray-50 dark:bg-[#1a1a1a] p-5 rounded-2xl border border-gray-100 dark:border-[#3a3a3a]">
@@ -116,8 +116,8 @@ const inputDatePt = 'w-full min-w-0 rounded-xl bg-white dark:bg-[#1a1a1a] border
             </div>
 
             <div class="flex gap-3 justify-end pt-4 border-t border-gray-100 dark:border-[#3a3a3a]">
-                <Button label="Cancelar" icon="pi pi-times" @click="emit('update:visible', false)" severity="secondary" outlined class="!rounded-xl !text-xs !uppercase !tracking-wider" :disabled="editForm.processing" />
-                <Button label="Guardar ajustes" icon="pi pi-check" type="submit" severity="primary" class="!rounded-xl !text-xs !uppercase !tracking-wider" :loading="editForm.processing" />
+                <Button label="Cancelar" icon="pi pi-times" @click="emit('update:visible', false)" severity="secondary" outlined class="!text-xs !uppercase !tracking-wider" :disabled="editForm.processing" />
+                <Button label="Guardar ajustes" icon="pi pi-check" type="submit" severity="primary" class="!text-xs !uppercase !tracking-wider" :loading="editForm.processing" />
             </div>
         </form>
     </Dialog>

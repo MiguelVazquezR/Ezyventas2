@@ -213,7 +213,7 @@ const submit = () => {
 
 <template>
     <AppLayout title="Editar servicio">
-        <Breadcrumb :home="home" :model="breadcrumbItems" class="!bg-transparent !p-0" />
+        <Breadcrumb :home="home" :model="breadcrumbItems" class="!p-0" />
         <div class="mt-4">
             <h1 class="text-2xl font-bold">Editar servicio: {{ props.service.name }}</h1>
         </div>
@@ -311,28 +311,28 @@ const submit = () => {
 
                 <!-- SECCIÓN: CON VARIANTES (OPTIMIZADA CON PAGINACIÓN) -->
                 <div v-else class="md:col-span-2 bg-gray-50 dark:bg-gray-900 p-4 rounded-lg border dark:border-gray-700">
-                    
+
                     <div class="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4 mb-4">
                         <h6 class="font-bold text-gray-700 dark:text-gray-200 m-0">Variantes del servicio ({{ filteredVariants.length }})</h6>
-                        
+
                         <div class="flex items-center gap-2 w-full sm:w-auto">
                             <IconField iconPosition="left" class="w-full sm:w-auto">
                                 <InputIcon class="pi pi-search"></InputIcon>
-                                <InputText v-model="variantSearch" placeholder="Buscar variante/modelo..." class="w-60 bg-white dark:bg-gray-800" />
+                                <InputText v-model="variantSearch" placeholder="Buscar variante/modelo..." class="w-60" />
                             </IconField>
                             <Button @click="addVariant" label="Añadir" icon="pi pi-plus" severity="secondary" outlined />
                         </div>
                     </div>
 
                     <!-- Paginador Superior (Solo si hay más de una página) -->
-                    <Paginator 
-                        v-if="filteredVariants.length > rows" 
-                        :rows="rows" 
-                        :totalRecords="filteredVariants.length" 
-                        :first="first" 
-                        @page="onPage" 
-                        :rowsPerPageOptions="[10, 25, 50, 100]" 
-                        class="mb-2 !bg-transparent" 
+                    <Paginator
+                        v-if="filteredVariants.length > rows"
+                        :rows="rows"
+                        :totalRecords="filteredVariants.length"
+                        :first="first"
+                        @page="onPage"
+                        :rowsPerPageOptions="[10, 25, 50, 100]"
+                        class="mb-2"
                     />
 
                     <div class="flex flex-col gap-3">
@@ -367,18 +367,18 @@ const submit = () => {
                             </div>
                         </div>
                     </div>
-                    
+
                     <InputError :message="form.errors.variants" class="mt-2" />
 
                     <!-- Paginador Inferior -->
-                    <Paginator 
-                        v-if="filteredVariants.length > rows && paginatedVariants.length > 5" 
-                        :rows="rows" 
-                        :totalRecords="filteredVariants.length" 
-                        :first="first" 
-                        @page="onPage" 
-                        :rowsPerPageOptions="[10, 25, 50, 100]" 
-                        class="mt-2 !bg-transparent" 
+                    <Paginator
+                        v-if="filteredVariants.length > rows && paginatedVariants.length > 5"
+                        :rows="rows"
+                        :totalRecords="filteredVariants.length"
+                        :first="first"
+                        @page="onPage"
+                        :rowsPerPageOptions="[10, 25, 50, 100]"
+                        class="mt-2"
                     />
                 </div>
 
@@ -396,10 +396,10 @@ const submit = () => {
                                     {{ form.image ? 'Nueva imagen' : 'Imagen actual' }}
                                 </span>
                                 <Button v-if="form.image" type="button" label="Descartar" icon="pi pi-times"
-                                    severity="secondary" text size="small" class="!rounded-full"
+                                    severity="secondary" text size="small"
                                     @click="discardSelectedImage" />
                                 <Button v-else type="button" label="Quitar imagen" icon="pi pi-trash" severity="danger"
-                                    text size="small" class="!rounded-full" @click="removeStoredImage" />
+                                    text size="small" @click="removeStoredImage" />
                             </div>
                         </div>
 
@@ -410,13 +410,11 @@ const submit = () => {
                                 La imagen se eliminará al guardar los cambios.
                             </p>
                             <Button type="button" label="Deshacer" severity="secondary" text size="small"
-                                class="!rounded-full" @click="undoImageRemoval" />
+                                @click="undoImageRemoval" />
                         </div>
 
                         <FileUpload :key="fileUploadKey" @select="onImageSelect" :auto="true" :customUpload="true"
-                            accept="image/*" :show-upload-button="false" :show-cancel-button="false" :pt="{
-                                root: { class: '!rounded-2xl !border !border-gray-100 dark:!border-[#3a3a3a] !bg-gray-50 dark:!bg-[#1a1a1a]' }
-                            }">
+                            accept="image/*" :show-upload-button="false" :show-cancel-button="false">
                             <template #empty>
                                 <p class="m-0 text-sm text-gray-500">
                                     {{ displayedImageUrl ? 'Arrastra y suelta una imagen para reemplazarla.' : 'Arrastra y suelta una imagen aquí o haz clic para seleccionar.' }}
@@ -436,7 +434,7 @@ const submit = () => {
 
         <ManageCategoriesModal v-model:visible="showCategoryModal" categoryType="service" @created="handleNewCategory"
             @updated="handleCategoryUpdate" @deleted="handleCategoryDelete" />
-            
+
         <!-- Un ConfirmPopup generico para la vista -->
         <ConfirmPopup group="confirm-remove-variant" />
     </AppLayout>

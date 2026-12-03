@@ -131,7 +131,7 @@ watch(hasAtLeastOneRelated, (has) => {
 
         <div class="flex items-center justify-between">
             <label class="text-2xs uppercase tracking-widest font-bold text-slate-500 dark:text-neutral-500 m-0">UUID de las facturas relacionadas *</label>
-            <Button type="button" icon="pi pi-plus" label="Agregar UUID" severity="secondary" text size="small" :disabled="needsEmitter" @click="addRelatedUuid" class="!rounded-full !px-5 !py-2 !text-xs !font-semibold !tracking-wider !uppercase !transition-all !duration-200 active:scale-95" />
+            <Button type="button" icon="pi pi-plus" label="Agregar UUID" severity="secondary" text size="small" :disabled="needsEmitter" @click="addRelatedUuid" class="!px-5 !py-2 !text-xs !font-semibold !tracking-wider !uppercase !transition-all !duration-200 active:scale-95" />
         </div>
 
         <!-- Con varios emisores, primero se debe elegir el RFC emisor -->

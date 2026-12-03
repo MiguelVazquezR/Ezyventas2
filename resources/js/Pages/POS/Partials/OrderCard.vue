@@ -58,7 +58,6 @@ const isPaid = () => (props.order.remaining_due ?? 0) <= 0.01;
                         placeholder="Cambiar estado"
                         class="w-[140px]"
                         :disabled="updating"
-                        :pt="{ root: { class: '!rounded-xl !bg-white dark:!bg-[#232323] !border-gray-200 dark:!border-[#3a3a3a]' } }"
                         @update:modelValue="(value) => emit('status-change', value)"
                     />
                 </div>

@@ -11,26 +11,15 @@ const props = defineProps({
 // Tesla UI Pass-Through configurations
 // ──────────────────────────────────────
 const dataTablePt = {
-    root: { class: 'border border-gray-100 dark:border-[#3a3a3a] rounded-2xl overflow-hidden' },
-    headerRow: { class: 'bg-gray-50 dark:bg-[#1a1a1a]' },
-    headerCell: { class: 'bg-transparent !text-2xs !uppercase !tracking-widest !font-bold !text-gray-400 py-4 px-4 border-b border-gray-100 dark:border-[#3a3a3a]' },
-    bodyRow: { class: 'dark:bg-[#232323] hover:bg-gray-50 dark:hover:bg-[#1a1a1a] transition-colors text-sm text-gray-700 dark:text-gray-300' },
-    bodyCell: { class: 'py-4 px-4 border-b border-gray-50 dark:border-[#2a2a2a] align-top' },
-    paginator: { root: { class: 'dark:bg-[#1a1a1a] border-t border-gray-100 dark:border-[#3a3a3a] p-3' } },
-};
-
-const dialogPt = {
-    root: { class: '!rounded-3xl !bg-white dark:!bg-[#232323] !border-gray-100 dark:!border-[#3a3a3a]' },
-    header: { class: '!bg-transparent' },
-    content: { class: '!bg-transparent' },
-};
-
-const inputPt = {
-    root: { class: '!rounded-2xl !bg-gray-50 dark:!bg-[#1a1a1a] !border-gray-100 dark:!border-[#3a3a3a]' },
+    root: { class: 'overflow-hidden' },
+    headerCell: { class: '!text-2xs !uppercase !tracking-widest !font-bold py-4 px-4' },
+    bodyRow: { class: 'transition-colors text-sm' },
+    bodyCell: { class: 'py-4 px-4 align-top' },
+    paginator: { root: { class: 'p-3' } },
 };
 
 const textareaPt = {
-    root: { class: '!rounded-2xl !bg-gray-50 dark:!bg-[#1a1a1a] !border-gray-100 dark:!border-[#3a3a3a] font-mono !text-xs' },
+    root: { class: 'font-mono !text-xs' },
 };
 
 // ──────────────────────────────────────
@@ -237,7 +226,7 @@ function submitRelease() {
                                     :label="expandedRows[data.id] ? 'Ocultar detalle' : 'Ver detalle'"
                                     severity="secondary"
                                     size="small"
-                                    class="!rounded-full !text-2xs !uppercase !tracking-wider !self-start"
+                                    class="!text-2xs !uppercase !tracking-wider !self-start"
                                     @click="toggleRow(data.id)"
                                 />
                                 <pre
@@ -260,7 +249,7 @@ function submitRelease() {
                                     label="Confirmar timbrado"
                                     severity="success"
                                     size="small"
-                                    class="!rounded-full !text-2xs !uppercase !tracking-wider"
+                                    class="!text-2xs !uppercase !tracking-wider"
                                     v-tooltip.top="'El admin verificó por fuera que SÍ se timbró'"
                                     @click="openConfirm(data)"
                                 />
@@ -269,7 +258,7 @@ function submitRelease() {
                                     label="Liberar y descartar"
                                     severity="danger"
                                     size="small"
-                                    class="!rounded-full !text-2xs !uppercase !tracking-wider"
+                                    class="!text-2xs !uppercase !tracking-wider"
                                     v-tooltip.top="'El admin confirmó que NUNCA se timbró — regresa a borrador'"
                                     @click="openRelease(data)"
                                 />
@@ -285,7 +274,6 @@ function submitRelease() {
                 modal
                 header="Confirmar timbrado"
                 :style="{ width: '30rem' }"
-                :pt="dialogPt"
             >
                 <div class="flex flex-col gap-4">
                     <p class="text-sm text-gray-500 dark:text-gray-400 m-0 leading-relaxed">
@@ -299,7 +287,6 @@ function submitRelease() {
                         <InputText
                             v-model="confirmForm.uuid"
                             class="w-full"
-                            :pt="inputPt"
                         />
                     </div>
 
@@ -317,13 +304,13 @@ function submitRelease() {
                         <Button
                             label="Cancelar"
                             severity="secondary"
-                            class="!rounded-full !text-xs !uppercase !tracking-wider"
+                            class="!text-xs !uppercase !tracking-wider"
                             @click="confirmDialog = false"
                         />
                         <Button
                             label="Confirmar timbrado"
                             severity="success"
-                            class="!rounded-full !text-xs !uppercase !tracking-wider"
+                            class="!text-xs !uppercase !tracking-wider"
                             @click="submitConfirm"
                         />
                     </div>
@@ -336,7 +323,6 @@ function submitRelease() {
                 modal
                 header="Liberar y descartar"
                 :style="{ width: '28rem' }"
-                :pt="dialogPt"
             >
                 <div class="flex flex-col gap-4">
                     <p class="text-sm text-gray-500 dark:text-gray-400 m-0 leading-relaxed">
@@ -349,13 +335,13 @@ function submitRelease() {
                         <Button
                             label="Cancelar"
                             severity="secondary"
-                            class="!rounded-full !text-xs !uppercase !tracking-wider"
+                            class="!text-xs !uppercase !tracking-wider"
                             @click="releaseDialog = false"
                         />
                         <Button
                             label="Liberar y descartar"
                             severity="danger"
-                            class="!rounded-full !text-xs !uppercase !tracking-wider"
+                            class="!text-xs !uppercase !tracking-wider"
                             @click="submitRelease"
                         />
                     </div>

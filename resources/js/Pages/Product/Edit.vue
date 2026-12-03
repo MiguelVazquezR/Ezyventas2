@@ -67,23 +67,23 @@ const form = useForm({
     selling_price: props.product.selling_price ? parseFloat(props.product.selling_price) : null,
     price_tiers: props.product.price_tiers || [],
     created_at: props.product.created_at || null,
-    
+
     // Evaluación dinámica del tipo de producto incluyendo 'bulk' (Granel)
-    product_type: props.product.is_bulk 
-        ? 'bulk' 
-        : (props.product.composite_items && props.product.composite_items.length > 0 
-            ? 'composite' 
+    product_type: props.product.is_bulk
+        ? 'bulk'
+        : (props.product.composite_items && props.product.composite_items.length > 0
+            ? 'composite'
             : (props.product.product_attributes?.length > 0 ? 'variant' : 'simple')),
-    
+
     current_stock: props.product.current_stock,
     min_stock: props.product.min_stock,
     max_stock: props.product.max_stock,
     measure_unit: props.product.measure_unit || 'Pza',
     variants_matrix: initialVariantsMatrix,
-    
+
     // Inyección de componentes del kit
     composite_items: props.product.composite_items || [],
-    
+
     general_images: [],
     variant_images: {},
     deleted_media_ids: [], // Arreglo vital para borrar fotos existentes
@@ -157,23 +157,23 @@ const submit = () => {
 <template>
     <Head :title="`Editar: ${form.name}`" />
     <AppLayout>
-        <Breadcrumb :home="home" :model="items" class="!bg-transparent !p-0" />
+        <Breadcrumb :home="home" :model="items" class="!p-0" />
         <div class="mt-4">
             <h1 class="text-2xl font-bold text-gray-800 dark:text-gray-200">Editar producto</h1>
         </div>
 
         <div class="mt-6 flex flex-col md:flex-row gap-6 items-start relative">
-            
+
             <!-- Sidebar de Navegación Refactorizado -->
             <FormNavigationSidebar :sections="formSections" :activeSection="activeSection" @scrollTo="scrollTo" />
 
             <!-- Contenedor Principal -->
             <div class="w-full md:w-3/4">
                 <form @submit.prevent="submit" class="space-y-6">
-                    
+
                     <div id="general">
-                        <GeneralInfo 
-                            :form="form" :categories="localCategories" :brands="localBrands" 
+                        <GeneralInfo
+                            :form="form" :categories="localCategories" :brands="localBrands"
                             :providers="localProviders" :branches="branches"
                             :showCreatedAt="true"
                             @open-category="showCategoryModal = true" @open-brand="showBrandModal = true" @open-provider="showProviderModal = true"
@@ -182,7 +182,7 @@ const submit = () => {
 
                     <!-- INVENTARIO AHORA VA ANTES DE PRECIOS -->
                     <div id="inventory">
-                        <Inventory 
+                        <Inventory
                             :form="form" :attributeDefinitions="localAttributeDefinitions"
                             @open-attributes="showAttributesModal = true"
                         />
@@ -194,15 +194,15 @@ const submit = () => {
 
                     <div id="images">
                         <!-- IMPORTANTE: Aquí mandamos el 'product' completo para que el parcial extraiga las imágenes -->
-                        <Images 
-                            :form="form" 
-                            :attributeDefinitions="localAttributeDefinitions" 
-                            :product="product" 
+                        <Images
+                            :form="form"
+                            :attributeDefinitions="localAttributeDefinitions"
+                            :product="product"
                         />
                     </div>
 
                     <div class="flex justify-start sticky bottom-4 z-20">
-                        <Button type="submit" label="Guardar cambios" icon="pi pi-save" severity="warning" size="large" :loading="form.processing" class="shadow-xl" />
+                        <Button type="submit" label="Guardar cambios" icon="pi pi-save" severity="warning" size="large" :loading="form.processing" />
                     </div>
                 </form>
             </div>
@@ -213,7 +213,7 @@ const submit = () => {
         <ManageBrandsModal v-model:visible="showBrandModal" @created="handleNewBrand" @updated="handleBrandUpdate" @deleted="handleBrandDelete" />
         <ManageProvidersModal v-model:visible="showProviderModal" @created="handleNewProvider" @updated="handleProviderUpdate" @deleted="handleProviderDelete" />
         <ManageAttributesModal v-if="form.category_id" v-model:visible="showAttributesModal" :category-id="form.category_id" @updated="handleAttributesUpdated" />
-        
+
         <ConfirmPopup group="price-tiers-delete" />
     </AppLayout>
 </template>

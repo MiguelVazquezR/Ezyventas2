@@ -41,7 +41,7 @@ const currentInsertionTarget = ref({ id: null, position: 'after' });
 
 // --- ESTADO DE VIEWPORT (ZOOM Y PAN) ---
 const canvasContainerRef = ref(null);
-const zoomScale = ref(1.2); 
+const zoomScale = ref(1.2);
 const pan = ref({ x: 0, y: -50 });
 const isPanning = ref(false);
 const lastMousePos = ref({ x: 0, y: 0 });
@@ -60,10 +60,10 @@ const form = useForm({
     is_default: false, // NUEVO: Inicializamos el campo auto-selección
     branch_ids: [],
     content: {
-        config: { 
-            paperWidth: '80mm', 
-            feedLines: 3, 
-            codepage: 'cp850' 
+        config: {
+            paperWidth: '80mm',
+            feedLines: 3,
+            codepage: 'cp850'
         },
         elements: [],
     },
@@ -75,10 +75,10 @@ onMounted(() => {
         // Modo Edición: Cargar datos
         form.name = props.printTemplate.name;
         form.type = props.printTemplate.type;
-        form.context_type = props.printTemplate.context_type || 'pos'; 
+        form.context_type = props.printTemplate.context_type || 'pos';
         form.is_default = props.printTemplate.is_default ? true : false; // Cargar valor existente
         form.branch_ids = props.printTemplate.branches ? props.printTemplate.branches.map(b => b.id) : [];
-        
+
         if (props.printTemplate.content) {
             form.content.config = { ...form.content.config, ...props.printTemplate.content.config };
             // Asegurar IDs únicos
@@ -188,12 +188,12 @@ const handleTouchMove = (e) => {
         e.preventDefault(); // Evitar zoom nativo del navegador
         const dist = getDistance(e.touches[0], e.touches[1]);
         const scaleChange = dist / lastPinchDistance.value;
-        
+
         // Aplicar zoom suavizado
         let newScale = zoomScale.value * scaleChange;
         newScale = Math.min(Math.max(newScale, 0.5), 3.0);
         zoomScale.value = newScale;
-        
+
         lastPinchDistance.value = dist;
     }
 };
@@ -271,7 +271,7 @@ const addElementRelative = (type) => {
     const newElement = createElementOfType(type);
     const { id: targetId, position } = currentInsertionTarget.value;
     const targetIndex = templateElements.value.findIndex(el => el.id === targetId);
-    
+
     if (targetIndex !== -1) {
         if (position === 'before') templateElements.value.splice(targetIndex, 0, newElement);
         else templateElements.value.splice(targetIndex + 1, 0, newElement);
@@ -328,8 +328,8 @@ const insertPlaceholder = (placeholder) => {
 
 // Opciones
 const alignmentOptions = [
-    { icon: 'pi pi-align-left', value: 'left' }, 
-    { icon: 'pi pi-align-center', value: 'center' }, 
+    { icon: 'pi pi-align-left', value: 'left' },
+    { icon: 'pi pi-align-center', value: 'center' },
     { icon: 'pi pi-align-right', value: 'right' }
 ];
 const barcodeTypeOptions = ['CODE128', 'CODE39', 'EAN13', 'UPC-A'];
@@ -338,7 +338,7 @@ const barcodeTypeOptions = ['CODE128', 'CODE39', 'EAN13', 'UPC-A'];
 
 <template>
     <AppLayout :title="props.printTemplate ? 'Editar Plantilla de Ticket' : 'Crear Plantilla de Ticket'">
-        
+
         <!-- Estado Límite Alcanzado -->
         <div v-if="limitReached" class="h-[calc(100vh-7rem)] flex items-center justify-center p-4">
             <div class="bg-white dark:bg-gray-800 rounded-lg shadow-md p-6 max-w-2xl mx-auto text-center">
@@ -350,10 +350,10 @@ const barcodeTypeOptions = ['CODE128', 'CODE39', 'EAN13', 'UPC-A'];
 
         <!-- Editor -->
         <div v-else class="flex flex-col lg:flex-row h-[calc(100vh-7rem)] overflow-hidden bg-gray-100 dark:bg-gray-900 select-none relative">
-            
+
             <!-- BACKDROP MÓVIL: Oscurece el fondo cuando hay un drawer abierto -->
-            <div v-if="showLeftDrawer || showRightDrawer" 
-                 class="fixed inset-0 bg-black/50 z-30 lg:hidden transition-opacity" 
+            <div v-if="showLeftDrawer || showRightDrawer"
+                 class="fixed inset-0 bg-black/50 z-30 lg:hidden transition-opacity"
                  @click="showLeftDrawer = false; showRightDrawer = false">
             </div>
 
@@ -362,8 +362,8 @@ const barcodeTypeOptions = ['CODE128', 'CODE39', 'EAN13', 'UPC-A'];
                 <Button icon="pi pi-bars" text rounded severity="secondary" @click="showLeftDrawer = !showLeftDrawer" v-tooltip.bottom="'Configuración y Elementos'" />
                 <span class="font-bold text-sm text-gray-700 dark:text-gray-200 truncate">{{ form.name || 'Nueva Plantilla' }}</span>
                 <div class="relative">
-                    <Button icon="pi pi-pencil" text rounded 
-                            :severity="selectedElement ? 'primary' : 'secondary'" 
+                    <Button icon="pi pi-pencil" text rounded
+                            :severity="selectedElement ? 'primary' : 'secondary'"
                             @click="selectedElement ? (showRightDrawer = !showRightDrawer) : null"
                             :disabled="!selectedElement"
                             v-tooltip.bottom="'Propiedades'" />
@@ -375,7 +375,7 @@ const barcodeTypeOptions = ['CODE128', 'CODE39', 'EAN13', 'UPC-A'];
             <!-- Responsive: Fixed (Drawer) en móvil, Relative en Desktop -->
             <div class="fixed inset-y-0 left-0 w-80 lg:w-80 lg:static transition-transform duration-300 ease-in-out z-40 flex flex-col h-full shadow-2xl lg:shadow-lg bg-white dark:bg-gray-800 border-r dark:border-gray-700"
                  :class="showLeftDrawer ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'">
-                
+
                 <!-- Cabecera Drawer Móvil -->
                 <div class="lg:hidden flex items-center justify-between p-4 border-b dark:border-gray-700">
                     <h3 class="font-bold">Herramientas</h3>
@@ -450,16 +450,16 @@ const barcodeTypeOptions = ['CODE128', 'CODE39', 'EAN13', 'UPC-A'];
             <div ref="canvasContainerRef"
                  class="flex-1 relative overflow-hidden dark:bg-black/20 flex items-center justify-center bg-gray-100 dark:bg-gray-900 group-canvas"
                  @mousedown="startPan"
-                 @mousemove="doPan" 
-                 @mouseup="endPan" 
+                 @mousemove="doPan"
+                 @mouseup="endPan"
                  @mouseleave="endPan"
                  @touchstart="handleTouchStart"
                  @touchmove="handleTouchMove"
                  @touchend="handleTouchEnd"
                  @click.self="selectedElement = null">
-                
+
                 <!-- Overlay para Mover con Espacio -->
-                <div v-if="isSpacePressed" 
+                <div v-if="isSpacePressed"
                     class="absolute inset-0 z-[100] cursor-grab active:cursor-grabbing bg-transparent">
                 </div>
 
@@ -471,7 +471,7 @@ const barcodeTypeOptions = ['CODE128', 'CODE39', 'EAN13', 'UPC-A'];
                     :style="{
                         transform: `translate(${pan.x}px, ${pan.y}px) scale(${zoomScale})`
                     }">
-                    
+
                     <!-- El "Papel" del Ticket -->
                     <div class="bg-white dark:bg-gray-800 shadow-2xl min-h-[10cm] relative mx-auto"
                         :class="form.content.config.paperWidth === '80mm' ? 'w-[80mm]' : 'w-[58mm]'"
@@ -486,14 +486,14 @@ const barcodeTypeOptions = ['CODE128', 'CODE39', 'EAN13', 'UPC-A'];
 
                             <!-- Controles de Inserción/Eliminación (Estilo Hover Flotante) -->
                             <div v-if="selectedElement?.id === element.id" class="absolute -right-8 top-0 flex flex-col gap-1 z-50">
-                                <Button icon="pi pi-arrow-up" class="!size-5 !p-0 shadow-md" size="small" rounded severity="secondary" @click.stop="openAddMenu($event, element.id, 'before')" v-tooltip.left="'Insertar Antes'" />
-                                <Button icon="pi pi-arrow-down" class="!size-5 !p-0 shadow-md" size="small" rounded severity="secondary" @click.stop="openAddMenu($event, element.id, 'after')" v-tooltip.left="'Insertar Después'" />
-                                <Button icon="pi pi-trash" class="!size-5 !p-0 shadow-md" size="small" rounded severity="danger" @click.stop="removeElement(element.id)" v-tooltip.left="'Eliminar'" />
+                                <Button icon="pi pi-arrow-up" class="!size-5 !p-0" size="small" rounded severity="secondary" @click.stop="openAddMenu($event, element.id, 'before')" v-tooltip.left="'Insertar Antes'" />
+                                <Button icon="pi pi-arrow-down" class="!size-5 !p-0" size="small" rounded severity="secondary" @click.stop="openAddMenu($event, element.id, 'after')" v-tooltip.left="'Insertar Después'" />
+                                <Button icon="pi pi-trash" class="!size-5 !p-0" size="small" rounded severity="danger" @click.stop="removeElement(element.id)" v-tooltip.left="'Eliminar'" />
                             </div>
 
                             <!-- Renderizado del Elemento -->
                             <div :class="`text-${element.data.align} pointer-events-none`">
-                                
+
                                 <!-- Texto -->
                                 <div v-if="element.type === 'text'" class="whitespace-pre-wrap font-mono text-xs leading-tight break-words">
                                     {{ element.data.text || '(Vacío)' }}
@@ -501,14 +501,14 @@ const barcodeTypeOptions = ['CODE128', 'CODE39', 'EAN13', 'UPC-A'];
 
                                 <!-- Imagen -->
                                 <img v-if="['image', 'local_image'].includes(element.type)"
-                                    :src="element.data.url || 'https://placehold.co/300x150?text=IMG'" 
+                                    :src="element.data.url || 'https://placehold.co/300x150?text=IMG'"
                                     class="object-contain inline-block"
                                     :style="{ maxWidth: element.data.width ? ((element.data.width * 0.55) + 'px') : '100%' }"
                                 />
 
                                 <!-- Separador -->
                                 <div v-if="element.type === 'separator'" class="w-full border-t border-dashed border-black my-1"></div>
-                                
+
                                 <!-- Salto -->
                                 <div v-if="element.type === 'line_break'" class="h-4 text-2xs text-gray-300 flex items-center justify-center border border-dashed border-gray-200 my-1">
                                     [Espacio]
@@ -557,10 +557,10 @@ const barcodeTypeOptions = ['CODE128', 'CODE39', 'EAN13', 'UPC-A'];
                     <div v-if="!isSpacePressed" class="bg-black/70 text-white px-3 py-1.5 rounded-full text-xs shadow-lg animate-fade-in pointer-events-none select-none hidden lg:block">
                         <i class="pi pi-info-circle mr-1"></i> Mantén <b>Espacio</b> para mover el lienzo
                     </div>
-                    
+
                    <div class="flex items-center gap-2 bg-white dark:bg-gray-800 p-1.5 rounded-lg shadow-lg border dark:border-gray-700 pointer-events-auto">
                         <Button icon="pi pi-minus" rounded text severity="secondary" @click="zoomOut" />
-                        <InputNumber v-model="zoomPercentage" inputClass="!text-center !w-10 !p-1 !text-xs !border-none !ring-0" suffix="%" :min="10" :max="300" />
+                        <InputNumber v-model="zoomPercentage" inputClass="!text-center !w-10 !p-1 !text-xs" suffix="%" :min="10" :max="300" />
                         <Button icon="pi pi-plus" rounded text severity="secondary" @click="zoomIn" />
                         <Button icon="pi pi-expand" rounded text severity="info" @click="resetView" v-tooltip.top="'Restablecer vista'" />
                     </div>
@@ -572,7 +572,7 @@ const barcodeTypeOptions = ['CODE128', 'CODE39', 'EAN13', 'UPC-A'];
             <!-- Responsive: Fixed (Drawer) en móvil, Relative en Desktop -->
             <div class="fixed inset-y-0 right-0 w-80 lg:w-80 lg:static transition-transform duration-300 ease-in-out z-40 flex flex-col h-full shadow-2xl lg:shadow-lg bg-white dark:bg-gray-800 border-l dark:border-gray-700"
                  :class="showRightDrawer ? 'translate-x-0' : 'translate-x-full lg:translate-x-0'">
-                
+
                 <!-- Cabecera Drawer Móvil -->
                 <div class="lg:hidden flex items-center justify-between p-4 border-b dark:border-gray-700">
                     <h3 class="font-bold">Propiedades</h3>
@@ -581,7 +581,7 @@ const barcodeTypeOptions = ['CODE128', 'CODE39', 'EAN13', 'UPC-A'];
 
                 <h3 class="hidden lg:block font-bold p-4 border-b text-lg">Propiedades</h3>
                 <div v-if="selectedElement" class="flex-1 overflow-y-auto p-4 space-y-6 custom-scrollbar">
-                    
+
                     <!-- Propiedad Alineación (Común) -->
                     <div v-if="['text', 'image', 'local_image', 'barcode', 'qr'].includes(selectedElement.type)">
                         <InputLabel value="Alineación" />
@@ -594,7 +594,7 @@ const barcodeTypeOptions = ['CODE128', 'CODE39', 'EAN13', 'UPC-A'];
                     <div v-if="selectedElement.type === 'text'">
                         <InputLabel value="Contenido" class="mt-4" />
                         <Textarea v-model="selectedElement.data.text" rows="6" class="w-full font-mono text-sm" />
-                        
+
                         <Accordion class="mt-4"><AccordionPanel value="0"><AccordionHeader>Variables</AccordionHeader><AccordionContent>
                             <div class="space-y-3">
                                 <div v-for="group in placeholderOptions" :key="group.group">
@@ -633,10 +633,10 @@ const barcodeTypeOptions = ['CODE128', 'CODE39', 'EAN13', 'UPC-A'];
                     <div v-if="selectedElement.type === 'barcode'">
                         <InputLabel value="Tipo" class="mt-4" />
                         <Select v-model="selectedElement.data.type" :options="barcodeTypeOptions" class="w-full" />
-                        
+
                         <InputLabel value="Valor" class="mt-4" />
                         <InputText v-model="selectedElement.data.value" class="w-full" />
-                        
+
                         <InputLabel value="Altura (px)" class="mt-4" />
                         <InputNumber v-model="selectedElement.data.height" class="w-full" :min="20" :max="200" />
                     </div>
@@ -645,7 +645,7 @@ const barcodeTypeOptions = ['CODE128', 'CODE39', 'EAN13', 'UPC-A'];
                     <div v-if="selectedElement.type === 'qr'">
                         <InputLabel value="Valor / URL" class="mt-4" />
                         <InputText v-model="selectedElement.data.value" class="w-full" />
-                        
+
                         <InputLabel value="Tamaño (1-16)" class="mt-4" />
                         <InputNumber v-model="selectedElement.data.size" class="w-full" :min="1" :max="16" showButtons />
                     </div>

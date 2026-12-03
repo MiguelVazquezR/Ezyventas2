@@ -11,23 +11,16 @@ const props = defineProps({
 // Tesla UI Pass-Through configurations
 // ──────────────────────────────────────
 const dataTablePt = {
-    root: { class: 'border border-gray-100 dark:border-[#3a3a3a] rounded-2xl overflow-hidden' },
-    headerRow: { class: 'bg-gray-50 dark:bg-[#1a1a1a]' },
-    headerCell: { class: 'bg-transparent !text-2xs !uppercase !tracking-widest !font-bold !text-gray-400 py-4 px-4 border-b border-gray-100 dark:border-[#3a3a3a]' },
-    bodyRow: { class: 'dark:bg-[#232323] hover:bg-gray-50 dark:hover:bg-[#1a1a1a] transition-colors text-sm text-gray-700 dark:text-gray-300' },
-    bodyCell: { class: 'py-4 px-4 border-b border-gray-50 dark:border-[#2a2a2a]' },
-    paginator: { root: { class: 'dark:bg-[#1a1a1a] border-t border-gray-100 dark:border-[#3a3a3a] p-3' } },
+    root: { class: 'overflow-hidden' },
+    headerCell: { class: '!text-2xs !uppercase !tracking-widest !font-bold py-4 px-4' },
+    bodyRow: { class: 'transition-colors text-sm' },
+    bodyCell: { class: 'py-4 px-4' },
+    paginator: { root: { class: 'p-3' } },
 };
 
 const tagPt = {
-    root: { class: '!rounded-full !px-3 !py-1 !text-2xs !uppercase !tracking-widest !font-bold' },
+    root: { class: '!px-3 !py-1 !text-2xs !uppercase !tracking-widest !font-bold' },
     icon: { class: '!text-2xs !mr-1.5' },
-};
-
-const dialogPt = {
-    root: { class: '!rounded-3xl !bg-white dark:!bg-[#232323] !border-gray-100 dark:!border-[#3a3a3a]' },
-    header: { class: '!bg-transparent' },
-    content: { class: '!bg-transparent' },
 };
 
 // ──────────────────────────────────────
@@ -253,14 +246,14 @@ function confirmReject() {
                                         icon="pi pi-eye"
                                         severity="secondary"
                                         size="small"
-                                        class="!rounded-full !w-8 !h-8"
+                                        class="!w-8 !h-8"
                                         v-tooltip.top="'Ver comprobante'"
                                     />
                                     <Button
                                         icon="pi pi-check"
                                         severity="success"
                                         size="small"
-                                        class="!rounded-full !w-8 !h-8"
+                                        class="!w-8 !h-8"
                                         v-tooltip.top="'Aprobar'"
                                         @click="approve(data)"
                                     />
@@ -268,7 +261,7 @@ function confirmReject() {
                                         icon="pi pi-times"
                                         severity="danger"
                                         size="small"
-                                        class="!rounded-full !w-8 !h-8"
+                                        class="!w-8 !h-8"
                                         v-tooltip.top="'Rechazar'"
                                         @click="openRejectDialog(data)"
                                     />
@@ -281,7 +274,7 @@ function confirmReject() {
                                         label="Aplicar ahora"
                                         severity="success"
                                         size="small"
-                                        class="!rounded-full !text-2xs !uppercase !tracking-wider"
+                                        class="!text-2xs !uppercase !tracking-wider"
                                         @click="approve(data)"
                                     />
                                 </template>
@@ -300,7 +293,6 @@ function confirmReject() {
             header="Rechazar comprobante"
             :modal="true"
             class="w-full max-w-md"
-            :pt="dialogPt"
         >
             <div class="flex flex-col gap-1.5">
                 <label class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Motivo del rechazo *</label>
@@ -309,15 +301,12 @@ function confirmReject() {
                     rows="3"
                     class="w-full"
                     placeholder="Explica por qué se rechaza este comprobante..."
-                    :pt="{
-                        root: { class: '!rounded-2xl !bg-gray-50 dark:!bg-[#1a1a1a] !border-gray-100 dark:!border-[#3a3a3a]' }
-                    }"
                 />
             </div>
 
             <template #footer>
-                <Button label="Cancelar" severity="secondary" class="!rounded-full" @click="showRejectDialog = false" />
-                <Button label="Rechazar" severity="danger" class="!rounded-full" :disabled="!rejectReason.trim()" @click="confirmReject" />
+                <Button label="Cancelar" severity="secondary" @click="showRejectDialog = false" />
+                <Button label="Rechazar" severity="danger" :disabled="!rejectReason.trim()" @click="confirmReject" />
             </template>
         </Dialog>
     </AppLayout>

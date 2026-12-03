@@ -32,9 +32,9 @@ const formatDateTime = (dateString) => {
 <template>
     <Head :title="`Detalle de Corte #${session.id}`" />
     <AppLayout>
-        
+
         <div class="p-4 md:p-6 lg:p-8 max-w-[1600px] mx-auto space-y-6">
-            
+
             <!-- Breadcrumb / Botón de regreso -->
             <div class="flex items-center">
                 <Link :href="route('cash-register-sessions.index')" class="inline-flex items-center gap-2 text-2xs uppercase tracking-widest font-bold text-gray-500 hover:text-gray-900 dark:hover:text-white transition-colors">
@@ -53,9 +53,9 @@ const formatDateTime = (dateString) => {
                             <span class="w-1.5 h-1.5 rounded-full" :class="session.closed_at ? 'bg-gray-400 dark:bg-gray-600' : 'bg-blue-500 shadow-[0_0_8px_rgba(59,130,246,0.8)] animate-pulse'"></span>
                             {{ session.cash_register.name }}
                         </p>
-                        
+
                         <span class="text-gray-300 dark:text-gray-700 hidden sm:block">|</span>
-                        
+
                         <div class="flex items-center gap-2">
                             <span class="text-2xs uppercase tracking-widest font-bold text-gray-400 m-0">Cierre:</span>
                             <span class="text-xs font-medium text-gray-900 dark:text-gray-100 flex items-center gap-1.5">
@@ -63,16 +63,16 @@ const formatDateTime = (dateString) => {
                                 {{ formatDateTime(session.closed_at) }}
                             </span>
                         </div>
-                        
+
                         <span class="text-gray-300 dark:text-gray-700 hidden sm:block">|</span>
-                        
+
                         <div class="flex items-center gap-2">
                             <span class="text-2xs uppercase tracking-widest font-bold text-gray-400 m-0">Operador:</span>
                             <span class="text-xs font-medium text-gray-900 dark:text-gray-100">{{ session.opener.name }}</span>
                         </div>
-                        
+
                         <span class="text-gray-300 dark:text-gray-700 hidden sm:block">|</span>
-                        
+
                         <div class="flex items-center gap-2">
                             <span class="text-2xs uppercase tracking-widest font-bold text-gray-400 m-0">Participantes:</span>
                             <AvatarGroup>
@@ -81,36 +81,36 @@ const formatDateTime = (dateString) => {
                         </div>
                     </div>
                 </div>
-                
-                <Button 
-                    label="Imprimir reporte" 
-                    icon="pi pi-print" 
-                    severity="secondary" 
+
+                <Button
+                    label="Imprimir reporte"
+                    icon="pi pi-print"
+                    severity="secondary"
                     @click="printReport"
-                    class="!rounded-xl !uppercase !tracking-widest !text-xs !font-bold w-full xl:w-auto shrink-0"
+                    class="!uppercase !tracking-widest !text-xs !font-bold w-full xl:w-auto shrink-0"
                 />
             </div>
 
             <!-- Contenedor Principal (Grid Layout reestructurado) -->
             <div class="grid grid-cols-1 xl:grid-cols-3 gap-6">
-                
+
                 <!-- Fila 1: Resumen y Movimientos FUSIONADOS (Ocupa todo el ancho) -->
                 <div class="xl:col-span-3">
                     <FinancialSummaryCard :session="session" :sessionTotals="sessionTotals" />
                 </div>
-                
+
                 <!-- Fila 2: Detalles Operativos (Columna Izquierda - Span 2) -->
                 <div class="xl:col-span-2 space-y-6 flex flex-col">
                     <OperationalDetailsCard :session="session" />
                 </div>
-                
+
                 <!-- Fila 2: Cuentas y Desgloses (Columna Derecha - Span 1) -->
                 <div class="xl:col-span-1 space-y-6 flex flex-col">
                     <IncomeBreakdownCard :sessionTotals="sessionTotals" />
-                    
+
                     <BankAccountsSummaryCard v-if="bankAccountSummary && bankAccountSummary.length > 0" :summary="bankAccountSummary" />
                 </div>
-                
+
             </div>
         </div>
     </AppLayout>

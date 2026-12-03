@@ -57,14 +57,13 @@ const getItemTypeBadge = (type) => {
 
 // --- TESLA UI PT ---
 const dataTablePt = {
-    root: { class: 'border border-gray-100 dark:border-[#3a3a3a] rounded-2xl overflow-hidden' },
-    headerRow: { class: 'bg-gray-50 dark:bg-[#1a1a1a]' },
-    headerCell: { class: 'bg-transparent text-2xs uppercase tracking-widest text-gray-500 font-bold py-3 px-4 border-b border-gray-100 dark:border-[#3a3a3a]' },
-    bodyRow: { class: 'dark:bg-[#232323] hover:bg-gray-50 dark:hover:bg-[#1a1a1a] transition-colors text-sm text-gray-700 dark:text-gray-300' },
-    bodyCell: { class: 'py-3 px-4 border-b border-gray-50 dark:border-[#2a2a2a]' },
+    root: { class: 'overflow-hidden' },
+    headerCell: { class: 'text-2xs uppercase tracking-widest font-bold py-3 px-4' },
+    bodyRow: { class: 'transition-colors text-sm' },
+    bodyCell: { class: 'py-3 px-4' },
 };
 
-const tagPt = { root: { class: '!rounded-full !px-2 !py-0.5 !text-3xs !font-bold border' } };
+const tagPt = { root: { class: '!px-2 !py-0.5 !text-3xs !font-bold' } };
 </script>
 
 <template>
@@ -78,7 +77,7 @@ const tagPt = { root: { class: '!rounded-full !px-2 !py-0.5 !text-3xs !font-bold
                 icon="pi pi-plus"
                 severity="primary"
                 size="small"
-                class="!rounded-xl !text-xs !uppercase !tracking-wider"
+                class="!text-xs !uppercase !tracking-wider"
                 @click="emit('registerPayment')"
             />
         </div>
@@ -119,10 +118,10 @@ const tagPt = { root: { class: '!rounded-full !px-2 !py-0.5 !text-3xs !font-bold
                                 :value="payment.status"
                                 :pt="tagPt"
                                 :class="payment.status === 'approved'
-                                    ? '!bg-green-500/20 !text-green-400 !border-green-500/30'
+                                    ? ''
                                     : payment.status === 'pending'
-                                        ? '!bg-orange-500/20 !text-orange-400 !border-orange-500/30'
-                                        : '!bg-red-500/20 !text-red-400 !border-red-500/30'"
+                                        ? ''
+                                        : ''"
                             />
                         </div>
                     </div>
@@ -140,7 +139,7 @@ const tagPt = { root: { class: '!rounded-full !px-2 !py-0.5 !text-3xs !font-bold
                             rounded
                             size="small"
                             v-tooltip.top="'Editar items de esta versión'"
-                            class="!w-8 !h-8 !text-gray-500 hover:!text-primary-500 hover:!bg-primary-500/10 !transition-colors"
+                            class="!w-8 !h-8 !transition-colors"
                             @click="emit('editVersion', data)"
                         />
                         <Button
@@ -150,7 +149,7 @@ const tagPt = { root: { class: '!rounded-full !px-2 !py-0.5 !text-3xs !font-bold
                             size="small"
                             severity="danger"
                             v-tooltip.top="'Eliminar esta versión y sus pagos'"
-                            class="!w-8 !h-8 !text-gray-500 hover:!text-red-500 hover:!bg-red-500/10 !transition-colors"
+                            class="!w-8 !h-8 !transition-colors"
                             @click="confirmDeleteVersion(data)"
                         />
                     </div>

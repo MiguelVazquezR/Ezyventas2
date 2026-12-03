@@ -13,16 +13,14 @@ defineProps({
         <div class="flex flex-col gap-1.5">
             <div class="flex items-center justify-between">
                 <label class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Políticas, devoluciones y términos</label>
-                <Button type="button" @click="loadPolicyTemplate" severity="secondary" outlined size="small" label="Cargar plantilla" icon="pi pi-file-edit" class="!rounded-xl !text-xs" :disabled="hasRealContent(form.terms_policy)" />
+                <Button type="button" @click="loadPolicyTemplate" severity="secondary" outlined size="small" label="Cargar plantilla" icon="pi pi-file-edit" class="!text-xs" :disabled="hasRealContent(form.terms_policy)" />
             </div>
             <p v-if="!hasRealContent(form.terms_policy)" class="text-xs text-gray-400 dark:text-gray-500 m-0 leading-relaxed">
                 <i class="pi pi-lightbulb !text-xs mr-1" />
                 Usa el botón "Cargar plantilla" para comenzar con una plantilla prediseñada que puedes personalizar.
             </p>
             <Editor v-model="form.terms_policy" editorStyle="height: 250px" class="w-full"
-                :pt="{
-                    root: { class: '!rounded-xl !bg-white dark:!bg-[#1a1a1a] !border-gray-200 dark:!border-[#3a3a3a]' }
-                }">
+                >
                 <template v-slot:toolbar>
                     <span class="ql-formats">
                         <select class="ql-header" defaultValue="3"><option value="1">Título</option><option value="2">Subtítulo</option><option value="3">Normal</option></select>

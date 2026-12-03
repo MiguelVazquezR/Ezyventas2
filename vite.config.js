@@ -11,6 +11,12 @@ export default defineConfig({
                 'resources/js/app.js',
             ],
             refresh: true,
+            // Herd secures this site over HTTPS, so the dev server reuses its
+            // certificate to avoid mixed-content blocking. The host is passed
+            // explicitly because, when it is auto-detected, the plugin derives it
+            // from the project folder ("Ezyventas2") and that capitalization does
+            // not match the lowercase Host header browsers send.
+            detectTls: 'ezyventas2.test',
         }),
         vue({
             template: {
@@ -32,13 +38,133 @@ export default defineConfig({
     worker: {
         format: 'es',
     },
-    //comentar los siguientes bloques si no se usa el dominio ezyventas2.test
-    // server: {
-    //     detectTls: 'ezyventas2.test',
-    //     // 💡 Añade este bloque hmr para corregir el WebSocket de Vite:
-    //     hmr: {
-    //         host: 'ezyventas2.test',
-    //         protocol: 'wss',
-    //     },
-    // },
+    // Discovering dependencies on demand is slow here (esbuild needs several
+    // seconds to bundle them, and Vite reloads the page once every time it finds
+    // a new one), so every package the app imports is listed here and bundled
+    // during dev server startup instead. When a page starts importing a package
+    // that is missing from this list, add it to the matching group; until then
+    // Vite discovers it on its own, only with the reload delay.
+    optimizeDeps: {
+        include: [
+            // Core runtime
+            'vue',
+            'axios',
+            'uuid',
+            '@inertiajs/vue3',
+            'laravel-vite-plugin/inertia-helpers',
+            'lodash/debounce',
+            'date-fns',
+            'diff',
+            '@vueuse/core',
+            // PrimeVue theming and services
+            '@primeuix/themes',
+            '@primeuix/themes/aura-compat',
+            'primevue/config',
+            'primevue/toastservice',
+            'primevue/confirmationservice',
+            'primevue/usetoast',
+            'primevue/useconfirm',
+            // PrimeVue components
+            'primevue/accordion',
+            'primevue/accordioncontent',
+            'primevue/accordionheader',
+            'primevue/accordionpanel',
+            'primevue/autocomplete',
+            'primevue/avatar',
+            'primevue/avatargroup',
+            'primevue/badge',
+            'primevue/button',
+            'primevue/chart',
+            'primevue/checkbox',
+            'primevue/column',
+            'primevue/confirmdialog',
+            'primevue/confirmpopup',
+            'primevue/datatable',
+            'primevue/dataview',
+            'primevue/datepicker',
+            'primevue/dialog',
+            'primevue/divider',
+            'primevue/drawer',
+            'primevue/fileupload',
+            'primevue/iconfield',
+            'primevue/image',
+            'primevue/inputicon',
+            'primevue/inputmask',
+            'primevue/inputnumber',
+            'primevue/inputtext',
+            'primevue/menu',
+            'primevue/message',
+            'primevue/multiselect',
+            'primevue/paginator',
+            'primevue/password',
+            'primevue/popover',
+            'primevue/progressbar',
+            'primevue/progressspinner',
+            'primevue/select',
+            'primevue/selectbutton',
+            'primevue/skeleton',
+            'primevue/step',
+            'primevue/steppanel',
+            'primevue/steppanels',
+            'primevue/steplist',
+            'primevue/stepper',
+            'primevue/tag',
+            'primevue/textarea',
+            'primevue/toast',
+            'primevue/toggleswitch',
+            'primevue/tooltip',
+            // Icons, charts and realtime
+            '@heroicons/vue/24/solid',
+            'aos',
+            'laravel-echo',
+            'pusher-js',
+            // Barcode reading (scanner pages)
+            'zxing-wasm/reader',
+        ],
+    },
+    // Comment out this block when the project is not served through Herd/Valet;
+    // the dev server then falls back to http://localhost:5173.
+    //
+    // The certificate, the lowercase host and allowedHosts are all required:
+    // Vite 7 validates the Host header of the HMR WebSocket upgrade
+    // case-sensitively, so a capitalized host ("Ezyventas2.test:5173") is
+    // rejected with "Unexpected response code: 400". The [vite] client then
+    // retries forever, HMR never connects, the page looks frozen and every
+    // reload re-transforms the whole page graph.
+    server: {
+        host: 'ezyventas2.test',
+        // Fail loudly when 5173 is taken instead of silently moving to 5174:
+        // public/hot and the certificate are bound to this exact port, and a
+        // second dev server on another port overwrites the shared dep cache.
+        strictPort: true,
+        hmr: {
+            host: 'ezyventas2.test',
+            protocol: 'wss',
+        },
+        allowedHosts: ['ezyventas2.test', '.ezyventas2.test'],
+        // Chokidar walks every directory of this project unless it is told not
+        // to, and this repository is huge: node_modules (~8 300 directories),
+        // tools/ml (~6 400, it holds a Python virtualenv and the model
+        // pipeline), vendor (~2 250) and .git add up to more than 17 000
+        // directories. Each one becomes an fs.watch handle, and on Windows every
+        // new handle takes close to two seconds once thousands are already open:
+        // the event loop stalls while the Sass dependencies of the first page are
+        // registered, so the first load froze for half a minute. Only the paths
+        // HMR and the full page reload need stay watched.
+        watch: {
+            ignored: [
+                '**/.git/**',
+                '**/.idea/**',
+                '**/.venv/**',
+                '**/.vscode/**',
+                '**/node_modules/**',
+                '**/vendor/**',
+                '**/storage/**',
+                '**/bootstrap/cache/**',
+                '**/public/build/**',
+                '**/public/hot',
+                '**/tools/**',
+            ],
+        },
+    },
 });

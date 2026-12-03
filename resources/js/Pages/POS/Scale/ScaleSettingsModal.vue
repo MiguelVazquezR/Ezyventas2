@@ -194,10 +194,8 @@ watch(
         modal
         :style="{ width: '760px', maxWidth: '96vw' }"
         :pt="{
-            root: { class: '!rounded-3xl !border !border-gray-100 dark:!border-[#3a3a3a] !bg-white dark:!bg-[#232323] !shadow-2xl' },
-            header: { class: '!px-6 !pt-6 !pb-2 !border-none' },
+            header: { class: '!px-6 !pt-6 !pb-2' },
             content: { class: '!px-6 !pt-2 !pb-6' },
-            closeButton: { class: '!text-gray-400 hover:!text-gray-600 dark:hover:!text-gray-200' },
         }"
         :draggable="false"
     >
@@ -229,7 +227,6 @@ watch(
                     optionLabel="label"
                     optionValue="value"
                     class="w-full"
-                    :pt="{ root: { class: '!rounded-2xl !bg-gray-50 dark:!bg-[#1a1a1a] !border-gray-200 dark:!border-[#3a3a3a]' } }"
                 />
                 <p class="text-xs text-gray-400 mt-1 m-0">
                     La captura manual siempre está disponible, aunque no haya báscula conectada.
@@ -250,7 +247,6 @@ watch(
                             :step="1"
                             showButtons
                             class="w-full"
-                            :inputClass="'!rounded-2xl !bg-gray-50 dark:!bg-[#1a1a1a] !border-gray-200 dark:!border-[#3a3a3a]'"
                         />
                         <p v-if="errorFor('stability.readings')" class="text-xs text-red-500 mt-1 m-0">{{ errorFor('stability.readings') }}</p>
                     </div>
@@ -264,7 +260,6 @@ watch(
                             :step="1"
                             showButtons
                             class="w-full"
-                            :inputClass="'!rounded-2xl !bg-gray-50 dark:!bg-[#1a1a1a] !border-gray-200 dark:!border-[#3a3a3a]'"
                         />
                         <p v-if="errorFor('stability.tolerance_g')" class="text-xs text-red-500 mt-1 m-0">{{ errorFor('stability.tolerance_g') }}</p>
                     </div>
@@ -296,7 +291,7 @@ watch(
                         <div class="flex items-center gap-2 mb-3">
                             <InputText
                                 v-model="profile.name"
-                                class="flex-1 !text-sm !rounded-xl !bg-white dark:!bg-[#232323] !border-gray-200 dark:!border-[#3a3a3a]"
+                                class="flex-1 !text-sm"
                                 placeholder="Nombre del perfil"
                             />
                             <Button
@@ -315,36 +310,36 @@ watch(
                         <div class="grid grid-cols-2 md:grid-cols-4 gap-2">
                             <div>
                                 <label class="block text-2xs font-bold text-gray-500 mb-1">Baudios</label>
-                                <InputNumber v-model="profile.baudRate" :min="1200" :max="115200" :step="1200" class="w-full" :inputClass="'!rounded-xl !text-xs !bg-white dark:!bg-[#232323] !border-gray-200 dark:!border-[#3a3a3a]'" />
+                                <InputNumber v-model="profile.baudRate" :min="1200" :max="115200" :step="1200" class="w-full" :inputClass="'!text-xs'" />
                             </div>
                             <div>
                                 <label class="block text-2xs font-bold text-gray-500 mb-1">Bits de datos</label>
-                                <InputNumber v-model="profile.dataBits" :min="7" :max="8" showButtons class="w-full" :inputClass="'!rounded-xl !text-xs !bg-white dark:!bg-[#232323] !border-gray-200 dark:!border-[#3a3a3a]'" />
+                                <InputNumber v-model="profile.dataBits" :min="7" :max="8" showButtons class="w-full" :inputClass="'!text-xs'" />
                             </div>
                             <div>
                                 <label class="block text-2xs font-bold text-gray-500 mb-1">Paridad</label>
-                                <Select v-model="profile.parity" :options="parityOptions" optionLabel="label" optionValue="value" class="w-full" :pt="{ root: { class: '!rounded-xl !text-xs !bg-white dark:!bg-[#232323] !border-gray-200 dark:!border-[#3a3a3a]' } }" />
+                                <Select v-model="profile.parity" :options="parityOptions" optionLabel="label" optionValue="value" class="w-full" :pt="{ root: { class: '!text-xs' } }" />
                             </div>
                             <div>
                                 <label class="block text-2xs font-bold text-gray-500 mb-1">Bits de parada</label>
-                                <InputNumber v-model="profile.stopBits" :min="1" :max="2" showButtons class="w-full" :inputClass="'!rounded-xl !text-xs !bg-white dark:!bg-[#232323] !border-gray-200 dark:!border-[#3a3a3a]'" />
+                                <InputNumber v-model="profile.stopBits" :min="1" :max="2" showButtons class="w-full" :inputClass="'!text-xs'" />
                             </div>
                         </div>
 
                         <div class="grid grid-cols-2 gap-2 mt-2">
                             <div>
                                 <label class="block text-2xs font-bold text-gray-500 mb-1">Terminador de línea</label>
-                                <Select v-model="profile.terminator" :options="terminatorOptions" optionLabel="label" optionValue="value" class="w-full" :pt="{ root: { class: '!rounded-xl !text-xs !bg-white dark:!bg-[#232323] !border-gray-200 dark:!border-[#3a3a3a]' } }" />
+                                <Select v-model="profile.terminator" :options="terminatorOptions" optionLabel="label" optionValue="value" class="w-full" :pt="{ root: { class: '!text-xs' } }" />
                             </div>
                             <div>
                                 <label class="block text-2xs font-bold text-gray-500 mb-1">Unidad por defecto</label>
-                                <Select v-model="profile.unit" :options="['kg', 'g']" class="w-full" :pt="{ root: { class: '!rounded-xl !text-xs !bg-white dark:!bg-[#232323] !border-gray-200 dark:!border-[#3a3a3a]' } }" />
+                                <Select v-model="profile.unit" :options="['kg', 'g']" class="w-full" :pt="{ root: { class: '!text-xs' } }" />
                             </div>
                         </div>
 
                         <div class="mt-2">
                             <label class="block text-2xs font-bold text-gray-500 mb-1">Expresión regular de la trama</label>
-                            <InputText v-model="profile.pattern" class="w-full !text-xs !font-mono !rounded-xl !bg-white dark:!bg-[#232323] !border-gray-200 dark:!border-[#3a3a3a]" />
+                            <InputText v-model="profile.pattern" class="w-full !text-xs !font-mono" />
                             <p v-if="errorFor(`profiles`) || errorFor(`profiles.${form.profiles.indexOf(profile)}.pattern`)" class="text-xs text-red-500 mt-1 m-0">
                                 {{ errorFor(`profiles.${form.profiles.indexOf(profile)}.pattern`) || errorFor('profiles') }}
                             </p>
@@ -353,15 +348,15 @@ watch(
                         <div class="grid grid-cols-3 gap-2 mt-2">
                             <div>
                                 <label class="block text-2xs font-bold text-gray-500 mb-1">Grupo peso</label>
-                                <InputNumber v-model="profile.weightGroup" :min="1" :max="9" showButtons class="w-full" :inputClass="'!rounded-xl !text-xs !bg-white dark:!bg-[#232323] !border-gray-200 dark:!border-[#3a3a3a]'" />
+                                <InputNumber v-model="profile.weightGroup" :min="1" :max="9" showButtons class="w-full" :inputClass="'!text-xs'" />
                             </div>
                             <div>
                                 <label class="block text-2xs font-bold text-gray-500 mb-1">Grupo unidad</label>
-                                <InputNumber v-model="profile.unitGroup" :min="1" :max="9" showButtons class="w-full" :inputClass="'!rounded-xl !text-xs !bg-white dark:!bg-[#232323] !border-gray-200 dark:!border-[#3a3a3a]'" />
+                                <InputNumber v-model="profile.unitGroup" :min="1" :max="9" showButtons class="w-full" :inputClass="'!text-xs'" />
                             </div>
                             <div>
                                 <label class="block text-2xs font-bold text-gray-500 mb-1">Grupo estable</label>
-                                <InputNumber v-model="profile.stableGroup" :min="1" :max="9" showButtons class="w-full" :inputClass="'!rounded-xl !text-xs !bg-white dark:!bg-[#232323] !border-gray-200 dark:!border-[#3a3a3a]'" />
+                                <InputNumber v-model="profile.stableGroup" :min="1" :max="9" showButtons class="w-full" :inputClass="'!text-xs'" />
                             </div>
                         </div>
                     </div>
@@ -383,8 +378,8 @@ watch(
 
                 <div v-if="showDiagnostics" class="mt-2">
                     <div class="flex items-center gap-2 mb-2">
-                        <Button label="Conectar puerto" icon="pi pi-link" size="small" :loading="diagnostics.connecting.value" class="!rounded-xl !text-xs !font-bold" @click="diagnostics.connect()" />
-                        <Button label="Limpiar" icon="pi pi-trash" size="small" text severity="secondary" class="!rounded-xl !text-xs" @click="diagnostics.clearRawLines()" />
+                        <Button label="Conectar puerto" icon="pi pi-link" size="small" :loading="diagnostics.connecting.value" class="!text-xs !font-bold" @click="diagnostics.connect()" />
+                        <Button label="Limpiar" icon="pi pi-trash" size="small" text severity="secondary" class="!text-xs" @click="diagnostics.clearRawLines()" />
                         <span class="text-xs text-gray-400 ml-auto">{{ diagnostics.connected.value ? 'Puerto abierto' : 'Puerto cerrado' }}</span>
                     </div>
                     <Message v-if="diagnostics.error.value" severity="error" variant="simple" size="small" class="mb-2">{{ diagnostics.error.value }}</Message>
@@ -399,8 +394,8 @@ watch(
 
         <template #footer>
             <div class="flex items-center justify-end gap-2">
-                <Button label="Cancelar" severity="secondary" outlined class="!rounded-xl !font-bold" @click="isOpen = false" />
-                <Button label="Guardar configuración" icon="pi pi-check" class="!rounded-xl !font-bold" :loading="saving" @click="save" />
+                <Button label="Cancelar" severity="secondary" outlined class="!font-bold" @click="isOpen = false" />
+                <Button label="Guardar configuración" icon="pi pi-check" class="!font-bold" :loading="saving" @click="save" />
             </div>
         </template>
     </Dialog>

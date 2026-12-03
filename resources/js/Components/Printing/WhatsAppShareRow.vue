@@ -16,9 +16,9 @@ defineEmits(['send']);
         :loading="loading"
         :disabled="disabled || loading"
         :pt="{
-            root: { class: '!justify-start !rounded-2xl !border-emerald-100 !bg-emerald-50 !px-3 !py-2.5 !text-emerald-700 hover:!bg-emerald-100 dark:!border-emerald-900/50 dark:!bg-emerald-950/30 dark:!text-emerald-300' },
+            root: { class: '!justify-start !px-3 !py-2.5' },
             label: { class: '!w-full' },
-            loadingIcon: { class: '!text-emerald-600 dark:!text-emerald-300 !text-xs' },
+            loadingIcon: { class: '!text-xs' },
         }"
         @click="$emit('send')"
     >

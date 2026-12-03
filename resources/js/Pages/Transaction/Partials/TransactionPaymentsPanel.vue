@@ -24,13 +24,13 @@ const getMethodKey = (method) => typeof method === 'object' ? method.value : (me
 
 // --- TESLA UI PASS-THROUGH (PT) ---
 const tagPt = {
-    root: { class: '!rounded-full !px-2 !py-0.5 !text-3xs !uppercase !tracking-widest !font-bold' }
+    root: { class: '!px-2 !py-0.5 !text-3xs !uppercase !tracking-widest !font-bold' }
 };
 </script>
 
 <template>
     <div class="bg-white dark:bg-[#232323] p-6 lg:p-8 rounded-3xl border border-gray-100 dark:border-[#3a3a3a] flex flex-col">
-        
+
         <!-- Header -->
         <div class="mb-6 flex justify-between items-start gap-4">
             <div>
@@ -49,18 +49,18 @@ const tagPt = {
                 <p class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Sin pagos</p>
                 <p class="text-xs text-gray-400 mt-1 max-w-[200px]">No se han registrado pagos en esta venta.</p>
             </div>
-            
+
             <ul v-else class="m-0 p-0 list-none space-y-3">
-                <li v-for="payment in localTransaction.payments" :key="payment.id" 
+                <li v-for="payment in localTransaction.payments" :key="payment.id"
                     class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 p-4 rounded-2xl border border-gray-100 dark:border-[#3a3a3a] bg-gray-50 dark:bg-[#1a1a1a] group transition-colors hover:border-gray-300 dark:hover:border-gray-600">
-                    
+
                     <div class="flex items-start gap-3 w-full sm:w-auto overflow-hidden">
                         <!-- Icono del Método -->
                         <div class="w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 border mt-0.5"
                              :class="paymentMethodIcons[getMethodKey(payment.payment_method)]?.bg || 'bg-gray-50 dark:bg-[#1a1a1a] border-gray-200 dark:border-[#3a3a3a]'">
                             <i class="pi !text-2xs" :class="(paymentMethodIcons[getMethodKey(payment.payment_method)]?.icon || 'pi-circle') + ' ' + (paymentMethodIcons[getMethodKey(payment.payment_method)]?.color || 'text-gray-500')"></i>
                         </div>
-                        
+
                         <div class="flex flex-col min-w-0">
                             <div class="flex items-center gap-2 mb-1">
                                 <span class="text-sm font-medium text-gray-900 dark:text-white capitalize leading-tight">
@@ -69,9 +69,9 @@ const tagPt = {
                                 <!-- ETIQUETA DE DEVOLUCIÓN -->
                                 <Tag v-if="payment.amount < 0" severity="danger" value="Devolución" :pt="tagPt" />
                             </div>
-                            
+
                             <span class="text-2xs text-gray-500 uppercase tracking-widest font-bold">{{ formatDate(payment.payment_date || payment.created_at) }}</span>
-                            
+
                             <!-- CUENTA BANCARIA ASOCIADA -->
                             <div v-if="payment.bank_account" class="text-2xs text-gray-500 dark:text-gray-400 uppercase tracking-widest flex items-center gap-1 mt-1.5 truncate" v-tooltip.bottom="payment.bank_account.bank_name">
                                 <i class="pi pi-building !text-3xs"></i>
@@ -88,23 +88,23 @@ const tagPt = {
                         <span class="font-mono font-bold text-lg" :class="payment.amount < 0 ? 'text-red-500' : 'text-gray-900 dark:text-white'">
                             {{ payment.amount < 0 ? '' : '+' }}{{ formatCurrency(payment.amount) }}
                         </span>
-                        
+
                         <div class="flex items-center gap-1 opacity-100 sm:opacity-0 group-hover:opacity-100 transition-opacity">
-                            <Button 
+                            <Button
                                 v-if="hasPermission('transactions.edit_payment') && localTransaction.status !== 'cancelado' && localTransaction.status !== 'reembolsado'"
-                                icon="pi pi-pencil" 
+                                icon="pi pi-pencil"
                                 text rounded
-                                class="!w-8 !h-8 !p-0 text-gray-400 hover:text-primary-500 hover:bg-primary-50 dark:hover:bg-primary-900/20" 
+                                class="!w-8 !h-8 !p-0"
                                 v-tooltip.top="'Editar pago'"
-                                @click="$emit('open-edit-payment-modal', payment)" 
+                                @click="$emit('open-edit-payment-modal', payment)"
                             />
-                            <Button 
+                            <Button
                                 v-if="hasPermission('transactions.edit_payment') && localTransaction.status !== 'cancelado' && localTransaction.status !== 'reembolsado'"
-                                icon="pi pi-trash" 
+                                icon="pi pi-trash"
                                 text rounded
-                                class="!w-8 !h-8 !p-0 text-gray-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20" 
+                                class="!w-8 !h-8 !p-0"
                                 v-tooltip.top="'Eliminar pago'"
-                                @click="$emit('confirm-delete-payment', payment)" 
+                                @click="$emit('confirm-delete-payment', payment)"
                             />
                         </div>
                     </div>

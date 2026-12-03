@@ -86,7 +86,7 @@ const getComponentSku = (component) => {
 
 // --- TESLA UI PASS-THROUGH (PT) ---
 const tagPt = {
-    root: { class: '!rounded-full !px-2 !py-0.5 !text-3xs !uppercase !tracking-widest !font-bold' },
+    root: { class: '!px-2 !py-0.5 !text-3xs !uppercase !tracking-widest !font-bold' },
     icon: { class: '!text-3xs !mr-1' }
 };
 </script>
@@ -105,21 +105,21 @@ const tagPt = {
                             class="w-full h-full object-cover" />
                         <i v-else class="pi pi-image !text-3xl text-gray-300 dark:text-gray-600"></i>
                     </div>
-                    
+
                     <div class="flex-1 min-w-0">
                         <div class="flex flex-col gap-1 mb-2">
                             <h3 class="text-lg font-medium text-gray-900 dark:text-white leading-tight m-0 truncate" :title="product.name">
                                 {{ product.name }}
                             </h3>
-                            
+
                             <div class="flex flex-wrap gap-1 items-center">
                                 <Tag v-if="product.show_in_pos" severity="success" value="POS" icon="pi pi-shop" :pt="tagPt" v-tooltip.top="'Visible en Punto de Venta'" />
                                 <Tag v-else severity="secondary" value="Insumo" icon="pi pi-eye-slash" v-tooltip.top="'No visible en punto de venta'" :pt="tagPt" />
-                                
+
                                 <Tag v-if="hasOnlineStore && product.show_online" severity="success" value="En línea" icon="pi pi-globe" :pt="tagPt" v-tooltip.top="'Visible en tienda en línea'" />
-                                
+
                                 <Tag v-if="hasOnlineStore && product.is_featured" severity="warn" value="Destacado" icon="pi pi-star-fill" :pt="tagPt" v-tooltip.top="'Destacado en tienda en línea'" />
-                                
+
                                 <Tag v-if="isComposite(product)" severity="contrast" value="Kit/Combo" icon="pi pi-link" :pt="tagPt" />
                                 <Tag v-else-if="isBulk(product)" severity="warning" value="Venta a granel" :pt="tagPt" />
                             </div>
@@ -229,7 +229,7 @@ const tagPt = {
                         <span class="flex items-center gap-1.5"><i class="pi pi-sitemap !text-2xs"></i> Variantes registradas</span>
                         <span class="bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 px-2 py-0.5 rounded-full">{{ getVariants(product).length }}</span>
                     </h4>
-                    
+
                     <div class="space-y-3">
                         <div v-for="variant in getVariants(product)" :key="variant.id"
                             class="bg-white dark:bg-[#232323] p-4 rounded-xl border border-gray-100 dark:border-[#3a3a3a] flex flex-col sm:flex-row justify-between gap-3 transition-colors hover:border-gray-300 dark:hover:border-gray-600">
@@ -238,17 +238,17 @@ const tagPt = {
                                     <Tag v-for="(val, key) in variant.attributes" :key="key"
                                         :value="`${key}: ${val}`" severity="secondary" :pt="tagPt" />
                                 </div>
-                                
+
                                 <div class="font-medium text-primary-600 dark:text-primary-400 text-base mb-1 m-0 tracking-tight">
                                     {{ formatCurrency(Number(product.selling_price) + Number(variant.price_modifier || variant.selling_price_modifier || 0)) }}
                                 </div>
-                                
+
                                 <div class="flex flex-col gap-0.5">
                                     <span class="text-2xs text-gray-500 font-mono m-0">SKU: {{ variant.sku || variant.sku_suffix || 'N/A' }}</span>
                                     <span v-if="variant.location" class="text-2xs text-gray-500 m-0"><i class="pi pi-map-marker !text-3xs mr-1"></i>{{ variant.location }}</span>
                                 </div>
                             </div>
-                            
+
                             <div class="text-left sm:text-right border-t sm:border-t-0 border-gray-100 dark:border-[#3a3a3a] pt-3 sm:pt-0 sm:pl-3 flex flex-col justify-center shrink-0">
                                 <div class="flex justify-between sm:justify-end items-center gap-3 sm:gap-2 mb-1">
                                     <span class="text-2xs uppercase tracking-widest text-gray-500 m-0">Físico</span>
@@ -271,12 +271,12 @@ const tagPt = {
 
         <!-- Footer Fijo (Botón flotante en el Drawer) -->
         <div class="p-6 border-t border-gray-100 dark:border-[#3a3a3a] bg-white dark:bg-[#232323]">
-            <Button 
-                label="Ver detalles completos" 
-                icon="pi pi-eye" 
-                class="w-full !rounded-xl !uppercase !tracking-widest !text-xs !font-bold" 
+            <Button
+                label="Ver detalles completos"
+                icon="pi pi-eye"
+                class="w-full !uppercase !tracking-widest !text-xs !font-bold"
                 @click="$emit('goToDetails', product.id)"
-                :disabled="!canSeeDetails" 
+                :disabled="!canSeeDetails"
             />
         </div>
     </div>

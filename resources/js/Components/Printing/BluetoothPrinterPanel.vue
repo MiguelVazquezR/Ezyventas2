@@ -48,7 +48,6 @@ defineEmits(['scan', 'disconnect', 'use-plugin']);
             outlined
             class="w-full"
             :loading="scanning || connecting"
-            :pt="{ root: { class: '!rounded-2xl' } }"
             @click="$emit('scan')"
         />
 

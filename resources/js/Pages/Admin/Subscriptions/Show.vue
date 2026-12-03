@@ -61,8 +61,8 @@ const handleDeleteSubscription = () => {
         icon: 'pi pi-exclamation-triangle',
         rejectLabel: 'Cancelar',
         acceptLabel: 'Eliminar permanentemente',
-        rejectClass: 'p-button-secondary p-button-outlined !rounded-xl !text-xs !uppercase !tracking-wider',
-        acceptClass: 'p-button-danger !rounded-xl !text-xs !uppercase !tracking-wider',
+        rejectClass: 'p-button-secondary p-button-outlined !text-xs !uppercase !tracking-wider',
+        acceptClass: 'p-button-danger !text-xs !uppercase !tracking-wider',
         accept: () => {
             router.delete(route('admin.subscriptions.destroy', props.subscription.id), {
                 onSuccess: () => {
@@ -104,20 +104,20 @@ const getStatusColor = (data) => {
     const status = getComputedStatus(data);
     switch(status) {
         case 'activo':
-        case 'active': 
+        case 'active':
             return 'bg-green-500 animate-pulse shadow-[0_0_8px_rgba(34,197,94,0.8)]';
-        case 'trialing': 
+        case 'trialing':
             return 'bg-blue-500 animate-pulse';
-        case 'past_due': 
-        case 'unpaid': 
+        case 'past_due':
+        case 'unpaid':
             return 'bg-orange-500 shadow-[0_0_8px_rgba(249,115,22,0.8)]';
         case 'expirado':
-        case 'expired': 
+        case 'expired':
             return 'bg-red-500 shadow-[0_0_8px_rgba(239,68,68,0.8)]';
         case 'suspendido':
-        case 'canceled': 
+        case 'canceled':
             return 'bg-gray-500';
-        default: 
+        default:
             return 'bg-gray-500';
     }
 };
@@ -152,7 +152,7 @@ const currentVersion = computed(() => {
 });
 
 // --- TESLA UI PT ---
-const tagPt = { root: { class: '!rounded-full !px-3 !py-1 !text-2xs !uppercase !tracking-widest !font-bold border' } };
+const tagPt = { root: { class: '!px-3 !py-1 !text-2xs !uppercase !tracking-widest !font-bold' } };
 
 // ──────────────────────────────────────
 // Stamp adjustment modal
@@ -225,7 +225,7 @@ function accountStatusLabel(status) {
 <template>
     <AppLayout :title="`Cliente: ${subscription.commercial_name}`">
         <div class="p-4 md:p-6 lg:p-8 max-w-[1600px] mx-auto space-y-6">
-            
+
             <!-- Botón Volver -->
             <button @click="router.get(route('admin.subscriptions.index'))" class="flex items-center gap-2 text-xs uppercase tracking-widest font-bold text-gray-500 hover:text-gray-800 dark:hover:text-white transition-colors mb-4 bg-transparent border-none cursor-pointer p-0">
                 <i class="pi pi-arrow-left !text-2xs"></i> Volver al directorio
@@ -233,7 +233,7 @@ function accountStatusLabel(status) {
 
             <!-- CONTENEDOR PRINCIPAL -->
             <div class="bg-white dark:bg-[#232323] p-6 lg:p-8 rounded-3xl border border-gray-100 dark:border-[#3a3a3a]">
-                
+
                 <!-- Header del Suscriptor -->
                 <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-8 pb-8 border-b border-gray-100 dark:border-[#3a3a3a]">
                     <div class="flex items-center gap-4">
@@ -251,23 +251,23 @@ function accountStatusLabel(status) {
                             </p>
                         </div>
                     </div>
-                    
+
                     <Button
                         label="Eliminar suscripción"
                         icon="pi pi-trash"
                         severity="danger"
                         outlined
                         @click="handleDeleteSubscription"
-                        class="!rounded-xl !text-xs !uppercase !tracking-wider shrink-0"
+                        class="!text-xs !uppercase !tracking-wider shrink-0"
                     />
 
                 </div>
 
                 <div class="grid grid-cols-1 xl:grid-cols-3 gap-8">
-                    
+
                     <!-- COLUMNA IZQUIERDA: Info General, Usuarios y Límites -->
                     <div class="space-y-6">
-                        
+
                         <!-- Tarjeta de Contacto -->
                         <div class="bg-gray-50 dark:bg-[#1a1a1a] p-5 rounded-2xl border border-gray-100 dark:border-[#3a3a3a]">
                             <h2 class="text-xs uppercase tracking-widest font-bold text-gray-500 m-0 mb-4">Información de Contacto</h2>
@@ -279,7 +279,7 @@ function accountStatusLabel(status) {
                                     <i class="pi pi-phone text-gray-400"></i> {{ subscription.contact_phone || 'No especificado' }}
                                 </li>
                                 <li class="flex items-start gap-3 text-sm text-gray-700 dark:text-gray-300">
-                                    <i class="pi pi-map-marker text-gray-400 mt-1"></i> 
+                                    <i class="pi pi-map-marker text-gray-400 mt-1"></i>
                                     <span class="leading-tight">{{ subscription.address?.text || 'No especificado' }}</span>
                                 </li>
                             </ul>
@@ -380,7 +380,7 @@ function accountStatusLabel(status) {
 
                     <!-- COLUMNA DERECHA: Versiones y Pagos -->
                     <div class="xl:col-span-2 space-y-6">
-                        
+
                         <!-- Panel Versión Actual (Telemetría grande) -->
                         <div v-if="currentVersion" class="bg-gray-50 dark:bg-[#1a1a1a] p-6 rounded-2xl border border-gray-100 dark:border-[#3a3a3a]">
                             <div class="flex justify-between items-start mb-6">
@@ -389,7 +389,7 @@ function accountStatusLabel(status) {
                                     <p class="text-gray-900 dark:text-white text-sm m-0">
                                         Vigencia: <span class="font-bold text-primary-400">{{ formatDate(currentVersion.start_date) }}</span> al <span class="font-bold text-primary-400">{{ formatDate(currentVersion.end_date) }}</span>
                                     </p>
-                                    
+
                                     <!-- Validación dinámica usando el estado computado -->
                                     <div v-if="getComputedStatus(subscription) === 'expirado' || getComputedStatus(subscription) === 'expired'" class="mt-2 inline-flex items-center gap-1.5 px-2 py-1 rounded bg-red-500/30 border border-red-600 text-red-500 text-xs font-bold uppercase tracking-widest">
                                         <i class="pi pi-exclamation-triangle !text-2xs"></i> Suscripción vencida
@@ -418,10 +418,10 @@ function accountStatusLabel(status) {
                                 <p class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0 mb-3">Módulos del sistema</p>
                                 <div class="flex flex-wrap gap-2">
                                     <Tag v-for="mod in dynamicModules" :key="mod.key"
-                                        :value="mod.label" 
-                                        :class="mod.is_active 
-                                            ? '!bg-primary-500/20 !border-primary-500/30 !text-primary-400' 
-                                            : '!bg-gray-100 dark:!bg-[#1a1a1a] !border-gray-200 dark:!border-[#3a3a3a] !text-gray-400 dark:!text-gray-600 opacity-60'"
+                                        :value="mod.label"
+                                        :class="mod.is_active
+                                            ? ''
+                                            : 'opacity-60'"
                                         :pt="tagPt" />
                                 </div>
                             </div>
@@ -512,19 +512,16 @@ function accountStatusLabel(status) {
                                         <Tag
                                             :value="profile.is_active ? 'Activo' : 'Inactivo'"
                                             :severity="profile.is_active ? 'success' : 'secondary'"
-                                            class="!rounded-full"
                                         />
                                         <Tag
                                             v-if="profile.account_type"
                                             :value="accountTypeLabel(profile.account_type)"
                                             severity="secondary"
-                                            class="!rounded-full"
                                         />
                                         <Tag
                                             v-if="profile.account_status"
                                             :value="accountStatusLabel(profile.account_status)"
                                             :severity="profile.account_status === 'active' ? 'success' : 'warn'"
-                                            class="!rounded-full"
                                         />
                                     </div>
                                 </div>
@@ -558,7 +555,7 @@ function accountStatusLabel(status) {
                                 label="Ajustar timbres"
                                 size="small"
                                 severity="secondary"
-                                class="!rounded-full w-full"
+                                class="w-full"
                                 @click="openStampModal(profile)"
                             />
                         </div>
@@ -588,9 +585,7 @@ function accountStatusLabel(status) {
                             paginatorTemplate="FirstPageLink PrevPageLink PageLinks NextPageLink LastPageLink CurrentPageReport RowsPerPageDropdown"
                             currentPageReportTemplate="Mostrando {first} a {last} de {totalRecords} movimientos"
                             :pt="{
-                                root: { class: '!bg-transparent' },
-                                headerRow: { class: '!bg-transparent' },
-                                paginator: { root: { class: '!bg-transparent !border-0 !pt-3' } },
+                                paginator: { root: { class: '!pt-3' } },
                             }"
                         >
                             <Column header="Perfil">
@@ -610,7 +605,7 @@ function accountStatusLabel(status) {
                             </Column>
                             <Column header="Estado">
                                 <template #body="{ data }">
-                                    <Tag :value="stampStatusLabel(data.status)" :severity="stampStatusSeverity(data.status)" class="!rounded-full" />
+                                    <Tag :value="stampStatusLabel(data.status)" :severity="stampStatusSeverity(data.status)" />
                                 </template>
                             </Column>
                             <Column header="Fecha">

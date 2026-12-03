@@ -49,15 +49,14 @@ const mpEnabled = computed(() => store.value.payment_mp_enabled ?? false);
 const mpTestMode = computed(() => store.value.mp_test_mode ?? false);
 
 const galleriaPt = computed(() => ({
-    root: { class: '!w-full !border-0 !rounded-none' },
-    content: { class: '!border-0' },
-    itemWrapper: { class: '!w-full !border-0' },
-    item: { class: '!w-full !flex !justify-center !border-0' },
+    root: { class: '!w-full' },
+    itemWrapper: { class: '!w-full' },
+    item: { class: '!w-full !flex !justify-center' },
     previousItemButton: {
-        class: '!w-10 !h-10 !rounded-full !bg-white/20 dark:!bg-black/30 !backdrop-blur-md !text-white !border-0 hover:!bg-white/40 dark:hover:!bg-black/50 !transition-all !absolute !left-4 !top-1/2 !-translate-y-1/2 !z-10',
+        class: '!w-10 !h-10 !backdrop-blur-md !transition-all !absolute !left-4 !top-1/2 !-translate-y-1/2 !z-10',
     },
     nextItemButton: {
-        class: '!w-10 !h-10 !rounded-full !bg-white/20 dark:!bg-black/30 !backdrop-blur-md !text-white !border-0 hover:!bg-white/40 dark:hover:!bg-black/50 !transition-all !absolute !right-4 !top-1/2 !-translate-y-1/2 !z-10',
+        class: '!w-10 !h-10 !backdrop-blur-md !transition-all !absolute !right-4 !top-1/2 !-translate-y-1/2 !z-10',
     },
 }));
 </script>
@@ -69,7 +68,7 @@ const galleriaPt = computed(() => ({
             isDarkTheme ? 'bg-[#1c1c1c] text-gray-200' : 'bg-[#faf8f5] text-gray-800'
         ]">
         <!-- Toast -->
-        <Toast position="bottom-right" group="store" :pt="{ root: { class: '!z-[9999]' }, message: { class: '!rounded-2xl !text-sm' } }" />
+        <Toast position="bottom-right" group="store" :pt="{ root: { class: '!z-[9999]' }, message: { class: '!text-sm' } }" />
 
         <!-- Header — Midori clean style -->
         <header :class="[

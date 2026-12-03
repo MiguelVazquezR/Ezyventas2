@@ -174,26 +174,26 @@ const handleSubmit = () => {
         header="Crear un nuevo pedido" class="w-full max-w-3xl"
         :breakpoints="{ '1199px': '75vw', '575px': '95vw' }"
         :pt="{
-            root: { class: 'dark:bg-[#232323] border-none shadow-2xl rounded-3xl overflow-hidden' },
-            header: { class: 'dark:bg-[#232323] border-b border-gray-100 dark:border-[#3a3a3a] px-6 md:px-8 py-5 md:py-6' },
-            title: { class: 'text-xl md:text-2xl font-light tracking-tight text-gray-900 dark:text-white m-0' },
-            content: { class: 'dark:bg-[#232323] px-6 md:px-8 py-6' },
-            footer: { class: 'dark:bg-[#232323] border-t border-gray-100 dark:border-[#3a3a3a] px-6 md:px-8 py-4 md:py-5' }
+            root: { class: 'overflow-hidden' },
+            header: { class: 'px-6 md:px-8 py-5 md:py-6' },
+            title: { class: 'text-xl md:text-2xl font-light tracking-tight m-0' },
+            content: { class: 'px-6 md:px-8 py-6' },
+            footer: { class: 'px-6 md:px-8 py-4 md:py-5' }
         }">
 
         <Stepper v-model:value="currentStep" linear class="w-full">
-            <StepList :pt="{ root: { class: '!bg-transparent !p-0' } }">
+            <StepList :pt="{ root: { class: '!p-0' } }">
                 <Step :value="1">Entrega</Step>
                 <Step :value="2">Cliente</Step>
                 <Step :value="3">Logística</Step>
             </StepList>
 
-            <StepPanels :pt="{ root: { class: '!bg-transparent !border-none !p-0 !mt-6' } }">
-                <StepPanel :value="1" :pt="{ root: { class: '!bg-transparent !p-0' } }">
+            <StepPanels :pt="{ root: { class: '!p-0 !mt-6' } }">
+                <StepPanel :value="1" :pt="{ root: { class: '!p-0' } }">
                     <FulfillmentStep v-model="form.fulfillment" />
                 </StepPanel>
 
-                <StepPanel :value="2" :pt="{ root: { class: '!bg-transparent !p-0' } }">
+                <StepPanel :value="2" :pt="{ root: { class: '!p-0' } }">
                     <CustomerStep :client="client" :contact-name="form.contact_name"
                         :contact-phone="form.contact_phone"
                         @update:contact-name="(value) => form.contact_name = value"
@@ -202,7 +202,7 @@ const handleSubmit = () => {
                         @customer-created="(customer) => emit('customer-created', customer)" />
                 </StepPanel>
 
-                <StepPanel :value="3" :pt="{ root: { class: '!bg-transparent !p-0' } }">
+                <StepPanel :value="3" :pt="{ root: { class: '!p-0' } }">
                     <DeliveryStep :form="form" :cart-total="cartTotal" :client-has-address="hasClientAddress"
                         :can-save-customer-address="Boolean(client?.id)" />
                 </StepPanel>
@@ -228,18 +228,18 @@ const handleSubmit = () => {
         <template #footer>
             <div class="flex items-center justify-between gap-3 w-full">
                 <Button v-if="currentStep > 1" label="Atrás" icon="pi pi-arrow-left" severity="secondary" text
-                    :disabled="loading" class="!rounded-full" @click="previousStep" />
+                    :disabled="loading" @click="previousStep" />
                 <span v-else></span>
 
                 <div class="flex items-center gap-3">
-                    <Button label="Cancelar" severity="secondary" text :disabled="loading" class="!rounded-full"
+                    <Button label="Cancelar" severity="secondary" text :disabled="loading"
                         @click="emit('update:visible', false)" />
 
                     <Button v-if="currentStep < LAST_STEP" label="Continuar" icon="pi pi-arrow-right"
-                        iconPos="right" :disabled="loading" class="!rounded-full" @click="nextStep" />
+                        iconPos="right" :disabled="loading" @click="nextStep" />
 
                     <Button v-else label="Confirmar pedido" icon="pi pi-check" :disabled="loading" :loading="loading"
-                        class="!rounded-full" @click="handleSubmit" />
+                        @click="handleSubmit" />
                 </div>
             </div>
         </template>

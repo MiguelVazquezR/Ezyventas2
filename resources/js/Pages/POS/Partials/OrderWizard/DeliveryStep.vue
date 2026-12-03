@@ -78,17 +78,16 @@ const openShippingCostNumpad = (event) => openNumpad({
             <DatePicker v-model="form.delivery_date" showTime hourFormat="12" dateFormat="dd/mm/yy"
                 placeholder="Selecciona fecha y hora" class="w-full"
                 :pt="{
-                    input: { root: { class: 'w-full !rounded-2xl !bg-gray-50 dark:!bg-[#1a1a1a] !border-gray-100 dark:!border-[#3a3a3a] focus:dark:!border-primary-500 transition-colors !py-3' } },
-                    panel: { class: 'dark:!bg-[#232323] !border-gray-100 dark:!border-[#3a3a3a] !rounded-2xl shadow-xl' }
+                    input: { root: { class: 'w-full transition-colors !py-3' } }
                 }" />
         </div>
 
         <div v-if="isDelivery" class="flex flex-col gap-4">
             <div
                 class="rounded-3xl border border-gray-100 dark:border-[#3a3a3a] overflow-hidden [--p-accordion-panel-border-width:0px] [--p-accordion-header-border-width:0px] [--p-accordion-header-first-border-width:0px] [--p-accordion-header-background:transparent] [--p-accordion-header-hover-background:transparent] [--p-accordion-header-active-background:transparent] [--p-accordion-header-active-hover-background:transparent] [--p-accordion-header-padding:1rem] [--p-accordion-content-border-width:0px] [--p-accordion-content-background:transparent] [--p-accordion-content-padding:0_1rem_1rem_1rem]">
-                <Accordion v-model:value="expandedPanels" :pt="{ root: { class: '!border-none !bg-transparent' } }">
-                    <AccordionPanel value="address" :pt="{ root: { class: '!border-none !bg-transparent' } }">
-                        <AccordionHeader :pt="{ toggleicon: { class: '!text-gray-400 !size-4' } }">
+                <Accordion v-model:value="expandedPanels">
+                    <AccordionPanel value="address">
+                        <AccordionHeader :pt="{ toggleicon: { class: '!size-4' } }">
                             <div class="flex items-center gap-3">
                                 <div class="w-8 h-8 rounded-full bg-gray-50 dark:bg-[#1a1a1a] border border-gray-100 dark:border-[#3a3a3a] flex items-center justify-center text-gray-500">
                                     <i class="pi pi-map-marker !text-sm"></i>
@@ -102,54 +101,51 @@ const openShippingCostNumpad = (event) => openNumpad({
                             </div>
                         </AccordionHeader>
 
-                        <AccordionContent :pt="{ root: { class: '!bg-transparent' } }">
+                        <AccordionContent>
                             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                                 <div class="flex flex-col gap-2 md:col-span-2">
                                     <label class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Calle *</label>
                                     <InputText v-model="form.address.street" placeholder="Ej. Av. Hidalgo"
-                                        class="w-full !rounded-2xl !bg-gray-50 dark:!bg-[#1a1a1a] !border-gray-100 dark:!border-[#3a3a3a] focus:dark:!border-primary-500 transition-colors !py-3" />
+                                        class="w-full transition-colors !py-3" />
                                 </div>
                                 <div class="flex flex-col gap-2">
                                     <label class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">No. exterior</label>
                                     <InputText v-model="form.address.exterior_number" placeholder="Ej. 120"
-                                        class="w-full !rounded-2xl !bg-gray-50 dark:!bg-[#1a1a1a] !border-gray-100 dark:!border-[#3a3a3a] focus:dark:!border-primary-500 transition-colors !py-3" />
+                                        class="w-full transition-colors !py-3" />
                                 </div>
                                 <div class="flex flex-col gap-2">
                                     <label class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">No. interior</label>
                                     <InputText v-model="form.address.interior_number" placeholder="Ej. 3"
-                                        class="w-full !rounded-2xl !bg-gray-50 dark:!bg-[#1a1a1a] !border-gray-100 dark:!border-[#3a3a3a] focus:dark:!border-primary-500 transition-colors !py-3" />
+                                        class="w-full transition-colors !py-3" />
                                 </div>
                                 <div class="flex flex-col gap-2">
                                     <label class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Colonia *</label>
                                     <InputText v-model="form.address.neighborhood" placeholder="Ej. Centro"
-                                        class="w-full !rounded-2xl !bg-gray-50 dark:!bg-[#1a1a1a] !border-gray-100 dark:!border-[#3a3a3a] focus:dark:!border-primary-500 transition-colors !py-3" />
+                                        class="w-full transition-colors !py-3" />
                                 </div>
                                 <div class="flex flex-col gap-2">
                                     <label class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Ciudad *</label>
                                     <InputText v-model="form.address.city" placeholder="Ej. León"
-                                        class="w-full !rounded-2xl !bg-gray-50 dark:!bg-[#1a1a1a] !border-gray-100 dark:!border-[#3a3a3a] focus:dark:!border-primary-500 transition-colors !py-3" />
+                                        class="w-full transition-colors !py-3" />
                                 </div>
                                 <div class="flex flex-col gap-2">
                                     <label class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Estado</label>
                                     <Select v-model="form.address.state" :options="stateOptions" filter
                                         placeholder="Selecciona un estado" filterPlaceholder="Buscar estado" class="w-full"
                                         :pt="{
-                                            root: { class: 'w-full min-w-0 !rounded-2xl !bg-gray-50 dark:!bg-[#1a1a1a] !border-gray-100 dark:!border-[#3a3a3a] focus:dark:!border-primary-500 transition-colors' },
-                                            label: { class: '!py-3 !text-sm !text-gray-900 dark:!text-white' },
-                                            dropdown: { class: '!bg-transparent !text-gray-500 dark:!text-gray-400' },
-                                            overlay: { class: 'dark:!bg-[#232323] !rounded-2xl !border-gray-100 dark:!border-[#3a3a3a]' },
-                                            pcFilter: { root: { class: '!rounded-xl !bg-gray-50 dark:!bg-[#1a1a1a] !border-gray-100 dark:!border-[#3a3a3a]' } }
+                                            root: { class: 'w-full min-w-0 transition-colors' },
+                                            label: { class: '!py-3 !text-sm' }
                                         }" />
                                 </div>
                                 <div class="flex flex-col gap-2">
                                     <label class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">C.P.</label>
                                     <InputText v-model="form.address.zip_code" placeholder="Ej. 37000" maxlength="10"
-                                        class="w-full !rounded-2xl !bg-gray-50 dark:!bg-[#1a1a1a] !border-gray-100 dark:!border-[#3a3a3a] focus:dark:!border-primary-500 transition-colors !py-3" />
+                                        class="w-full transition-colors !py-3" />
                                 </div>
                                 <div class="flex flex-col gap-2 md:col-span-2">
                                     <label class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Referencias</label>
                                     <InputText v-model="form.address.notes" placeholder="Ej. Portón negro, timbre 2"
-                                        class="w-full !rounded-2xl !bg-gray-50 dark:!bg-[#1a1a1a] !border-gray-100 dark:!border-[#3a3a3a] focus:dark:!border-primary-500 transition-colors !py-3" />
+                                        class="w-full transition-colors !py-3" />
                                 </div>
                             </div>
 
@@ -177,7 +173,7 @@ const openShippingCostNumpad = (event) => openNumpad({
                                 </div>
                                 <ToggleSwitch v-model="form.save_customer_address" input-id="save-customer-address"
                                     class="flex-shrink-0"
-                                    :pt="{ root: { class: '!w-10 !h-5' }, input: { class: '!rounded-full' } }" />
+                                    :pt="{ root: { class: '!w-10 !h-5' } }" />
                             </div>
                         </AccordionContent>
                     </AccordionPanel>
@@ -188,7 +184,7 @@ const openShippingCostNumpad = (event) => openNumpad({
                 <label class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Cargo por envío</label>
                 <InputNumber v-model="form.shipping_cost" mode="currency" currency="MXN" locale="es-MX"
                     :min="0" placeholder="$0.00" class="w-full"
-                    :pt="{ input: { root: { class: 'w-full !rounded-2xl !bg-gray-50 dark:!bg-[#1a1a1a] !border-gray-100 dark:!border-[#3a3a3a] focus:dark:!border-primary-500 transition-colors !py-3', ...numpadInputProps } } }"
+                    :pt="{ input: { root: { class: 'w-full transition-colors !py-3', ...numpadInputProps } } }"
                     @focus="openShippingCostNumpad" @blur="closeNumpad" />
             </div>
         </div>
@@ -209,7 +205,7 @@ const openShippingCostNumpad = (event) => openNumpad({
         <div class="flex flex-col gap-2">
             <label class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Notas internas</label>
             <Textarea v-model="form.notes" rows="2" autoResize placeholder="Ej. Empacar en caja de regalo..."
-                class="w-full !rounded-2xl !bg-gray-50 dark:!bg-[#1a1a1a] !border-gray-100 dark:!border-[#3a3a3a] focus:dark:!border-primary-500 transition-colors resize-none" />
+                class="w-full transition-colors resize-none" />
         </div>
 
         <div class="flex flex-col gap-3">
@@ -223,13 +219,7 @@ const openShippingCostNumpad = (event) => openNumpad({
             </div>
 
             <SelectButton v-model="form.payment_type" :options="paymentTypeOptions" optionLabel="label"
-                optionValue="value" :allowEmpty="false" class="w-full"
-                :pt="{
-                    root: { class: '!w-full !rounded-2xl !bg-gray-50 dark:!bg-[#1a1a1a] !border !border-gray-100 dark:!border-[#3a3a3a] !p-1' },
-                    pcToggleButton: {
-                        root: { class: '!rounded-xl !border-none !bg-transparent !py-3 !text-sm !font-medium' }
-                    }
-                }" />
+                optionValue="value" :allowEmpty="false" fluid size="large" />
 
             <div v-if="isImmediatePayment"
                 class="flex items-start gap-3 p-4 rounded-2xl border border-gray-100 dark:border-[#3a3a3a] bg-gray-50 dark:bg-[#1a1a1a]">

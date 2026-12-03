@@ -296,28 +296,27 @@ const getStatusSeverity = (status) => {
 
 // --- TESLA UI PASS-THROUGH (PT) CONFIGURATIONS ---
 const menuPt = {
-    root: { class: 'dark:!bg-[#232323] !border-gray-200 dark:!border-[#3a3a3a] !rounded-2xl !p-2 !shadow-2xl mt-1' },
-    content: { class: 'dark:hover:!bg-[#1a1a1a] !rounded-xl !transition-colors' },
-    label: { class: 'text-sm font-medium text-gray-900 dark:!text-gray-200' },
-    icon: { class: 'dark:!text-gray-400 !text-sm mr-3' }
+    root: { class: '!p-2 mt-1' },
+    content: { class: '!transition-colors' },
+    label: { class: 'text-sm font-medium' },
+    icon: { class: '!text-sm mr-3' }
 };
 
 const dialogPt = {
-    root: { class: 'dark:bg-[#232323] border border-gray-100 dark:border-[#3a3a3a] rounded-3xl shadow-2xl overflow-hidden' },
-    header: { class: 'dark:bg-[#232323] border-b border-gray-100 dark:border-[#3a3a3a] px-6 py-5' },
-    title: { class: 'text-lg font-medium text-gray-900 dark:text-white tracking-tight m-0' },
-    content: { class: 'dark:bg-[#232323] p-6 lg:p-8' },
-    closeButton: { class: 'hover:bg-gray-100 dark:hover:bg-[#1a1a1a] transition-colors rounded-full w-8 h-8 flex items-center justify-center' },
-    closeButtonIcon: { class: 'dark:text-gray-400 !text-sm' },
-    mask: { class: 'bg-gray-900/60 dark:bg-black/80' } // Sin blur
+    root: { class: 'overflow-hidden' },
+    header: { class: 'px-6 py-5' },
+    title: { class: 'text-lg font-medium tracking-tight m-0' },
+    content: { class: 'p-6 lg:p-8' },
+    closeButton: { class: 'transition-colors w-8 h-8 flex items-center justify-center' },
+    closeButtonIcon: { class: '!text-sm' }
 };
 
 const textareaPt = {
-    root: { class: '!rounded-xl !bg-white dark:!bg-[#1a1a1a] !border-gray-200 dark:!border-[#3a3a3a] focus:dark:!border-primary-500 transition-colors !py-3 !text-sm w-full' }
+    root: { class: 'transition-colors !py-3 !text-sm w-full' }
 };
 
 const tagPt = {
-    root: { class: '!rounded-full !px-3 !py-1 !text-2xs !uppercase !tracking-widest !font-bold' }
+    root: { class: '!px-3 !py-1 !text-2xs !uppercase !tracking-widest !font-bold' }
 };
 </script>
 
@@ -339,9 +338,9 @@ const tagPt = {
                     </h1>
                     <div class="flex items-center gap-4 mt-3 flex-wrap">
                         <Tag :value="(serviceOrder.status || '').replace('_', ' ')" :severity="getStatusSeverity(serviceOrder.status)" :pt="tagPt" />
-                        
+
                         <span class="text-gray-300 dark:text-gray-700 hidden sm:block">|</span>
-                        
+
                         <div class="flex items-center gap-2">
                             <span class="text-2xs uppercase tracking-widest font-bold text-gray-400 m-0">Recepción:</span>
                             <span class="text-xs font-medium text-gray-900 dark:text-gray-100 flex items-center gap-1.5">
@@ -351,19 +350,19 @@ const tagPt = {
                         </div>
                     </div>
                 </div>
-                
+
                 <div class="w-full sm:w-auto shrink-0 flex gap-2">
                     <Button v-if="!isCancelled && hasPermission('services.orders.change_status')" @click="cancelOrder"
-                        label="Cancelar orden" severity="danger" outlined class="!rounded-xl !uppercase !tracking-widest !text-xs !font-bold w-full sm:w-auto" />
-                        
-                    <Button type="button" label="Opciones" icon="pi pi-chevron-down" iconPos="right" @click="toggleMenu" severity="secondary" outlined class="!rounded-xl !uppercase !tracking-widest !text-xs !font-bold w-full sm:w-auto" />
+                        label="Cancelar orden" severity="danger" outlined class="!uppercase !tracking-widest !text-xs !font-bold w-full sm:w-auto" />
+
+                    <Button type="button" label="Opciones" icon="pi pi-chevron-down" iconPos="right" @click="toggleMenu" severity="secondary" outlined class="!uppercase !tracking-widest !text-xs !font-bold w-full sm:w-auto" />
                     <Menu ref="menu" :model="actionItems" :popup="true" :pt="menuPt" />
                 </div>
             </div>
 
             <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 lg:gap-8">
                 <!-- COMPONENTE: Stepper Dinámico (Adaptaremos luego si es necesario) -->
-                <OrderStatusStepper 
+                <OrderStatusStepper
                     :service-order="serviceOrder"
                     :amount-due="amountDue"
                     @require-payment="openPaymentModal"
@@ -372,7 +371,7 @@ const tagPt = {
                 <!-- Columna Principal (Izquierda) -->
                 <div class="lg:col-span-2 space-y-6 lg:space-y-8 flex flex-col">
                     <!-- COMPONENTE: Resumen de Cliente y Orden -->
-                    <OrderSummaryPanel 
+                    <OrderSummaryPanel
                         :service-order="serviceOrder"
                         :technician-commission-cost-numeric="technicianCommissionCostNumeric"
                     />
@@ -392,7 +391,7 @@ const tagPt = {
                         <ul class="m-0 p-0 list-none space-y-4">
                             <li v-for="(value, key) in serviceOrder.custom_fields" :key="key" class="border-b border-gray-100 dark:border-[#2a2a2a] pb-4 last:border-0 last:pb-0">
                                 <span class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0 block mb-2">{{ key.replace(/_/g, ' ') }}</span>
-                                
+
                                 <div v-if="getCustomFieldDefinition(key)?.type === 'pattern'" class="mt-2 bg-gray-50 dark:bg-[#1a1a1a] p-4 rounded-xl border border-gray-200 dark:border-[#3a3a3a] inline-block">
                                     <PatternLock :modelValue="value" :edit="false" />
                                 </div>
@@ -411,9 +410,9 @@ const tagPt = {
                     </div>
 
                     <!-- COMPONENTE: Refacciones y Mano de Obra -->
-                    <OrderItemsPanel 
-                        :service-order="serviceOrder" 
-                        :is-cancelled="isCancelled" 
+                    <OrderItemsPanel
+                        :service-order="serviceOrder"
+                        :is-cancelled="isCancelled"
                     />
 
                     <!-- Detalles del equipo y fallas -->
@@ -433,12 +432,12 @@ const tagPt = {
                                 <span class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0 block mb-2">Descripción del equipo</span>
                                 <p class="text-sm font-medium text-gray-900 dark:text-white m-0">{{ serviceOrder.item_description }}</p>
                             </div>
-                            
+
                             <div class="p-5 border-b border-gray-200 dark:border-[#2a2a2a] bg-orange-50/50 dark:bg-orange-900/5">
                                 <span class="text-2xs uppercase tracking-widest font-bold text-orange-600 dark:text-orange-500 m-0 block mb-2 flex items-center gap-1.5"><i class="pi pi-exclamation-triangle !text-3xs"></i> Problemas reportados por el cliente</span>
                                 <p class="text-sm text-gray-800 dark:text-gray-200 m-0 leading-relaxed italic">{{ serviceOrder.reported_problems }}</p>
                             </div>
-                            
+
                             <div v-if="serviceOrder.technician_diagnosis" class="p-5 bg-blue-50/50 dark:bg-blue-900/5">
                                 <span class="text-2xs uppercase tracking-widest font-bold text-blue-600 dark:text-blue-500 m-0 block mb-2 flex items-center gap-1.5"><i class="pi pi-file-edit !text-3xs"></i> Diagnóstico del técnico</span>
                                 <p class="text-sm text-gray-800 dark:text-gray-200 m-0 leading-relaxed">{{ serviceOrder.technician_diagnosis }}</p>
@@ -457,7 +456,7 @@ const tagPt = {
                                 <p class="text-2xs text-gray-500 uppercase tracking-widest mt-1 m-0">Auditoría y registro de cambios</p>
                             </div>
                         </div>
-                        
+
                         <div class="bg-gray-50 dark:bg-[#1a1a1a] rounded-2xl border border-gray-100 dark:border-[#3a3a3a] p-4 lg:p-6 overflow-hidden">
                             <ActivityHistory :activities="activities" />
                         </div>
@@ -467,7 +466,7 @@ const tagPt = {
                 <!-- Columna Secundaria (Derecha) -->
                 <div class="lg:col-span-1 space-y-6 lg:space-y-8 flex flex-col">
                     <!-- COMPONENTE: Paneles Financieros y Pagos -->
-                    <OrderFinancialPanel 
+                    <OrderFinancialPanel
                         :service-order="serviceOrder"
                         :total-paid="totalPaid"
                         :amount-due="amountDue"
@@ -475,7 +474,7 @@ const tagPt = {
                     />
 
                     <!-- COMPONENTE: Galería de Evidencias -->
-                    <OrderEvidencePanel 
+                    <OrderEvidencePanel
                         :service-order="serviceOrder"
                     />
                 </div>
@@ -486,7 +485,7 @@ const tagPt = {
         <PaymentModal v-if="serviceOrder.transaction" v-model:visible="isPaymentModalVisible" :total-amount="amountDue"
             :client="serviceOrder.customer" :loading="isPaymentProcessing" payment-mode="flexible"
             @submit="handlePaymentSubmit" @update:visible="(val) => { if (!val) handlePaymentModalClosed(); }" />
-            
+
         <PrintModal v-if="serviceOrder && isPrintModalVisible" v-model:visible="isPrintModalVisible"
             :data-source="{ type: 'service_order', id: serviceOrder.id }" :available-templates="availableTemplates"
             @update:visible="(val) => { if (!val) handlePrintModalClosed(); }" />
@@ -505,7 +504,7 @@ const tagPt = {
                     </div>
                 </div>
             </template>
-            
+
             <div class="flex flex-col gap-5 pt-2">
                 <div class="flex flex-col">
                     <label class="text-2xs uppercase tracking-widest font-bold text-gray-400 dark:text-gray-500 mb-2">Diagnóstico del técnico</label>
@@ -521,11 +520,10 @@ const tagPt = {
                             :maxFileSize="10000000" :fileLimit="MAX_CLOSING_EVIDENCE_IMAGES"
                             :invalidFileSizeMessage="'{0}: El tamaño del archivo excede el límite de 10MB.'"
                             :invalidFileLimitMessage="'Máximo {0} archivos permitidos.'"
-                            class="!border-none !bg-transparent"
                             :pt="{
-                                content: { class: '!bg-transparent !p-4' },
-                                chooseButton: { class: '!bg-blue-50 dark:!bg-blue-900/30 !text-blue-600 dark:!text-blue-400 !border-none !rounded-xl !text-xs uppercase font-bold tracking-wider hover:!bg-blue-100 dark:hover:!bg-blue-900/50 transition-colors' },
-                                empty: { class: '!flex !items-center !justify-center !text-center !p-6 !text-gray-500 !italic !text-sm' }
+                                content: { class: '!p-4' },
+                                chooseButton: { class: '!text-xs uppercase font-bold tracking-wider transition-colors' },
+                                empty: { class: '!flex !items-center !justify-center !text-center !p-6 !italic !text-sm' }
                             }">
                             <template #empty>
                                 <div class="flex flex-col items-center">
@@ -538,11 +536,11 @@ const tagPt = {
                     <span class="text-xs text-red-500 font-medium mt-1.5" v-if="diagnosisForm.errors.closing_evidence_images">{{ diagnosisForm.errors.closing_evidence_images }}</span>
                 </div>
             </div>
-            
+
             <template #footer>
                 <div class="flex justify-end items-center gap-3 w-full mt-4 pt-6 border-t border-gray-100 dark:border-[#3a3a3a]">
-                    <Button label="Cancelar" text @click="isDiagnosisModalVisible = false" class="!rounded-xl !uppercase !tracking-widest !text-xs !font-bold" />
-                    <Button label="Guardar diagnóstico" @click="handleDiagnosisSubmit" :loading="diagnosisForm.processing" class="!rounded-xl !uppercase !tracking-widest !text-xs !font-bold px-6 shadow-sm" severity="primary" />
+                    <Button label="Cancelar" text @click="isDiagnosisModalVisible = false" class="!uppercase !tracking-widest !text-xs !font-bold" />
+                    <Button label="Guardar diagnóstico" @click="handleDiagnosisSubmit" :loading="diagnosisForm.processing" class="!uppercase !tracking-widest !text-xs !font-bold px-6" severity="primary" />
                 </div>
             </template>
         </Dialog>
@@ -595,8 +593,8 @@ const tagPt = {
                         <i class="pi pi-plus !text-3xs"></i> Crear diseño nuevo
                     </Link>
                     <div class="flex justify-end gap-3 order-1 sm:order-2 w-full sm:w-auto">
-                        <Button label="Cancelar" text @click="showTemplateDialog = false" class="!rounded-xl !uppercase !tracking-widest !text-xs !font-bold" />
-                        <Button label="Generar PDF" icon="pi pi-file-pdf" @click="openPrintWindow" class="!rounded-xl !uppercase !tracking-widest !text-xs !font-bold px-6 shadow-sm" severity="primary" />
+                        <Button label="Cancelar" text @click="showTemplateDialog = false" class="!uppercase !tracking-widest !text-xs !font-bold" />
+                        <Button label="Generar PDF" icon="pi pi-file-pdf" @click="openPrintWindow" class="!uppercase !tracking-widest !text-xs !font-bold px-6" severity="primary" />
                     </div>
                 </div>
             </template>

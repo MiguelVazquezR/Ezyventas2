@@ -88,7 +88,7 @@ const openVariantSelector = (index) => {
     if (item.itemable_type === 'App\\Models\\Product') {
         product = props.products.find(p => p.id === item.itemable_id);
         type = 'product';
-    } 
+    }
     // 2. Si ya es una Variante (ProductAttribute), buscar el producto padre que contiene esta variante
     else if (item.itemable_type === 'App\\Models\\ProductAttribute') {
         product = props.products.find(p => {
@@ -128,10 +128,10 @@ const openVariantSelector = (index) => {
 
 const handleVariantSelected = (variant) => {
     if (itemIndexForVariantSelection.value === null || !form.items[itemIndexForVariantSelection.value]) return;
-    
+
     const item = form.items[itemIndexForVariantSelection.value];
     const parentItem = productForVariantSelection.value;
-    
+
     if (variantModalType.value === 'product') {
         item.itemable_id = variant.id;
         item.itemable_type = 'App\\Models\\ProductAttribute';
@@ -172,10 +172,10 @@ const searchItems = (event) => {
 // Helper para saber si mostrar el botón de variante
 const canSelectVariant = (item) => {
     if (!item.itemable_id) return false;
-    
+
     if (item.itemable_type === 'App\\Models\\ProductAttribute') return true;
     if (item.itemable_type === 'App\\Models\\ServiceVariant') return true;
-    
+
     if (item.itemable_type === 'App\\Models\\Product') {
          const p = props.products.find(p => p.id === item.itemable_id);
          const variants = p ? (p.product_attributes || p.productAttributes || []) : [];
@@ -187,7 +187,7 @@ const canSelectVariant = (item) => {
          const variants = s ? (s.variants || []) : [];
          return variants.length > 0;
     }
-    
+
     return false;
 };
 
@@ -205,7 +205,7 @@ const addItem = () => {
     let triggerVariantModal = false;
     let productForModal = null;
     let modalType = 'product';
-    
+
     if (typeof selectedItem.value === 'object' && selectedItem.value !== null) {
         const selected = selectedItem.value;
         itemToAdd = {
@@ -365,7 +365,7 @@ const formatCurrency = (value) => new Intl.NumberFormat('es-MX', { style: 'curre
 
 <template>
     <AppLayout title="Crear cotización">
-        <Breadcrumb :home="home" :model="breadcrumbItems" class="!bg-transparent !p-0" />
+        <Breadcrumb :home="home" :model="breadcrumbItems" class="!p-0" />
         <div class="mt-4">
             <h1 class="text-2xl font-bold">Crear nueva cotización</h1>
         </div>
@@ -434,15 +434,15 @@ const formatCurrency = (value) => new Intl.NumberFormat('es-MX', { style: 'curre
                 <Column header="Tipo" style="width: 15rem">
                     <template #body="{ data, index }">
                         <!-- Lógica corregida: Si es ProductAttribute o ServiceVariant, visualmente sigue siendo su padre -->
-                        <SelectButton 
+                        <SelectButton
                             :model-value="['App\\Models\\Product', 'App\\Models\\ProductAttribute'].includes(form.items[index].itemable_type) ? 'App\\Models\\Product' : (['App\\Models\\Service', 'App\\Models\\ServiceVariant'].includes(form.items[index].itemable_type) ? 'App\\Models\\Service' : form.items[index].itemable_type)"
                             @update:model-value="(val) => form.items[index].itemable_type = val"
                             :options="itemTypeOptions"
-                            optionLabel="label" 
-                            optionValue="value" 
+                            optionLabel="label"
+                            optionValue="value"
                             :allowEmpty="false"
-                            :disabled="data.itemable_id !== 0 && data.itemable_id !== null" 
-                            class="w-full" 
+                            :disabled="data.itemable_id !== 0 && data.itemable_id !== null"
+                            class="w-full"
                         />
                     </template>
                 </Column>
@@ -451,10 +451,10 @@ const formatCurrency = (value) => new Intl.NumberFormat('es-MX', { style: 'curre
                             <InputText v-model="form.items[index].description" fluid class="w-full" />
                              <!-- Botón para cambiar variante -->
                             <div v-if="canSelectVariant(data)" class="text-xs text-gray-500 mt-1">
-                                <Button 
-                                    @click="openVariantSelector(index)" 
-                                    :label="data.variant_details ? 'Cambiar variante' : 'Seleccionar variante'" 
-                                    text size="small" class="!p-0" 
+                                <Button
+                                    @click="openVariantSelector(index)"
+                                    :label="data.variant_details ? 'Cambiar variante' : 'Seleccionar variante'"
+                                    text size="small" class="!p-0"
                                 />
                             </div>
                         </template>
@@ -589,12 +589,12 @@ const formatCurrency = (value) => new Intl.NumberFormat('es-MX', { style: 'curre
         </form>
 
         <CreateCustomerModal v-model:visible="showCustomerModal" @created="handleNewCustomer" />
-        
-        <SelectVariantModal 
-            v-model:visible="showVariantModal" 
+
+        <SelectVariantModal
+            v-model:visible="showVariantModal"
             :item="productForVariantSelection"
             :type="variantModalType"
-            @variant-selected="handleVariantSelected" 
+            @variant-selected="handleVariantSelected"
         />
 
         <ManageCustomFields ref="manageFieldsComponent" module="quotes" :definitions="props.customFieldDefinitions" />

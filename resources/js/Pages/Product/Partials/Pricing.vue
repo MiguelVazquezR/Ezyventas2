@@ -111,7 +111,7 @@ const confirmRemovePriceTier = (event, index) => {
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div class="flex flex-col gap-1.5">
                         <label class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Precio en línea</label>
-                        <InputNumber v-model="form.online_price" mode="currency" currency="MXN" locale="es-MX" class="w-full" placeholder="Igual que precio de venta" :pt="{ input: { root: { class: 'w-full !rounded-2xl !bg-gray-50 dark:!bg-[#1a1a1a] !border-gray-100 dark:!border-[#3a3a3a] !text-sm' } } }" />
+                        <InputNumber v-model="form.online_price" mode="currency" currency="MXN" locale="es-MX" class="w-full" placeholder="Igual que precio de venta" :pt="{ input: { root: { class: 'w-full !text-sm' } } }" />
                         <p class="text-xs text-gray-400 m-0">Deja en blanco para usar el precio de venta normal.</p>
                         <InputError :message="form.errors.online_price" class="mt-1" />
                     </div>
@@ -190,7 +190,7 @@ const confirmRemovePriceTier = (event, index) => {
                             Ejemplo: Si compran 5 o más, el precio baja a $90. Si compran 10 o más, baja a $80.
                         </p>
                     </div>
-                    <Button @click="addPriceTier" label="Añadir nivel" icon="pi pi-plus" size="small" outlined class="!rounded-xl" />
+                    <Button @click="addPriceTier" label="Añadir nivel" icon="pi pi-plus" size="small" outlined />
                 </div>
 
                 <div v-if="!form.price_tiers || form.price_tiers.length === 0"

@@ -68,7 +68,7 @@ function saveClosingCash() {
 
 <template>
     <div class="bg-white dark:bg-[#232323] p-6 lg:p-8 rounded-3xl border border-gray-100 dark:border-[#3a3a3a] flex flex-col">
-        
+
         <!-- Header -->
         <div class="mb-6">
             <h2 class="text-xs font-bold text-gray-400 dark:text-gray-500 tracking-widest uppercase m-0">Resumen financiero y movimientos</h2>
@@ -76,10 +76,10 @@ function saveClosingCash() {
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8">
-            
+
             <!-- Columna 1: Balance y Desglose Matemático -->
             <div class="space-y-6 flex flex-col">
-                
+
                 <!-- Telemetría Principal (Diferencia) -->
                 <div class="bg-gray-50 dark:bg-[#1a1a1a] p-5 lg:p-6 rounded-2xl border border-gray-100 dark:border-[#3a3a3a] flex flex-col items-center text-center relative overflow-hidden group hover:border-gray-300 dark:hover:border-gray-600 transition-colors">
                     <!-- Glow sutil dependiento de si hay diferencia -->
@@ -88,11 +88,11 @@ function saveClosingCash() {
                     </div>
 
                     <span class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0 mb-3 relative z-10">Diferencia de caja (Sobrante/Faltante)</span>
-                    <span class="text-5xl font-light tracking-tight m-0 leading-none relative z-10" 
+                    <span class="text-5xl font-light tracking-tight m-0 leading-none relative z-10"
                           :class="session.cash_difference < 0 ? 'text-red-500' : (session.cash_difference > 0 ? 'text-green-500' : 'text-gray-900 dark:text-white')">
                         {{ session.cash_difference > 0 ? '+' : '' }}{{ formatCurrency(session.cash_difference) }}
                     </span>
-                    
+
                     <div class="grid grid-cols-2 gap-4 w-full mt-6 pt-5 border-t border-gray-200 dark:border-[#2a2a2a] relative z-10">
                         <div class="text-center border-r border-gray-200 dark:border-[#2a2a2a]">
                             <span class="text-3xs uppercase tracking-widest text-gray-400 block m-0 mb-1">Esperado sistema</span>
@@ -111,7 +111,7 @@ function saveClosingCash() {
                                     :maxFractionDigits="2"
                                     class="w-36"
                                     :pt="{
-                                        input: { root: { class: 'w-full min-w-0 !rounded-xl !bg-white dark:!bg-[#232323] !border-gray-200 dark:!border-[#3a3a3a] !py-1.5 !text-sm !font-mono !text-gray-900 dark:!text-white text-center' } }
+                                        input: { root: { class: 'w-full min-w-0 !py-1.5 !text-sm !font-mono text-center' } }
                                     }"
                                 />
                                 <div class="flex items-center gap-1.5">
@@ -144,7 +144,7 @@ function saveClosingCash() {
                 <!-- Desglose Matemático -->
                 <div class="space-y-3">
                     <h3 class="text-2xs font-bold text-gray-400 dark:text-gray-500 uppercase tracking-widest m-0 mb-2">Desglose de cálculo</h3>
-                    
+
                     <div class="flex justify-between items-center text-sm py-1 border-b border-gray-50 dark:border-[#2a2a2a]/50">
                         <span class="text-gray-600 dark:text-gray-400 font-medium">Fondo inicial en caja</span>
                         <span class="font-mono text-gray-900 dark:text-white">{{ formatCurrency(session.opening_cash_balance) }}</span>
@@ -176,7 +176,7 @@ function saveClosingCash() {
                     <span class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Registro de movimientos de caja</span>
                     <span class="bg-gray-200 dark:bg-[#3a3a3a] text-gray-600 dark:text-gray-400 px-2 py-0.5 rounded-full text-3xs font-bold">{{ safeCashMovements.length }}</span>
                 </div>
-                
+
                 <div class="overflow-y-auto custom-scrollbar flex-grow p-4 space-y-3">
                     <ul v-if="safeCashMovements.length > 0" class="m-0 p-0 list-none space-y-3">
                         <li v-for="mov in safeCashMovements" :key="mov.id" class="flex justify-between items-start border-b border-gray-200 dark:border-[#2a2a2a] pb-3 last:border-0 last:pb-0">

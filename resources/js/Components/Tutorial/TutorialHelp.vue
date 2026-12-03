@@ -136,25 +136,23 @@ const rowClass = (video) => {
 // Tesla UI Pass-Through configurations
 // ──────────────────────────────────────
 const dialogPt = {
-    root: { class: 'dark:bg-[#232323] border border-gray-100 dark:border-[#3a3a3a] !rounded-3xl shadow-2xl overflow-hidden' },
-    header: { class: 'dark:bg-[#232323] border-b border-gray-100 dark:border-[#3a3a3a] px-4 py-4 sm:px-6 sm:py-5' },
-    title: { class: 'text-base sm:text-lg font-medium text-gray-900 dark:text-white tracking-tight m-0' },
-    content: { class: 'dark:bg-[#232323] p-3.5 sm:p-5 lg:p-7 max-h-[80vh] overflow-y-auto overscroll-contain' },
-    closeButton: { class: 'hover:bg-gray-100 dark:hover:bg-[#1a1a1a] transition-colors rounded-full w-8 h-8 flex items-center justify-center' },
-    closeButtonIcon: { class: 'dark:text-gray-400 !text-sm' },
-    mask: { class: 'bg-gray-900/60 dark:bg-black/80' },
+    root: { class: 'overflow-hidden' },
+    header: { class: 'px-4 py-4 sm:px-6 sm:py-5' },
+    title: { class: 'text-base sm:text-lg font-medium tracking-tight m-0' },
+    content: { class: 'p-3.5 sm:p-5 lg:p-7 max-h-[80vh] overflow-y-auto overscroll-contain' },
+    closeButton: { class: 'transition-colors w-8 h-8 flex items-center justify-center' },
+    closeButtonIcon: { class: '!text-sm' },
 };
 
 const accordionPt = {
     root: { class: 'space-y-3' },
-    panel: { class: 'border border-gray-100 dark:border-[#3a3a3a] rounded-2xl bg-gray-50 dark:bg-[#1a1a1a] overflow-hidden' },
-    header: { class: 'bg-transparent dark:text-white' },
-    headerAction: { class: '!p-3 sm:!p-4 hover:bg-gray-100 dark:hover:bg-[#2a2a2a] transition-colors flex items-center justify-between gap-3 w-full outline-none focus:ring-0 text-sm font-medium dark:text-gray-200' },
-    content: { class: '!p-3 sm:!p-4 !pt-0 sm:!pt-0 bg-transparent dark:text-gray-400' },
+    panel: { class: 'overflow-hidden' },
+    headerAction: { class: '!p-3 sm:!p-4 transition-colors flex items-center justify-between gap-3 w-full text-sm font-medium' },
+    content: { class: '!p-3 sm:!p-4 !pt-0 sm:!pt-0' },
 };
 
 const tagPt = {
-    root: { class: '!rounded-full !px-3 !py-1 !text-2xs !uppercase !tracking-widest !font-bold' },
+    root: { class: '!px-3 !py-1 !text-2xs !uppercase !tracking-widest !font-bold' },
 };
 </script>
 
@@ -168,7 +166,7 @@ const tagPt = {
         aria-label="Ver videotutoriales"
         @click="open"
         v-tooltip.top="'Ver videotutoriales'"
-        class="!w-9 !h-9 !text-gray-400 hover:!text-primary-500 hover:!bg-primary-50 dark:hover:!bg-primary-900/20 !transition-colors shrink-0"
+        class="!w-9 !h-9 !transition-colors shrink-0"
     />
 
     <!-- Videos modal -->
@@ -195,7 +193,7 @@ const tagPt = {
 
         <Accordion v-else v-model:value="expandedSections" :multiple="true" :pt="accordionPt">
             <AccordionPanel v-for="section in sections" :key="sectionSlug(section)" :value="sectionSlug(section)">
-                <AccordionHeader :pt="{ toggleicon: { class: '!text-gray-400 dark:!text-gray-500' } }">
+                <AccordionHeader>
                     <div class="flex items-center gap-3 flex-1 min-w-0 text-left">
                         <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-white dark:bg-[#232323] border border-gray-100 dark:border-[#3a3a3a] flex items-center justify-center shrink-0">
                             <i :class="section.icon || 'pi pi-video'" class="!text-sm text-primary-500"></i>

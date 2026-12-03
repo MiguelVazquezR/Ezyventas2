@@ -206,7 +206,7 @@ const formatUuid = (value, doc) => {
                     <h3 class="text-sm font-semibold tracking-wider text-slate-900 dark:text-white uppercase m-0">Documentos relacionados</h3>
                     <p class="text-xs text-slate-600 dark:text-neutral-400 mt-1 m-0">Facturas PPD que cubre este pago</p>
                 </div>
-                <Button type="button" icon="pi pi-plus" label="Agregar" severity="secondary" text size="small" :disabled="needsEmitter" @click="addPagoDocument" class="!rounded-full !px-5 !py-2 !text-xs !font-semibold !tracking-wider !uppercase !transition-all !duration-200 active:scale-95" />
+                <Button type="button" icon="pi pi-plus" label="Agregar" severity="secondary" text size="small" :disabled="needsEmitter" @click="addPagoDocument" class="!px-5 !py-2 !text-xs !font-semibold !tracking-wider !uppercase !transition-all !duration-200 active:scale-95" />
             </div>
 
             <Message v-if="form.errors['pago_documentos']" severity="error" variant="simple" size="small" class="w-full">{{ form.errors['pago_documentos'] }}</Message>

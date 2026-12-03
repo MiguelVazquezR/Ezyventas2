@@ -1,5 +1,5 @@
 <script setup>
-import { ref, computed } from 'vue';
+import { ref } from 'vue';
 import { Head, useForm, Link } from '@inertiajs/vue3';
 import AppLayout from '@/Layouts/AppLayout.vue';
 import ManageCategoriesModal from '@/Components/ManageCategoriesModal.vue';
@@ -42,7 +42,7 @@ const form = useForm({
     sku: '',
     sat_product_code: '',
     sat_unit_code: '',
-    location: '', 
+    location: '',
     branch_ids: [props.current_branch_id],
     category_id: null,
     brand_id: null,
@@ -121,7 +121,7 @@ const submit = () => {
 <template>
     <Head title="Crear producto" />
     <AppLayout>
-        <Breadcrumb :home="home" :model="items" class="!bg-transparent !p-0" />
+        <Breadcrumb :home="home" :model="items" class="!p-0" />
         <div class="mt-4">
             <h1 class="text-2xl font-bold text-gray-800 dark:text-gray-200">Registrar nuevo producto</h1>
         </div>
@@ -149,20 +149,20 @@ const submit = () => {
 
         <!-- FORMULARIO ORQUESTADO -->
         <div v-else class="mt-6 flex flex-col md:flex-row gap-6 items-start relative">
-            
+
             <!-- Sidebar de Navegación Refactorizado -->
             <FormNavigationSidebar :sections="formSections" :activeSection="activeSection" @scrollTo="scrollTo" />
 
             <!-- Contenedor Principal de Parciales -->
             <div class="w-full md:w-3/4">
                 <form @submit.prevent="submit" class="space-y-6">
-                    
+
                     <div id="general">
-                        <GeneralInfo 
-                            :form="form" 
-                            :categories="localCategories" 
-                            :brands="localBrands" 
-                            :providers="localProviders" 
+                        <GeneralInfo
+                            :form="form"
+                            :categories="localCategories"
+                            :brands="localBrands"
+                            :providers="localProviders"
                             :branches="branches"
                             @open-category="showCategoryModal = true"
                             @open-brand="showBrandModal = true"
@@ -172,8 +172,8 @@ const submit = () => {
 
                     <!-- INVENTARIO AHORA VA ANTES DE PRECIOS -->
                     <div id="inventory">
-                        <Inventory 
-                            :form="form" 
+                        <Inventory
+                            :form="form"
                             :attributeDefinitions="localAttributeDefinitions"
                             @open-attributes="showAttributesModal = true"
                         />
@@ -184,14 +184,14 @@ const submit = () => {
                     </div>
 
                     <div id="images">
-                        <Images 
-                            :form="form" 
+                        <Images
+                            :form="form"
                             :attributeDefinitions="localAttributeDefinitions"
                         />
                     </div>
 
                     <div class="flex justify-start sticky bottom-4 z-20">
-                        <Button type="submit" label="Crear producto" icon="pi pi-check" severity="primary" size="large" :loading="form.processing" class="shadow-xl" />
+                        <Button type="submit" label="Crear producto" icon="pi pi-check" severity="primary" size="large" :loading="form.processing" />
                     </div>
                 </form>
             </div>
@@ -202,7 +202,7 @@ const submit = () => {
         <ManageBrandsModal v-model:visible="showBrandModal" @created="handleNewBrand" @updated="handleBrandUpdate" @deleted="handleBrandDelete" />
         <ManageProvidersModal v-model:visible="showProviderModal" @created="handleNewProvider" @updated="handleProviderUpdate" @deleted="handleProviderDelete" />
         <ManageAttributesModal v-if="form.category_id" v-model:visible="showAttributesModal" :category-id="form.category_id" @updated="handleAttributesUpdated" />
-        
+
         <!-- Usamos el ConfirmPopup para las eliminaciones dentro de los componentes parciales -->
         <ConfirmPopup group="price-tiers-delete" />
     </AppLayout>

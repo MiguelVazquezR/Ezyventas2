@@ -67,7 +67,7 @@ const getOrderPending = (order) => {
 };
 
 const tagPt = {
-    root: { class: '!rounded-full !px-3 !py-1 !text-2xs !uppercase !tracking-widest !font-bold' }
+    root: { class: '!px-3 !py-1 !text-2xs !uppercase !tracking-widest !font-bold' }
 };
 </script>
 
@@ -75,7 +75,7 @@ const tagPt = {
     <div class="flex flex-col h-full">
         <!-- Scrollable Content -->
         <div class="flex-grow space-y-6 overflow-y-auto pb-6 px-6 pt-6 custom-scrollbar">
-            
+
             <!-- Info Header -->
             <div class="flex items-center gap-4">
                 <div class="w-14 h-14 rounded-full bg-blue-50 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 flex items-center justify-center flex-shrink-0 border border-blue-100 dark:border-blue-800/50">
@@ -95,7 +95,7 @@ const tagPt = {
                     <h3 class="text-2xs font-bold text-gray-400 dark:text-gray-500 uppercase tracking-widest m-0">Parámetros de servicio</h3>
                     <Tag :value="(order.status || '').replace('_', ' ')" :severity="getStatusSeverity(order.status)" :pt="tagPt" />
                 </div>
-                
+
                 <div class="flex justify-between items-center border-b border-gray-200 dark:border-[#2a2a2a] pb-3 pt-2">
                     <span class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Ingreso</span>
                     <span class="font-medium text-sm text-gray-900 dark:text-white flex items-center gap-1">
@@ -111,7 +111,7 @@ const tagPt = {
                         {{ formatFriendlyDate(order.promised_at) }}
                     </span>
                 </div>
-                
+
                 <div class="flex justify-between items-center pt-1">
                     <span class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Técnico Asignado</span>
                     <span class="font-medium text-sm text-gray-900 dark:text-white truncate max-w-[150px]" :title="order.technician_name">
@@ -124,7 +124,7 @@ const tagPt = {
             <div class="space-y-3 bg-blue-50 dark:bg-blue-900/10 p-5 rounded-2xl border border-blue-100 dark:border-blue-900/30">
                 <h3 class="text-2xs font-bold text-blue-500 dark:text-blue-400 uppercase tracking-widest m-0">Equipo / Dispositivo</h3>
                 <p class="font-semibold text-gray-900 dark:text-white text-sm m-0">{{ order.item_description }}</p>
-                
+
                 <div v-if="order.reported_problems" class="mt-3 pt-3 border-t border-blue-200 dark:border-blue-900/40">
                     <span class="text-2xs font-bold text-blue-500 dark:text-blue-400 uppercase tracking-widest m-0 block mb-1">Falla reportada:</span>
                     <p class="text-sm text-gray-700 dark:text-gray-300 m-0 leading-relaxed">{{ order.reported_problems }}</p>
@@ -187,21 +187,21 @@ const tagPt = {
 
         <!-- Actions Footer -->
         <div class="p-6 border-t border-gray-100 dark:border-[#3a3a3a] flex flex-col gap-3 bg-white dark:bg-[#232323]">
-            <Button 
-                v-if="canSeeDetails" 
-                label="Ver detalles completos" 
-                icon="pi pi-eye" 
-                class="w-full !rounded-xl !uppercase !tracking-widest !text-xs !font-bold" 
-                @click="$emit('go-to-details')" 
+            <Button
+                v-if="canSeeDetails"
+                label="Ver detalles completos"
+                icon="pi pi-eye"
+                class="w-full !uppercase !tracking-widest !text-xs !font-bold"
+                @click="$emit('go-to-details')"
             />
-            <Button 
-                v-if="canEdit" 
-                label="Editar orden" 
-                icon="pi pi-pencil" 
-                severity="secondary" 
-                outlined 
-                class="w-full !rounded-xl !uppercase !tracking-widest !text-xs !font-bold" 
-                @click="$emit('go-to-edit')" 
+            <Button
+                v-if="canEdit"
+                label="Editar orden"
+                icon="pi pi-pencil"
+                severity="secondary"
+                outlined
+                class="w-full !uppercase !tracking-widest !text-xs !font-bold"
+                @click="$emit('go-to-edit')"
             />
         </div>
     </div>

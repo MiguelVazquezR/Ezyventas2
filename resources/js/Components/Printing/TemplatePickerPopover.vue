@@ -38,7 +38,7 @@ const typeSeverity = (type) => {
             text
             class="w-full"
             :pt="{
-                root: { class: '!w-full !justify-between !rounded-2xl !bg-white !px-3 !py-2 !text-gray-600 dark:!bg-[#1a1a1a] dark:!text-gray-300 hover:!bg-gray-50 dark:hover:!bg-[#262626]' },
+                root: { class: '!w-full !justify-between !px-3 !py-2' },
                 label: { class: '!w-full' },
             }"
             @click="toggle"
@@ -60,7 +60,6 @@ const typeSeverity = (type) => {
         <Popover
             ref="popover"
             :pt="{
-                root: { class: '!rounded-2xl !border !border-gray-100 dark:!border-[#3a3a3a] !bg-white dark:!bg-[#232323]' },
                 content: { class: '!p-3' },
             }"
         >
@@ -108,9 +107,6 @@ const typeSeverity = (type) => {
                                 text
                                 rounded
                                 class="!size-7 !p-0"
-                                :class="template.is_default
-                                    ? '!text-amber-500'
-                                    : '!text-gray-300 hover:!text-amber-400'"
                                 v-tooltip.top="template.is_default
                                     ? 'Quitar selección automática'
                                     : 'Marcar para auto-selección'"

@@ -94,24 +94,19 @@ const submitSettings = () => {
 };
 
 // --- Tesla UI PT ---
-const selectPt = {
-    root: { class: '!rounded-2xl !bg-gray-50 dark:!bg-[#1a1a1a] !border-gray-100 dark:!border-[#3a3a3a]' },
-};
-
 const tabsPt = {
-    tablist: { class: 'bg-gray-50 dark:bg-[#1a1a1a] border-b border-gray-100 dark:border-[#3a3a3a] px-4' },
+    tablist: { class: 'px-4' },
     tab: { root: { class: '!text-xs !uppercase !tracking-widest !font-bold' } },
-    activebar: { class: '!bg-primary-500' },
 };
 
 const tagPt = {
-    root: { class: '!rounded-full !px-2 !py-0.5 !text-3xs !uppercase !tracking-widest !font-bold' },
+    root: { class: '!px-2 !py-0.5 !text-3xs !uppercase !tracking-widest !font-bold' },
 };
 </script>
 
 <template>
     <div v-if="settingsData" class="bg-white dark:bg-[#232323] rounded-3xl border border-gray-100 dark:border-[#3a3a3a] overflow-hidden">
-        
+
         <!-- Header -->
         <div class="p-5 lg:p-6 border-b border-gray-100 dark:border-[#3a3a3a] flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
             <div>
@@ -124,7 +119,7 @@ const tagPt = {
                 label="Guardar cambios"
                 icon="pi pi-save"
                 severity="primary"
-                class="!rounded-xl !text-xs !uppercase !tracking-wider"
+                class="!text-xs !uppercase !tracking-wider"
                 :loading="form.processing"
                 @click="submitSettings"
             />
@@ -138,7 +133,6 @@ const tagPt = {
                     v-model="selectedEntity"
                     :options="settingsData.entities"
                     optionLabel="name"
-                    :pt="selectPt"
                     class="w-full"
                 >
                     <template #value="slotProps">
@@ -170,7 +164,7 @@ const tagPt = {
                     <TabPanel v-for="(moduleDefs, moduleName, idx) in settingsData.definitions_by_module" :key="moduleName" :value="String(idx)">
                         <div class="p-5 lg:p-6">
                             <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-                                
+
                                 <div
                                     v-for="setting in moduleDefs"
                                     :key="setting.id"
@@ -193,7 +187,7 @@ const tagPt = {
                                             v-if="setting.type === 'text'"
                                             v-model="form.settings[setting.key]"
                                             class="w-full"
-                                            :pt="{ root: { class: '!rounded-xl !bg-white dark:!bg-[#232323] !border-gray-200 dark:!border-[#3a3a3a] !text-sm' } }"
+                                            :pt="{ root: { class: '!text-sm' } }"
                                         />
 
                                         <!-- Número -->
@@ -201,7 +195,7 @@ const tagPt = {
                                             v-else-if="setting.type === 'number'"
                                             v-model="form.settings[setting.key]"
                                             class="w-full"
-                                            :pt="{ input: { root: { class: 'w-full !rounded-xl !bg-white dark:!bg-[#232323] !border-gray-200 dark:!border-[#3a3a3a] !text-sm' } } }"
+                                            :pt="{ input: { root: { class: 'w-full !text-sm' } } }"
                                         />
 
                                         <!-- Booleano -->
@@ -218,7 +212,7 @@ const tagPt = {
                                             v-model="form.settings[setting.key]"
                                             :options="setting.default_value"
                                             class="w-full"
-                                            :pt="{ root: { class: '!rounded-xl !bg-white dark:!bg-[#232323] !border-gray-200 dark:!border-[#3a3a3a] !text-sm' } }"
+                                            :pt="{ root: { class: '!text-sm' } }"
                                         />
 
                                         <!-- Lista (InputTags) -->
@@ -227,7 +221,6 @@ const tagPt = {
                                             v-model="form.settings[setting.key]"
                                             class="w-full"
                                             delimiter=","
-                                            :pt="{ root: { class: '!rounded-xl !bg-white dark:!bg-[#232323] !border-gray-200 dark:!border-[#3a3a3a]' } }"
                                         />
 
                                         <!-- Archivo -->
@@ -247,7 +240,7 @@ const tagPt = {
                                                 customUpload
                                                 :auto="false"
                                                 class="w-full"
-                                                :pt="{ chooseButton: { class: '!rounded-xl !text-xs !bg-gray-200 dark:!bg-[#2a2a2a] !border-gray-200 dark:!border-[#3a3a3a] !text-gray-700 dark:!text-gray-300' } }"
+                                                :pt="{ chooseButton: { class: '!text-xs' } }"
                                             />
                                             <div
                                                 v-if="selectedFiles[setting.key]"

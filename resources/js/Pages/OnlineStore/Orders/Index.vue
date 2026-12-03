@@ -141,28 +141,27 @@ const confirmDeleteOrder = (order) => {
 
 // --- TESLA UI PASS-THROUGH (PT) CONFIGURATIONS ---
 const inputPt = {
-    root: { class: '!rounded-xl !bg-white dark:!bg-[#232323] !border-gray-200 dark:!border-[#3a3a3a] focus:dark:!border-primary-500 transition-colors !py-2 !text-sm w-full' }
+    root: { class: 'transition-colors !py-2 !text-sm w-full' }
 };
 
 const tagPt = {
-    root: { class: '!rounded-full !px-3 !py-1 !text-2xs !uppercase !tracking-widest !font-bold' }
+    root: { class: '!px-3 !py-1 !text-2xs !uppercase !tracking-widest !font-bold' }
 };
 
 const selectPt = {
-    root: { class: '!rounded-xl !bg-white dark:!bg-[#232323] !border-gray-200 dark:!border-[#3a3a3a] focus:dark:!border-primary-500 transition-colors !text-sm w-full' },
-    label: { class: '!text-sm !text-gray-700 dark:!text-gray-300 !py-2' },
-    dropdown: { class: '!text-gray-400 !text-sm' },
-    panel: { class: 'dark:!bg-[#232323] !border-gray-200 dark:!border-[#3a3a3a] !rounded-2xl !p-2' },
-    item: { class: 'dark:!text-gray-300 !rounded-xl !text-sm' }
+    root: { class: 'transition-colors !text-sm w-full' },
+    label: { class: '!text-sm !py-2' },
+    dropdown: { class: '!text-sm' },
+    panel: { class: '!p-2' },
+    item: { class: '!text-sm' }
 };
 
 const dataTablePt = {
-    root: { class: 'border border-gray-100 dark:border-[#3a3a3a] rounded-2xl overflow-hidden' },
-    headerRow: { class: 'bg-gray-50 dark:bg-[#1a1a1a]' },
-    headerCell: { class: 'bg-transparent text-2xs uppercase tracking-widest text-gray-500 font-bold py-4 px-4 border-b border-gray-100 dark:border-[#3a3a3a]' },
-    bodyRow: { class: 'dark:bg-[#232323] hover:bg-gray-50 dark:hover:bg-[#1a1a1a] transition-colors text-sm text-gray-700 dark:text-gray-300' },
-    bodyCell: { class: 'py-4 px-4 border-b border-gray-50 dark:border-[#2a2a2a]' },
-    paginator: { root: { class: 'dark:bg-[#1a1a1a] border-t border-gray-100 dark:border-[#3a3a3a] p-3' } }
+    root: { class: 'overflow-hidden' },
+    headerCell: { class: 'text-2xs uppercase tracking-widest font-bold py-4 px-4' },
+    bodyRow: { class: 'transition-colors text-sm' },
+    bodyCell: { class: 'py-4 px-4' },
+    paginator: { root: { class: 'p-3' } }
 };
 </script>
 
@@ -185,12 +184,12 @@ const dataTablePt = {
                 <!-- Estatus -->
                 <div class="flex gap-2 mb-4 md:mb-6 overflow-x-auto pb-1 md:flex-wrap md:overflow-visible md:pb-0">
                     <Button label="Todas" :severity="!activeStatus ? 'primary' : 'secondary'" :outlined="!!activeStatus"
-                        size="small" class="!rounded-full !text-2xs !uppercase !tracking-widest !font-bold shrink-0"
+                        size="small" class="!text-2xs !uppercase !tracking-widest !font-bold shrink-0"
                         @click="filterByStatus('')" />
                     <Button v-for="status in statuses" :key="status"
                         :label="`${statusLabelMap[status]} (${counts?.[status] || 0})`"
                         :severity="activeStatus === status ? 'primary' : 'secondary'" :outlined="activeStatus !== status"
-                        size="small" class="!rounded-full !text-2xs !uppercase !tracking-widest !font-bold shrink-0"
+                        size="small" class="!text-2xs !uppercase !tracking-widest !font-bold shrink-0"
                         @click="filterByStatus(status)" />
                 </div>
 
@@ -198,7 +197,7 @@ const dataTablePt = {
                 <div class="flex flex-col md:flex-row gap-3 md:gap-4 items-center justify-between bg-gray-50 dark:bg-[#1a1a1a] p-3 rounded-2xl border border-gray-100 dark:border-[#3a3a3a] mb-4 md:mb-6">
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 w-full md:flex md:items-center md:w-full">
                         <IconField iconPosition="left" class="w-full sm:col-span-2 md:flex-1">
-                            <InputIcon class="pi pi-search !text-sm text-gray-400 dark:text-gray-500"></InputIcon>
+                            <InputIcon class="pi pi-search !text-sm"></InputIcon>
                             <InputText v-model="searchTerm" placeholder="Buscar por pedido, cliente o teléfono..." :pt="inputPt" class="!pl-10" />
                         </IconField>
                         <Select v-model="mobileSort" :options="MOBILE_SORT_OPTIONS" optionLabel="label"
@@ -250,10 +249,10 @@ const dataTablePt = {
 
                         <div class="mt-3 pt-3 border-t border-gray-100 dark:border-[#2a2a2a] flex items-center justify-end gap-1">
                             <Button icon="pi pi-eye" text rounded size="small"
-                                class="!w-8 !h-8 !text-gray-400 hover:!bg-gray-200 dark:hover:!bg-[#2a2a2a] !transition-colors"
+                                class="!w-8 !h-8 !transition-colors"
                                 v-tooltip.top="'Ver detalle'" @click.stop="openOrder(order)" />
                             <Button icon="pi pi-trash" text rounded size="small"
-                                class="!w-8 !h-8 !text-gray-400 hover:!text-red-500 hover:!bg-red-50 dark:hover:!bg-red-500/10 !transition-colors"
+                                class="!w-8 !h-8 !transition-colors"
                                 v-tooltip.top="'Eliminar pedido'" @click.stop="confirmDeleteOrder(order)" />
                         </div>
                     </div>
@@ -270,7 +269,7 @@ const dataTablePt = {
                         :first="(orders.current_page - 1) * orders.per_page" @page="onPage"
                         template="FirstPageLink PrevPageLink CurrentPageReport NextPageLink LastPageLink"
                         currentPageReportTemplate="{first}-{last} de {totalRecords}"
-                        class="!bg-transparent !border-0 !p-0" />
+                        class="!p-0" />
                 </div>
                 <!-- Tabla de pedidos (escritorio) -->
                 <div class="hidden md:block">
@@ -324,7 +323,7 @@ const dataTablePt = {
                         <Column header="" style="width: 60px">
                             <template #body="{ data }">
                                 <Button icon="pi pi-trash" severity="danger" text rounded size="small"
-                                    class="!text-sm hover:!bg-red-50 dark:hover:!bg-red-500/10"
+                                    class="!text-sm"
                                     :aria-label="`Eliminar pedido #${data.formatted_order_number}`"
                                     @click.stop="confirmDeleteOrder(data)" />
                             </template>

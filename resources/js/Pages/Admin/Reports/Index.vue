@@ -32,8 +32,8 @@ const applyFilters = () => {
     router.get(route('admin.reports.index'), {
         start_date: formatForBackend(startDate.value),
         end_date: formatForBackend(endDate.value)
-    }, { 
-        preserveState: true, 
+    }, {
+        preserveState: true,
         replace: true,
         onFinish: () => isLoading.value = false
     });
@@ -53,21 +53,21 @@ const displayPeriod = computed(() => {
 
 // --- KPIS CALCULADOS AL VUELO ---
 const arpu = computed(() => {
-    return props.metrics.activeSubscriptions > 0 
-        ? props.metrics.periodRevenue / props.metrics.activeSubscriptions 
+    return props.metrics.activeSubscriptions > 0
+        ? props.metrics.periodRevenue / props.metrics.activeSubscriptions
         : 0;
 });
 
 const averageTicket = computed(() => {
-    return props.metrics.newSubscriptions > 0 
-        ? props.metrics.periodRevenue / props.metrics.newSubscriptions 
+    return props.metrics.newSubscriptions > 0
+        ? props.metrics.periodRevenue / props.metrics.newSubscriptions
         : 0;
 });
 
 // --- CONFIGURACIÓN DE GRÁFICAS (TESLA UI) ---
 const chartOptions = computed(() => {
-    const surfaceBorder = '#3a3a3a'; 
-    const textColorSecondary = '#9ca3af'; 
+    const surfaceBorder = '#3a3a3a';
+    const textColorSecondary = '#9ca3af';
 
     return {
         maintainAspectRatio: false,
@@ -104,10 +104,10 @@ const revenueChartData = computed(() => {
         datasets: [{
             label: 'Ingresos (MXN)',
             data: props.chartData.map(d => d.revenue),
-            borderColor: '#3b82f6', 
+            borderColor: '#3b82f6',
             backgroundColor: 'rgba(59, 130, 246, 0.1)',
             borderWidth: 2,
-            tension: 0.4, 
+            tension: 0.4,
             fill: true,
             pointBackgroundColor: '#232323',
             pointBorderColor: '#3b82f6',
@@ -124,7 +124,7 @@ const subsChartData = computed(() => {
         datasets: [{
             label: 'Nuevos Clientes',
             data: props.chartData.map(d => d.new_subs),
-            backgroundColor: '#f97316', 
+            backgroundColor: '#f97316',
             borderRadius: 4,
             barPercentage: 0.6,
         }]
@@ -134,13 +134,12 @@ const subsChartData = computed(() => {
 // --- TESLA UI PT ---
 const datePickerPt = {
     root: { class: 'w-full' },
-    input: { class: 'w-full min-w-0 !rounded-xl !bg-gray-50 dark:!bg-[#1a1a1a] !border-gray-200 dark:!border-[#3a3a3a] focus:dark:!border-primary-500 transition-colors !py-2 !px-3 !text-sm text-gray-900 dark:text-white dark:[color-scheme:dark]' },
-    panel: { class: 'dark:!bg-[#232323] !border-gray-200 dark:!border-[#3a3a3a] !rounded-2xl !shadow-2xl' },
-    header: { class: 'dark:!bg-[#1a1a1a] !border-b !border-gray-200 dark:!border-[#3a3a3a] !rounded-t-2xl !pt-3 !pb-3' },
-    title: { class: 'text-gray-900 dark:text-white font-medium' },
-    tableHeaderCell: { class: 'text-gray-500 dark:text-gray-400 text-xs font-medium pb-2' },
-    day: { class: 'text-gray-900 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-[#3a3a3a] rounded-full transition-colors text-sm' },
-    today: { class: 'bg-primary-50 dark:bg-primary-900/30 text-primary-600 dark:text-primary-400 font-bold rounded-full' },
+    input: { class: 'w-full min-w-0 transition-colors !py-2 !px-3 !text-sm dark:[color-scheme:dark]' },
+    header: { class: '!pt-3 !pb-3' },
+    title: { class: 'font-medium' },
+    tableHeaderCell: { class: 'text-xs font-medium pb-2' },
+    day: { class: 'transition-colors text-sm' },
+    today: { class: 'font-bold' },
 };
 </script>
 
@@ -160,9 +159,9 @@ const datePickerPt = {
                     </p>
                 </div>
             </div>
-            
+
             <div class="bg-white dark:bg-[#232323] p-6 lg:p-8 rounded-3xl border border-gray-100 dark:border-[#3a3a3a]">
-                
+
                 <!-- Header (Tesla UI) con Filtros -->
                 <div class="mb-8 flex flex-col xl:flex-row xl:items-end justify-between gap-6 border-b border-gray-100 dark:border-[#3a3a3a] pb-6">
                     <div>
@@ -172,7 +171,7 @@ const datePickerPt = {
                             Rendimiento analítico y telemetría financiera
                         </p>
                     </div>
-                    
+
                     <!-- Controles de Filtro con DatePicker -->
                     <div class="flex flex-col sm:flex-row items-end gap-3 shrink-0">
                         <div class="flex flex-col gap-1.5 w-full sm:w-48">
@@ -183,14 +182,14 @@ const datePickerPt = {
                             <label class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Fecha Final</label>
                             <DatePicker v-model="endDate" dateFormat="dd/mm/yy" :pt="datePickerPt" showIcon iconDisplay="input" @date-select="applyFilters" />
                         </div>
-                        <Button :icon="isLoading ? 'pi pi-spin pi-spinner' : 'pi pi-refresh'" @click="applyFilters" 
-                            severity="secondary" outlined class="!rounded-xl !w-10 !h-10 shrink-0" v-tooltip.top="'Refrescar datos'" />
+                        <Button :icon="isLoading ? 'pi pi-spin pi-spinner' : 'pi pi-refresh'" @click="applyFilters"
+                            severity="secondary" outlined class="!w-10 !h-10 shrink-0" v-tooltip.top="'Refrescar datos'" />
                     </div>
                 </div>
 
                 <!-- Cuadrícula de KPIs -->
                 <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
-                    
+
                     <!-- KPI 1: Ingresos Totales -->
                     <div class="bg-gray-50 dark:bg-[#1a1a1a] p-6 rounded-2xl border border-gray-100 dark:border-[#3a3a3a] flex flex-col relative overflow-hidden group">
                         <div class="absolute top-0 right-0 p-6 opacity-10 group-hover:opacity-20 transition-opacity">
@@ -322,7 +321,7 @@ const datePickerPt = {
 
                 <!-- MÓDULO GRÁFICO (TELEMETRÍA) -->
                 <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                    
+
                     <!-- Gráfica de Ingresos -->
                     <div class="bg-gray-50 dark:bg-[#1a1a1a] p-6 rounded-2xl border border-gray-100 dark:border-[#3a3a3a]">
                         <div class="flex items-center justify-between mb-6">

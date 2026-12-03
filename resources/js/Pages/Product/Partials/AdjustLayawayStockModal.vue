@@ -62,13 +62,13 @@ const submit = () => {
                 <div class="flex flex-col gap-1.5">
                     <label class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Cantidad de apartados</label>
                     <InputNumber v-model="form.reserved_stock" :min="0" :maxFractionDigits="3" class="w-full"
-                        :pt="{ root: { class: '!rounded-2xl !bg-gray-50 dark:!bg-[#1a1a1a] !border-gray-100 dark:!border-[#3a3a3a]' } }" />
+                        />
                     <Message v-if="form.errors.reserved_stock" severity="error" variant="simple" size="small">{{ form.errors.reserved_stock }}</Message>
                 </div>
                 <div class="flex flex-col gap-1.5">
                     <label class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Cantidad disponible</label>
                     <InputNumber v-model="form.available_stock" :min="0" :maxFractionDigits="3" class="w-full"
-                        :pt="{ root: { class: '!rounded-2xl !bg-gray-50 dark:!bg-[#1a1a1a] !border-gray-100 dark:!border-[#3a3a3a]' } }" />
+                        />
                     <Message v-if="form.errors.available_stock" severity="error" variant="simple" size="small">{{ form.errors.available_stock }}</Message>
                 </div>
             </div>
@@ -84,11 +84,11 @@ const submit = () => {
                         <div class="col-span-4 text-sm font-medium text-gray-700 dark:text-gray-300 truncate">{{ v.name }}</div>
                         <div class="col-span-4">
                             <InputNumber v-model="v.reserved_stock" :min="0" :maxFractionDigits="3" class="w-full"
-                                :pt="{ root: { class: '!rounded-xl !bg-gray-50 dark:!bg-[#1a1a1a] !border-gray-100 dark:!border-[#3a3a3a]' } }" />
+                                />
                         </div>
                         <div class="col-span-4">
                             <InputNumber v-model="v.available_stock" :min="0" :maxFractionDigits="3" class="w-full"
-                                :pt="{ root: { class: '!rounded-xl !bg-gray-50 dark:!bg-[#1a1a1a] !border-gray-100 dark:!border-[#3a3a3a]' } }" />
+                                />
                         </div>
                     </div>
                 </div>
@@ -97,7 +97,7 @@ const submit = () => {
 
             <div class="flex justify-end gap-2 mt-6 pt-4 border-t border-gray-100 dark:border-[#3a3a3a]">
                 <Button type="button" label="Cancelar" severity="secondary" @click="closeModal" text></Button>
-                <Button type="submit" label="Guardar ajuste" icon="pi pi-check" :loading="form.processing" class="!rounded-full"></Button>
+                <Button type="submit" label="Guardar ajuste" icon="pi pi-check" :loading="form.processing"></Button>
             </div>
         </form>
     </Dialog>

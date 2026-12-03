@@ -152,11 +152,10 @@ const summaryLabels = {
     <Dialog v-model:visible="visible" modal header="Reportes de inventario"
         :style="{ width: '95vw', maxWidth: '1100px' }"
         :pt="{
-            root: { class: '!bg-white dark:!bg-[#232323] !rounded-3xl !border !border-gray-100 dark:!border-[#3a3a3a] !shadow-2xl' },
-            header: { class: '!bg-transparent !border-b !border-gray-100 dark:!border-[#3a3a3a] !px-6 !py-5' },
-            title: { class: '!text-xl !font-light !tracking-tight !text-gray-900 dark:!text-white' },
-            content: { class: '!bg-transparent !px-6 !py-5' },
-            mask: { class: '!backdrop-blur-sm !bg-gray-900/40 dark:!bg-black/60' },
+            header: { class: '!px-6 !py-5' },
+            title: { class: '!text-xl !font-light !tracking-tight' },
+            content: { class: '!px-6 !py-5' },
+            mask: { class: '!backdrop-blur-sm' },
         }">
 
         <!-- Step 1: Report type selector -->
@@ -199,26 +198,26 @@ const summaryLabels = {
                     <div class="flex flex-col gap-1.5">
                         <label class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Categoría</label>
                         <Select v-model="categoryId" :options="categories" optionLabel="name" optionValue="id"
-                            placeholder="Todas" showClear class="w-full" :pt="{ root: { class: '!rounded-2xl' } }" />
+                            placeholder="Todas" showClear class="w-full" />
                     </div>
                     <div v-if="selectedReport.needsOrderBy" class="flex flex-col gap-1.5">
                         <label class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Ordenar por</label>
                         <Select v-model="orderBy" :options="orderByOptions" optionLabel="label" optionValue="value"
-                            class="w-full" :pt="{ root: { class: '!rounded-2xl' } }" />
+                            class="w-full" />
                     </div>
                     <div v-if="selectedReport.needsGroupBy" class="flex flex-col gap-1.5">
                         <label class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Agrupar por</label>
                         <Select v-model="groupBy" :options="groupByOptions" optionLabel="label" optionValue="value"
-                            class="w-full" :pt="{ root: { class: '!rounded-2xl' } }" />
+                            class="w-full" />
                     </div>
                     <div v-if="selectedReport.needsMinStock" class="flex flex-col gap-1.5">
                         <label class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Stock mínimo</label>
                         <InputNumber v-model="minStock" :min="0" class="w-full"
-                            :pt="{ input: { root: { class: 'w-full !rounded-2xl' } } }" />
+                            :pt="{ input: { root: { class: 'w-full' } } }" />
                     </div>
                 </div>
                 <div class="flex items-center gap-3 pt-1">
-                    <Button label="Generar reporte" icon="pi pi-play" @click="generateReport" :loading="isLoading" class="!rounded-full" />
+                    <Button label="Generar reporte" icon="pi pi-play" @click="generateReport" :loading="isLoading" />
                 </div>
             </div>
         </div>
@@ -232,8 +231,8 @@ const summaryLabels = {
                     <p class="text-xs text-gray-500 dark:text-gray-400 mt-0.5 m-0">{{ generatedReport.subtitle }}</p>
                 </div>
                 <div class="flex items-center gap-2 shrink-0">
-                    <Button label="Imprimir / PDF" icon="pi pi-print" @click="openPrintableReport" severity="secondary" outlined class="!rounded-full" size="small" />
-                    <Button label="Nuevo reporte" icon="pi pi-arrow-left" @click="generatedReport = null" text severity="secondary" size="small" class="!rounded-full" />
+                    <Button label="Imprimir / PDF" icon="pi pi-print" @click="openPrintableReport" severity="secondary" outlined size="small" />
+                    <Button label="Nuevo reporte" icon="pi pi-arrow-left" @click="generatedReport = null" text severity="secondary" size="small" />
                 </div>
             </div>
 

@@ -50,19 +50,6 @@ const rowIdleClass = computed(() => (props.dark
     : 'text-gray-500 hover:bg-[#f7f4ef] hover:text-gray-800'));
 const countIdleClass = computed(() => (props.dark ? 'text-gray-600' : 'text-gray-300'));
 
-const inputPt = computed(() => {
-    const inputClass = [
-        'w-full min-w-0 !rounded-xl !border !py-2 !px-3 !text-xs !shadow-none !transition-colors',
-        props.dark
-            ? '!bg-[#1a1a1a] !border-[#3a3a3a] !text-gray-200 focus:!border-gray-500'
-            : '!bg-[#faf8f5] !border-[#eee9e2] !text-gray-800 focus:!border-gray-400',
-    ].join(' ');
-
-    return {
-        input: { class: inputClass },
-        pcInputText: { root: { class: inputClass } },
-    };
-});
 </script>
 
 <template>
@@ -104,23 +91,22 @@ const inputPt = computed(() => {
             <Slider :modelValue="[currentMin, currentMax]" range :min="bounds.min" :max="bounds.max"
                 @update:modelValue="onSliderUpdate" @change="onSliderChange"
                 :pt="{
-                    root: { class: ['!h-1', dark ? '!bg-[#3a3a3a]' : '!bg-[#eeeae4]'].join(' ') },
-                    range: { class: '!bg-[var(--store-primary)]' },
-                    handle: { class: '!h-3.5 !w-3.5 !border-2 !border-[var(--store-primary)] !bg-white !shadow-sm' },
-                    startHandler: { class: '!h-3.5 !w-3.5 !border-2 !border-[var(--store-primary)] !bg-white !shadow-sm' },
-                    endHandler: { class: '!h-3.5 !w-3.5 !border-2 !border-[var(--store-primary)] !bg-white !shadow-sm' },
+                    root: { class: '!h-1' },
+                    handle: { class: '!h-3.5 !w-3.5' },
+                    startHandler: { class: '!h-3.5 !w-3.5' },
+                    endHandler: { class: '!h-3.5 !w-3.5' },
                 }" />
 
             <div class="mt-4 grid grid-cols-2 gap-2">
                 <div class="flex flex-col gap-1">
                     <label class="text-3xs font-bold uppercase tracking-[0.16em] m-0" :class="labelClass">Mínimo</label>
                     <InputNumber :modelValue="currentMin" :min="bounds.min" :max="currentMax" :useGrouping="false"
-                        @update:modelValue="onMinUpdate" :pt="inputPt" />
+                        @update:modelValue="onMinUpdate" />
                 </div>
                 <div class="flex flex-col gap-1">
                     <label class="text-3xs font-bold uppercase tracking-[0.16em] m-0" :class="labelClass">Máximo</label>
                     <InputNumber :modelValue="currentMax" :min="currentMin" :max="bounds.max" :useGrouping="false"
-                        @update:modelValue="onMaxUpdate" :pt="inputPt" />
+                        @update:modelValue="onMaxUpdate" />
                 </div>
             </div>
 
@@ -132,8 +118,7 @@ const inputPt = computed(() => {
 
         <!-- Reset -->
         <Button type="button" severity="secondary" text
-            class="!w-full !justify-center !rounded-xl !text-xs !font-semibold"
-            :pt="{ root: { class: dark ? '!text-gray-400 hover:!bg-[#2b2b2b]' : '!text-gray-500 hover:!bg-[#f7f4ef]' } }"
+            class="!w-full !justify-center !text-xs !font-semibold"
             @click="emit('clear')">
             <i class="pi pi-filter-slash !text-2xs mr-2" />
             Limpiar filtros

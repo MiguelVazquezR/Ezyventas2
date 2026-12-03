@@ -52,16 +52,15 @@ function submit() {
 
 // ── Tesla UI PT ────────────────────────────────────────────────────
 const inputPt = {
-    root: { class: '!rounded-xl !bg-white dark:!bg-[#1a1a1a] !border-gray-200 dark:!border-[#3a3a3a] focus:dark:!border-primary-500 transition-colors !py-2.5 !text-sm text-gray-900 dark:text-white w-full' },
+    root: { class: 'transition-colors !py-2.5 !text-sm w-full' },
 };
 
 const inputNumberPt = {
-    input: { root: { class: 'w-full min-w-0 !rounded-xl !bg-white dark:!bg-[#1a1a1a] !border-gray-200 dark:!border-[#3a3a3a] focus:dark:!border-primary-500 transition-colors !py-2.5 !text-sm text-gray-900 dark:text-white' } },
+    input: { root: { class: 'w-full min-w-0 transition-colors !py-2.5 !text-sm' } },
 };
 
 const togglePt = {
     root: { class: '!w-10 !h-5' },
-    input: { class: '!rounded-full' },
 };
 </script>
 
@@ -272,7 +271,7 @@ const togglePt = {
                             @click="$inertia.visit(route('admin.subscriptions.index'))"
                             severity="secondary"
                             outlined
-                            class="!rounded-xl !text-xs !uppercase !tracking-wider"
+                            class="!text-xs !uppercase !tracking-wider"
                             :disabled="form.processing"
                         />
                         <Button
@@ -280,7 +279,7 @@ const togglePt = {
                             icon="pi pi-check"
                             type="submit"
                             severity="primary"
-                            class="!rounded-xl !text-xs !uppercase !tracking-wider"
+                            class="!text-xs !uppercase !tracking-wider"
                             :loading="form.processing"
                         />
                     </div>

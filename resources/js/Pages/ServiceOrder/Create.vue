@@ -99,23 +99,23 @@ watch(activeSession, (newSession) => {
 
 <template>
     <AppLayout title="Crear orden de servicio">
-        <Breadcrumb :home="home" :model="breadcrumbItems" class="!bg-transparent !p-0" />
+        <Breadcrumb :home="home" :model="breadcrumbItems" class="!p-0" />
         <div class="mt-4">
             <h1 class="text-2xl font-bold">Registrar nueva orden de servicio</h1>
         </div>
 
         <div class="mt-6 flex flex-col md:flex-row gap-6 items-start relative">
-            
+
             <FormNavigationSidebar :sections="formSections" :activeSection="activeSection" @scrollTo="scrollTo" />
 
             <!-- Contenedor del Formulario -->
             <div class="w-full md:w-3/4">
                 <form @submit.prevent="submit" class="space-y-6">
-                    
+
                     <div id="general">
                         <MainInformation :form="form" :customers="props.customers" />
                     </div>
-                    
+
                     <div id="items">
                         <OrderItems :form="form" :products="props.products" :services="props.services" />
                     </div>
@@ -137,7 +137,7 @@ watch(activeSession, (newSession) => {
                     </div>
 
                     <div class="flex justify-start sticky bottom-4 z-20">
-                        <Button type="submit" label="Crear orden" icon="pi pi-check" :loading="form.processing" severity="primary" size="large" class="shadow-xl" />
+                        <Button type="submit" label="Crear orden" icon="pi pi-check" :loading="form.processing" severity="primary" size="large" />
                     </div>
                 </form>
             </div>

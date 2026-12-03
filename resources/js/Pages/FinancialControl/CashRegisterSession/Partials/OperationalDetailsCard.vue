@@ -57,7 +57,7 @@ const sortedPaymentsArray = computed(() => {
     return [...props.session.payments].sort((a, b) => {
         let valA, valB;
         const field = sortPayments.value.field;
-        
+
         if (field === 'created_at') { valA = new Date(a.created_at); valB = new Date(b.created_at); }
         else if (field === 'amount') { valA = parseFloat(a.amount); valB = parseFloat(b.amount); }
         else if (field === 'transaction.folio') { valA = a.transaction?.folio || ''; valB = b.transaction?.folio || ''; }
@@ -65,7 +65,7 @@ const sortedPaymentsArray = computed(() => {
             valA = field.split('.').reduce((o, i) => o?.[i], a) || '';
             valB = field.split('.').reduce((o, i) => o?.[i], b) || '';
         }
-        
+
         if (valA < valB) return -1 * sortPayments.value.order;
         if (valA > valB) return 1 * sortPayments.value.order;
         return 0;
@@ -74,21 +74,20 @@ const sortedPaymentsArray = computed(() => {
 
 // --- TESLA UI PASS-THROUGH (PT) ---
 const dataTablePt = {
-    root: { class: 'border border-gray-100 dark:border-[#3a3a3a] rounded-2xl overflow-hidden' },
-    headerRow: { class: 'bg-gray-50 dark:bg-[#1a1a1a]' },
-    headerCell: { class: 'bg-transparent text-2xs uppercase tracking-widest text-gray-500 font-bold py-4 px-4 border-b border-gray-100 dark:border-[#3a3a3a]' },
-    bodyRow: { class: 'dark:bg-[#232323] hover:bg-gray-50 dark:hover:bg-[#1a1a1a] transition-colors text-sm text-gray-700 dark:text-gray-300 group' },
-    bodyCell: { class: 'py-4 px-4 border-b border-gray-50 dark:border-[#2a2a2a]' },
+    root: { class: 'overflow-hidden' },
+    headerCell: { class: 'text-2xs uppercase tracking-widest font-bold py-4 px-4' },
+    bodyRow: { class: 'transition-colors text-sm group' },
+    bodyCell: { class: 'py-4 px-4' },
 };
 
 const tagPt = {
-    root: { class: '!rounded-full !px-2 !py-0.5 !text-3xs !uppercase !tracking-widest !font-bold' }
+    root: { class: '!px-2 !py-0.5 !text-3xs !uppercase !tracking-widest !font-bold' }
 };
 </script>
 
 <template>
     <div class="bg-white dark:bg-[#232323] p-6 lg:p-8 rounded-3xl border border-gray-100 dark:border-[#3a3a3a] flex flex-col">
-        
+
         <!-- Header -->
         <div class="mb-6 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
             <div>
@@ -98,12 +97,12 @@ const tagPt = {
 
             <!-- PESTAÑAS TIPO SEGMENT CONTROL -->
             <div class="flex items-center gap-1 bg-gray-50 dark:bg-[#1a1a1a] p-1.5 rounded-2xl border border-gray-100 dark:border-[#3a3a3a]">
-                <button @click="activeTab = 'cobros'" 
+                <button @click="activeTab = 'cobros'"
                     class="px-4 py-2 rounded-xl text-2xs font-bold uppercase tracking-widest transition-all outline-none"
                     :class="activeTab === 'cobros' ? 'bg-white dark:bg-[#232323] text-gray-900 dark:text-white shadow-sm border border-gray-200 dark:border-[#3a3a3a]' : 'text-gray-500 hover:text-gray-700 dark:hover:text-gray-300 border border-transparent'">
                     <i class="pi pi-money-bill mr-1.5 !text-2xs"></i> Desglose de cobros
                 </button>
-                <button @click="activeTab = 'ventas'" 
+                <button @click="activeTab = 'ventas'"
                     class="px-4 py-2 rounded-xl text-2xs font-bold uppercase tracking-widest transition-all outline-none"
                     :class="activeTab === 'ventas' ? 'bg-white dark:bg-[#232323] text-gray-900 dark:text-white shadow-sm border border-gray-200 dark:border-[#3a3a3a]' : 'text-gray-500 hover:text-gray-700 dark:hover:text-gray-300 border border-transparent'">
                     <i class="pi pi-shopping-cart mr-1.5 !text-2xs"></i> Ventas generadas
@@ -114,13 +113,13 @@ const tagPt = {
         <!-- TAB: COBROS (PAGOS RECIBIDOS) -->
         <div v-show="activeTab === 'cobros'" class="max-h-[400px] overflow-y-auto custom-scrollbar">
             <DataTable :value="sortedPaymentsArray" :pt="dataTablePt" responsiveLayout="scroll" @sort="onSortPayments" :sortField="sortPayments.field" :sortOrder="sortPayments.order">
-                
+
                 <Column field="created_at" header="Hora" sortable>
                     <template #body="{ data }">
                         <span class="text-xs text-gray-600 dark:text-gray-400">{{ formatTime(data.created_at) }}</span>
                     </template>
                 </Column>
-                
+
                 <Column field="transaction.folio" header="Venta / Folio" sortable>
                     <template #body="{ data }">
                         <Link v-if="data.transaction" :href="route('transactions.show', data.transaction.id)" class="font-mono text-primary-600 dark:text-primary-400 font-medium hover:underline m-0 transition-colors">
@@ -129,7 +128,7 @@ const tagPt = {
                         <span v-else class="text-gray-400 text-xs italic m-0">Sin folio</span>
                     </template>
                 </Column>
-                
+
                 <Column header="Concepto">
                     <template #body="{ data }">
                         <Tag v-if="data.transaction?.cash_register_session_id === session.id" severity="success" value="Venta nueva" :pt="tagPt" />
@@ -182,7 +181,7 @@ const tagPt = {
             </div>
 
             <DataTable :value="sortedTransactions" :pt="dataTablePt" responsiveLayout="scroll" @sort="onSort" :sortField="sort.field" :sortOrder="sort.order">
-                
+
                 <Column field="folio" header="Folio" sortable>
                     <template #body="{ data }">
                         <Link :href="route('transactions.show', data.id)" class="font-mono text-primary-600 dark:text-primary-400 font-medium hover:underline m-0 transition-colors">
@@ -190,19 +189,19 @@ const tagPt = {
                         </Link>
                     </template>
                 </Column>
-                
+
                 <Column field="created_at" header="Hora" sortable>
                     <template #body="{ data }">
                         <span class="text-xs text-gray-600 dark:text-gray-400">{{ formatTime(data.created_at) }}</span>
                     </template>
                 </Column>
-                
+
                 <Column field="user.name" header="Cajero" sortable>
                     <template #body="{ data }">
                         <span class="font-medium text-gray-900 dark:text-gray-100 m-0">{{ data.user?.name || 'Sistema' }}</span>
                     </template>
                 </Column>
-                
+
                 <Column field="total" header="Valor de Mercancía" sortable>
                     <template #body="{ data }">
                         <span class="font-mono font-bold text-gray-900 dark:text-white">{{ formatCurrency(data.total) }}</span>

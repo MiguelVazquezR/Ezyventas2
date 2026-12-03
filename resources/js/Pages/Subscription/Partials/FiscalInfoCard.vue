@@ -40,13 +40,13 @@ const isPdf = computed(() => {
 const fileUploadPt = {
     root: { class: 'w-full' },
     buttonbar: { class: 'hidden' }, // Ocultamos la barra superior nativa
-    content: { class: '!p-0 !border-none !bg-transparent' } // Quitamos los bordes internos
+    content: { class: '!p-0' } // Quitamos los bordes internos
 };
 </script>
 
 <template>
     <div class="bg-white dark:bg-[#232323] p-4 sm:p-6 lg:p-8 rounded-3xl border border-gray-100 dark:border-[#3a3a3a] flex flex-col">
-        
+
         <!-- Header -->
         <div class="mb-6 flex items-center gap-3">
             <div class="w-10 h-10 rounded-full bg-red-50 dark:bg-red-900/20 flex items-center justify-center flex-shrink-0 border border-red-100 dark:border-red-900/30">
@@ -60,20 +60,20 @@ const fileUploadPt = {
 
         <!-- Contenido Principal -->
         <div class="flex-grow flex flex-col">
-            
+
             <!-- Estado: Documento Registrado -->
             <div v-if="fiscalDocumentUrl" class="bg-gray-50 dark:bg-[#1a1a1a] p-5 rounded-2xl border border-gray-100 dark:border-[#3a3a3a] text-center mb-6">
                 <i class="pi pi-check-circle !text-3xl text-green-500 mb-3"></i>
                 <p class="text-sm font-medium text-gray-900 dark:text-white m-0 mb-1 tracking-tight">Constancia registrada</p>
                 <p class="text-2xs uppercase tracking-widest text-gray-500 m-0 mb-4">Tu documento fiscal está activo.</p>
-                
+
                 <a :href="fiscalDocumentUrl" target="_blank" rel="noopener noreferrer" class="block w-full">
-                    <Button 
-                        label="Ver documento actual" 
-                        :icon="isPdf ? 'pi pi-file-pdf' : 'pi pi-image'" 
-                        severity="secondary" 
+                    <Button
+                        label="Ver documento actual"
+                        :icon="isPdf ? 'pi pi-file-pdf' : 'pi pi-image'"
+                        severity="secondary"
                         outlined
-                        class="!w-full !rounded-xl !uppercase !tracking-widest !text-2xs !font-bold"
+                        class="!w-full !uppercase !tracking-widest !text-2xs !font-bold"
                     />
                 </a>
             </div>
@@ -94,12 +94,12 @@ const fileUploadPt = {
                 <span v-if="fiscalDocumentUrl" class="text-2xs uppercase tracking-widest font-bold text-gray-400 dark:text-gray-500 block mb-3 border-t border-gray-100 dark:border-[#3a3a3a] pt-6">
                     Actualizar documento
                 </span>
-                
+
                 <FileUpload ref="fileUploadRef" name="fiscal_document" @select="onFileSelect"
                     :showUploadButton="false" :showCancelButton="false" customUpload
                     accept=".pdf,.jpg,.jpeg,.png" :maxFileSize="2048000"
                     :pt="fileUploadPt">
-                    
+
                     <template #thumbnail="{ file }">
                         <div class="w-full flex flex-col items-center justify-center border-2 border-dashed border-primary-300 dark:border-primary-800/50 bg-primary-50 dark:bg-primary-900/10 rounded-2xl p-6 transition-colors">
                             <i :class="getFileIcon(file.type)" class="!text-3xl mb-3"></i>
@@ -107,7 +107,7 @@ const fileUploadPt = {
                             <span class="text-2xs text-primary-500/70 mt-1 uppercase tracking-widest m-0">{{ (file.size / 1024 / 1024).toFixed(2) }} MB</span>
                         </div>
                     </template>
-                    
+
                     <template #empty>
                         <div class="w-full flex flex-col items-center justify-center border-2 border-dashed border-gray-200 dark:border-[#3a3a3a] bg-gray-50/50 dark:bg-[#1a1a1a] rounded-2xl p-8 transition-colors hover:border-primary-400 hover:bg-primary-50 dark:hover:bg-primary-900/10 cursor-pointer">
                             <i class="pi pi-cloud-upload !text-3xl text-gray-400 dark:text-gray-600 mb-3 group-hover:text-primary-500 transition-colors"></i>
@@ -116,9 +116,9 @@ const fileUploadPt = {
                         </div>
                     </template>
                 </FileUpload>
-                
+
                 <Button v-if="docForm.fiscal_document" @click="uploadDocument" label="Subir documento" icon="pi pi-upload"
-                    severity="primary" class="w-full mt-4 !rounded-xl !uppercase !tracking-widest !text-xs !font-bold shadow-sm" :loading="docForm.processing" />
+                    severity="primary" class="w-full mt-4 !uppercase !tracking-widest !text-xs !font-bold" :loading="docForm.processing" />
             </div>
         </div>
 

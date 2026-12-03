@@ -14,11 +14,11 @@ const props = defineProps({
 const formatDate = (dateString) => {
     if (!dateString) return '';
     const date = new Date(dateString);
-    return date.toLocaleDateString('es-MX', { 
-        weekday: 'long', 
-        day: 'numeric', 
-        month: 'long', 
-        year: 'numeric' 
+    return date.toLocaleDateString('es-MX', {
+        weekday: 'long',
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric'
     });
 };
 </script>
@@ -28,21 +28,21 @@ const formatDate = (dateString) => {
         <!-- Contenedor principal sin fondo explícito para heredar el del Layout general -->
         <div class="p-4 md:p-6 lg:p-8 min-h-full">
             <div class="max-w-4xl mx-auto">
-                
+
                 <!-- Botón de regreso apuntando al POS -->
                 <div class="mb-6">
                     <Link :href="route('pos.index')" class="inline-flex items-center gap-2 px-4 py-2 bg-white/60 dark:bg-surface-800/60 hover:bg-white dark:hover:bg-surface-800 text-surface-600 dark:text-surface-300 hover:text-primary-600 dark:hover:text-primary-400 font-medium rounded-xl border border-surface-200 dark:border-surface-700 shadow-sm backdrop-blur-md transition-all w-max">
                         <i class="pi pi-arrow-left text-sm"></i> Volver a punto de venta
                     </Link>
                 </div>
-                
+
                 <!-- Tarjeta Principal del Contenido (Estilo macOS) -->
                 <div class="rounded-3xl shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-white/60 dark:border-surface-700 bg-gradient-to-br from-blue-50/80 to-white/90 dark:from-blue-900/20 dark:to-surface-800/80 backdrop-blur-xl overflow-hidden">
-                    
+
                     <!-- Encabezado de la Novedad -->
                     <div class="p-6 md:p-8 border-b border-surface-200/50 dark:border-surface-700/50 bg-white/40 dark:bg-surface-800/40">
                         <div class="flex items-center gap-3 mb-4">
-                            <Tag v-if="note.version" :value="note.version" class="!bg-blue-100 !text-blue-700 dark:!bg-blue-900/50 dark:!text-blue-300 !rounded-lg !px-3 !py-1 !text-xs font-semibold tracking-wide" />
+                            <Tag v-if="note.version" :value="note.version" class="!px-3 !py-1 !text-xs font-semibold tracking-wide" />
                             <span class="text-sm text-surface-500 font-medium">{{ formatDate(note.published_at) }}</span>
                         </div>
                         <h1 class="text-3xl md:text-4xl font-semibold text-surface-900 dark:text-surface-0 leading-tight tracking-tight">
@@ -60,19 +60,19 @@ const formatDate = (dateString) => {
                         <h3 class="text-lg font-semibold text-surface-800 dark:text-surface-200 mb-4 flex items-center gap-2">
                             <i class="pi pi-images"></i> Galería adjunta
                         </h3>
-                        
+
                         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                             <div v-for="mediaItem in note.media" :key="mediaItem.id" class="rounded-2xl overflow-hidden border border-surface-200 dark:border-surface-700 shadow-sm bg-white dark:bg-surface-900 flex items-center justify-center">
-                                
+
                                 <!-- Si es imagen -->
                                 <Image v-if="mediaItem.mime_type.startsWith('image/')" :src="mediaItem.url" :alt="mediaItem.name" preview imageClass="w-full h-48 object-cover cursor-pointer hover:scale-105 transition-transform duration-300" />
-                                
+
                                 <!-- Si es video -->
                                 <video v-else-if="mediaItem.mime_type.startsWith('video/')" controls class="w-full h-48 object-cover bg-black">
                                     <source :src="mediaItem.url" :type="mediaItem.mime_type">
                                     Tu navegador no soporta el formato de video.
                                 </video>
-                                
+
                             </div>
                         </div>
                     </div>
@@ -92,8 +92,8 @@ const formatDate = (dateString) => {
     hyphens: auto;
 }
 /* Evitar que imágenes y videos desborden el contenedor en móviles */
-:deep(.rich-text-content img), 
-:deep(.rich-text-content iframe), 
+:deep(.rich-text-content img),
+:deep(.rich-text-content iframe),
 :deep(.rich-text-content video) {
     max-width: 100%;
     height: auto;

@@ -54,7 +54,7 @@ onMounted(() => {
                 <div class="absolute w-16 h-16 rounded-full bg-white/30 animate-[ping_1.5s_ease-out_forwards] opacity-0" />
                 <div class="absolute w-16 h-16 rounded-full bg-white/20 animate-[ping_2s_ease-out_0.2s_forwards] opacity-0" />
                 <div class="absolute w-16 h-16 rounded-full bg-white/10 animate-[ping_2.5s_ease-out_0.4s_forwards] opacity-0" />
-                
+
                 <!-- Center checkmark -->
                 <div class="w-24 h-24 rounded-full bg-white flex items-center justify-center shadow-[0_0_60px_rgba(255,255,255,0.6)] animate-[scaleIn_0.5s_ease-out_0.3s_both]">
                     <i class="pi pi-check !text-4xl text-green-500" />
@@ -148,15 +148,8 @@ onMounted(() => {
 
                 <Link :href="route('store.home', { slug: slug })">
                     <Button label="Seguir comprando" icon="pi pi-arrow-left" outlined
-                        class="!rounded-full !px-8"
-                        :pt="{
-                            root: { 
-                                class: [
-                                    '!border-gray-200 !text-gray-600 hover:!border-gray-400',
-                                    isDarkTheme ? '!border-[#3a3a3a] !text-gray-400 hover:!border-gray-500' : ''
-                                ].filter(Boolean).join(' ')
-                            }
-                        }" />
+                        class="!px-8"
+                        />
                 </Link>
             </div>
         </div>

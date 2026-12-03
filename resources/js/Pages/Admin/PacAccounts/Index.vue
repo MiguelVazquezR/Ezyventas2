@@ -13,31 +13,16 @@ const props = defineProps({
 // Tesla UI Pass-Through configurations
 // ──────────────────────────────────────
 const dataTablePt = {
-    root: { class: 'border border-gray-100 dark:border-[#3a3a3a] rounded-2xl overflow-hidden' },
-    headerRow: { class: 'bg-gray-50 dark:bg-[#1a1a1a]' },
-    headerCell: { class: 'bg-transparent !text-2xs !uppercase !tracking-widest !font-bold !text-gray-400 py-4 px-4 border-b border-gray-100 dark:border-[#3a3a3a]' },
-    bodyRow: { class: 'dark:bg-[#232323] hover:bg-gray-50 dark:hover:bg-[#1a1a1a] transition-colors text-sm text-gray-700 dark:text-gray-300' },
-    bodyCell: { class: 'py-4 px-4 border-b border-gray-50 dark:border-[#2a2a2a] align-top' },
-    paginator: { root: { class: 'dark:bg-[#1a1a1a] border-t border-gray-100 dark:border-[#3a3a3a] p-3' } },
+    root: { class: 'overflow-hidden' },
+    headerCell: { class: '!text-2xs !uppercase !tracking-widest !font-bold py-4 px-4' },
+    bodyRow: { class: 'transition-colors text-sm' },
+    bodyCell: { class: 'py-4 px-4 align-top' },
+    paginator: { root: { class: 'p-3' } },
 };
 
 const tagPt = {
-    root: { class: '!rounded-full !px-3 !py-1 !text-2xs !uppercase !tracking-widest !font-bold' },
+    root: { class: '!px-3 !py-1 !text-2xs !uppercase !tracking-widest !font-bold' },
     icon: { class: '!text-2xs !mr-1.5' },
-};
-
-const dialogPt = {
-    root: { class: '!rounded-3xl !bg-white dark:!bg-[#232323] !border-gray-100 dark:!border-[#3a3a3a]' },
-    header: { class: '!bg-transparent' },
-    content: { class: '!bg-transparent' },
-};
-
-const inputPt = {
-    root: { class: '!rounded-2xl !bg-gray-50 dark:!bg-[#1a1a1a] !border-gray-100 dark:!border-[#3a3a3a]' },
-};
-
-const textareaPt = {
-    root: { class: '!rounded-2xl !bg-gray-50 dark:!bg-[#1a1a1a] !border-gray-100 dark:!border-[#3a3a3a]' },
 };
 
 // ──────────────────────────────────────
@@ -214,7 +199,6 @@ function deactivate(account) {
                     placeholder="Todas las cuentas"
                     showClear
                     class="w-56"
-                    :pt="inputPt"
                     @update:model-value="changeStatus"
                 />
             </div>
@@ -315,7 +299,7 @@ function deactivate(account) {
                                         icon="pi pi-key"
                                         label="Activar"
                                         size="small"
-                                        class="!rounded-full !text-2xs !uppercase !tracking-wider"
+                                        class="!text-2xs !uppercase !tracking-wider"
                                         @click="openActivation(data)"
                                     />
                                 </template>
@@ -324,7 +308,7 @@ function deactivate(account) {
                                         icon="pi pi-key"
                                         severity="secondary"
                                         size="small"
-                                        class="!rounded-full !w-8 !h-8"
+                                        class="!w-8 !h-8"
                                         v-tooltip.top="'Actualizar credenciales'"
                                         @click="openActivation(data)"
                                     />
@@ -333,7 +317,7 @@ function deactivate(account) {
                                     icon="pi pi-pencil"
                                     severity="secondary"
                                     size="small"
-                                    class="!rounded-full !w-8 !h-8"
+                                    class="!w-8 !h-8"
                                     v-tooltip.top="'Notas'"
                                     @click="openNotes(data)"
                                 />
@@ -342,7 +326,7 @@ function deactivate(account) {
                                         icon="pi pi-ban"
                                         severity="danger"
                                         size="small"
-                                        class="!rounded-full !w-8 !h-8"
+                                        class="!w-8 !h-8"
                                         v-tooltip.top="'Desactivar'"
                                         @click="deactivate(data)"
                                     />
@@ -359,7 +343,6 @@ function deactivate(account) {
                 modal
                 :header="activeAccount?.status === 'active' ? 'Actualizar credenciales' : 'Activar cuenta'"
                 :style="{ width: '28rem' }"
-                :pt="dialogPt"
             >
                 <div class="flex flex-col gap-4">
                     <p class="text-sm text-gray-500 dark:text-gray-400 m-0 leading-relaxed">
@@ -372,7 +355,6 @@ function deactivate(account) {
                             v-model="activationForm.login_email"
                             type="email"
                             class="w-full"
-                            :pt="inputPt"
                         />
                     </div>
 
@@ -383,7 +365,6 @@ function deactivate(account) {
                             :feedback="false"
                             toggleMask
                             class="w-full"
-                            :pt="inputPt"
                         />
                     </div>
 
@@ -391,13 +372,13 @@ function deactivate(account) {
                         <Button
                             label="Cancelar"
                             severity="secondary"
-                            class="!rounded-full !text-xs !uppercase !tracking-wider"
+                            class="!text-xs !uppercase !tracking-wider"
                             @click="activationDialog = false"
                         />
                         <Button
                             label="Guardar"
                             :loading="activationProcessing"
-                            class="!rounded-full !text-xs !uppercase !tracking-wider"
+                            class="!text-xs !uppercase !tracking-wider"
                             @click="submitActivation"
                         />
                     </div>
@@ -410,7 +391,6 @@ function deactivate(account) {
                 modal
                 header="Notas de coordinación"
                 :style="{ width: '30rem' }"
-                :pt="dialogPt"
             >
                 <div class="flex flex-col gap-4">
                     <p class="text-sm text-gray-500 dark:text-gray-400 m-0 leading-relaxed">
@@ -421,19 +401,18 @@ function deactivate(account) {
                         v-model="notesText"
                         rows="5"
                         class="w-full"
-                        :pt="textareaPt"
                     />
 
                     <div class="flex justify-end gap-2 mt-2">
                         <Button
                             label="Cancelar"
                             severity="secondary"
-                            class="!rounded-full !text-xs !uppercase !tracking-wider"
+                            class="!text-xs !uppercase !tracking-wider"
                             @click="notesDialog = false"
                         />
                         <Button
                             label="Guardar notas"
-                            class="!rounded-full !text-xs !uppercase !tracking-wider"
+                            class="!text-xs !uppercase !tracking-wider"
                             @click="submitNotes"
                         />
                     </div>

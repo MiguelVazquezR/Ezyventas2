@@ -53,11 +53,10 @@ const viewOrders = () => {
 <template>
     <Dialog :visible="visible" modal :draggable="false" :dismissableMask="true" class="w-full max-w-md"
         :breakpoints="{ '575px': '92vw' }" @update:visible="(value) => emit('update:visible', value)" :pt="{
-            root: { class: 'dark:bg-[#232323] border-none shadow-2xl rounded-3xl overflow-hidden' },
-            header: { class: 'dark:bg-[#232323] border-none px-6 pt-5 pb-0' },
-            title: { class: 'text-base font-medium tracking-tight text-gray-900 dark:text-white m-0' },
-            content: { class: 'dark:bg-[#232323] px-6 pb-6 pt-1' },
-            closeButton: { class: '!text-gray-400 hover:!text-gray-600 dark:hover:!text-white' },
+            root: { class: 'overflow-hidden' },
+            header: { class: 'px-6 pt-5 pb-0' },
+            title: { class: 'text-base font-medium tracking-tight m-0' },
+            content: { class: 'px-6 pb-6 pt-1' },
         }">
 
         <template #header>
@@ -117,10 +116,10 @@ const viewOrders = () => {
                 </div>
             </div>
 
-            <Button label="Ver pedidos" icon="pi pi-truck" severity="secondary" outlined class="w-full !rounded-xl !mt-4"
+            <Button label="Ver pedidos" icon="pi pi-truck" severity="secondary" outlined class="w-full !mt-4"
                 @click="viewOrders" />
 
-            <Button label="Nueva venta" icon="pi pi-plus" class="w-full !rounded-xl !mt-2" @click="close" />
+            <Button label="Nueva venta" icon="pi pi-plus" class="w-full !mt-2" @click="close" />
         </div>
     </Dialog>
 </template>

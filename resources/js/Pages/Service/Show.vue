@@ -62,12 +62,12 @@ const variantSearch = ref('');
 const filteredVariants = computed(() => {
     if (!props.service.variants) return [];
     let variants = props.service.variants;
-    
+
     if (variantSearch.value.trim()) {
         const term = variantSearch.value.toLowerCase().trim();
         variants = variants.filter(v => v.name.toLowerCase().includes(term));
     }
-    
+
     return variants;
 });
 // --- FIN LÓGICA DE BÚSQUEDA ---
@@ -81,27 +81,26 @@ const formatCurrency = (value) => {
 
 // --- TESLA UI PASS-THROUGH (PT) CONFIGURATIONS ---
 const menuPt = {
-    root: { class: 'dark:!bg-[#232323] !border-gray-200 dark:!border-[#3a3a3a] !rounded-2xl !p-2 !shadow-2xl mt-1' },
-    content: { class: 'dark:hover:!bg-[#1a1a1a] !rounded-xl !transition-colors' },
-    label: { class: 'text-sm font-medium text-gray-900 dark:!text-gray-200' },
-    icon: { class: 'dark:!text-gray-400 !text-sm mr-3' }
+    root: { class: '!p-2 mt-1' },
+    content: { class: '!transition-colors' },
+    label: { class: 'text-sm font-medium' },
+    icon: { class: '!text-sm mr-3' }
 };
 
 const dataTablePt = {
-    root: { class: 'border border-gray-100 dark:border-[#3a3a3a] rounded-2xl overflow-hidden' },
-    headerRow: { class: 'bg-gray-50 dark:bg-[#1a1a1a]' },
-    headerCell: { class: 'bg-transparent text-2xs uppercase tracking-widest text-gray-500 font-bold py-4 px-4 border-b border-gray-100 dark:border-[#3a3a3a]' },
-    bodyRow: { class: 'dark:bg-[#232323] hover:bg-gray-50 dark:hover:bg-[#1a1a1a] transition-colors text-sm text-gray-700 dark:text-gray-300 group' },
-    bodyCell: { class: 'py-4 px-4 border-b border-gray-50 dark:border-[#2a2a2a]' },
-    paginator: { root: { class: 'dark:bg-[#1a1a1a] border-t border-gray-100 dark:border-[#3a3a3a] p-3' } }
+    root: { class: 'overflow-hidden' },
+    headerCell: { class: 'text-2xs uppercase tracking-widest font-bold py-4 px-4' },
+    bodyRow: { class: 'transition-colors text-sm group' },
+    bodyCell: { class: 'py-4 px-4' },
+    paginator: { root: { class: 'p-3' } }
 };
 
 const inputPt = {
-    root: { class: '!rounded-xl !bg-white dark:!bg-[#1a1a1a] !border-gray-200 dark:!border-[#3a3a3a] focus:dark:!border-primary-500 transition-colors !py-2 !text-sm w-full' }
+    root: { class: 'transition-colors !py-2 !text-sm w-full' }
 };
 
 const tagPt = {
-    root: { class: '!rounded-full !px-3 !py-1 !text-2xs !uppercase !tracking-widest !font-bold' }
+    root: { class: '!px-3 !py-1 !text-2xs !uppercase !tracking-widest !font-bold' }
 };
 </script>
 
@@ -109,7 +108,7 @@ const tagPt = {
     <Head :title="`Servicio: ${service.name}`" />
     <AppLayout>
         <div class="p-4 md:p-6 lg:p-8 max-w-[1600px] mx-auto space-y-6">
-            
+
             <!-- Breadcrumb / Botón de regreso -->
             <div class="flex items-center">
                 <Link :href="route('services.index')" class="inline-flex items-center gap-2 text-2xs uppercase tracking-widest font-bold text-gray-500 hover:text-gray-900 dark:hover:text-white transition-colors">
@@ -132,15 +131,15 @@ const tagPt = {
                         </p>
                     </div>
                 </div>
-                
+
                 <div class="w-full sm:w-auto shrink-0 flex gap-2">
-                    <Button type="button" label="Opciones" icon="pi pi-chevron-down" iconPos="right" @click="toggleMenu" severity="secondary" outlined class="!rounded-xl !uppercase !tracking-widest !text-xs !font-bold w-full sm:w-auto" />
+                    <Button type="button" label="Opciones" icon="pi pi-chevron-down" iconPos="right" @click="toggleMenu" severity="secondary" outlined class="!uppercase !tracking-widest !text-xs !font-bold w-full sm:w-auto" />
                     <Menu ref="menu" :model="actionItems" :popup="true" :pt="menuPt" />
                 </div>
             </div>
 
             <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 lg:gap-8">
-                
+
                 <!-- Columna Izquierda (Imagen Principal) -->
                 <div class="lg:col-span-1 space-y-6 flex flex-col">
                     <div class="bg-white dark:bg-[#232323] rounded-3xl border border-gray-100 dark:border-[#3a3a3a] p-6 lg:p-8 flex flex-col">
@@ -160,7 +159,7 @@ const tagPt = {
 
                 <!-- Columna Derecha (Información, Variantes e Historial) -->
                 <div class="lg:col-span-2 space-y-6 lg:space-y-8 flex flex-col">
-                    
+
                     <!-- Tarjeta: Información General y Precios -->
                     <div class="bg-white dark:bg-[#232323] p-6 lg:p-8 rounded-3xl border border-gray-100 dark:border-[#3a3a3a]">
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
@@ -169,7 +168,7 @@ const tagPt = {
                                 <h2 class="text-2xs font-bold text-gray-400 dark:text-gray-500 tracking-widest uppercase m-0 mb-5">Parámetros operativos</h2>
                                 <ul class="m-0 p-0 list-none space-y-4">
                                     <li class="flex items-center justify-between border-b border-gray-100 dark:border-[#2a2a2a] pb-4">
-                                        <span class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Categoría</span> 
+                                        <span class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Categoría</span>
                                         <Tag v-if="service.category" :value="service.category.name" severity="info" :pt="tagPt" />
                                         <span v-else class="text-xs font-medium text-gray-400 italic">Sin categoría</span>
                                     </li>
@@ -184,12 +183,12 @@ const tagPt = {
                                     <li class="flex flex-col pt-1">
                                         <span class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0 mb-3">Disponible en sucursales:</span>
                                         <div class="flex flex-wrap gap-2">
-                                            <Tag 
-                                                v-for="branch in service.branches" 
-                                                :key="branch.id" 
-                                                :value="branch.name" 
-                                                severity="secondary" 
-                                                :pt="tagPt" 
+                                            <Tag
+                                                v-for="branch in service.branches"
+                                                :key="branch.id"
+                                                :value="branch.name"
+                                                severity="secondary"
+                                                :pt="tagPt"
                                             />
                                             <span v-if="!service.branches || service.branches.length === 0" class="text-xs text-gray-400 italic font-medium m-0">No configurado para venta</span>
                                         </div>
@@ -208,29 +207,29 @@ const tagPt = {
                                     </template>
                                 </ul>
                             </div>
-                            
+
                             <!-- Estructura de Precios -->
                             <div>
                                 <h2 class="text-2xs font-bold text-gray-400 dark:text-gray-500 tracking-widest uppercase m-0 mb-5">Estructura de precios</h2>
                                 <div class="bg-gray-50 dark:bg-[#1a1a1a] p-5 rounded-2xl border border-gray-100 dark:border-[#3a3a3a]">
                                     <span class="text-2xs uppercase tracking-widest font-bold text-gray-500 block mb-2">Costo base general</span>
-                                    
+
                                     <span v-if="parseFloat(service.base_price) > 0" class="font-light tracking-tight text-4xl text-green-600 dark:text-green-400 leading-none">
                                         {{ formatCurrency(service.base_price) }}
                                     </span>
-                                    
+
                                     <div v-else-if="service.variants && service.variants.length > 0" class="flex items-center gap-2 text-blue-500">
                                         <i class="pi pi-sitemap !text-xl"></i>
                                         <span class="font-light tracking-tight text-2xl leading-none">Precio variable</span>
                                     </div>
-                                    
+
                                     <span v-else class="font-light tracking-tight text-4xl text-gray-400 dark:text-gray-600 leading-none">
                                         $0.00
                                     </span>
                                 </div>
                             </div>
                         </div>
-                        
+
                         <div v-if="service.description" class="mt-8 pt-6 border-t border-gray-100 dark:border-[#3a3a3a]">
                             <h2 class="text-2xs font-bold text-gray-400 dark:text-gray-500 tracking-widest uppercase m-0 mb-4">Descripción del servicio</h2>
                             <div class="prose prose-sm dark:prose-invert max-w-none text-gray-700 dark:text-gray-300 leading-relaxed m-0" v-html="service.description"></div>
@@ -239,7 +238,7 @@ const tagPt = {
 
                     <!-- Tarjeta: Variantes de Servicio -->
                     <div v-if="service.variants && service.variants.length > 0" class="bg-white dark:bg-[#232323] p-6 lg:p-8 rounded-3xl border border-gray-100 dark:border-[#3a3a3a]">
-                        
+
                         <div class="flex flex-col sm:flex-row sm:justify-between items-start sm:items-center gap-4 mb-6">
                             <div>
                                 <h2 class="text-xs font-bold text-gray-400 dark:text-gray-500 tracking-widest uppercase m-0 flex items-center gap-2">
@@ -247,20 +246,20 @@ const tagPt = {
                                 </h2>
                                 <p class="text-2xs text-gray-500 uppercase tracking-widest mt-1 m-0">{{ filteredVariants.length }} opciones registradas</p>
                             </div>
-                            
+
                             <!-- Buscador Inteligente -->
                             <IconField iconPosition="left" class="w-full sm:w-auto">
-                                <InputIcon class="pi pi-search !text-sm text-gray-400"></InputIcon>
+                                <InputIcon class="pi pi-search !text-sm"></InputIcon>
                                 <InputText v-model="variantSearch" placeholder="Buscar variante/modelo..." :pt="inputPt" class="!pl-10" />
                             </IconField>
                         </div>
-                        
+
                         <!-- Tabla Optimizada con Paginación -->
-                        <DataTable 
-                            :value="filteredVariants" 
-                            responsiveLayout="scroll" 
-                            paginator 
-                            :rows="10" 
+                        <DataTable
+                            :value="filteredVariants"
+                            responsiveLayout="scroll"
+                            paginator
+                            :rows="10"
                             :rowsPerPageOptions="[10, 25, 50, 100]"
                             :pt="dataTablePt"
                         >
@@ -269,7 +268,7 @@ const tagPt = {
                                     No se encontraron modelos que coincidan con "{{ variantSearch }}".
                                 </div>
                             </template>
-                            
+
                             <Column field="name" header="Variante / Modelo">
                                 <template #body="{ data }">
                                     <span class="font-medium text-sm text-gray-900 dark:text-gray-100">{{ data.name }}</span>
@@ -301,7 +300,7 @@ const tagPt = {
                                 <p class="text-2xs text-gray-500 uppercase tracking-widest mt-1 m-0">Registro de cambios en el catálogo</p>
                             </div>
                         </div>
-                        
+
                         <div class="bg-gray-50 dark:bg-[#1a1a1a] rounded-2xl border border-gray-100 dark:border-[#3a3a3a] p-4 lg:p-6 overflow-hidden">
                             <ActivityHistory :activities="activities" />
                         </div>

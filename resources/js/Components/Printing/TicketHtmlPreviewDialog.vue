@@ -16,7 +16,6 @@ defineEmits(['update:visible', 'print', 'download']);
         :style="{ width: '32rem' }"
         :breakpoints="{ '640px': '95vw' }"
         :pt="{
-            root: { class: '!rounded-3xl !border !border-gray-100 dark:!border-[#3a3a3a] !bg-white dark:!bg-[#232323]' },
             header: { class: '!px-5 !pb-2 !pt-5' },
             content: { class: '!px-5 !pb-4 !pt-2' },
             footer: { class: '!px-5 !pb-5 !pt-0' },
@@ -51,14 +50,12 @@ defineEmits(['update:visible', 'print', 'download']);
                 severity="help"
                 outlined
                 :disabled="!html"
-                :pt="{ root: { class: '!rounded-full' } }"
                 @click="$emit('download')"
             />
             <Button
                 label="AirPrint"
                 icon="pi pi-print"
                 :disabled="!html"
-                :pt="{ root: { class: '!rounded-full' } }"
                 @click="$emit('print')"
             />
         </template>

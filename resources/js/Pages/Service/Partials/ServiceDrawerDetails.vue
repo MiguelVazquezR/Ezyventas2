@@ -30,7 +30,7 @@ const visibleVariantsCount = ref(50); // Mostramos solo 50 iniciales para no con
 
 const filteredVariants = computed(() => {
     if (!props.service || !props.service.variants) return [];
-    
+
     let variants = props.service.variants;
     if (variantSearch.value.trim()) {
         const term = variantSearch.value.toLowerCase().trim();
@@ -54,11 +54,11 @@ const loadMoreVariants = () => {
 
 // --- TESLA UI PASS-THROUGH (PT) ---
 const inputPt = {
-    root: { class: '!rounded-xl !bg-white dark:!bg-[#232323] !border-gray-200 dark:!border-[#3a3a3a] focus:dark:!border-primary-500 transition-colors !py-2 !text-sm w-full' }
+    root: { class: 'transition-colors !py-2 !text-sm w-full' }
 };
 
 const tagPt = {
-    root: { class: '!rounded-full !px-3 !py-1 !text-2xs !uppercase !tracking-widest !font-bold' }
+    root: { class: '!px-3 !py-1 !text-2xs !uppercase !tracking-widest !font-bold' }
 };
 </script>
 
@@ -66,7 +66,7 @@ const tagPt = {
     <div class="flex flex-col h-full">
         <!-- Scrollable Content -->
         <div class="flex-grow space-y-6 overflow-y-auto pb-6 px-6 pt-6 custom-scrollbar">
-            
+
             <!-- Info Header -->
             <div class="flex items-center gap-4">
                 <div class="w-14 h-14 rounded-full bg-blue-50 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 flex items-center justify-center flex-shrink-0 border border-blue-100 dark:border-blue-800/50">
@@ -83,7 +83,7 @@ const tagPt = {
             <!-- Detalles y Sucursales -->
             <div class="space-y-4 bg-gray-50 dark:bg-[#1a1a1a] p-5 rounded-2xl border border-gray-100 dark:border-[#3a3a3a]">
                 <h3 class="text-2xs font-bold text-gray-400 dark:text-gray-500 uppercase tracking-widest m-0 mb-4">Parámetros operativos</h3>
-                
+
                 <div class="flex justify-between items-center border-b border-gray-200 dark:border-[#2a2a2a] pb-3">
                     <span class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Duración estimada</span>
                     <span class="font-medium text-sm text-gray-900 dark:text-white flex items-center gap-1">
@@ -95,12 +95,12 @@ const tagPt = {
                 <div class="pt-1">
                     <span class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0 block mb-2">Disponible en sucursales:</span>
                     <div class="flex flex-wrap gap-1.5">
-                        <Tag 
-                            v-for="branch in service.branches" 
-                            :key="branch.id" 
-                            :value="branch.name" 
-                            severity="secondary" 
-                            :pt="tagPt" 
+                        <Tag
+                            v-for="branch in service.branches"
+                            :key="branch.id"
+                            :value="branch.name"
+                            severity="secondary"
+                            :pt="tagPt"
                         />
                         <span v-if="!service.branches || service.branches.length === 0" class="text-gray-500 italic text-xs">No asignado</span>
                     </div>
@@ -110,7 +110,7 @@ const tagPt = {
             <!-- Precios y Variantes -->
             <div class="space-y-4 bg-gray-50 dark:bg-[#1a1a1a] p-5 rounded-2xl border border-gray-100 dark:border-[#3a3a3a]">
                 <h3 class="text-2xs font-bold text-gray-400 dark:text-gray-500 uppercase tracking-widest m-0 mb-4">Estructura de precios</h3>
-                
+
                 <!-- Precio Fijo -->
                 <div v-if="parseFloat(service.base_price) > 0" class="flex justify-between items-end">
                     <span class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Precio general</span>
@@ -128,7 +128,7 @@ const tagPt = {
 
                     <!-- Buscador Interno -->
                     <IconField iconPosition="left" class="w-full mb-1" v-if="service.variants && service.variants.length > 10">
-                        <InputIcon class="pi pi-search !text-sm text-gray-400"></InputIcon>
+                        <InputIcon class="pi pi-search !text-sm"></InputIcon>
                         <InputText v-model="variantSearch" placeholder="Buscar variante..." :pt="inputPt" class="!pl-10" />
                     </IconField>
 
@@ -139,7 +139,7 @@ const tagPt = {
                             <span class="font-mono text-sm text-gray-900 dark:text-white">{{ formatCurrency(variant.price) }}</span>
                         </li>
                     </ul>
-                    
+
                     <div v-else-if="variantSearch" class="text-xs text-center text-gray-500 py-3 italic">
                         No se encontraron coincidencias.
                     </div>
@@ -153,8 +153,8 @@ const tagPt = {
             <!-- Description -->
             <div class="space-y-3 bg-gray-50 dark:bg-[#1a1a1a] p-5 rounded-2xl border border-gray-100 dark:border-[#3a3a3a]">
                 <h3 class="text-2xs font-bold text-gray-400 dark:text-gray-500 uppercase tracking-widest m-0">Descripción del servicio</h3>
-                <div v-if="service.description" 
-                     class="prose prose-sm dark:prose-invert max-w-none text-gray-700 dark:text-gray-300 m-0 break-words" 
+                <div v-if="service.description"
+                     class="prose prose-sm dark:prose-invert max-w-none text-gray-700 dark:text-gray-300 m-0 break-words"
                      v-html="service.description">
                 </div>
                 <p v-else class="text-xs text-gray-400 italic m-0">
@@ -165,21 +165,21 @@ const tagPt = {
 
         <!-- Actions Footer -->
         <div class="p-6 border-t border-gray-100 dark:border-[#3a3a3a] flex flex-col gap-3 bg-white dark:bg-[#232323]">
-            <Button 
-                v-if="canSeeDetails" 
-                label="Ver detalles completos" 
-                icon="pi pi-eye" 
-                class="w-full !rounded-xl !uppercase !tracking-widest !text-xs !font-bold" 
-                @click="$emit('go-to-details')" 
+            <Button
+                v-if="canSeeDetails"
+                label="Ver detalles completos"
+                icon="pi pi-eye"
+                class="w-full !uppercase !tracking-widest !text-xs !font-bold"
+                @click="$emit('go-to-details')"
             />
-            <Button 
-                v-if="canEdit" 
-                label="Editar información" 
-                icon="pi pi-pencil" 
-                severity="secondary" 
-                outlined 
-                class="w-full !rounded-xl !uppercase !tracking-widest !text-xs !font-bold" 
-                @click="$emit('go-to-edit')" 
+            <Button
+                v-if="canEdit"
+                label="Editar información"
+                icon="pi pi-pencil"
+                severity="secondary"
+                outlined
+                class="w-full !uppercase !tracking-widest !text-xs !font-bold"
+                @click="$emit('go-to-edit')"
             />
         </div>
     </div>

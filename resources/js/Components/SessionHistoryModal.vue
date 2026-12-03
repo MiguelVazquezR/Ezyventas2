@@ -132,10 +132,10 @@ const timelineEvents = computed(() => {
             return {
                 type: 'sale',
                 date: tx.created_at,
-                status: statusText, 
-                bgColor: statusColor, 
-                icon: statusIcon,   
-                iconColor: iconColor,   
+                status: statusText,
+                bgColor: statusColor,
+                icon: statusIcon,
+                iconColor: iconColor,
                 data: tx,
                 totalSale: parseFloat(tx.total),
                 totalPaid: totalPaid,
@@ -201,15 +201,15 @@ const timelineEvents = computed(() => {
         class="w-full max-w-4xl"
         :breakpoints="{ '1199px': '75vw', '575px': '95vw' }"
         :pt="{
-            root: { class: 'dark:bg-[#232323] border-none shadow-2xl rounded-3xl overflow-hidden' },
-            header: { class: 'dark:bg-[#232323] border-b border-gray-100 dark:border-[#3a3a3a] px-6 md:px-8 py-5 md:py-6' },
-            title: { class: 'text-xl md:text-2xl font-light tracking-tight text-gray-900 dark:text-white m-0' },
-            content: { class: 'dark:bg-[#232323] px-6 md:px-8 py-6' },
-            footer: { class: 'dark:bg-[#232323] border-t border-gray-100 dark:border-[#3a3a3a] px-6 md:px-8 py-4 md:py-5' }
+            root: { class: 'overflow-hidden' },
+            header: { class: 'px-6 md:px-8 py-5 md:py-6' },
+            title: { class: 'text-xl md:text-2xl font-light tracking-tight m-0' },
+            content: { class: 'px-6 md:px-8 py-6' },
+            footer: { class: 'px-6 md:px-8 py-4 md:py-5' }
         }">
-        
+
         <div v-if="session" class="space-y-6">
-            
+
             <!-- Sección de Info y Apertura -->
             <div class="flex flex-col md:flex-row justify-between items-start md:items-center bg-gray-50 dark:bg-[#1a1a1a] p-4 rounded-2xl border border-gray-100 dark:border-[#3a3a3a] gap-4">
                 <div class="flex items-center gap-4">
@@ -221,7 +221,7 @@ const timelineEvents = computed(() => {
                         <p class="m-0 font-bold text-sm text-gray-900 dark:text-white">{{ session.cash_register?.name }}</p>
                     </div>
                 </div>
-                
+
                 <div class="flex flex-col md:flex-row gap-6 w-full md:w-auto border-t md:border-t-0 border-gray-200 dark:border-[#2a2a2a] pt-3 md:pt-0">
                     <div>
                         <p class="text-xs text-gray-500 uppercase tracking-widest m-0 mb-0.5">Operador</p>
@@ -239,7 +239,7 @@ const timelineEvents = computed(() => {
                 <h4 class="text-2xs uppercase tracking-widest font-bold text-gray-400 m-0 mb-3 flex items-center gap-2">
                     <i class="pi pi-chart-pie !text-2xs"></i> Resumen de ingresos
                 </h4>
-                
+
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
                     <!-- Botón Efectivo -->
                     <div class="bg-gray-50 dark:bg-[#1a1a1a] rounded-2xl border border-gray-100 dark:border-[#3a3a3a] overflow-hidden transition-all duration-300 shadow-sm">
@@ -318,12 +318,12 @@ const timelineEvents = computed(() => {
                         Más antiguo <i class="pi pi-arrow-right !text-2xs"></i> Más reciente
                     </span>
                 </div>
-                
+
                 <div class="max-h-[50vh] overflow-y-auto custom-scrollbar pr-3 pb-4">
                     <div v-if="timelineEvents.length > 0" class="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-4 relative">
-                        
+
                         <div v-for="(item, index) in timelineEvents" :key="index" class="relative group flex flex-col">
-                            
+
                             <!-- Flecha conectora Horizontal (Solo Desktop, de Par a Impar: 0->1, 2->3) -->
                             <div v-if="index % 2 === 0 && index < timelineEvents.length - 1" class="hidden md:flex absolute top-1/2 -right-6 w-6 items-center justify-center text-gray-400 dark:text-[#4a4a4a] z-0">
                                 <i class="pi pi-arrow-right !text-xs"></i>
@@ -331,7 +331,7 @@ const timelineEvents = computed(() => {
 
                             <!-- Tarjeta de Log -->
                             <div class="bg-gray-50 dark:bg-[#1a1a1a] p-3 rounded-2xl border border-gray-100 dark:border-[#3a3a3a] h-full flex flex-col gap-2 transition-colors hover:border-gray-300 dark:hover:border-gray-500 relative z-10 shadow-sm">
-                                
+
                                 <!-- Cabecera del log -->
                                 <div class="flex justify-between items-start pb-2 border-b border-gray-200 dark:border-[#2a2a2a]">
                                     <div class="flex items-center gap-2">
@@ -345,7 +345,7 @@ const timelineEvents = computed(() => {
                                         <i class="pi pi-clock !text-xs"></i> {{ formatTime(item.date) }}
                                     </span>
                                 </div>
-                                
+
                                 <!-- Cuerpo del log -->
                                 <div class="flex flex-col gap-1.5 flex-grow">
                                     <!-- Metadatos unificados -->
@@ -353,11 +353,11 @@ const timelineEvents = computed(() => {
                                         <span v-if="item.data.folio || item.folio" class="font-mono text-gray-900 dark:text-gray-200 font-bold bg-gray-200/50 dark:bg-[#2a2a2a] px-1.5 py-0.5 rounded">
                                             {{ item.data.folio || item.folio }}
                                         </span>
-                                        
+
                                         <span v-if="item.customerName || item.data.customer" class="flex items-center gap-1 truncate max-w-[120px]" :title="item.customerName || item.data.customer?.name || 'Público general'">
                                             <i class="pi pi-user !text-2xs"></i> {{ item.customerName || item.data.customer?.name || 'Público general' }}
                                         </span>
-                                        
+
                                         <span class="flex items-center gap-1 truncate max-w-[90px] ml-auto bg-white dark:bg-[#232323] px-1.5 py-0.5 rounded-md border border-gray-100 dark:border-[#2a2a2a]" :title="item.userName">
                                             <i class="pi pi-user-edit !text-2xs"></i> {{ item.userName }}
                                         </span>
@@ -365,7 +365,7 @@ const timelineEvents = computed(() => {
 
                                     <p v-if="item.type === 'movement'" class="text-xs text-gray-600 dark:text-gray-400 italic m-0 line-clamp-1">"{{ item.data.description }}"</p>
                                 </div>
-                                
+
                                 <!-- Montos (Pie de tarjeta alineado a la derecha) -->
                                 <div class="flex justify-end items-end pt-1">
                                     <span v-if="item.type === 'sale'" class="font-mono font-bold text-lg text-gray-900 dark:text-white">{{ formatCurrency(item.totalPaid) }}</span>
@@ -378,7 +378,7 @@ const timelineEvents = computed(() => {
                                     </span>
                                 </div>
                             </div>
-                            
+
                             <!-- Flecha conectora Vertical (Solo Mobile, hacia la siguiente tarjeta inferior) -->
                             <div v-if="index < timelineEvents.length - 1" class="md:hidden flex justify-center -mb-2 mt-1 z-0 text-gray-300 dark:text-[#4a4a4a]">
                                 <i class="pi pi-arrow-down !text-2xs"></i>
@@ -386,7 +386,7 @@ const timelineEvents = computed(() => {
                         </div>
 
                     </div>
-                    
+
                     <div v-else class="flex flex-col items-center justify-center text-center py-12 opacity-60">
                         <i class="pi pi-history text-3xl text-gray-400 mb-3"></i>
                         <p class="text-sm text-gray-500 m-0">No hay transacciones ni movimientos en esta sesión.</p>
@@ -394,10 +394,10 @@ const timelineEvents = computed(() => {
                 </div>
             </div>
         </div>
-        
+
         <template #footer>
             <div class="flex justify-end w-full">
-                <Button label="Cerrar" icon="pi pi-times" @click="closeModal" severity="secondary" class="!rounded-xl !uppercase !tracking-widest !text-xs !font-bold" />
+                <Button label="Cerrar" icon="pi pi-times" @click="closeModal" severity="secondary" class="!uppercase !tracking-widest !text-xs !font-bold" />
             </div>
         </template>
     </Dialog>

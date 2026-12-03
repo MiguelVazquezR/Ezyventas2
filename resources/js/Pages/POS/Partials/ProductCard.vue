@@ -69,8 +69,8 @@ const quantityInCart = computed(() => {
 
     // 1. Si el producto tiene variantes y el usuario ya seleccionó una combinación válida en la tarjeta
     if (hasVariants.value && cardSelectedCombination.value) {
-        const item = props.cartItems.find(i => 
-            i.id === props.product.id && 
+        const item = props.cartItems.find(i =>
+            i.id === props.product.id &&
             i.product_attribute_id === cardSelectedCombination.value.id
         );
         return item ? item.quantity : 0;
@@ -196,15 +196,15 @@ const formatStock = (stock, isBulkProduct) => {
 
 <template>
     <div class="relative border border-gray-100 dark:border-[#3a3a3a] rounded-3xl overflow-hidden flex flex-col bg-white dark:bg-[#1a1a1a] transition-all duration-300 hover:shadow-xl hover:-translate-y-1 hover:border-primary-500/30 group h-full">
-                
+
         <!-- CONTENEDOR DE IMAGEN (Altura reducida a h-36) -->
         <div class="m-2 relative group">
             <div class="bg-gray-50 dark:bg-[#232323] rounded-2xl flex items-center justify-center h-36 overflow-hidden p-3 border border-transparent group-hover:border-gray-100 dark:group-hover:border-[#2a2a2a] transition-colors">
                 <img :src="displayImage" :alt="product.name" class="w-full h-full object-contain drop-shadow-sm transition-transform duration-500 group-hover:scale-105">
             </div>
-            
+
             <!-- BADGE: Cantidad en Carrito -->
-            <div v-if="quantityInCart > 0" 
+            <div v-if="quantityInCart > 0"
                  class="absolute bottom-2 left-2 bg-primary-500 text-white text-2xs uppercase tracking-widest font-bold px-3 py-1 rounded-full shadow-[0_0_10px_rgba(246,140,15,0.4)] flex items-center gap-1.5 animate-in fade-in zoom-in duration-300">
                 <i class="pi pi-shopping-cart !text-2xs"></i>
                 <span>{{ formatStock(quantityInCart, product.is_bulk) }} en carrito</span>
@@ -220,11 +220,11 @@ const formatStock = (stock, isBulkProduct) => {
             <!-- BADGE: Stock (Más Notorio y de Alto Contraste) -->
             <div class="absolute top-2 left-2 z-10">
                 <span class="text-2xs uppercase tracking-widest font-bold px-3 py-1.5 rounded-full flex items-center gap-1.5 shadow-sm border"
-                    :class="displayStock > 0 
-                        ? 'bg-green-100 border-green-200 text-green-700 dark:bg-green-900/40 dark:border-green-800 dark:text-green-400' 
+                    :class="displayStock > 0
+                        ? 'bg-green-100 border-green-200 text-green-700 dark:bg-green-900/40 dark:border-green-800 dark:text-green-400'
                         : 'bg-red-100 border-red-200 text-red-700 dark:bg-red-900/40 dark:border-red-800 dark:text-red-400'">
                     <span class="w-2 h-2 rounded-full shadow-inner animate-pulse" :class="displayStock > 0 ? 'bg-green-500' : 'bg-red-500'"></span>
-                    {{ formatStock(displayStock, product.is_bulk) }} disp. 
+                    {{ formatStock(displayStock, product.is_bulk) }} disp.
                     <span v-if="displayReservedStock > 0" class="opacity-70 ml-1 border-l pl-1 border-current">
                         {{ formatStock(displayReservedStock, product.is_bulk) }} apart.
                     </span>
@@ -237,10 +237,10 @@ const formatStock = (stock, isBulkProduct) => {
                 <i class="pi pi-expand !text-2xs"></i>
             </button>
         </div>
-        
+
         <!-- CUERPO DE LA TARJETA (Paddings y Gaps reducidos) -->
         <div class="px-4 py-2 flex flex-col flex-grow">
-            
+
             <!-- Título y Categoría -->
             <div class="mb-3">
                 <h3 class="font-medium text-gray-900 dark:text-white text-base leading-tight m-0 mb-1 line-clamp-2">{{ product.name }}</h3>
@@ -275,7 +275,7 @@ const formatStock = (stock, isBulkProduct) => {
 
             <!-- Precio y Acciones (Gap reducido) -->
             <div class="mt-auto pt-3 border-t border-gray-100 dark:border-[#3a3a3a] flex flex-col gap-3">
-                
+
                 <div class="flex items-center justify-between">
                     <div class="flex items-center gap-2">
                         <div v-if="displayPrice < product.original_price" class="flex flex-col">
@@ -285,13 +285,13 @@ const formatStock = (stock, isBulkProduct) => {
                         <p v-else class="text-xl font-light tracking-tight text-gray-900 dark:text-white m-0 leading-none">
                             {{ formatCurrency(displayPrice) }}
                         </p>
-                        
+
                         <!-- Popover Promociones -->
                         <button v-if="product.promotions && product.promotions.length > 0" @click="togglePromoPopover"
                             class="ml-1 w-6 h-6 rounded-full bg-red-50 dark:bg-red-900/20 text-red-500 flex items-center justify-center hover:bg-red-100 dark:hover:bg-red-900/40 transition-colors" v-tooltip.top="'Ver promoción'">
                             <FireIcon class="size-3.5 animate-pulse" />
                         </button>
-                        <Popover ref="promoPopover" :pt="{ root: { class: 'dark:!bg-[#232323] !border-gray-200 dark:!border-[#3a3a3a] !rounded-2xl shadow-xl' } }">
+                        <Popover ref="promoPopover">
                             <div class="p-4 w-72">
                                 <h4 class="font-medium text-gray-900 dark:text-white m-0 mb-3 tracking-tight border-b border-gray-100 dark:border-[#3a3a3a] pb-2">Promociones activas</h4>
                                 <div class="space-y-4 max-h-48 overflow-y-auto custom-scrollbar pr-2">
@@ -306,9 +306,9 @@ const formatStock = (stock, isBulkProduct) => {
                 </div>
 
                 <Button :label="hasVariants && !cardSelectedCombination ? 'Elegir opciones' : 'Añadir'"
-                    :icon="hasVariants && !cardSelectedCombination ? 'pi pi-sliders-h' : 'pi pi-plus'" 
+                    :icon="hasVariants && !cardSelectedCombination ? 'pi pi-sliders-h' : 'pi pi-plus'"
                     :severity="hasVariants && !cardSelectedCombination ? 'secondary' : 'primary'"
-                    class="w-full !rounded-xl !text-xs !uppercase !tracking-widest !font-bold !py-2.5" 
+                    class="w-full !text-xs !uppercase !tracking-widest !font-bold !py-2.5"
                     @click="handlePrimaryAction" />
             </div>
 

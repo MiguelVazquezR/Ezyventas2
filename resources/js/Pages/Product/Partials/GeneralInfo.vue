@@ -27,19 +27,19 @@ const hasBilling = computed(() => usePage().props.auth.active_modules?.includes(
         <div class="grid grid-cols-1 md:grid-cols-6 gap-6">
             <div class="col-span-full md:col-span-6 flex flex-col gap-1.5">
                 <label for="name" class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Nombre del producto *</label>
-                <InputText v-model="form.name" id="name" class="w-full" placeholder="Ej: Funda de Silicón" autofocus :pt="{ root: { class: '!rounded-2xl !bg-gray-50 dark:!bg-[#1a1a1a] !border-gray-100 dark:!border-[#3a3a3a]' } }" />
+                <InputText v-model="form.name" id="name" class="w-full" placeholder="Ej: Funda de Silicón" autofocus />
                 <Message v-if="form.errors.name" severity="error" variant="simple" size="small">{{ form.errors.name }}</Message>
             </div>
 
             <div class="col-span-full md:col-span-3 flex flex-col gap-1.5">
                 <label for="sku" class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">SKU / Código de barras</label>
-                <InputText v-model="form.sku" id="sku" class="w-full" :pt="{ root: { class: '!rounded-2xl !bg-gray-50 dark:!bg-[#1a1a1a] !border-gray-100 dark:!border-[#3a3a3a]' } }" />
+                <InputText v-model="form.sku" id="sku" class="w-full" />
                 <Message v-if="form.errors.sku" severity="error" variant="simple" size="small">{{ form.errors.sku }}</Message>
             </div>
 
             <div class="col-span-full md:col-span-3 flex flex-col gap-1.5">
                 <label for="location" class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Ubicación (Estante/Pasillo)</label>
-                <InputText v-model="form.location" id="location" class="w-full" placeholder="Ej: Pasillo 3, Nivel 2" :pt="{ root: { class: '!rounded-2xl !bg-gray-50 dark:!bg-[#1a1a1a] !border-gray-100 dark:!border-[#3a3a3a]' } }" />
+                <InputText v-model="form.location" id="location" class="w-full" placeholder="Ej: Pasillo 3, Nivel 2" />
                 <Message v-if="form.errors.location" severity="error" variant="simple" size="small">{{ form.errors.location }}</Message>
             </div>
 
@@ -47,7 +47,7 @@ const hasBilling = computed(() => usePage().props.auth.active_modules?.includes(
             <template v-if="hasBilling">
                 <div class="col-span-full md:col-span-3 flex flex-col gap-1.5">
                     <label for="sat_product_code" class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Clave de Producto (En caso de emitir facturas)</label>
-                    <InputText v-model="form.sat_product_code" id="sat_product_code" class="w-full" placeholder="01010101" maxlength="8" :pt="{ root: { class: '!rounded-2xl !bg-gray-50 dark:!bg-[#1a1a1a] !border-gray-100 dark:!border-[#3a3a3a]' } }" />
+                    <InputText v-model="form.sat_product_code" id="sat_product_code" class="w-full" placeholder="01010101" maxlength="8" />
                     <Message v-if="form.errors.sat_product_code" severity="error" variant="simple" size="small">{{ form.errors.sat_product_code }}</Message>
                 </div>
                 <div class="col-span-full md:col-span-3 flex flex-col gap-1.5">
@@ -64,7 +64,7 @@ const hasBilling = computed(() => usePage().props.auth.active_modules?.includes(
                         { value: 'HUR', label: 'HUR - Hora', description: 'Soporte por tiempo, asesorías' },
                         { value: 'MON', label: 'MON - Mes', description: 'Suscripciones, rentas' },
                         { value: 'ACT', label: 'ACT - Actividad', description: 'Tareas de mantenimiento o servicios por avance' },
-                    ]" optionLabel="label" optionValue="value" placeholder="Selecciona" filter showClear class="w-full" :pt="{ root: { class: '!rounded-2xl !bg-gray-50 dark:!bg-[#1a1a1a] !border-gray-100 dark:!border-[#3a3a3a]' } }"><template #option="s"><div class="flex flex-col gap-0.5"><span class="text-sm font-medium">{{ s.option.label }}</span><span class="text-xs text-zinc-500">{{ s.option.description }}</span></div></template></Select>
+                    ]" optionLabel="label" optionValue="value" placeholder="Selecciona" filter showClear class="w-full"><template #option="s"><div class="flex flex-col gap-0.5"><span class="text-sm font-medium">{{ s.option.label }}</span><span class="text-xs text-zinc-500">{{ s.option.description }}</span></div></template></Select>
                     <Message v-if="form.errors.sat_unit_code" severity="error" variant="simple" size="small">{{ form.errors.sat_unit_code }}</Message>
                 </div>
             </template>
@@ -72,7 +72,7 @@ const hasBilling = computed(() => usePage().props.auth.active_modules?.includes(
             <div class="col-span-full flex flex-col gap-1.5">
                 <label for="branch_ids" class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Disponible en sucursales: *</label>
                 <MultiSelect id="branch_ids" v-model="form.branch_ids" :options="branches" optionLabel="name"
-                    optionValue="id" placeholder="Selecciona las sucursales" class="w-full" display="chip" :pt="{ root: { class: '!rounded-2xl !bg-gray-50 dark:!bg-[#1a1a1a] !border-gray-100 dark:!border-[#3a3a3a]' } }" />
+                    optionValue="id" placeholder="Selecciona las sucursales" class="w-full" display="chip" />
                 <Message v-if="form.errors.branch_ids" severity="error" variant="simple" size="small">{{ form.errors.branch_ids }}</Message>
             </div>
 
@@ -80,10 +80,10 @@ const hasBilling = computed(() => usePage().props.auth.active_modules?.includes(
             <div class="col-span-full md:col-span-2 flex flex-col gap-1.5 justify-end">
                 <div class="flex justify-between items-center">
                     <label for="category" class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Categoría *</label>
-                    <Button @click="$emit('open-category')" label="Gestionar" icon="pi pi-cog" text size="small" class="!p-0 !rounded-full" />
+                    <Button @click="$emit('open-category')" label="Gestionar" icon="pi pi-cog" text size="small" class="!p-0" />
                 </div>
                 <Select id="category" v-model="form.category_id" :options="categories" optionLabel="name"
-                    optionValue="id" placeholder="Selecciona una categoría" filter class="w-full" :pt="{ root: { class: '!rounded-2xl !bg-gray-50 dark:!bg-[#1a1a1a] !border-gray-100 dark:!border-[#3a3a3a]' } }" />
+                    optionValue="id" placeholder="Selecciona una categoría" filter class="w-full" />
                 <Message v-if="form.errors.category_id" severity="error" variant="simple" size="small">{{ form.errors.category_id }}</Message>
             </div>
 
@@ -91,10 +91,10 @@ const hasBilling = computed(() => usePage().props.auth.active_modules?.includes(
             <div class="col-span-full md:col-span-2 flex flex-col gap-1.5 justify-end">
                 <div class="flex justify-between items-center">
                     <label for="brand" class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Marca</label>
-                    <Button @click="$emit('open-brand')" label="Gestionar" icon="pi pi-cog" text size="small" class="!p-0 !rounded-full" />
+                    <Button @click="$emit('open-brand')" label="Gestionar" icon="pi pi-cog" text size="small" class="!p-0" />
                 </div>
                 <Select id="brand" v-model="form.brand_id" :options="brands" optionLabel="name"
-                    optionValue="id" placeholder="Selecciona una marca" filter class="w-full" showClear :pt="{ root: { class: '!rounded-2xl !bg-gray-50 dark:!bg-[#1a1a1a] !border-gray-100 dark:!border-[#3a3a3a]' } }" />
+                    optionValue="id" placeholder="Selecciona una marca" filter class="w-full" showClear />
                 <Message v-if="form.errors.brand_id" severity="error" variant="simple" size="small">{{ form.errors.brand_id }}</Message>
             </div>
 
@@ -102,23 +102,23 @@ const hasBilling = computed(() => usePage().props.auth.active_modules?.includes(
             <div class="col-span-full md:col-span-2 flex flex-col gap-1.5 justify-end">
                 <div class="flex justify-between items-center">
                     <label for="provider" class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Proveedor</label>
-                    <Button @click="$emit('open-provider')" label="Gestionar" icon="pi pi-cog" text size="small" class="!p-0 !rounded-full" />
+                    <Button @click="$emit('open-provider')" label="Gestionar" icon="pi pi-cog" text size="small" class="!p-0" />
                 </div>
                 <Select id="provider" v-model="form.provider_id" :options="providers" optionLabel="name"
-                    optionValue="id" placeholder="Selecciona un proveedor" filter class="w-full" showClear :pt="{ root: { class: '!rounded-2xl !bg-gray-50 dark:!bg-[#1a1a1a] !border-gray-100 dark:!border-[#3a3a3a]' } }" />
+                    optionValue="id" placeholder="Selecciona un proveedor" filter class="w-full" showClear />
                 <Message v-if="form.errors.provider_id" severity="error" variant="simple" size="small">{{ form.errors.provider_id }}</Message>
             </div>
 
             <div v-if="showCreatedAt" class="col-span-full md:col-span-3 flex flex-col gap-1.5">
                 <label for="created_at" class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Fecha y hora de creación</label>
                 <DatePicker v-model="form.created_at" id="created_at" showTime hourFormat="24" dateFormat="dd/mm/yy"
-                    class="w-full" :pt="{ root: { class: '!rounded-2xl !bg-gray-50 dark:!bg-[#1a1a1a] !border-gray-100 dark:!border-[#3a3a3a]' } }" />
+                    class="w-full" />
                 <Message v-if="form.errors.created_at" severity="error" variant="simple" size="small">{{ form.errors.created_at }}</Message>
             </div>
 
             <div class="col-span-full flex flex-col gap-1.5">
                 <label for="description" class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Descripción</label>
-                <Editor v-model="form.description" editorStyle="height: 150px" :pt="{ root: { class: '!rounded-2xl !bg-gray-50 dark:!bg-[#1a1a1a] !border-gray-100 dark:!border-[#3a3a3a] overflow-hidden' } }" />
+                <Editor v-model="form.description" editorStyle="height: 150px" :pt="{ root: { class: 'overflow-hidden' } }" />
                 <Message v-if="form.errors.description" severity="error" variant="simple" size="small">{{ form.errors.description }}</Message>
             </div>
         </div>

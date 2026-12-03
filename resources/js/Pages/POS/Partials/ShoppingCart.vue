@@ -5,12 +5,12 @@ import CartItem from './CartItem.vue';
 import CreateCustomerModal from '@/Components/CreateCustomerModal.vue';
 import PaymentModal from '@/Components/PaymentModal.vue';
 import CartDiscountModal from './CartDiscountModal.vue';
-import axios from 'axios'; 
+import axios from 'axios';
 
 const props = defineProps({
     items: Array,
     client: Object,
-    customers: Array, 
+    customers: Array,
     defaultCustomer: Object,
     activePromotions: Array,
     loading: { type: Boolean, default: false },
@@ -19,8 +19,8 @@ const props = defineProps({
 });
 
 const emit = defineEmits([
-    'updateQuantity', 'updatePrice', 'removeItem', 'clearCart', 
-    'selectCustomer', 'customerCreated', 'saveCart', 'checkout', 
+    'updateQuantity', 'updatePrice', 'removeItem', 'clearCart',
+    'selectCustomer', 'customerCreated', 'saveCart', 'checkout',
     'open-payment-modal', 'close-payment-modal',
     'open-order-modal'
 ]);
@@ -52,7 +52,7 @@ const customerSearch = ref(null);
 const clearCustomerButton = ref(null);
 
 const isCreateCustomerModalVisible = ref(false);
-const isModeHelpVisible = ref(false); 
+const isModeHelpVisible = ref(false);
 const customerInfoPopover = ref(); // <--- Referencia para el Popover del cliente
 
 const toggleCustomerInfo = (event) => {
@@ -102,7 +102,7 @@ const isEditingGuestName = ref(false);
 
 watch(() => props.items, (newItems) => {
     if (newItems.length === 0) {
-        guestName.value = ''; 
+        guestName.value = '';
         isEditingGuestName.value = false;
         resetDiscount();
     }
@@ -110,7 +110,7 @@ watch(() => props.items, (newItems) => {
 
 // --- Lógica de AutoComplete ---
 const selectedCustomerModel = ref(props.client);
-const filteredCustomers = ref([]); 
+const filteredCustomers = ref([]);
 const isSearchingCustomer = ref(false);
 
 watch(() => props.client, (newVal) => {
@@ -268,7 +268,7 @@ const handlePaymentSubmit = (paymentData) => {
         subtotal: subtotal.value,
         total: total.value,
         total_discount: totalDiscount.value,
-        guest_name: guestName.value 
+        guest_name: guestName.value
     });
 };
 
@@ -331,10 +331,10 @@ defineExpose({ requestCheckout, requestHoldSale, requestClearCart, focusCustomer
 
 <template>
     <div class="h-full">
-        <ConfirmPopup group="cart-actions" :pt="{ root: { class: 'dark:!bg-[#232323] !border-gray-200 dark:!border-[#3a3a3a] !rounded-2xl' } }"></ConfirmPopup>
-        
+        <ConfirmPopup group="cart-actions"></ConfirmPopup>
+
         <div class="bg-white dark:bg-[#232323] p-4 lg:px-5 lg:py-4 rounded-3xl shadow-sm border border-gray-100 dark:border-[#3a3a3a] h-full flex flex-col transition-colors">
-            
+
             <!-- HEADER DEL CARRITO (Más compacto) -->
             <div class="flex justify-between items-center pb-3 mb-2 border-b border-gray-100 dark:border-[#3a3a3a]">
                 <div class="flex items-center gap-2">
@@ -355,32 +355,31 @@ defineExpose({ requestCheckout, requestHoldSale, requestClearCart, focusCustomer
                     <Button @click="$emit('saveCart', { total: total })" :disabled="items.length === 0"
                         icon="pi pi-clock" rounded severity="secondary"
                         v-tooltip.bottom="'Poner venta en espera (F8)'"
-                        class="!bg-gray-50 dark:!bg-[#1a1a1a] !border-gray-200 dark:!border-[#3a3a3a] !text-gray-600 dark:!text-gray-300 hover:!border-primary-500 !w-8 !h-8" />
-                    <Button @click="requireConfirmation($event.currentTarget)" :disabled="items.length === 0" 
+                        class="!w-8 !h-8" />
+                    <Button @click="requireConfirmation($event.currentTarget)" :disabled="items.length === 0"
                         ref="clearCartButton"
-                        icon="pi pi-trash" rounded severity="danger" 
+                        icon="pi pi-trash" rounded severity="danger"
                         v-tooltip.bottom="'Limpiar carrito (F10)'"
-                        class="!bg-red-50 dark:!bg-red-900/20 !border-red-200 dark:!border-red-900/50 !text-red-500 hover:!bg-red-500 hover:!text-white !w-8 !h-8" />
+                        class="!w-8 !h-8" />
                 </div>
             </div>
 
             <!-- SELECTOR DE CLIENTE O COMANDA -->
             <div class="mb-3">
                 <template v-if="posMode === 'retail'">
-                    
+
                     <!-- Búsqueda si no hay cliente seleccionado -->
                     <div v-if="!client" ref="customerSearch" class="flex items-center gap-2 mb-1">
                         <IconField iconPosition="left" class="w-full">
-                            <InputIcon v-if="!isSearchingCustomer" class="pi pi-search text-gray-400"></InputIcon>
-                            <InputIcon v-else class="pi pi-spin pi-spinner text-primary-500 font-bold"></InputIcon>
-                            
+                            <InputIcon v-if="!isSearchingCustomer" class="pi pi-search"></InputIcon>
+                            <InputIcon v-else class="pi pi-spin pi-spinner font-bold"></InputIcon>
+
                             <AutoComplete v-model="selectedCustomerModel" :suggestions="filteredCustomers"
                                 @complete="searchCustomer" @option-select="onCustomerSelect" optionLabel="name" forceSelection
                                 placeholder="Buscar cliente..." class="w-full" :delay="400"
                                 emptyMessage="No se encontraron clientes" fluid
                                 :pt="{
-                                    input: { root: { class: '!rounded-2xl !bg-gray-50 dark:!bg-[#1a1a1a] !border-gray-200 dark:!border-[#3a3a3a] focus:dark:!border-primary-500 transition-colors !py-2 !pl-10 !text-sm' } },
-                                    panel: { class: 'dark:!bg-[#232323] !border-gray-200 dark:!border-[#3a3a3a] !rounded-xl' }
+                                    input: { root: { class: 'transition-colors !py-2 !pl-10 !text-sm' } }
                                 }">
                                 <template #option="slotProps">
                                     <div class="flex flex-col py-1">
@@ -391,19 +390,19 @@ defineExpose({ requestCheckout, requestHoldSale, requestClearCart, focusCustomer
                             </AutoComplete>
                         </IconField>
 
-                        <Button @click="isCreateCustomerModalVisible = true" rounded icon="pi pi-plus" 
+                        <Button @click="isCreateCustomerModalVisible = true" rounded icon="pi pi-plus"
                             severity="secondary" v-tooltip.bottom="'Nuevo cliente'" size="small"
-                            class="!bg-gray-900 dark:!bg-white !text-white dark:!text-gray-900 !border-none" />
+                            />
                     </div>
 
                     <!-- Cliente Seleccionado: Tarjeta Ultra Compacta -->
                     <div v-if="displayedCustomer && client" class="bg-purple-50 dark:bg-purple-900/10 p-2 rounded-2xl border border-purple-100 dark:border-purple-900/30 flex items-center justify-between group">
                         <div class="flex items-center gap-2 overflow-hidden">
                             <Avatar :label="displayedCustomer.name.substring(0, 1)" shape="circle"
-                                class="!bg-purple-200 dark:!bg-purple-800 !text-purple-700 dark:!text-purple-300 font-bold !w-7 !h-7 !text-xs flex-shrink-0" />
+                                class="font-bold !w-7 !h-7 !text-xs flex-shrink-0" />
                             <span class="font-medium text-sm text-gray-900 dark:text-gray-100 truncate m-0">{{ displayedCustomer.name }}</span>
                         </div>
-                        
+
                         <div class="flex items-center gap-1 flex-shrink-0">
                             <!-- Botón para ver información detallada (Popover) -->
                             <button @click="toggleCustomerInfo" class="text-2xs font-bold uppercase tracking-widest text-purple-600 dark:text-purple-400 bg-purple-100 dark:bg-purple-900/40 px-2 py-1.5 rounded-xl hover:bg-purple-200 dark:hover:bg-purple-900/60 transition-colors flex items-center gap-1">
@@ -416,7 +415,7 @@ defineExpose({ requestCheckout, requestHoldSale, requestClearCart, focusCustomer
                         </div>
 
                         <!-- Popover con Detalles Completos del Cliente -->
-                        <Popover ref="customerInfoPopover" @show="loadCustomerSummary" :pt="{ root: { class: 'dark:!bg-[#232323] !border-gray-200 dark:!border-[#3a3a3a] !rounded-2xl shadow-xl' } }">
+                        <Popover ref="customerInfoPopover" @show="loadCustomerSummary">
                             <div class="p-4 w-72">
                                 <div class="mb-3 pb-2 border-b border-gray-100 dark:border-[#3a3a3a]">
                                     <p class="font-medium text-base text-gray-900 dark:text-white m-0">{{ displayedCustomer.name }}</p>
@@ -490,13 +489,13 @@ defineExpose({ requestCheckout, requestHoldSale, requestClearCart, focusCustomer
                     <!-- MODO COMANDAS -->
                     <div v-if="!guestName || isEditingGuestName" class="mb-1 mt-1">
                         <IconField iconPosition="left" class="w-full">
-                            <InputIcon class="pi pi-tag text-gray-400"></InputIcon>
-                            <InputText v-model="guestName" 
+                            <InputIcon class="pi pi-tag"></InputIcon>
+                            <InputText v-model="guestName"
                              @focus="isEditingGuestName = true"
                                 @blur="isEditingGuestName = false"
                                 @keyup.enter="isEditingGuestName = false"
-                                placeholder="Identificador (Ej. Mesa 3)..." 
-                                class="w-full !rounded-2xl !bg-gray-50 dark:!bg-[#1a1a1a] !border-gray-200 dark:!border-[#3a3a3a] focus:dark:!border-primary-500 transition-colors !py-2 !pl-10 !text-sm" />
+                                placeholder="Identificador (Ej. Mesa 3)..."
+                                class="w-full transition-colors !py-2 !pl-10 !text-sm" />
                         </IconField>
                     </div>
                     <!-- Comanda Seleccionada: Tarjeta Ultra Compacta -->
@@ -517,9 +516,9 @@ defineExpose({ requestCheckout, requestHoldSale, requestClearCart, focusCustomer
             <!-- LISTA DE ITEMS (Ahora toma más espacio visual) -->
             <div class="flex items-center justify-between mb-2">
                 <span class="text-2xs font-bold text-gray-400 uppercase tracking-widest m-0">Artículos en orden</span>
-                <Badge v-if="items.length > 0" :value="items.length" class="!bg-gray-200 dark:!bg-[#3a3a3a] !text-gray-700 dark:!text-gray-300 !text-2xs"></Badge>
+                <Badge v-if="items.length > 0" :value="items.length" class="!text-2xs"></Badge>
             </div>
-            
+
             <div class="flex-grow overflow-y-auto custom-scrollbar space-y-2 pr-1 -mr-1">
                 <div v-if="items.length === 0" class="flex flex-col items-center justify-center h-full text-center py-10 opacity-50">
                     <i class="pi pi-shopping-cart !text-4xl text-gray-300 dark:text-gray-600 mb-3"></i>
@@ -533,7 +532,7 @@ defineExpose({ requestCheckout, requestHoldSale, requestClearCart, focusCustomer
 
             <!-- ZONA DE TOTALES Y PAGO -->
             <div class="mt-3 pt-3 border-t border-gray-100 dark:border-[#3a3a3a] flex flex-col gap-1">
-                
+
                 <div class="flex justify-between items-center">
                     <span class="text-2xs uppercase tracking-widest text-gray-500">Subtotal</span>
                     <span class="font-mono text-sm text-gray-700 dark:text-gray-300">{{ formatCurrency(subtotal) }}</span>
@@ -596,7 +595,7 @@ defineExpose({ requestCheckout, requestHoldSale, requestClearCart, focusCustomer
                 <Button v-if="manualDiscount <= 0" type="button" severity="secondary" outlined @click="openDiscountModal"
                     :disabled="items.length === 0"
                     v-tooltip.top="'Agregar un descuento al carrito'"
-                    class="group !flex !w-full !items-center !justify-between !gap-2 !rounded-2xl !border-dashed !border-gray-200 !bg-gray-50 !px-3 !py-2 !text-gray-600 transition-colors hover:!border-primary-400 hover:!bg-primary-50 hover:!text-primary-500 disabled:!cursor-not-allowed disabled:!opacity-40 dark:!border-[#3a3a3a] dark:!bg-[#1a1a1a] dark:!text-gray-300 dark:hover:!border-primary-500 dark:hover:!bg-primary-900/20">
+                    class="group !flex !w-full !items-center !justify-between !gap-2 !px-3 !py-2 transition-colors disabled:!cursor-not-allowed disabled:!opacity-40">
                     <span class="m-0 flex items-center gap-2 text-2xs font-bold uppercase tracking-widest">
                         <i class="pi pi-percentage !text-2xs"></i>
                         Descuento
@@ -606,7 +605,7 @@ defineExpose({ requestCheckout, requestHoldSale, requestClearCart, focusCustomer
                         Agregar
                     </span>
                 </Button>
-                
+
                 <!-- Manual adjustment: a line ended up priced above its list price -->
                 <div v-if="totalDiscount < 0"
                     class="flex items-center justify-between gap-2 rounded-2xl border border-orange-200 bg-orange-50/60 px-3 py-1.5 dark:border-orange-900/50 dark:bg-orange-900/10">
@@ -620,24 +619,24 @@ defineExpose({ requestCheckout, requestHoldSale, requestClearCart, focusCustomer
                         {{ formatCurrency(total) }}
                     </span>
                 </div>
-                
+
                 <!-- BOTONES DE ACCIÓN -->
                 <div class="flex gap-2 mt-4">
-                    <Button 
-                        label="Pedido" 
-                        icon="pi pi-truck" 
-                        severity="secondary" 
-                        class="flex-1 !rounded-2xl !bg-gray-50 dark:!bg-[#1a1a1a] !border-gray-200 dark:!border-[#3a3a3a] !text-gray-700 dark:!text-gray-300 hover:!border-primary-500 transition-colors !text-xs !uppercase !tracking-widest !font-bold !py-3"
+                    <Button
+                        label="Pedido"
+                        icon="pi pi-truck"
+                        severity="secondary"
+                        class="flex-1 transition-colors !text-xs !uppercase !tracking-widest !font-bold !py-3"
                         :disabled="items.length === 0"
                         @click="$emit('open-order-modal', { manualDiscount: manualDiscount })"
                     />
-                    
-                    <Button 
-                        @click="$emit('open-payment-modal')" 
+
+                    <Button
+                        @click="$emit('open-payment-modal')"
                         :disabled="items.length === 0"
                         :label="(client && total <= 0 && client.balance >= total) || total === 0 ? 'Finalizar' : 'Cobrar'"
-                        icon="pi pi-arrow-right" iconPos="right" 
-                        class="flex-[2] !rounded-2xl !bg-primary-500 !border-none hover:!bg-primary-400 !text-white !text-sm !uppercase !tracking-widest !font-bold !py-3 shadow-[0_4px_14px_rgba(246,140,15,0.4)]" 
+                        icon="pi pi-arrow-right" iconPos="right"
+                        class="flex-[2] !text-sm !uppercase !tracking-widest !font-bold !py-3"
                     />
                 </div>
             </div>
@@ -653,17 +652,17 @@ defineExpose({ requestCheckout, requestHoldSale, requestClearCart, focusCustomer
             @customer-created="handleCustomerCreated" @submit="handlePaymentSubmit" />
 
         <!-- MODAL DE AYUDA DE MODOS -->
-        <Dialog v-model:visible="isModeHelpVisible" modal header="Modos de operación" 
+        <Dialog v-model:visible="isModeHelpVisible" modal header="Modos de operación"
             class="w-full max-w-2xl"
             :breakpoints="{ '960px': '75vw', '640px': '90vw' }"
             :pt="{
-                root: { class: 'dark:bg-[#232323] border-none shadow-2xl rounded-3xl overflow-hidden' },
-                header: { class: 'dark:bg-[#232323] border-b border-gray-100 dark:border-[#3a3a3a] px-8 py-6' },
-                title: { class: 'text-xl md:text-2xl font-light tracking-tight text-gray-900 dark:text-white m-0' },
-                content: { class: 'dark:bg-[#232323] px-8 py-6' },
-                footer: { class: 'dark:bg-[#232323] border-t border-gray-100 dark:border-[#3a3a3a] px-8 py-4' }
+                root: { class: 'overflow-hidden' },
+                header: { class: 'px-8 py-6' },
+                title: { class: 'text-xl md:text-2xl font-light tracking-tight m-0' },
+                content: { class: 'px-8 py-6' },
+                footer: { class: 'px-8 py-4' }
             }">
-            
+
             <div class="space-y-4">
                 <!-- Tarjeta Retail -->
                 <div class="p-5 rounded-2xl bg-gray-50 dark:bg-[#1a1a1a] border border-gray-100 dark:border-[#3a3a3a] group hover:border-purple-500/50 transition-colors">
@@ -706,7 +705,7 @@ defineExpose({ requestCheckout, requestHoldSale, requestClearCart, focusCustomer
             </div>
             <template #footer>
                 <div class="flex justify-end">
-                    <Button label="Entendido" icon="pi pi-check" @click="isModeHelpVisible = false" autofocus class="!rounded-xl !uppercase !tracking-widest !text-xs !font-bold px-8" />
+                    <Button label="Entendido" icon="pi pi-check" @click="isModeHelpVisible = false" autofocus class="!uppercase !tracking-widest !text-xs !font-bold px-8" />
                 </div>
             </template>
         </Dialog>

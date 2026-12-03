@@ -47,14 +47,13 @@ const formatDate = (dateString) => new Date(dateString).toLocaleDateString('es-M
 
 // --- TESLA UI PASS-THROUGH (PT) ---
 const progressBarPt = {
-    root: { class: '!h-1.5 !bg-gray-200 dark:!bg-[#2a2a2a] !rounded-full overflow-hidden mt-3' },
-    value: { class: '!bg-blue-500' }
+    root: { class: '!h-1.5 overflow-hidden mt-3' }
 };
 </script>
 
 <template>
     <div v-if="currentVersion" class="bg-white dark:bg-[#232323] p-4 sm:p-6 lg:p-8 rounded-3xl border border-gray-100 dark:border-[#3a3a3a] flex flex-col">
-        
+
         <!-- Header -->
         <div class="mb-6 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
             <div class="flex items-center gap-3">
@@ -73,9 +72,9 @@ const progressBarPt = {
             </div>
 
             <Link :href="manageButton.route" :disabled="manageButton.disabled">
-                <Button :label="manageButton.label" :icon="manageButton.icon" :disabled="manageButton.disabled" 
-                    :severity="manageButton.severity || 'primary'" 
-                    class="!rounded-xl !uppercase !tracking-widest !text-xs !font-bold w-full sm:w-auto" 
+                <Button :label="manageButton.label" :icon="manageButton.icon" :disabled="manageButton.disabled"
+                    :severity="manageButton.severity || 'primary'"
+                    class="!uppercase !tracking-widest !text-xs !font-bold w-full sm:w-auto"
                     :class="{'shadow-sm': !manageButton.disabled}" />
             </Link>
         </div>
@@ -97,14 +96,14 @@ const progressBarPt = {
                 <div v-for="module in activeModules" :key="module.key"
                     class="p-4 rounded-2xl text-center flex flex-col items-center justify-center transition-all border"
                     :class="module.is_active ? 'bg-primary-50 dark:bg-primary-900/10 border-primary-100 dark:border-primary-800/30 shadow-sm' : 'bg-gray-50 dark:bg-[#1a1a1a] border-gray-100 dark:border-[#3a3a3a] opacity-60'">
-                    
+
                     <div class="relative w-full flex justify-center mb-3">
                         <i :class="[module.meta?.icon, '!text-2xl transition-colors', module.is_active ? 'text-primary-500' : 'text-gray-400 dark:text-gray-600']"></i>
                         <div v-if="module.is_active" class="absolute -top-1 right-1/4 translate-x-3 bg-white dark:bg-[#232323] rounded-full flex items-center justify-center p-0.5">
                             <i class="pi pi-check-circle text-green-500 !text-xs"></i>
                         </div>
                     </div>
-                    
+
                     <span class="text-xs font-medium tracking-tight m-0" :class="module.is_active ? 'text-primary-900 dark:text-primary-100' : 'text-gray-500'">
                         {{ module.name }}
                     </span>
@@ -118,16 +117,16 @@ const progressBarPt = {
             <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
                 <div v-for="limit in activeLimits" :key="limit.item_key"
                     class="bg-gray-50 dark:bg-[#1a1a1a] p-5 rounded-2xl border border-gray-100 dark:border-[#3a3a3a] flex flex-col justify-between">
-                    
+
                     <div class="flex justify-between items-start mb-2">
                         <span class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">{{ limit.name }}</span>
                     </div>
-                    
+
                     <div class="flex items-baseline gap-1 mt-1">
                         <span class="text-3xl font-light tracking-tight text-gray-900 dark:text-white leading-none">{{ getUsage(limit) }}</span>
                         <span class="text-sm font-medium text-gray-400 dark:text-gray-600">/ {{ limit.quantity === -1 ? '∞' : limit.quantity }}</span>
                     </div>
-                    
+
                     <ProgressBar v-if="limit.quantity > 0" :value="Math.round((getUsage(limit) / limit.quantity) * 100)" :showValue="false" :pt="progressBarPt" />
                 </div>
             </div>

@@ -55,13 +55,13 @@ const formatCurrency = (value) => {
         <div v-if="bankAccounts && bankAccounts.length > 0" class="flex-grow flex flex-col">
             <!-- Balance Total -->
             <div class="flex items-end justify-between mb-6 pb-6 border-b border-gray-100 dark:border-[#3a3a3a]">
-                <span class="text-2xs font-bold uppercase tracking-widest text-gray-400 m-0">Balance total</span> 
-                <span class="text-4xl lg:text-5xl font-light tracking-tight text-gray-900 dark:text-white m-0 leading-none">{{ formatCurrency(totalBalance) }}</span> 
+                <span class="text-2xs font-bold uppercase tracking-widest text-gray-400 m-0">Balance total</span>
+                <span class="text-4xl lg:text-5xl font-light tracking-tight text-gray-900 dark:text-white m-0 leading-none">{{ formatCurrency(totalBalance) }}</span>
             </div>
-            
+
             <!-- Lista de Cuentas -->
             <ul class="space-y-3 max-h-64 overflow-y-auto pr-2 custom-scrollbar">
-                <li v-for="account in bankAccounts" :key="account.id" 
+                <li v-for="account in bankAccounts" :key="account.id"
                     class="bg-gray-50 dark:bg-[#1a1a1a] p-4 rounded-2xl border border-transparent hover:border-gray-200 dark:hover:border-[#3a3a3a] transition-all flex justify-between items-center group">
                     <div class="flex items-center gap-3">
                         <div class="w-8 h-8 rounded-full bg-gray-200 dark:bg-[#2a2a2a] flex items-center justify-center flex-shrink-0">
@@ -72,25 +72,25 @@ const formatCurrency = (value) => {
                             <p class="text-2xs text-gray-500 uppercase tracking-widest m-0 mt-0.5">{{ account.bank_name }}</p>
                         </div>
                     </div>
-                    <div class="flex items-center gap-3"> 
-                        <span class="text-lg font-light tracking-tight text-gray-900 dark:text-white m-0">{{ formatCurrency(account.balance) }}</span> 
-                        <Button icon="pi pi-ellipsis-v" text rounded @click="toggleMenu($event, account)" 
-                            class="!w-8 !h-8 !text-gray-400 hover:!bg-gray-200 dark:hover:!bg-[#2a2a2a] !transition-colors" /> 
+                    <div class="flex items-center gap-3">
+                        <span class="text-lg font-light tracking-tight text-gray-900 dark:text-white m-0">{{ formatCurrency(account.balance) }}</span>
+                        <Button icon="pi pi-ellipsis-v" text rounded @click="toggleMenu($event, account)"
+                            class="!w-8 !h-8 !transition-colors" />
                     </div>
                 </li>
             </ul>
-            
+
             <!-- Menú de Acciones -->
-            <Menu ref="menu" :model="menuItems" :popup="true" 
+            <Menu ref="menu" :model="menuItems" :popup="true"
                 :pt="{
-                    root: { class: 'dark:!bg-[#232323] !border-gray-200 dark:!border-[#3a3a3a] !rounded-2xl !p-2' },
-                    content: { class: 'dark:hover:!bg-[#1a1a1a] !rounded-xl !transition-colors' },
-                    label: { class: 'text-sm font-medium dark:!text-gray-300' },
-                    icon: { class: 'dark:!text-gray-400 !text-sm' }
-                }" 
+                    root: { class: '!p-2' },
+                    content: { class: '!transition-colors' },
+                    label: { class: 'text-sm font-medium' },
+                    icon: { class: '!text-sm' }
+                }"
             />
         </div>
-        
+
         <!-- Empty State -->
         <div v-else class="flex flex-col items-center justify-center flex-grow text-center py-10 bg-gray-50 dark:bg-[#1a1a1a] rounded-2xl border border-gray-100 dark:border-[#3a3a3a]">
             <i class="pi pi-building !text-2xl text-gray-400 mb-2"></i>

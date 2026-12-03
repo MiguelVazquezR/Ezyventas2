@@ -50,7 +50,7 @@ const formatCurrency = (value) => {
         <!-- LISTA DE CARRITOS -->
         <div v-else class="space-y-3 max-h-80 overflow-y-auto custom-scrollbar pr-1">
             <div v-for="cart in carts" :key="cart.id" class="bg-gray-50 dark:bg-[#1a1a1a] border border-gray-100 dark:border-[#3a3a3a] rounded-2xl p-4 flex flex-col relative transition-colors hover:border-primary-500/30 group">
-                 
+
                  <!-- Botón Eliminar -->
                  <button @click="confirmRemoveItem($event, cart.id)" class="absolute top-2 right-2 w-7 h-7 rounded-full bg-white dark:bg-[#232323] border border-gray-100 dark:border-[#3a3a3a] text-gray-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 hover:border-red-200 dark:hover:border-red-900/50 transition-all flex items-center justify-center shadow-sm">
                     <i class="pi pi-times !text-2xs"></i>
@@ -80,15 +80,15 @@ const formatCurrency = (value) => {
                  </div>
 
                  <!-- Botón de Reanudar -->
-                 <Button @click="$emit('resumeCart', cart.id)" 
-                    label="Reanudar" 
-                    icon="pi pi-play" 
-                    class="w-full !rounded-xl !text-xs !uppercase !tracking-widest !font-bold !py-2.5 !bg-primary-500 hover:!bg-primary-400 !border-none text-white shadow-[0_4px_10px_rgba(246,140,15,0.3)]" 
+                 <Button @click="$emit('resumeCart', cart.id)"
+                    label="Reanudar"
+                    icon="pi pi-play"
+                    class="w-full !text-xs !uppercase !tracking-widest !font-bold !py-2.5"
                 />
             </div>
         </div>
     </div>
-    
+
     <!-- Modales Globales del Componente -->
-    <ConfirmPopup group="pendent-carts-delete" :pt="{ root: { class: 'dark:!bg-[#232323] !border-gray-200 dark:!border-[#3a3a3a] !rounded-2xl' } }" />
+    <ConfirmPopup group="pendent-carts-delete" />
 </template>

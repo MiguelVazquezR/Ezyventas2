@@ -129,7 +129,7 @@ const adjustForm = useForm({
     adjustment_type: 'add',
     amount: null,
     notes: '',
-    direction: 'credit', 
+    direction: 'credit',
 });
 
 const adjustmentTypeOptions = ref([
@@ -153,7 +153,7 @@ const adjustmentDirectionOptions = computed(() => {
 
 const openAdjustModal = () => {
     adjustForm.reset();
-    adjustForm.direction = 'credit'; 
+    adjustForm.direction = 'credit';
     isAdjustModalVisible.value = true;
 };
 
@@ -307,54 +307,46 @@ const expandedTransactionRows = ref({});
 
 // --- TESLA UI PASS-THROUGH (PT) ---
 const menuPt = {
-    root: { class: 'dark:!bg-[#232323] !border-gray-200 dark:!border-[#3a3a3a] !rounded-2xl !p-2 !shadow-2xl mt-1' },
-    content: { class: 'dark:hover:!bg-[#1a1a1a] !rounded-xl !transition-colors' },
-    label: { class: 'text-sm font-medium text-gray-900 dark:!text-gray-200' },
-    icon: { class: 'dark:!text-gray-400 !text-sm mr-3' }
+    root: { class: '!p-2 mt-1' },
+    content: { class: '!transition-colors' },
+    label: { class: 'text-sm font-medium' },
+    icon: { class: '!text-sm mr-3' }
 };
 
 const dataTablePt = {
-    root: { class: 'border border-gray-100 dark:border-[#3a3a3a] rounded-2xl overflow-hidden' },
-    headerRow: { class: 'bg-gray-50 dark:bg-[#1a1a1a]' },
-    headerCell: { class: 'bg-transparent text-2xs uppercase tracking-widest text-gray-500 font-bold py-4 px-4 border-b border-gray-100 dark:border-[#3a3a3a]' },
-    bodyRow: { class: 'dark:bg-[#232323] hover:bg-gray-50 dark:hover:bg-[#1a1a1a] transition-colors text-sm text-gray-700 dark:text-gray-300 group' },
-    bodyCell: { class: 'py-4 px-4 border-b border-gray-50 dark:border-[#2a2a2a]' },
-    paginator: { root: { class: 'dark:bg-[#1a1a1a] border-t border-gray-100 dark:border-[#3a3a3a] p-3' } }
+    root: { class: 'overflow-hidden' },
+    headerCell: { class: 'text-2xs uppercase tracking-widest font-bold py-4 px-4' },
+    bodyRow: { class: 'transition-colors text-sm group' },
+    bodyCell: { class: 'py-4 px-4' },
+    paginator: { root: { class: 'p-3' } }
 };
 
 const subDataTablePt = {
-    root: { class: 'border border-gray-100 dark:border-[#3a3a3a] rounded-2xl overflow-hidden' },
-    headerRow: { class: 'bg-gray-100 dark:bg-[#111111]' },
-    headerCell: { class: 'bg-transparent text-3xs uppercase tracking-widest text-gray-500 font-bold py-3 px-3 border-b border-gray-200 dark:border-[#3a3a3a]' },
-    bodyRow: { class: 'dark:bg-[#1a1a1a] hover:bg-gray-100 dark:hover:bg-[#232323] transition-colors text-xs text-gray-600 dark:text-gray-400 group' },
-    bodyCell: { class: 'py-3 px-3 border-b border-gray-100 dark:border-[#2a2a2a]' },
+    root: { class: 'overflow-hidden' },
+    headerCell: { class: 'text-3xs uppercase tracking-widest font-bold py-3 px-3' },
+    bodyRow: { class: 'transition-colors text-xs group' },
+    bodyCell: { class: 'py-3 px-3' },
 };
 
 const tagPt = {
-    root: { class: '!rounded-full !px-3 !py-1 !text-2xs !uppercase !tracking-widest !font-bold' }
+    root: { class: '!px-3 !py-1 !text-2xs !uppercase !tracking-widest !font-bold' }
 };
 
 const dialogPt = {
-    root: { class: 'dark:bg-[#232323] border border-gray-100 dark:border-[#3a3a3a] rounded-3xl shadow-2xl overflow-hidden' },
-    header: { class: 'dark:bg-[#232323] border-b border-gray-100 dark:border-[#3a3a3a] px-6 py-5' },
-    title: { class: 'text-lg font-medium text-gray-900 dark:text-white tracking-tight m-0' },
-    content: { class: 'dark:bg-[#232323] p-6 lg:p-8' },
-    closeButton: { class: 'hover:bg-gray-100 dark:hover:bg-[#1a1a1a] transition-colors rounded-full w-8 h-8 flex items-center justify-center' },
-    closeButtonIcon: { class: 'dark:text-gray-400 !text-sm' },
-    mask: { class: 'bg-gray-900/60 dark:bg-black/80' } 
-};
-
-const selectButtonPt = {
-    root: { class: 'flex rounded-xl overflow-hidden border border-gray-200 dark:border-[#3a3a3a]' },
-    button: { class: 'flex-1 py-2 text-2xs uppercase tracking-widest font-bold dark:bg-[#1a1a1a] dark:text-gray-400 hover:dark:bg-[#2a2a2a] transition-colors border-none' }
+    root: { class: 'overflow-hidden' },
+    header: { class: 'px-6 py-5' },
+    title: { class: 'text-lg font-medium tracking-tight m-0' },
+    content: { class: 'p-6 lg:p-8' },
+    closeButton: { class: 'transition-colors w-8 h-8 flex items-center justify-center' },
+    closeButtonIcon: { class: '!text-sm' }
 };
 
 const inputPt = {
-    root: { class: '!rounded-xl !bg-white dark:!bg-[#1a1a1a] !border-gray-200 dark:!border-[#3a3a3a] focus:dark:!border-primary-500 transition-colors !py-2.5 !text-sm w-full font-mono' }
+    root: { class: 'transition-colors !py-2.5 !text-sm w-full font-mono' }
 };
 
 const textareaPt = {
-    root: { class: '!rounded-xl !bg-white dark:!bg-[#1a1a1a] !border-gray-200 dark:!border-[#3a3a3a] focus:dark:!border-primary-500 transition-colors !py-3 !text-sm w-full' }
+    root: { class: 'transition-colors !py-3 !text-sm w-full' }
 };
 </script>
 
@@ -362,7 +354,7 @@ const textareaPt = {
     <Head :title="`Cliente: ${customer.name}`" />
     <AppLayout>
         <div class="p-4 md:p-6 lg:p-8 max-w-[1600px] mx-auto space-y-6">
-            
+
             <!-- Breadcrumb / Botón de regreso -->
             <div class="flex items-center">
                 <Link :href="route('customers.index')" class="inline-flex items-center gap-2 text-2xs uppercase tracking-widest font-bold text-gray-500 hover:text-gray-900 dark:hover:text-white transition-colors">
@@ -385,9 +377,9 @@ const textareaPt = {
                         </p>
                     </div>
                 </div>
-                
+
                 <div class="w-full sm:w-auto shrink-0 flex gap-2">
-                    <Button type="button" label="Opciones" icon="pi pi-chevron-down" iconPos="right" @click="toggleMenu" severity="secondary" outlined class="!rounded-xl !uppercase !tracking-widest !text-xs !font-bold w-full sm:w-auto" />
+                    <Button type="button" label="Opciones" icon="pi pi-chevron-down" iconPos="right" @click="toggleMenu" severity="secondary" outlined class="!uppercase !tracking-widest !text-xs !font-bold w-full sm:w-auto" />
                     <Menu ref="menu" :model="actionItems" :popup="true" :pt="menuPt" />
                 </div>
             </div>
@@ -401,7 +393,7 @@ const textareaPt = {
 
                 <!-- Columna Derecha: Historial -->
                 <div class="lg:col-span-2 space-y-6 lg:space-y-8 flex flex-col">
-                    
+
                     <!-- Tabla de Apartados -->
                     <div v-if="activeLayaways && activeLayaways.length > 0" class="bg-white dark:bg-[#232323] p-6 lg:p-8 rounded-3xl border border-gray-100 dark:border-[#3a3a3a] flex flex-col">
                         <div class="mb-6 flex justify-between items-start">
@@ -443,7 +435,7 @@ const textareaPt = {
                                     </span>
                                 </template>
                             </Column>
-                            
+
                             <template #expansion="slotProps">
                                 <div class="p-4 mx-4 my-2 bg-gray-50 dark:bg-[#1a1a1a] rounded-2xl border border-gray-100 dark:border-[#2a2a2a]">
                                     <h4 class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0 mb-3">Artículos apartados</h4>
@@ -501,7 +493,7 @@ const textareaPt = {
                                     <Tag :value="data.status.replace('_', ' ')" :severity="getTransactionStatusSeverity(data.status)" class="capitalize" :pt="tagPt" />
                                 </template>
                             </Column>
-                            
+
                             <template #expansion="slotProps">
                                 <div class="p-4 mx-4 my-2 bg-gray-50 dark:bg-[#1a1a1a] rounded-2xl border border-gray-100 dark:border-[#2a2a2a]">
                                     <div class="flex justify-between items-center mb-4 border-b border-gray-200 dark:border-[#3a3a3a] pb-3">
@@ -512,7 +504,7 @@ const textareaPt = {
                                             <i class="pi pi-user !text-3xs mr-1"></i> {{ slotProps.data.user?.name || 'Sistema' }}
                                         </div>
                                     </div>
-                                    
+
                                     <div v-if="slotProps.data.channel === 'orden_de_servicio' && slotProps.data.transactionable" class="mb-4 p-4 bg-white dark:bg-[#232323] rounded-xl border border-gray-100 dark:border-[#3a3a3a] flex flex-col gap-2">
                                         <div class="flex items-start gap-2">
                                             <i class="pi pi-box mt-0.5 text-gray-400 !text-sm"></i>
@@ -580,7 +572,7 @@ const textareaPt = {
                                 <i class="pi pi-sort-alt !text-sm text-emerald-500"></i>
                             </div>
                         </div>
-                        
+
                         <DataTable :value="historicalMovements" responsiveLayout="scroll" :paginator="historicalMovements?.length > 5" :rows="5" sortField="date" :sortOrder="-1" :pt="dataTablePt">
                             <Column field="date" header="Fecha" sortable>
                                 <template #body="{ data }"><span class="text-xs">{{ formatDate(data.date) }}</span></template>
@@ -848,10 +840,10 @@ const textareaPt = {
         <JoinSessionModal v-model:visible="isJoinSessionModalVisible" :sessions="joinableSessions" />
         <PaymentModal v-if="isPaymentModalVisible" v-model:visible="isPaymentModalVisible" :total-amount="0" :client="customer" :loading="isPaymentProcessing" payment-mode="balance" @submit="handleBalancePaymentSubmit" />
         <PrintModal v-if="printDataSource" v-model:visible="isPrintModalVisible" :data-source="printDataSource" :available-templates="availableTemplates" />
-        
+
         <!-- Modal de Ajuste Manual -->
         <Dialog v-model:visible="isAdjustModalVisible" modal class="w-full max-w-md mx-4" :pt="dialogPt">
-            
+
             <template #header>
                 <div class="flex items-center gap-4">
                     <div class="w-10 h-10 rounded-full bg-orange-50 dark:bg-orange-900/20 text-orange-500 flex items-center justify-center flex-shrink-0 border border-orange-100 dark:border-orange-900/30">
@@ -870,13 +862,13 @@ const textareaPt = {
                 <!-- Tipo de Acción -->
                 <div class="flex flex-col">
                     <label class="text-2xs uppercase tracking-widest font-bold text-gray-400 dark:text-gray-500 mb-2">¿Qué deseas hacer?</label>
-                    <SelectButton v-model="adjustForm.adjustment_type" :options="adjustmentTypeOptions" optionLabel="label" optionValue="value" class="w-full" :pt="selectButtonPt" />
+                    <SelectButton v-model="adjustForm.adjustment_type" :options="adjustmentTypeOptions" optionLabel="label" optionValue="value" fluid />
                 </div>
 
                 <!-- Dirección / Signo -->
                 <div class="flex flex-col">
                     <label class="text-2xs uppercase tracking-widest font-bold text-gray-400 dark:text-gray-500 mb-2">Tipo de movimiento</label>
-                    <SelectButton v-model="adjustForm.direction" :options="adjustmentDirectionOptions" optionLabel="label" optionValue="value" class="w-full" :allowEmpty="false" :pt="selectButtonPt">
+                    <SelectButton v-model="adjustForm.direction" :options="adjustmentDirectionOptions" optionLabel="label" optionValue="value" :allowEmpty="false" fluid>
                         <template #option="slotProps">
                             <div class="flex items-center justify-center gap-1.5 w-full h-full text-2xs uppercase tracking-widest font-bold transition-colors" :class="{ 'text-green-600 dark:text-green-400': slotProps.option.value === 'credit', 'text-red-600 dark:text-red-400': slotProps.option.value === 'debit' }">
                                 <i :class="slotProps.option.icon" class="!text-3xs"></i>
@@ -904,8 +896,8 @@ const textareaPt = {
 
             <template #footer>
                 <div class="flex justify-end items-center gap-3 mt-4 pt-6 border-t border-gray-100 dark:border-[#3a3a3a] w-full">
-                    <Button label="Cancelar" text @click="isAdjustModalVisible = false" class="!rounded-xl !uppercase !tracking-widest !text-xs !font-bold" />
-                    <Button label="Aplicar ajuste" @click="submitAdjustment" :loading="adjustForm.processing" severity="warning" class="!rounded-xl !uppercase !tracking-widest !text-xs !font-bold px-6 shadow-sm" />
+                    <Button label="Cancelar" text @click="isAdjustModalVisible = false" class="!uppercase !tracking-widest !text-xs !font-bold" />
+                    <Button label="Aplicar ajuste" @click="submitAdjustment" :loading="adjustForm.processing" severity="warning" class="!uppercase !tracking-widest !text-xs !font-bold px-6" />
                 </div>
             </template>
         </Dialog>

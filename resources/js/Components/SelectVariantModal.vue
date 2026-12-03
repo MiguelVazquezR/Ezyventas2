@@ -38,7 +38,7 @@ watch(() => props.item, (newItem) => {
             name,
             options: Array.from(values)
         }));
-        
+
         selectedOptions.value = {};
     }
 });
@@ -49,7 +49,7 @@ const allOptionsSelected = computed(() => {
 
 const selectedProductVariant = computed(() => {
     if (!allOptionsSelected.value) return null;
-    
+
     return props.item.product_attributes.find(pa => {
         return Object.entries(selectedOptions.value).every(([key, value]) => pa.attributes[key] === value);
     });
@@ -87,9 +87,9 @@ watch(variantSearch, () => {
 // Filtra basándose en el input del buscador
 const filteredServiceVariants = computed(() => {
     if (props.type !== 'service' || !props.item || !props.item.variants) return [];
-    
+
     if (!variantSearch.value.trim()) return props.item.variants;
-    
+
     const term = variantSearch.value.toLowerCase().trim();
     return props.item.variants.filter(v => v.name.toLowerCase().includes(term));
 });
@@ -114,15 +114,15 @@ const closeModal = () => {
 </script>
 
 <template>
-    <Dialog 
-        :visible="visible" 
-        @update:visible="$emit('update:visible', $event)" 
-        modal 
-        :header="type === 'product' ? 'Seleccionar variante de producto' : 'Seleccionar opción de servicio'" 
+    <Dialog
+        :visible="visible"
+        @update:visible="$emit('update:visible', $event)"
+        modal
+        :header="type === 'product' ? 'Seleccionar variante de producto' : 'Seleccionar opción de servicio'"
         :style="{ width: '35rem' }"
     >
         <div class="p-2">
-            
+
             <!-- VISTA PARA PRODUCTOS -->
             <div v-if="type === 'product' && item" class="space-y-6">
                 <p class="text-gray-600 dark:text-gray-300">
@@ -132,8 +132,8 @@ const closeModal = () => {
                 <div v-for="attribute in availableAttributes" :key="attribute.name" class="space-y-2">
                     <InputLabel :value="attribute.name" class="capitalize text-lg" />
                     <div class="flex flex-wrap gap-2">
-                        <Button 
-                            v-for="option in attribute.options" 
+                        <Button
+                            v-for="option in attribute.options"
                             :key="option"
                             :label="option"
                             :outlined="selectedOptions[attribute.name] !== option"
@@ -148,7 +148,7 @@ const closeModal = () => {
                     <div v-if="selectedProductVariant" class="mb-4 bg-green-50 dark:bg-green-900/20 p-3 rounded-lg border border-green-200 dark:border-green-800">
                         <p class="font-semibold text-green-800 dark:text-green-200">Variante seleccionada:</p>
                         <p class="text-sm text-green-700 dark:text-green-300">
-                            Precio modificador: 
+                            Precio modificador:
                             <span class="font-bold">
                                 {{ selectedProductVariant.selling_price_modifier > 0 ? '+' : '' }}{{ new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN' }).format(selectedProductVariant.selling_price_modifier) }}
                             </span>
@@ -157,7 +157,7 @@ const closeModal = () => {
                     <div v-else class="mb-4 p-3 text-sm text-yellow-700 bg-yellow-50 rounded-lg">
                         <i class="pi pi-info-circle mr-2"></i> Por favor selecciona todas las opciones para continuar.
                     </div>
-                    
+
                     <div class="flex justify-end gap-2">
                         <Button label="Cancelar" severity="secondary" text @click="closeModal" />
                         <Button label="Confirmar Variante" @click="handleConfirmProduct" :disabled="!allOptionsSelected" />
@@ -178,15 +178,15 @@ const closeModal = () => {
                 </IconField>
 
                 <div class="grid grid-cols-1 gap-2 max-h-96 overflow-y-auto custom-scrollbar pr-1">
-                    
+
                     <!-- RENDERIZADO OPTIMIZADO -->
-                    <Button 
-                        v-for="variant in displayedServiceVariants" 
+                    <Button
+                        v-for="variant in displayedServiceVariants"
                         :key="variant.id"
                         @click="handleServiceVariantClick(variant)"
-                        severity="secondary" 
+                        severity="secondary"
                         outlined
-                        class="!justify-between !w-full !p-3 hover:bg-primary-50 dark:hover:bg-primary-900/20 transition-colors !items-center"
+                        class="!justify-between !w-full !p-3 transition-colors !items-center"
                     >
                         <span class="font-bold text-gray-800 dark:text-gray-200 text-left">{{ variant.name }}</span>
                         <div class="flex flex-col text-right ml-4 shrink-0">

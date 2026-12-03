@@ -73,13 +73,14 @@ const Ezyventas = definePreset(Aura, {
                     color: '{text.color}',
                     hoverColor: '{text.hover.color}'
                 },
-                // Inputs and selects: visible border, dark value, readable placeholder.
+                // Inputs and selects: the field sits one step below the white
+                // panel, so it reads as an inset control instead of a floating box.
                 formField: {
-                    background: '{surface.0}',
+                    background: '{surface.50}',
                     disabledBackground: '{surface.100}',
-                    filledBackground: '{surface.50}',
-                    filledHoverBackground: '{surface.50}',
-                    filledFocusBackground: '{surface.0}',
+                    filledBackground: '{surface.100}',
+                    filledHoverBackground: '{surface.100}',
+                    filledFocusBackground: '{surface.50}',
                     borderColor: '{surface.300}',
                     hoverBorderColor: '{surface.400}',
                     focusBorderColor: '{primary.color}',
@@ -132,8 +133,13 @@ const Ezyventas = definePreset(Aura, {
                     color: '{text.color}',
                     hoverColor: '{text.hover.color}'
                 },
+                // Inputs and selects: matte #1a1a1a field inside a #232323 panel.
                 formField: {
                     background: '{surface.950}',
+                    disabledBackground: '{surface.800}',
+                    filledBackground: '{surface.900}',
+                    filledHoverBackground: '{surface.800}',
+                    filledFocusBackground: '{surface.950}',
                     borderColor: '{surface.600}',
                     hoverBorderColor: '{surface.500}',
                     color: '{surface.0}',
@@ -142,6 +148,57 @@ const Ezyventas = definePreset(Aura, {
                     floatLabelColor: '{surface.400}',
                     floatLabelActiveColor: '{surface.400}',
                     iconColor: '{surface.400}'
+                }
+            }
+        }
+    },
+    /**
+     * Selectable pills (SelectButton and the standalone toggle) share one look:
+     * a low-contrast track with a raised selected segment. Only colors are
+     * declared here — radius, padding and typography stay with the component.
+     */
+    components: {
+        togglebutton: {
+            colorScheme: {
+                light: {
+                    root: {
+                        background: '{surface.100}',
+                        checkedBackground: '{content.background}',
+                        hoverBackground: '{surface.200}',
+                        borderColor: '{surface.100}',
+                        color: '{surface.500}',
+                        hoverColor: '{surface.700}',
+                        checkedColor: '{surface.900}',
+                        checkedBorderColor: '{surface.100}'
+                    },
+                    content: {
+                        checkedBackground: '{content.background}'
+                    },
+                    icon: {
+                        color: '{surface.500}',
+                        hoverColor: '{surface.700}',
+                        checkedColor: '{surface.900}'
+                    }
+                },
+                dark: {
+                    root: {
+                        background: '{surface.950}',
+                        checkedBackground: '{surface.800}',
+                        hoverBackground: '{surface.900}',
+                        borderColor: '{surface.950}',
+                        color: '{surface.400}',
+                        hoverColor: '{surface.300}',
+                        checkedColor: '{surface.0}',
+                        checkedBorderColor: '{surface.950}'
+                    },
+                    content: {
+                        checkedBackground: '{surface.800}'
+                    },
+                    icon: {
+                        color: '{surface.400}',
+                        hoverColor: '{surface.300}',
+                        checkedColor: '{surface.0}'
+                    }
                 }
             }
         }

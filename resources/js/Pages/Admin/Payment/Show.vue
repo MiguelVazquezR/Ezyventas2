@@ -1,5 +1,4 @@
 <script setup>
-import { computed } from 'vue';
 import { useForm, router, Link } from '@inertiajs/vue3';
 import { useConfirm } from 'primevue/useconfirm';
 import AppLayout from '@/Layouts/AppLayout.vue';
@@ -7,8 +6,8 @@ import InputError from '@/Components/InputError.vue';
 
 const props = defineProps({
     payment: Object,
-    proofUrl: String, 
-    processedItems: Array, 
+    proofUrl: String,
+    processedItems: Array,
 });
 
 const confirm = useConfirm();
@@ -69,26 +68,25 @@ const formatDateTime = (dateString) => {
 
 // --- TESLA UI PASS-THROUGH (PT) ---
 const dataTablePt = {
-    root: { class: 'border border-gray-100 dark:border-[#3a3a3a] rounded-2xl overflow-hidden' },
-    headerRow: { class: 'bg-gray-50 dark:bg-[#1a1a1a]' },
-    headerCell: { class: 'bg-transparent text-2xs uppercase tracking-widest text-gray-500 font-bold py-3 px-4 border-b border-gray-100 dark:border-[#3a3a3a]' },
-    bodyRow: { class: 'dark:bg-[#232323] hover:bg-gray-50 dark:hover:bg-[#1a1a1a] transition-colors text-sm text-gray-700 dark:text-gray-300 group' },
-    bodyCell: { class: 'py-3 px-4 border-b border-gray-50 dark:border-[#2a2a2a]' },
+    root: { class: 'overflow-hidden' },
+    headerCell: { class: 'text-2xs uppercase tracking-widest font-bold py-3 px-4' },
+    bodyRow: { class: 'transition-colors text-sm group' },
+    bodyCell: { class: 'py-3 px-4' },
 };
 
 const tagPt = {
-    root: { class: '!rounded-full !px-3 !py-1 !text-3xs !uppercase !tracking-widest !font-bold' }
+    root: { class: '!px-3 !py-1 !text-3xs !uppercase !tracking-widest !font-bold' }
 };
 
 const textareaPt = {
-    root: { class: '!rounded-xl !bg-white dark:!bg-[#1a1a1a] !border-gray-200 dark:!border-[#3a3a3a] focus:dark:!border-primary-500 transition-colors !py-3 !text-sm w-full' }
+    root: { class: 'transition-colors !py-3 !text-sm w-full' }
 };
 </script>
 
 <template>
     <AppLayout title="Revisar Pago">
         <div class="p-4 md:p-6 lg:p-8 max-w-[1600px] mx-auto space-y-6">
-            
+
             <!-- Breadcrumb / Botón de regreso -->
             <div class="flex items-center">
                 <Link :href="route('admin.payments.index')" class="inline-flex items-center gap-2 text-2xs uppercase tracking-widest font-bold text-gray-500 hover:text-gray-900 dark:hover:text-white transition-colors">
@@ -113,26 +111,26 @@ const textareaPt = {
             </div>
 
             <div class="grid grid-cols-1 xl:grid-cols-3 gap-6 lg:gap-8">
-                
+
                 <!-- Columna Izquierda (Detalles y Conceptos) -->
                 <div class="xl:col-span-2 space-y-6 flex flex-col">
-                    
+
                     <!-- Detalles del pago -->
                     <div class="bg-white dark:bg-[#232323] p-6 lg:p-8 rounded-3xl border border-gray-100 dark:border-[#3a3a3a]">
                         <h2 class="text-xs font-bold text-gray-400 dark:text-gray-500 tracking-widest uppercase m-0 mb-6">Detalles de la transferencia</h2>
-                        
+
                         <div class="bg-gray-50 dark:bg-[#1a1a1a] p-5 rounded-2xl border border-gray-100 dark:border-[#3a3a3a]">
                             <ul class="m-0 p-0 list-none space-y-4">
                                 <li class="flex flex-col sm:flex-row justify-between sm:items-center gap-1 sm:gap-4 border-b border-gray-200 dark:border-[#2a2a2a] pb-4">
                                     <span class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0 shrink-0">Negocio / Suscriptor</span>
                                     <span class="font-medium text-sm text-gray-900 dark:text-white m-0">{{ payment.subscription_version.subscription.commercial_name }}</span>
                                 </li>
-                                
+
                                 <li class="flex justify-between items-center border-b border-gray-200 dark:border-[#2a2a2a] pb-4">
                                     <span class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0 shrink-0">Fecha de solicitud</span>
                                     <span class="text-sm text-gray-600 dark:text-gray-400 m-0 flex items-center gap-1.5"><i class="pi pi-calendar !text-2xs"></i> {{ formatDateTime(payment.created_at) }}</span>
                                 </li>
-                                
+
                                 <li class="flex justify-between items-center border-b border-gray-200 dark:border-[#2a2a2a] pb-4">
                                     <span class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0 shrink-0">Método de pago</span>
                                     <Tag :value="payment.payment_method" severity="info" class="capitalize" :pt="tagPt" />
@@ -166,15 +164,15 @@ const textareaPt = {
                     <!-- Tabla de Conceptos -->
                     <div class="bg-white dark:bg-[#232323] p-6 lg:p-8 rounded-3xl border border-gray-100 dark:border-[#3a3a3a] flex-grow">
                         <h2 class="text-xs font-bold text-gray-400 dark:text-gray-500 tracking-widest uppercase m-0 mb-6">Conceptos del plan contratado</h2>
-                        
+
                         <DataTable :value="processedItems" responsiveLayout="scroll" :pt="dataTablePt">
-                            
+
                             <Column field="name" header="Concepto">
                                 <template #body="{ data }">
                                     <span class="font-medium text-gray-900 dark:text-gray-100">{{ data.name }}</span>
                                 </template>
                             </Column>
-                            
+
                             <Column header="Cantidad">
                                 <template #body="{ data }">
                                     <div v-if="data.status === 'upgraded'" class="flex items-center gap-1.5 font-mono text-sm">
@@ -192,7 +190,7 @@ const textareaPt = {
                                     </span>
                                 </template>
                             </Column>
-                            
+
                             <Column header="Estado">
                                 <template #body="{ data }">
                                     <Tag v-if="data.status === 'new'" value="Nuevo" severity="success" :pt="tagPt" />
@@ -201,13 +199,13 @@ const textareaPt = {
                                     <Tag v-else-if="data.status === 'downgraded'" value="Reducción" severity="warning" :pt="tagPt" />
                                 </template>
                             </Column>
-                            
+
                             <Column field="billing_period" header="Periodo">
                                 <template #body="{ data }">
                                     <span class="capitalize text-xs text-gray-600 dark:text-gray-400">{{ data.billing_period }}</span>
                                 </template>
                             </Column>
-                            
+
                             <Column header="Precio Unitario" class="text-right">
                                 <template #body="{ data }">
                                     <span class="font-mono text-gray-900 dark:text-white">{{ formatCurrency(data.unit_price) }}</span>
@@ -220,23 +218,23 @@ const textareaPt = {
 
                 <!-- Columna Derecha (Comprobante y Acciones) -->
                 <div class="xl:col-span-1 space-y-6 flex flex-col">
-                    
+
                     <!-- Comprobante de pago -->
                     <div class="bg-white dark:bg-[#232323] p-6 lg:p-8 rounded-3xl border border-gray-100 dark:border-[#3a3a3a]">
                         <h2 class="text-xs font-bold text-gray-400 dark:text-gray-500 tracking-widest uppercase m-0 mb-6">Comprobante de pago</h2>
-                        
+
                         <div v-if="proofUrl" class="space-y-4">
                             <div class="bg-gray-50 dark:bg-[#1a1a1a] rounded-2xl border border-gray-100 dark:border-[#3a3a3a] overflow-hidden flex items-center justify-center p-2 relative group">
                                 <!-- Envolvemos Image para centrarlo y darle estilo de preview -->
-                                <Image :src="proofUrl" alt="Comprobante de pago" preview 
-                                    imageClass="w-full h-auto object-contain max-h-[300px] rounded-xl transition-opacity duration-300 group-hover:opacity-90" />
+                                <Image :src="proofUrl" alt="Comprobante de pago" preview
+                                    imageClass="w-full h-auto object-contain max-h-[300px] transition-opacity duration-300 group-hover:opacity-90" />
                             </div>
-                            
+
                             <a :href="proofUrl" target="_blank" rel="noopener noreferrer" class="block w-full">
-                                <Button label="Abrir en pestaña nueva" icon="pi pi-external-link" outlined severity="secondary" class="!w-full !rounded-xl !uppercase !tracking-widest !text-2xs !font-bold" />
+                                <Button label="Abrir en pestaña nueva" icon="pi pi-external-link" outlined severity="secondary" class="!w-full !uppercase !tracking-widest !text-2xs !font-bold" />
                             </a>
                         </div>
-                        
+
                         <div v-else class="flex flex-col items-center justify-center text-center py-10 opacity-60 bg-gray-50 dark:bg-[#1a1a1a] rounded-2xl border border-dashed border-gray-200 dark:border-[#3a3a3a]">
                             <i class="pi pi-image !text-3xl text-gray-400 mb-3"></i>
                             <p class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Sin comprobante</p>
@@ -247,12 +245,12 @@ const textareaPt = {
                     <!-- Panel de Acciones Finales -->
                     <div class="bg-white dark:bg-[#232323] p-6 lg:p-8 rounded-3xl border border-gray-100 dark:border-[#3a3a3a] flex-grow flex flex-col">
                         <h2 class="text-xs font-bold text-gray-400 dark:text-gray-500 tracking-widest uppercase m-0 mb-6">Acciones de revisión</h2>
-                        
+
                         <div class="space-y-6 flex-grow flex flex-col">
                             <!-- Aprobar -->
                             <div>
                                 <Button @click="approvePayment" label="Aprobar pago e iniciar suscripción" icon="pi pi-check"
-                                    severity="success" class="!w-full !rounded-xl !uppercase !tracking-widest !text-2xs !font-bold !py-4 shadow-[0_4px_14px_rgba(34,197,94,0.4)]" :loading="approveForm.processing" />
+                                    severity="success" class="!w-full !uppercase !tracking-widest !text-2xs !font-bold !py-4" :loading="approveForm.processing" />
                             </div>
 
                             <div class="border-t border-gray-100 dark:border-[#3a3a3a] my-2"></div>
@@ -260,7 +258,7 @@ const textareaPt = {
                             <!-- Rechazar -->
                             <div class="bg-red-50 dark:bg-red-900/10 p-5 rounded-2xl border border-red-100 dark:border-red-900/30 flex-grow flex flex-col">
                                 <span class="text-2xs font-bold text-red-600 dark:text-red-400 uppercase tracking-widest m-0 mb-3"><i class="pi pi-times-circle mr-1"></i> Rechazar movimiento</span>
-                                
+
                                 <div class="flex-grow flex flex-col gap-3">
                                     <div class="flex flex-col flex-grow">
                                         <label for="rejection_reason" class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0 mb-2">Motivo del rechazo (obligatorio) *</label>
@@ -271,7 +269,7 @@ const textareaPt = {
                                     </div>
 
                                     <Button @click="rejectPayment" label="Rechazar y notificar" icon="pi pi-times"
-                                        severity="danger" outlined class="!w-full !rounded-xl !uppercase !tracking-widest !text-2xs !font-bold mt-auto" :disabled="!rejectForm.rejection_reason"
+                                        severity="danger" outlined class="!w-full !uppercase !tracking-widest !text-2xs !font-bold mt-auto" :disabled="!rejectForm.rejection_reason"
                                         :loading="rejectForm.processing" />
                                 </div>
                             </div>

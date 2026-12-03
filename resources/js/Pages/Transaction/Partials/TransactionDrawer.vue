@@ -47,11 +47,11 @@ const formatFriendlyDate = (dateString) => {
 };
 
 const getStatusSeverity = (status) => {
-    const map = { 
-        completado: 'success', 
-        pendiente: 'warn', 
-        cancelado: 'danger', 
-        reembolsado: 'info', 
+    const map = {
+        completado: 'success',
+        pendiente: 'warn',
+        cancelado: 'danger',
+        reembolsado: 'info',
         apartado: 'warn',
         por_entregar: 'info',
         en_ruta: 'info',
@@ -100,24 +100,23 @@ const getTransactionPending = (txn) => {
 
 // --- TESLA UI PASS-THROUGH (PT) ---
 const tagPt = {
-    root: { class: '!rounded-full !px-3 !py-1 !text-2xs !uppercase !tracking-widest !font-bold' }
+    root: { class: '!px-3 !py-1 !text-2xs !uppercase !tracking-widest !font-bold' }
 };
 
 const drawerPt = {
-    root: { class: 'dark:!bg-[#232323] !border-l-gray-100 dark:!border-l-[#3a3a3a]' },
-    header: { class: 'dark:bg-[#232323] border-b border-gray-100 dark:border-[#3a3a3a] px-6 py-5' },
-    title: { class: 'text-lg font-medium text-gray-900 dark:text-white tracking-tight m-0' },
-    content: { class: 'dark:bg-[#232323] p-0 custom-scrollbar flex flex-col' },
-    footer: { class: 'dark:bg-[#232323] p-0' },
-    closeButton: { class: 'hover:bg-gray-100 dark:hover:bg-[#1a1a1a] transition-colors rounded-full w-8 h-8 flex items-center justify-center' },
-    closeButtonIcon: { class: 'dark:text-gray-400 !text-sm' },
-    mask: { class: 'backdrop-blur-sm bg-gray-900/40 dark:bg-black/60' }
+    header: { class: 'px-6 py-5' },
+    title: { class: 'text-lg font-medium tracking-tight m-0' },
+    content: { class: 'p-0 custom-scrollbar flex flex-col' },
+    footer: { class: 'p-0' },
+    closeButton: { class: 'transition-colors w-8 h-8 flex items-center justify-center' },
+    closeButtonIcon: { class: '!text-sm' },
+    mask: { class: 'backdrop-blur-sm' }
 };
 </script>
 
 <template>
     <Drawer v-model:visible="isVisible" position="right" class="w-full md:!w-[30rem]" :pt="drawerPt">
-        
+
         <template #header>
             <div class="flex items-center gap-4">
                 <div class="w-10 h-10 rounded-full bg-blue-50 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 flex items-center justify-center flex-shrink-0 border border-blue-100 dark:border-blue-800/50">
@@ -128,16 +127,16 @@ const drawerPt = {
                 </div>
             </div>
         </template>
-        
+
         <div v-if="transaction" class="flex-grow space-y-6 overflow-y-auto pb-6 px-6 pt-6 custom-scrollbar">
-            
+
             <!-- Información General -->
             <div class="space-y-4 bg-gray-50 dark:bg-[#1a1a1a] p-5 rounded-2xl border border-gray-100 dark:border-[#3a3a3a]">
                 <div class="flex justify-between items-center mb-2">
                     <h3 class="text-2xs font-bold text-gray-400 dark:text-gray-500 uppercase tracking-widest m-0">Estatus</h3>
                     <Tag :value="formatStatusLabel(transaction.status)" :severity="getStatusSeverity(transaction.status)" :pt="tagPt" />
                 </div>
-                
+
                 <div class="flex justify-between items-center border-b border-gray-200 dark:border-[#2a2a2a] pb-3 pt-2">
                     <span class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Fecha y Hora</span>
                     <span class="font-medium text-sm text-gray-900 dark:text-white flex items-center gap-1">
@@ -172,7 +171,7 @@ const drawerPt = {
             <!-- Lista de Artículos -->
             <div class="space-y-3 bg-gray-50 dark:bg-[#1a1a1a] p-5 rounded-2xl border border-gray-100 dark:border-[#3a3a3a]">
                 <h3 class="text-2xs font-bold text-gray-400 dark:text-gray-500 uppercase tracking-widest m-0 mb-3">Artículos registrados</h3>
-                
+
                 <ul v-if="transaction.items && transaction.items.length" class="flex flex-col gap-3 m-0 p-0 list-none">
                     <li v-for="item in transaction.items" :key="item.id" class="flex justify-between items-center text-sm border-b border-gray-200 dark:border-[#2a2a2a] pb-2 last:border-0 last:pb-0">
                         <div class="flex flex-col flex-1 pr-2">
@@ -192,23 +191,23 @@ const drawerPt = {
             <!-- Historial de Pagos -->
             <div class="space-y-3 bg-gray-50 dark:bg-[#1a1a1a] p-5 rounded-2xl border border-gray-100 dark:border-[#3a3a3a]">
                 <h3 class="text-2xs font-bold text-gray-400 dark:text-gray-500 uppercase tracking-widest m-0 mb-3">Historial de pagos</h3>
-                
+
                 <ul v-if="transaction.payments && transaction.payments.length" class="flex flex-col gap-4 m-0 p-0 list-none relative border-l border-gray-200 dark:border-[#3a3a3a] ml-2 pl-4 py-1">
                     <li v-for="payment in transaction.payments" :key="payment.id" class="flex flex-col text-sm relative">
                         <!-- Viñeta LED visual -->
                         <div class="absolute w-2 h-2 rounded-full -left-[18px] top-1.5" :class="payment.amount < 0 ? 'bg-red-500 shadow-[0_0_5px_rgba(239,68,68,0.5)]' : 'bg-green-500 shadow-[0_0_5px_rgba(34,197,94,0.5)]'"></div>
-                        
+
                         <div class="flex justify-between items-start">
                             <div class="flex items-center gap-2">
                                 <span class="font-medium capitalize text-gray-800 dark:text-gray-200">{{ (getMethodKey(payment.payment_method) || 'Desconocido').replace(/_/g, ' ') }}</span>
                                 <Tag v-if="payment.amount < 0" severity="danger" value="Devolución" :pt="tagPt" />
                             </div>
-                            
+
                             <span class="font-mono font-bold" :class="payment.amount < 0 ? 'text-red-500' : 'text-green-600 dark:text-green-400'">
                                 {{ formatCurrency(payment.amount) }}
                             </span>
                         </div>
-                        
+
                         <!-- Información bancaria (si aplica) -->
                         <div v-if="payment.bank_account" class="text-2xs text-gray-500 uppercase tracking-widest mt-1 flex items-center gap-1">
                             <i class="pi pi-building !text-3xs"></i>
@@ -223,13 +222,13 @@ const drawerPt = {
                 </ul>
                 <div v-else class="text-xs text-gray-400 italic text-center py-2">No se han registrado pagos en esta venta.</div>
             </div>
-            
+
         </div>
 
         <!-- Footer Fijo (Resumen Financiero y Acciones) -->
         <template #footer>
             <div v-if="transaction" class="p-6 border-t border-gray-100 dark:border-[#3a3a3a] bg-white dark:bg-[#232323] flex flex-col gap-4">
-                
+
                 <!-- Resumen Financiero Tesla UI -->
                 <div class="flex flex-col gap-2 bg-gray-50 dark:bg-[#1a1a1a] p-4 rounded-2xl border border-gray-100 dark:border-[#3a3a3a]">
                     <div class="flex justify-between items-center text-sm text-gray-600 dark:text-gray-400">
@@ -248,12 +247,12 @@ const drawerPt = {
                     </div>
                 </div>
 
-                <Button 
+                <Button
                     v-if="hasPermission('transactions.see_details')"
-                    label="Ver detalles completos" 
-                    icon="pi pi-eye" 
-                    class="w-full !rounded-xl !uppercase !tracking-widest !text-xs !font-bold" 
-                    @click="router.visit(route('transactions.show', transaction.id))" 
+                    label="Ver detalles completos"
+                    icon="pi pi-eye"
+                    class="w-full !uppercase !tracking-widest !text-xs !font-bold"
+                    @click="router.visit(route('transactions.show', transaction.id))"
                 />
             </div>
         </template>

@@ -319,10 +319,7 @@ onBeforeUnmount(() => {
                             inputmode="numeric"
                             autocomplete="one-time-code"
                             aria-label="Dígito del código"
-                            class="w-12 h-14 text-center text-xl font-bold !rounded-2xl !px-0"
-                            :class="hasError
-                                ? '!border-red-400 focus:!border-red-500'
-                                : ''"
+                            class="w-12 h-14 text-center text-xl font-bold !px-0"
                             @input="onInput($event, index)"
                             @keydown="onKeydown($event, index)"
                             @paste="onPaste($event, index)"
@@ -333,7 +330,7 @@ onBeforeUnmount(() => {
                         <Button
                             type="button"
                             label="Verificar código"
-                            class="w-full font-bold !rounded-full"
+                            class="w-full font-bold"
                             :loading="form.processing"
                             :disabled="form.processing"
                             @click="submit"

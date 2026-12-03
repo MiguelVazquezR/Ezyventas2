@@ -18,7 +18,7 @@ const formatCurrency = (val) => new Intl.NumberFormat('es-MX', { style: 'currenc
 
 <template>
     <div class="bg-white dark:bg-[#232323] p-6 lg:p-8 rounded-3xl border border-gray-100 dark:border-[#3a3a3a] flex flex-col">
-        
+
         <!-- Header -->
         <div class="mb-6 flex justify-between items-start gap-4">
             <div>
@@ -32,14 +32,14 @@ const formatCurrency = (val) => new Intl.NumberFormat('es-MX', { style: 'currenc
 
         <!-- Content -->
         <div class="flex-grow flex flex-col">
-            
+
             <!-- Caja de Desglose -->
             <div class="bg-gray-50 dark:bg-[#1a1a1a] p-4 lg:p-5 rounded-2xl border border-gray-100 dark:border-[#3a3a3a] flex flex-col gap-3">
                 <div class="flex justify-between items-center">
                     <span class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Subtotal</span>
                     <span class="font-mono text-sm text-gray-900 dark:text-gray-300 m-0">{{ formatCurrency(transaction.subtotal) }}</span>
                 </div>
-                
+
                 <div v-if="parseFloat(transaction.shipping_cost) > 0" class="flex justify-between items-center">
                     <span class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Envío</span>
                     <span class="font-mono text-sm text-blue-600 dark:text-blue-400 m-0">{{ formatCurrency(transaction.shipping_cost) }}</span>
@@ -49,14 +49,14 @@ const formatCurrency = (val) => new Intl.NumberFormat('es-MX', { style: 'currenc
                     <span class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Descuento</span>
                     <span class="font-mono text-sm text-red-500 m-0">- {{ formatCurrency(transaction.total_discount) }}</span>
                 </div>
-                
+
                 <div class="border-t border-gray-200 dark:border-[#2a2a2a] my-1"></div>
-                
+
                 <div class="flex justify-between items-center">
                     <span class="text-2xs uppercase tracking-widest font-bold text-gray-900 dark:text-gray-100 m-0">Total</span>
                     <span class="font-mono text-lg font-bold text-gray-900 dark:text-white m-0">{{ formatCurrency(totalAmount) }}</span>
                 </div>
-                
+
                 <div class="flex justify-between items-center">
                     <span class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Abonado</span>
                     <span class="font-mono text-sm text-green-600 dark:text-green-500 font-medium m-0">{{ formatCurrency(totalPaid) }}</span>
@@ -75,12 +75,12 @@ const formatCurrency = (val) => new Intl.NumberFormat('es-MX', { style: 'currenc
 
             <!-- Botón de Acción -->
             <div v-if="canAddPayment && hasPermission('transactions.add_payment')" class="mt-6 pt-6 border-t border-gray-100 dark:border-[#3a3a3a]">
-                <Button 
-                    label="Abonar a esta cuenta" 
-                    icon="pi pi-dollar" 
+                <Button
+                    label="Abonar a esta cuenta"
+                    icon="pi pi-dollar"
                     severity="success"
-                    class="!w-full !rounded-xl !uppercase !tracking-widest !text-xs !font-bold !py-3 shadow-[0_4px_14px_rgba(34,197,94,0.4)]" 
-                    @click="$emit('open-payment-modal')" 
+                    class="!w-full !uppercase !tracking-widest !text-xs !font-bold !py-3"
+                    @click="$emit('open-payment-modal')"
                 />
             </div>
         </div>

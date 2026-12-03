@@ -264,12 +264,7 @@ const restockTimeLabel = computed(() => {
                                     :pt="{
                                         input: {
                                             root: {
-                                                class: [
-                                                    '!rounded-xl !text-center',
-                                                    isDarkTheme
-                                                        ? '!bg-[#1a1a1a] !border-[#3a3a3a] !text-white'
-                                                        : '!bg-white !border-gray-100 !text-gray-900'
-                                                ].join(' ')
+                                                class: '!text-center'
                                             }
                                         }
                                     }" />
@@ -291,19 +286,12 @@ const restockTimeLabel = computed(() => {
                             <div v-if="canAddToCart" class="space-y-3">
                                 <Button label="Guardar en carrito e ir a pagar" icon="pi pi-shopping-cart"
                                     :loading="goingToCart" @click="addToCartAndGo"
-                                    class="w-full !rounded-xl !py-3"
+                                    class="w-full !py-3"
                                     :pt="{ root: { style: `background: var(--store-primary); border-color: var(--store-primary);` } }" />
                                 <Button label="Guardar en carrito y seguir comprando" icon="pi pi-cart-plus"
                                     :loading="addingToCart" outlined @click="addToCartAndStay"
-                                    class="w-full !rounded-xl !py-3"
-                                    :pt="{
-                                        root: {
-                                            class: [
-                                                '!border-gray-200 !text-gray-600 hover:!border-gray-400',
-                                                isDarkTheme ? '!border-[#3a3a3a] !text-gray-400 hover:!border-gray-500' : ''
-                                            ].filter(Boolean).join(' ')
-                                        }
-                                    }" />
+                                    class="w-full !py-3"
+                                    />
                             </div>
 
                             <!-- Continue shopping -->

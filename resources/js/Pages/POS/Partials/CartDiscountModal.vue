@@ -74,9 +74,9 @@ const removeDiscount = () => {
 <template>
     <Dialog :visible="visible" @update:visible="$emit('update:visible', $event)" modal :draggable="false"
         class="w-full max-w-md" :breakpoints="{ '640px': '92vw' }" :pt="{
-            root: { class: 'dark:bg-[#232323] border-none shadow-2xl rounded-3xl overflow-hidden' },
-            content: { class: 'dark:bg-[#232323] px-6 py-5' },
-            footer: { class: 'dark:bg-[#232323] border-t border-gray-100 dark:border-[#3a3a3a] px-6 py-4' }
+            root: { class: 'overflow-hidden' },
+            content: { class: 'px-6 py-5' },
+            footer: { class: 'px-6 py-4' }
         }">
         <template #header>
             <div class="flex items-center gap-3">
@@ -96,10 +96,7 @@ const removeDiscount = () => {
             <div class="flex flex-col gap-1.5">
                 <label class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Tipo de descuento</label>
                 <SelectButton v-model="mode" :options="discountModes" optionLabel="label" optionValue="value"
-                    :allowEmpty="false" class="w-full" :pt="{
-                        root: { class: '!rounded-2xl !bg-gray-50 dark:!bg-[#1a1a1a] !border !border-gray-100 dark:!border-[#3a3a3a] !p-1' },
-                        pcToggleButton: { root: { class: '!rounded-xl !border-none !bg-transparent' } }
-                    }" />
+                    :allowEmpty="false" fluid />
             </div>
 
             <div class="flex flex-col gap-1.5">
@@ -108,10 +105,10 @@ const removeDiscount = () => {
                 </label>
                 <InputNumber v-if="mode === 'amount'" v-model="value" mode="currency" currency="MXN" :min="0"
                     :minFractionDigits="2" :maxFractionDigits="2" class="w-full" inputId="cart-discount-amount"
-                    :pt="{ input: { root: { class: 'w-full min-w-0 !rounded-2xl !bg-gray-50 dark:!bg-[#1a1a1a] !border-gray-100 dark:!border-[#3a3a3a] !py-3 !text-2xl !font-light !text-gray-900 dark:!text-white' } } }" />
+                    :pt="{ input: { root: { class: 'w-full min-w-0 !py-3 !text-2xl !font-light' } } }" />
                 <InputNumber v-else v-model="value" mode="decimal" suffix="%" :min="0" :minFractionDigits="0"
                     :maxFractionDigits="2" class="w-full" inputId="cart-discount-percent"
-                    :pt="{ input: { root: { class: 'w-full min-w-0 !rounded-2xl !bg-gray-50 dark:!bg-[#1a1a1a] !border-gray-100 dark:!border-[#3a3a3a] !py-3 !text-2xl !font-light !text-gray-900 dark:!text-white' } } }" />
+                    :pt="{ input: { root: { class: 'w-full min-w-0 !py-3 !text-2xl !font-light' } } }" />
                 <Message v-if="validationMessage" severity="error" variant="simple" size="small">{{ validationMessage }}</Message>
             </div>
 
@@ -136,9 +133,9 @@ const removeDiscount = () => {
         <template #footer>
             <div class="flex items-center gap-2">
                 <Button label="Cancelar" severity="secondary" text @click="close"
-                    class="!rounded-full !text-xs !uppercase !tracking-widest !font-bold" />
+                    class="!text-xs !uppercase !tracking-widest !font-bold" />
                 <Button label="Aplicar" icon="pi pi-check" :disabled="Boolean(validationMessage)"
-                    @click="applyDiscount" class="!rounded-full !text-xs !uppercase !tracking-widest !font-bold" />
+                    @click="applyDiscount" class="!text-xs !uppercase !tracking-widest !font-bold" />
             </div>
         </template>
     </Dialog>

@@ -39,17 +39,16 @@ function submitCsd() {
 defineExpose({ open });
 
 const dialogPt = {
-    root: { class: 'dark:!bg-[#232323] !border !border-gray-100 dark:!border-[#3a3a3a] !rounded-3xl !shadow-2xl !overflow-hidden' },
-    header: { class: 'dark:!bg-[#232323] !border-b !border-gray-100 dark:!border-[#3a3a3a] !px-6 !py-5' },
-    title: { class: '!text-lg !font-medium !text-gray-900 dark:!text-white !tracking-tight !m-0' },
-    content: { class: 'dark:!bg-[#232323] !p-6 lg:!p-8' },
-    closeButton: { class: '!hover:bg-gray-100 dark:!hover:bg-[#1a1a1a] !transition-colors !rounded-full !w-8 !h-8 !flex !items-center !justify-center' },
-    closeButtonIcon: { class: 'dark:!text-gray-400 !text-sm' },
-    mask: { class: '!bg-gray-900/60 dark:!bg-black/80' },
+    root: { class: '!overflow-hidden' },
+    header: { class: '!px-6 !py-5' },
+    title: { class: '!text-lg !font-medium !tracking-tight !m-0' },
+    content: { class: '!p-6 lg:!p-8' },
+    closeButton: { class: '!transition-colors !w-8 !h-8 !flex !items-center !justify-center' },
+    closeButtonIcon: { class: '!text-sm' },
 };
 
 const tagPt = {
-    root: { class: '!rounded-full !px-3 !py-1 !text-2xs !uppercase !tracking-widest !font-bold' },
+    root: { class: '!px-3 !py-1 !text-2xs !uppercase !tracking-widest !font-bold' },
 };
 </script>
 
@@ -149,7 +148,7 @@ const tagPt = {
                         placeholder="Contraseña de la llave privada"
                         class="w-full !pr-11"
                         :class="{ '!border-red-500': csdForm.errors.password }"
-                        :pt="{ root: { class: '!rounded-2xl !bg-gray-50 dark:!bg-[#1a1a1a] !border-gray-100 dark:!border-[#3a3a3a] focus:dark:!border-primary-500 !transition-colors !py-3 !text-sm !w-full !pr-11' } }"
+                        :pt="{ root: { class: '!transition-colors !py-3 !text-sm !w-full !pr-11' } }"
                     />
                     <button
                         type="button"
@@ -186,7 +185,7 @@ const tagPt = {
                     icon="pi pi-refresh"
                     text
                     @click="isUpdating = true"
-                    class="!rounded-xl !uppercase !tracking-widest !text-xs !font-bold"
+                    class="!uppercase !tracking-widest !text-xs !font-bold"
                 />
                 <Button
                     v-if="!profile?.certificate_number || isUpdating"
@@ -194,7 +193,7 @@ const tagPt = {
                     text
                     @click="profile?.certificate_number ? isUpdating = false : visible = false"
                     :disabled="csdForm.processing"
-                    class="!rounded-xl !uppercase !tracking-widest !text-xs !font-bold"
+                    class="!uppercase !tracking-widest !text-xs !font-bold"
                 />
                 <Button
                     v-if="!profile?.certificate_number || isUpdating"
@@ -202,7 +201,7 @@ const tagPt = {
                     icon="pi pi-cloud-upload"
                     @click="submitCsd"
                     :loading="csdForm.processing"
-                    class="!rounded-xl !uppercase !tracking-widest !text-xs !font-bold px-6 shadow-sm"
+                    class="!uppercase !tracking-widest !text-xs !font-bold px-6"
                     severity="primary"
                 />
                 <Button
@@ -210,7 +209,7 @@ const tagPt = {
                     label="Cerrar"
                     text
                     @click="visible = false"
-                    class="!rounded-xl !uppercase !tracking-widest !text-xs !font-bold"
+                    class="!uppercase !tracking-widest !text-xs !font-bold"
                 />
             </div>
         </template>

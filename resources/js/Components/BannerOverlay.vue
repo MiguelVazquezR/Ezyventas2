@@ -93,18 +93,18 @@ const goToDetails = () => {
                             icon="pi pi-times"
                             severity="secondary"
                             @click="closeBanner"
-                            class="!rounded-full !px-8 !text-sm !font-medium !bg-white/10 !border-white/20 !text-white hover:!bg-white/20 !backdrop-blur-sm"
+                            class="!px-8 !text-sm !font-medium !backdrop-blur-sm"
                             :pt="{
-                                root: { class: '!rounded-full !px-8 !text-sm !font-medium !bg-white/10 !border-white/20 !text-white hover:!bg-white/20 !backdrop-blur-sm' }
+                                root: { class: '!px-8 !text-sm !font-medium !backdrop-blur-sm' }
                             }"
                         />
                         <Button
                             label="Ver más detalles"
                             icon="pi pi-arrow-right"
                             @click="goToDetails"
-                            class="!rounded-full !px-8 !text-sm !font-medium"
+                            class="!px-8 !text-sm !font-medium"
                             :pt="{
-                                root: { class: '!rounded-full !px-8 !text-sm !font-medium' }
+                                root: { class: '!px-8 !text-sm !font-medium' }
                             }"
                         />
                     </div>

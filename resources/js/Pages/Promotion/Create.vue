@@ -101,7 +101,7 @@ const formatToLocalString = (date) => {
 
 const submit = () => {
     form.type = promotionType.value;
-    
+
     // transform() de Inertia nos permite mutar los datos justo antes de enviarlos.
     form.transform((data) => ({
         ...data,
@@ -116,7 +116,7 @@ const submit = () => {
 
     <Head title="Crear Promoción" />
     <AppLayout>
-        <Breadcrumb :home="home" :model="breadcrumbItems" class="!bg-transparent !p-0 mb-4" />
+        <Breadcrumb :home="home" :model="breadcrumbItems" class="!p-0 mb-4" />
         <h1 class="text-2xl font-bold text-gray-800 dark:text-gray-200 mb-6">Crear Promoción para: {{ product.name }}
         </h1>
 
@@ -200,7 +200,7 @@ const submit = () => {
                              <Button @click="addProductToBundle" icon="pi pi-plus" label="Agregar" :disabled="!productToAdd" />
                         </div>
                     </div>
-                    
+
                     <div class="space-y-3" v-if="form.bundle_products.length > 0">
                         <p class="text-sm text-gray-500">Ajusta la cantidad de cada producto en el paquete:</p>
                         <div v-for="(item, index) in form.bundle_products" :key="item.id" class="flex items-center gap-4 p-2 bg-gray-50 dark:bg-gray-700 rounded-md">
@@ -212,7 +212,7 @@ const submit = () => {
                      <InputError :message="form.errors.bundle_products" />
 
                     <Divider />
-                    
+
                     <div>
                         <h3 class="font-semibold">Efecto: "Precio final del paquete"</h3>
                         <InputNumber fluid v-model="form.bundle_price" mode="currency" currency="MXN" locale="es-MX"

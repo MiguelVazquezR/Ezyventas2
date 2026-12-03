@@ -37,11 +37,11 @@ const groups = computed(() =>
         header="Atajos de teclado" class="w-full max-w-3xl"
         :breakpoints="{ '960px': '75vw', '640px': '95vw' }"
         :pt="{
-            root: { class: 'dark:bg-[#232323] border-none shadow-2xl rounded-3xl overflow-hidden' },
-            header: { class: 'dark:bg-[#232323] border-b border-gray-100 dark:border-[#3a3a3a] px-8 py-6' },
-            title: { class: 'text-xl md:text-2xl font-light tracking-tight text-gray-900 dark:text-white m-0' },
-            content: { class: 'dark:bg-[#232323] px-8 py-6' },
-            footer: { class: 'dark:bg-[#232323] border-t border-gray-100 dark:border-[#3a3a3a] px-8 py-4' }
+            root: { class: 'overflow-hidden' },
+            header: { class: 'px-8 py-6' },
+            title: { class: 'text-xl md:text-2xl font-light tracking-tight m-0' },
+            content: { class: 'px-8 py-6' },
+            footer: { class: 'px-8 py-4' }
         }">
 
         <div class="space-y-5">
@@ -78,7 +78,7 @@ const groups = computed(() =>
         <template #footer>
             <div class="flex justify-end">
                 <Button label="Entendido" icon="pi pi-check" @click="closeModal" autofocus
-                    class="!rounded-xl !uppercase !tracking-widest !text-xs !font-bold px-8" />
+                    class="!uppercase !tracking-widest !text-xs !font-bold px-8" />
             </div>
         </template>
     </Dialog>

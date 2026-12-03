@@ -27,15 +27,14 @@ const formatDate = (dateString) => {
 
 // --- TESLA UI PASS-THROUGH (PT) ---
 const dataTablePt = {
-    root: { class: 'border border-gray-100 dark:border-[#3a3a3a] rounded-2xl overflow-hidden' },
-    headerRow: { class: 'bg-gray-50 dark:bg-[#1a1a1a]' },
-    headerCell: { class: 'bg-transparent text-2xs uppercase tracking-widest text-gray-500 font-bold py-4 px-4 border-b border-gray-100 dark:border-[#3a3a3a]' },
-    bodyRow: { class: 'dark:bg-[#232323] hover:bg-gray-50 dark:hover:bg-[#1a1a1a] transition-colors text-sm text-gray-700 dark:text-gray-300 group' },
-    bodyCell: { class: 'py-4 px-4 border-b border-gray-50 dark:border-[#2a2a2a]' },
+    root: { class: 'overflow-hidden' },
+    headerCell: { class: 'text-2xs uppercase tracking-widest font-bold py-4 px-4' },
+    bodyRow: { class: 'transition-colors text-sm group' },
+    bodyCell: { class: 'py-4 px-4' },
 };
 
 const tagPt = {
-    root: { class: '!rounded-full !px-3 !py-1 !text-2xs !uppercase !tracking-widest !font-bold' }
+    root: { class: '!px-3 !py-1 !text-2xs !uppercase !tracking-widest !font-bold' }
 };
 </script>
 
@@ -43,7 +42,7 @@ const tagPt = {
     <Head title="Pagos Pendientes" />
     <AppLayout>
         <div class="p-4 md:p-6 lg:p-8 max-w-[1600px] mx-auto space-y-6">
-            
+
             <!-- Breadcrumb / Botón de regreso -->
             <div class="flex items-center">
                 <Link :href="route('dashboard')" class="inline-flex items-center gap-2 text-2xs uppercase tracking-widest font-bold text-gray-500 hover:text-gray-900 dark:hover:text-white transition-colors">
@@ -52,7 +51,7 @@ const tagPt = {
             </div>
 
             <div class="bg-white dark:bg-[#232323] p-6 lg:p-8 rounded-3xl border border-gray-100 dark:border-[#3a3a3a]">
-                
+
                 <!-- Header con Título -->
                 <div class="mb-8">
                     <h1 class="text-3xl md:text-4xl font-light tracking-tight text-gray-900 dark:text-white m-0">Pagos pendientes</h1>
@@ -64,7 +63,7 @@ const tagPt = {
 
                 <!-- Tabla de Pagos Pendientes -->
                 <DataTable :value="pendingPayments" responsiveLayout="scroll" rowHover :pt="dataTablePt">
-                    
+
                     <Column field="subscription_version.subscription.commercial_name" header="Negocio / Empresa">
                         <template #body="{ data }">
                             <div class="flex items-center gap-3">
@@ -75,7 +74,7 @@ const tagPt = {
                             </div>
                         </template>
                     </Column>
-                    
+
                     <Column header="Monto del pago">
                         <template #body="{ data }">
                             <span class="font-light tracking-tight text-xl text-gray-900 dark:text-white m-0">
@@ -102,8 +101,8 @@ const tagPt = {
                     <Column header="Acciones" headerStyle="width: 8rem; text-align: center;">
                         <template #body="{ data }">
                             <Link :href="route('admin.payments.show', data.id)">
-                                <Button label="Revisar" icon="pi pi-arrow-right" iconPos="right" 
-                                    class="!rounded-xl !text-2xs !uppercase !tracking-widest !font-bold !py-2" />
+                                <Button label="Revisar" icon="pi pi-arrow-right" iconPos="right"
+                                    class="!text-2xs !uppercase !tracking-widest !font-bold !py-2" />
                             </Link>
                         </template>
                     </Column>
@@ -118,7 +117,7 @@ const tagPt = {
                         </div>
                     </template>
                 </DataTable>
-                
+
             </div>
         </div>
     </AppLayout>

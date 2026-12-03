@@ -27,7 +27,6 @@ function close() {
         :style="{ width: '34rem' }"
         :breakpoints="{ '640px': '95vw' }"
         :pt="{
-            root: { class: '!rounded-3xl !border !border-gray-100 dark:!border-[#3a3a3a]' },
             header: { class: '!pt-5 !px-5 !pb-2' },
             content: { class: '!px-5 !pt-2 !pb-4' },
             footer: { class: '!px-5 !pb-5 !pt-0' },
@@ -81,7 +80,6 @@ function close() {
                 download
                 label="Descargar plugin"
                 icon="pi pi-download"
-                class="!rounded-full"
             />
         </template>
     </Dialog>

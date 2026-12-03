@@ -125,12 +125,7 @@ const placeOrder = () => {
 
 const inputPt = computed(() => ({
     root: {
-        class: [
-            '!rounded-xl !border-gray-100 focus:!border-gray-300 transition-colors',
-            isDarkTheme.value
-                ? '!bg-[#1a1a1a] !border-[#3a3a3a] focus:!border-gray-600 !text-white'
-                : '!bg-white !border-gray-100 !text-gray-900'
-        ].join(' ')
+        class: 'transition-colors'
     }
 }));
 
@@ -211,22 +206,14 @@ const isEmpty = computed(() => cartItems.value.length === 0);
                                 :pt="{
                                     input: {
                                         root: {
-                                            class: [
-                                                '!rounded-xl !text-center !text-sm',
-                                                isDarkTheme
-                                                    ? '!bg-[#1a1a1a] !border-[#3a3a3a] !text-white'
-                                                    : '!bg-white !border-gray-100 !text-gray-900'
-                                            ].join(' ')
+                                            class: '!text-center !text-sm'
                                         }
                                     }
                                 }" />
                             <Button icon="pi pi-trash" text rounded severity="danger" size="small" @click="removeItem(index)"
                                 :pt="{
                                     root: {
-                                        class: [
-                                            '!text-gray-400 hover:!text-red-500 transition-colors',
-                                            isDarkTheme ? 'hover:!text-red-400' : ''
-                                        ].filter(Boolean).join(' ')
+                                        class: 'transition-colors'
                                     }
                                 }" />
                         </div>
@@ -242,16 +229,7 @@ const isEmpty = computed(() => cartItems.value.length === 0);
                     ]">
                         <label class="text-2xs uppercase tracking-widest font-bold m-0 mb-3 block"
                             :class="isDarkTheme ? 'text-gray-500' : 'text-gray-400'">Tipo de entrega</label>
-                        <SelectButton v-model="deliveryType" :options="deliveryTypes" optionLabel="label" optionValue="value" class="w-full"
-                            :pt="{
-                                root: { class: '!bg-transparent !border-0 !p-0' },
-                                button: {
-                                    class: [
-                                        '!text-xs !rounded-xl flex-1 !border-gray-100 !text-gray-600',
-                                        isDarkTheme ? '!bg-[#1a1a1a] !border-[#3a3a3a] !text-gray-400' : '!bg-white'
-                                    ].join(' ')
-                                }
-                            }" />
+                        <SelectButton v-model="deliveryType" :options="deliveryTypes" optionLabel="label" optionValue="value" fluid />
                     </div>
 
                     <!-- Customer info -->
@@ -368,10 +346,10 @@ const isEmpty = computed(() => cartItems.value.length === 0);
                         </div>
                     </div>
 
-                    <Button :label="paymentMethod === 'mercadopago' ? 'Pagar con Mercado Pago' : 'Hacer pedido'" 
-                        :icon="paymentMethod === 'mercadopago' ? 'pi pi-credit-card' : 'pi pi-check'" 
+                    <Button :label="paymentMethod === 'mercadopago' ? 'Pagar con Mercado Pago' : 'Hacer pedido'"
+                        :icon="paymentMethod === 'mercadopago' ? 'pi pi-credit-card' : 'pi pi-check'"
                         :loading="submitting" @click="placeOrder"
-                        class="w-full !rounded-xl !py-3"
+                        class="w-full !py-3"
                         :pt="{ root: { style: `background: var(--store-primary); border-color: var(--store-primary);` } }" />
                 </div>
             </div>

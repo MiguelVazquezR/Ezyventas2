@@ -250,8 +250,7 @@ function formatRelativeDate(dateStr) {
 
 /** Reuse the same ProgressBar PT pattern from PlanDetailsCard */
 const progressBarPt = {
-    root: { class: '!h-1.5 !bg-gray-200 dark:!bg-[#2a2a2a] !rounded-full overflow-hidden' },
-    value: { class: '!bg-blue-500' },
+    root: { class: '!h-1.5 overflow-hidden' },
 };
 
 const drawerStyle = computed(() => {
@@ -269,9 +268,7 @@ const drawerStyle = computed(() => {
         position="right"
         :style="drawerStyle"
         :pt="{
-            root: { class: '!bg-white dark:!bg-[#232323] !rounded-l-3xl !shadow-2xl' },
-            header: { class: '!bg-white dark:!bg-[#232323] !border-b !border-gray-100 dark:!border-[#3a3a3a]' },
-            content: { class: '!bg-white dark:!bg-[#232323] !p-0' },
+            content: { class: '!p-0' },
         }"
         @update:visible="emit('update:visible', $event)"
     >
@@ -296,7 +293,6 @@ const drawerStyle = computed(() => {
                     text
                     rounded
                     size="small"
-                    :pt="{ root: { class: '!text-gray-400 hover:!text-gray-600 dark:hover:!text-gray-300' } }"
                     @click="toggleUsage"
                 />
                 <Button
@@ -305,7 +301,6 @@ const drawerStyle = computed(() => {
                     text
                     rounded
                     size="small"
-                    :pt="{ root: { class: writeMode ? '!text-amber-500 hover:!text-amber-600' : '!text-gray-400 hover:!text-gray-600 dark:hover:!text-gray-300' } }"
                     @click="toggleWriteMode"
                 />
                 <Button
@@ -313,11 +308,10 @@ const drawerStyle = computed(() => {
                     text
                     rounded
                     size="small"
-                    :pt="{ root: { class: '!text-gray-400 hover:!text-gray-600 dark:hover:!text-gray-300' } }"
                     @click="toggleMenu"
                 />
-                <Menu ref="menuRef" id="ai-chat-menu" :model="menuItems" :popup="true" :pt="{ root: { class: '!rounded-2xl' }, menuitem: { class: '!text-sm' } }" />
-                <Popover ref="usagePanel" :pt="{ content: { class: '!rounded-2xl' } }">
+                <Menu ref="menuRef" id="ai-chat-menu" :model="menuItems" :popup="true" :pt="{  menuitem: { class: '!text-sm' } }" />
+                <Popover ref="usagePanel">
                     <div class="p-3 w-48">
                         <p class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0 mb-2">
                             Uso este mes
@@ -351,7 +345,6 @@ const drawerStyle = computed(() => {
                         text
                         rounded
                         size="small"
-                        :pt="{ root: { class: '!text-gray-500 hover:!text-gray-700 dark:hover:!text-gray-300' } }"
                         @click="onBackFromHistory"
                     />
                     <span class="flex-1 text-sm font-semibold text-gray-700 dark:text-gray-200">Historial de chats</span>
@@ -362,7 +355,6 @@ const drawerStyle = computed(() => {
                         rounded
                         size="small"
                         v-tooltip.left="'Borrar todo'"
-                        :pt="{ root: { class: '!text-gray-400 hover:!text-red-500 dark:hover:!text-red-400' } }"
                         @click="confirm.require({
                             message: '¿Eliminar todo el historial de conversaciones? Esta acción no se puede deshacer.',
                             header: 'Borrar historial',
@@ -412,7 +404,7 @@ const drawerStyle = computed(() => {
                                 rounded
                                 size="small"
                                 v-tooltip.left="'Eliminar'"
-                                :pt="{ root: { class: '!text-gray-300 hover:!text-red-500 dark:hover:!text-red-400 opacity-0 group-hover:opacity-100 transition-opacity' } }"
+                                :pt="{ root: { class: 'opacity-0 group-hover:opacity-100 transition-opacity' } }"
                                 @click.stop="confirm.require({
                                     message: '¿Eliminar esta conversación? Esta acción no se puede deshacer.',
                                     header: 'Eliminar conversación',
@@ -494,7 +486,7 @@ const drawerStyle = computed(() => {
                             <Button
                                 label="Gestionar suscripción"
                                 size="small"
-                                class="!rounded-xl !text-xs !font-bold"
+                                class="!text-xs !font-bold"
                                 @click="goToManageSubscription"
                             />
                         </div>
@@ -548,7 +540,7 @@ const drawerStyle = computed(() => {
                                         label="Sí, confirmar"
                                         size="small"
                                         severity="danger"
-                                        class="!rounded-full !text-xs !font-bold"
+                                        class="!text-xs !font-bold"
                                         :disabled="isThinking"
                                         @click="handleConfirm(msg, true)"
                                     />
@@ -556,7 +548,7 @@ const drawerStyle = computed(() => {
                                         label="No, cancelar"
                                         size="small"
                                         text
-                                        class="!rounded-full !text-xs !font-bold !text-gray-500 dark:!text-gray-400"
+                                        class="!text-xs !font-bold"
                                         :disabled="isThinking"
                                         @click="handleConfirm(msg, false)"
                                     />
@@ -592,7 +584,7 @@ const drawerStyle = computed(() => {
                     severity="secondary"
                     :disabled="isThinking"
                     :loading="isThinking"
-                    class="!rounded-full !text-xs !font-medium"
+                    class="!text-xs !font-medium"
                     @click="sendMessage('Revisa los datos de mi negocio y dime si hay algo importante que deba atender hoy.')"
                 />
             </div>
@@ -610,7 +602,7 @@ const drawerStyle = computed(() => {
                         :pt="{
                             root: {
                                 class:
-                                    '!rounded-2xl !bg-gray-50 dark:!bg-[#1a1a1a] !border-gray-100 dark:!border-[#3a3a3a] focus:dark:!border-primary-500 transition-colors !text-sm !max-h-32 !overflow-y-auto',
+                                    'transition-colors !text-sm !max-h-32 !overflow-y-auto',
                                 style: 'resize: none;',
                             },
                         }"
@@ -620,7 +612,7 @@ const drawerStyle = computed(() => {
                         icon="pi pi-send"
                         :loading="isThinking"
                         :disabled="!inputText.trim() || isThinking"
-                        class="!rounded-full !w-10 !h-10 !p-0 flex-shrink-0"
+                        class="!w-10 !h-10 !p-0 flex-shrink-0"
                         @click="handleSend"
                     />
                 </div>

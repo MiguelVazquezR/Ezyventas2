@@ -18,7 +18,7 @@ defineProps({
         <div v-if="storeUrl" class="p-4 bg-green-50 dark:bg-green-900/10 rounded-2xl border border-green-100 dark:border-green-900/30 flex items-center gap-3">
             <i class="pi pi-link text-green-600" />
             <span class="text-sm text-green-800 dark:text-green-300 break-all flex-1">{{ storeUrl }}</span>
-            <Button as="a" :href="storeUrl" severity="success" target="_blank" label="Ver mi tienda" icon="pi pi-external-link" size="small" class="!rounded-full !shrink-0" />
+            <Button as="a" :href="storeUrl" severity="success" target="_blank" label="Ver mi tienda" icon="pi pi-external-link" size="small" class="!shrink-0" />
         </div>
     </div>
 </template>

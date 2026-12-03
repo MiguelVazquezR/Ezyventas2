@@ -206,42 +206,39 @@ const menuItems = ref([
 
 // PT styles
 const dataTablePt = {
-    root: { class: 'border border-gray-100 dark:border-[#3a3a3a] rounded-2xl overflow-hidden' },
-    headerRow: { class: 'bg-gray-50 dark:bg-[#1a1a1a]' },
-    headerCell: { class: 'bg-transparent text-2xs uppercase tracking-widest text-gray-500 font-bold py-4 px-4 border-b border-gray-100 dark:border-[#3a3a3a]' },
-    bodyRow: { class: 'dark:bg-[#232323] hover:bg-gray-50 dark:hover:bg-[#1a1a1a] transition-colors text-sm text-gray-700 dark:text-gray-300 group' },
-    bodyCell: { class: 'py-4 px-4 border-b border-gray-50 dark:border-[#2a2a2a]' },
-    paginator: { root: { class: 'dark:bg-[#1a1a1a] border-t border-gray-100 dark:border-[#3a3a3a] p-3' } },
+    root: { class: 'overflow-hidden' },
+    headerCell: { class: 'text-2xs uppercase tracking-widest font-bold py-4 px-4' },
+    bodyRow: { class: 'transition-colors text-sm group' },
+    bodyCell: { class: 'py-4 px-4' },
+    paginator: { root: { class: 'p-3' } },
 };
 
 const inputPt = {
-    root: { class: '!rounded-xl !bg-white dark:!bg-[#232323] !border-gray-200 dark:!border-[#3a3a3a] focus:dark:!border-primary-500 transition-colors !py-2 !text-sm w-full' },
+    root: { class: 'transition-colors !py-2 !text-sm w-full' },
 };
 
 const selectPt = {
-    root: { class: '!rounded-xl !bg-white dark:!bg-[#232323] !border-gray-200 dark:!border-[#3a3a3a] focus:dark:!border-primary-500 transition-colors !py-2 !text-sm' },
+    root: { class: 'transition-colors !py-2 !text-sm' },
 };
 
 const tagPt = {
-    root: { class: '!rounded-full !px-3 !py-1 !text-2xs !uppercase !tracking-widest !font-bold' },
+    root: { class: '!px-3 !py-1 !text-2xs !uppercase !tracking-widest !font-bold' },
 };
 
 const menuPt = {
-    root: { class: 'dark:!bg-[#232323] !border-gray-200 dark:!border-[#3a3a3a] !rounded-2xl !p-2 !shadow-2xl' },
-    content: { class: 'dark:hover:!bg-[#1a1a1a] !rounded-xl !transition-colors' },
-    label: { class: 'text-sm font-medium text-gray-900 dark:!text-gray-200' },
-    icon: { class: 'dark:!text-gray-400 !text-sm mr-3' },
-    submenuHeader: { class: 'dark:!bg-[#1a1a1a] !rounded-xl' },
+    root: { class: '!p-2' },
+    content: { class: '!transition-colors' },
+    label: { class: 'text-sm font-medium' },
+    icon: { class: '!text-sm mr-3' },
 };
 
 const drawerPt = {
-    root: { class: 'dark:!bg-[#232323] !border-l-gray-100 dark:!border-l-[#3a3a3a]' },
-    header: { class: 'dark:bg-[#232323] border-b border-gray-100 dark:border-[#3a3a3a] px-6 py-5' },
-    title: { class: 'text-lg font-medium text-gray-900 dark:text-white tracking-tight m-0' },
-    content: { class: 'dark:bg-[#232323] p-6' },
-    closeButton: { class: 'hover:bg-gray-100 dark:hover:bg-[#1a1a1a] transition-colors rounded-full w-8 h-8 flex items-center justify-center' },
-    closeButtonIcon: { class: 'dark:text-gray-400 !text-sm' },
-    mask: { class: 'backdrop-blur-sm bg-gray-900/40 dark:bg-black/60' },
+    header: { class: 'px-6 py-5' },
+    title: { class: 'text-lg font-medium tracking-tight m-0' },
+    content: { class: 'p-6' },
+    closeButton: { class: 'transition-colors w-8 h-8 flex items-center justify-center' },
+    closeButtonIcon: { class: '!text-sm' },
+    mask: { class: 'backdrop-blur-sm' },
 };
 </script>
 
@@ -265,7 +262,7 @@ const drawerPt = {
                 <div class="flex flex-col md:flex-row gap-3 items-center justify-between bg-gray-50 dark:bg-[#1a1a1a] p-3 rounded-2xl border border-gray-100 dark:border-[#3a3a3a] mb-6">
                     <div class="flex items-center gap-3 w-full md:w-auto">
                         <IconField iconPosition="left" class="w-full md:w-72">
-                            <InputIcon class="pi pi-search !text-sm text-gray-400 dark:text-gray-500"></InputIcon>
+                            <InputIcon class="pi pi-search !text-sm"></InputIcon>
                             <InputText v-model="searchTerm" placeholder="Buscar por título o descripción..." :pt="inputPt" class="!pl-10" />
                         </IconField>
                         <Select v-model="statusFilter" :options="statusOptions" optionLabel="label" optionValue="value"
@@ -343,7 +340,7 @@ const drawerPt = {
                     <Column headerStyle="width: 4rem; text-align: center">
                         <template #body="{ data }">
                             <Button @click.stop="toggleMenu($event, data)" icon="pi pi-ellipsis-v" text rounded
-                                class="!w-8 !h-8 !text-gray-400 hover:!bg-gray-200 dark:hover:!bg-[#2a2a2a] !transition-colors"
+                                class="!w-8 !h-8 !transition-colors"
                                 aria-haspopup="true" aria-controls="overlay_menu" />
                         </template>
                     </Column>
@@ -444,11 +441,11 @@ const drawerPt = {
                                 :autoResize="true" rows="3"
                                 :pt="{
                                     root: {
-                                        class: '!rounded-2xl !bg-gray-50 dark:!bg-[#232323] !border-gray-100 dark:!border-[#3a3a3a] focus:dark:!border-primary-500 transition-colors !text-sm',
+                                        class: 'transition-colors !text-sm',
                                     },
                                 }" />
                             <Button label="Guardar notas" icon="pi pi-check" size="small"
-                                class="!rounded-xl !text-xs !font-bold mt-2"
+                                class="!text-xs !font-bold mt-2"
                                 @click="saveNotes" />
                         </div>
 
@@ -461,7 +458,7 @@ const drawerPt = {
                                     :severity="getStatusSeverity(opt.value) === 'warn' ? 'warn' : getStatusSeverity(opt.value) === 'success' ? 'success' : getStatusSeverity(opt.value) === 'danger' ? 'danger' : 'info'"
                                     :outlined="selectedSuggestion.status !== opt.value"
                                     size="small"
-                                    class="!rounded-full !text-2xs !font-bold"
+                                    class="!text-2xs !font-bold"
                                     @click="updateStatus(selectedSuggestion, opt.value)" />
                             </div>
                         </div>

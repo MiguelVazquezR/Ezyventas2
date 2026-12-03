@@ -26,10 +26,10 @@ defineProps({
                     <div v-for="(email, i) in form.notification_emails" :key="i" class="flex items-center gap-2">
                         <InputText v-model="form.notification_emails[i]" :pt="inputPt" class="flex-1" :placeholder="`Correo ${i + 1}`" type="email" />
                         <Button icon="pi pi-trash" text rounded severity="danger" size="small" @click="form.notification_emails.splice(i, 1)"
-                            :pt="{ root: { class: '!text-gray-400 hover:!text-red-500' } }" />
+                            />
                     </div>
                     <Button v-if="form.notification_emails.length < 3" type="button" @click="form.notification_emails.push('')"
-                        icon="pi pi-plus" label="Agregar correo" severity="secondary" outlined size="small" class="!rounded-xl !text-xs self-start" />
+                        icon="pi pi-plus" label="Agregar correo" severity="secondary" outlined size="small" class="!text-xs self-start" />
                 </div>
                 <Message v-if="form.errors.notification_emails" severity="error" variant="simple" size="small">{{ form.errors['notification_emails.0'] || form.errors.notification_emails }}</Message>
             </div>

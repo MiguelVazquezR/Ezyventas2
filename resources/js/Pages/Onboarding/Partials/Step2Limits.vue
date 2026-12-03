@@ -20,21 +20,21 @@ const advancedPanel = ref(null); // null = "Ajustes avanzados" collapsed
 const inputNumberPt = {
     input: {
         root: {
-            class: 'w-full !rounded-xl !bg-white dark:!bg-[#232323] !border-gray-200 dark:!border-[#3a3a3a] focus:dark:!border-primary-500 transition-colors !py-2.5 !text-sm !text-gray-900 dark:!text-white text-right',
+            class: 'w-full transition-colors !py-2.5 !text-sm text-right',
         },
     },
 };
 
 const accordionPt = {
-    panel: { class: 'border border-dashed border-gray-200 dark:border-[#3a3a3a] rounded-2xl bg-transparent overflow-hidden' },
-    headerAction: { class: '!p-4 hover:bg-gray-50 dark:hover:bg-[#2a2a2a] transition-colors flex items-center justify-between gap-3 w-full outline-none focus:ring-0 bg-transparent' },
-    content: { class: '!p-4 !pt-0 bg-transparent' },
+    panel: { class: 'overflow-hidden' },
+    headerAction: { class: '!p-4 transition-colors flex items-center justify-between gap-3 w-full' },
+    content: { class: '!p-4 !pt-0' },
 };
 
 const includedAccordionPt = {
-    panel: { class: 'border border-green-500/20 rounded-2xl bg-green-500/5 overflow-hidden' },
-    headerAction: { class: '!p-4 hover:bg-green-500/10 transition-colors flex items-center justify-between gap-3 w-full outline-none focus:ring-0 bg-transparent' },
-    content: { class: '!p-4 !pt-0 bg-transparent' },
+    panel: { class: 'overflow-hidden' },
+    headerAction: { class: '!p-4 transition-colors flex items-center justify-between gap-3 w-full' },
+    content: { class: '!p-4 !pt-0' },
 };
 
 // Short descriptions live in @/constants/modules so the welcome screen and
@@ -220,10 +220,10 @@ const limitRows = computed(() => {
 
                 <Button v-if="!allAdditionalModulesActive" label="Probar todos" icon="pi pi-bolt" outlined size="small"
                     @click="activateAllAdditionalModules"
-                    class="!rounded-full !text-2xs !uppercase !tracking-wider" />
+                    class="!text-2xs !uppercase !tracking-wider" />
                 <Button v-else label="Desactivar todos" icon="pi pi-undo" text size="small"
                     @click="deactivateAllAdditionalModules"
-                    class="!rounded-full !text-2xs !uppercase !tracking-wider !text-gray-400 hover:!bg-gray-100 dark:hover:!bg-[#2a2a2a]" />
+                    class="!text-2xs !uppercase !tracking-wider" />
             </div>
 
             <p class="text-xs text-gray-500 dark:text-gray-400 m-0">
@@ -323,10 +323,10 @@ const limitRows = computed(() => {
         <!-- Navegación -->
         <div class="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-between gap-3 pt-1">
             <Button label="Anterior" icon="pi pi-angle-left" severity="secondary" outlined
-                @click="emit('go-back')" class="!rounded-full !px-5 !text-sm" />
+                @click="emit('go-back')" class="!px-5 !text-sm" />
             <Button label="Comenzar ahora" icon="pi pi-rocket"
                 @click="emit('finish')" :loading="saving || form.processing"
-                class="ez-glow w-full sm:w-auto !rounded-full !border-0 !bg-gradient-to-r !from-[#f68c0f] !via-[#ffa31a] !to-[#ffc24d] !text-[#1A1A1A] font-bold !py-3 !px-6 !text-sm hover:!brightness-110 transition-all duration-200" />
+                class="ez-glow w-full sm:w-auto !from-[#f68c0f] !via-[#ffa31a] !to-[#ffc24d] font-bold !py-3 !px-6 !text-sm hover:!brightness-110 transition-all duration-200" />
         </div>
     </div>
 </template>

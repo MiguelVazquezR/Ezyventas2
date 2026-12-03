@@ -138,7 +138,7 @@ const submit = () => {
 <template>
     <!-- El template se mantiene igual, no necesita cambios -->
     <AppLayout :title="`Editar gasto: ${expense.folio || expense.id}`">
-        <Breadcrumb :home="home" :model="breadcrumbItems" class="!bg-transparent !p-0" />
+        <Breadcrumb :home="home" :model="breadcrumbItems" class="!p-0" />
         <div class="mt-4">
             <h1 class="text-2xl font-bold text-gray-800 dark:text-gray-200">Editar gasto</h1>
         </div>
