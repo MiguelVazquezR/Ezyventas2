@@ -14,7 +14,6 @@ export function usePrintPlugin() {
     const fetchPrinters = async () => {
         isLoadingPrinters.value = true;
         pluginError.value = null;
-        printers.value = [];
         try {
             const response = await fetch(`${PLUGIN_BASE_URL}/impresoras`);
             if (!response.ok) {
@@ -45,11 +44,14 @@ export function usePrintPlugin() {
             pluginError.value = `Error al obtener impresoras: ${e.message}. Asegúrate de que el plugin esté en ejecución.`;
             console.error("Error en fetchPrinters:", e);
              // Limpiar selecciones en caso de error
+             printers.value = [];
              selectedTicketPrinter.value = null;
              selectedLabelPrinter.value = null;
         } finally {
             isLoadingPrinters.value = false;
         }
+
+        return printers.value;
     };
 
     // Función para enviar datos al plugin

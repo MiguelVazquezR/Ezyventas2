@@ -1,5 +1,6 @@
 <script setup>
 import { computed } from 'vue';
+import { PLUGIN_DOWNLOAD_URL } from '@/constants/printPlugin';
 
 const props = defineProps({
     printers: { type: Array, default: () => [] },
@@ -10,7 +11,7 @@ const props = defineProps({
     hasTicketJobs: { type: Boolean, default: false },
     hasLabelJobs: { type: Boolean, default: false },
     allowBluetooth: { type: Boolean, default: false },
-    downloadUrl: { type: String, default: '/downloads/ezy_plugin_v1.1.0.exe' },
+    downloadUrl: { type: String, default: PLUGIN_DOWNLOAD_URL },
 });
 
 defineEmits(['update:ticketPrinter', 'update:labelPrinter', 'refresh', 'show-guide', 'use-bluetooth']);

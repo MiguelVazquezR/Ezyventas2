@@ -11,6 +11,9 @@ const props = defineProps({
     printerName: { type: String, default: null },
     // Paper width of the selected template, so the deck never lies about it.
     paperWidth: { type: String, default: '80mm' },
+    // The sheet only feeds once the dialog is fully on screen, so the animation
+    // never starts while the window is still painting.
+    armed: { type: Boolean, default: true },
 });
 
 /**
@@ -219,7 +222,7 @@ const formattedDate = computed(() => {
         >
             <div
                 class="receipt-paper receipt-paper--feeding relative bg-white px-4 pb-5 pt-5 text-neutral-900"
-                :class="paperWidthClass"
+                :class="[paperWidthClass, armed ? 'receipt-paper--armed' : '']"
             >
                 <!-- The lip keeps the light off the first millimetres of paper -->
                 <span class="receipt-contact-shadow" aria-hidden="true" />
@@ -414,10 +417,18 @@ const formattedDate = computed(() => {
  * pauses, the way a thermal printer pushes paper while it fills its buffer, and
  * stops dead when the tear line reaches the blade. Only the sheet moves inside
  * the clipping window, so the dialog background is never touched or repainted.
+ *
+ * The animation waits paused until the dialog is on screen (receipt-paper--armed),
+ * so the window never shows the sheet half fed while it is still painting.
  */
 .receipt-paper--feeding {
     animation: receipt-feed 1300ms 100ms both;
+    animation-play-state: paused;
     will-change: transform;
+}
+
+.receipt-paper--feeding.receipt-paper--armed {
+    animation-play-state: running;
 }
 
 @keyframes receipt-feed {

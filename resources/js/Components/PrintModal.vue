@@ -16,6 +16,7 @@ import { usePermissions } from '@/Composables/usePermissions';
 import { usePrintPlugin } from '@/Composables/usePrintPlugin';
 import { usePrintPreview } from '@/Composables/usePrintPreview';
 import { useWhatsAppTicket, normalizeMexicanPhone } from '@/Composables/useWhatsAppTicket';
+import { PLUGIN_DOWNLOAD_URL } from '@/constants/printPlugin';
 
 const props = defineProps({
     visible: Boolean,
@@ -52,6 +53,8 @@ const {
 // Web Bluetooth.
 const {
     device: btDevice,
+    savedDevice: btSavedDevice,
+    hasSavedPrinter: btHasSavedPrinter,
     isScanning: btScanning,
     isConnecting: btConnecting,
     error: btError,
@@ -59,6 +62,7 @@ const {
     isSecure: btSecure,
     isConnected: btIsConnected,
     scanAndConnect: btScanAndConnect,
+    trySilentReconnect: btTrySilentReconnect,
     sendRawCommands: btSendRaw,
     disconnect: btDisconnect,
 } = useBluetoothPrinter();
@@ -75,8 +79,21 @@ const isMobile = computed(() => /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMob
     || ('ontouchstart' in window && window.innerWidth < 1024));
 
 // --- Modal state ---
+// The mode that really printed last time is remembered, so a merchant with a
+// paired Bluetooth printer keeps printing over Bluetooth on the next sale.
+const PRINT_MODE_KEY = 'ezyPrintMode';
+const savedPrintMode = localStorage.getItem(PRINT_MODE_KEY);
+
 const printJobs = ref([]);
-const printMode = ref(isMobile.value ? 'bluetooth' : 'plugin');
+// The last mode that printed wins; when nothing was stored yet, a printer that
+// is already paired in this browser means the merchant prints over Bluetooth.
+const initialPrintMode = () => {
+    if (isMobile.value) return 'bluetooth';
+    if (savedPrintMode === 'bluetooth' || savedPrintMode === 'plugin') return savedPrintMode;
+
+    return btHasSavedPrinter.value ? 'bluetooth' : 'plugin';
+};
+const printMode = ref(initialPrintMode());
 const ticketStatus = ref('idle');
 const hasPrinted = ref(false);
 const isPrinting = ref(false);
@@ -84,8 +101,8 @@ const generalError = ref(null);
 // The cash drawer is part of the normal sale flow, so it opens by default.
 const openDrawer = ref(true);
 const openKey = ref(0);
-// Keep the version in sync with the installer in public/downloads.
-const pluginDownloadUrl = '/downloads/ezy_plugin_v1.1.0.exe';
+// Shared with the guide dialogs: one place to bump the published installer.
+const pluginDownloadUrl = PLUGIN_DOWNLOAD_URL;
 
 const isSetupVisible = ref(false);
 const isPluginGuideVisible = ref(false);
@@ -208,7 +225,12 @@ const printerSummary = computed(() => {
     if (printMode.value === 'bluetooth') {
         if (needsBtFallback.value) return 'Se imprimirá desde la vista previa';
 
-        return btIsConnected() ? (btDevice.value?.name ?? 'Conectada') : 'Sin conectar';
+        if (btIsConnected()) return btDevice.value?.name ?? 'Conectada';
+
+        // The paired printer is named even when it has to be reconnected.
+        return btSavedDevice.value?.name
+            ? `${btSavedDevice.value.name} · sin conectar`
+            : 'Sin conectar';
     }
 
     if (isLoadingPluginPrinters.value) return 'Buscando impresoras…';
@@ -244,6 +266,7 @@ const printerLed = computed(() => {
     }
 
     if (isLoadingPluginPrinters.value) return 'idle';
+    if (pluginError.value) return 'warning';
 
     return (pluginPrinters.value?.length ?? 0) > 0 ? 'ready' : 'warning';
 });
@@ -257,6 +280,7 @@ const showPluginNotice = computed(() => printMode.value === 'plugin'
 // Grouped into two objects so the setup dialog keeps a small API.
 const bluetoothState = computed(() => ({
     deviceName: btDevice.value?.name ?? null,
+    savedName: btSavedDevice.value?.name ?? null,
     connected: btIsConnected(),
     scanning: btScanning.value,
     connecting: btConnecting.value,
@@ -387,6 +411,9 @@ const print = async () => {
 
         ticketStatus.value = 'printed';
         hasPrinted.value = true;
+        // The mode that worked is the one the next dialog opens with, so a
+        // printer on Bluetooth never falls back to the plugin by itself.
+        localStorage.setItem(PRINT_MODE_KEY, printMode.value);
         // The dialog closes itself once the ticket has fed out.
         scheduleAutoClose();
     } catch (e) {
@@ -643,6 +670,30 @@ const toggleDefaultTemplate = (template) => {
 const AUTO_CLOSE_DELAY = 1800;
 let autoCloseTimer = null;
 
+// The paper feed only starts once the dialog is painted. If it started while the
+// window was still being drawn, the sheet appeared half fed and then jumped: that
+// jump was the flicker reported on opening.
+const PAPER_ARM_DELAY = 140;
+const paperArmed = ref(false);
+let paperArmTimer = null;
+
+const clearPaperArm = () => {
+    if (paperArmTimer === null) return;
+
+    clearTimeout(paperArmTimer);
+    paperArmTimer = null;
+};
+
+const armPaper = () => {
+    clearPaperArm();
+    paperArmed.value = false;
+
+    paperArmTimer = setTimeout(() => {
+        paperArmTimer = null;
+        paperArmed.value = true;
+    }, PAPER_ARM_DELAY);
+};
+
 const clearAutoClose = () => {
     if (autoCloseTimer === null) return;
 
@@ -659,9 +710,61 @@ const scheduleAutoClose = () => {
     }, AUTO_CLOSE_DELAY);
 };
 
+// --- Printer selection on open ---
+/**
+ * Reconnects the printer that is already paired, without asking again: the
+ * dialog opens pointing at it instead of showing "sin conectar".
+ */
+const reconnectBluetooth = async () => {
+    if (btIsConnected()) return;
+
+    await btTrySilentReconnect();
+};
+
+/**
+ * Picks the printer that will receive the job when the dialog opens.
+ *
+ * Mobile always prints over Bluetooth. On desktop the last mode that really
+ * printed wins, and when the plugin is not answering the paired Bluetooth
+ * printer takes over instead of leaving the ticket unprintable.
+ */
+const selectPrintTarget = async () => {
+    if (isMobile.value) {
+        printMode.value = 'bluetooth';
+        reconnectBluetooth();
+
+        return;
+    }
+
+    if (printMode.value === 'bluetooth') {
+        reconnectBluetooth();
+    }
+
+    await fetchPluginPrinters();
+    loadOffsetsForPrinter(selectedLabelPrinter.value);
+
+    if (printMode.value === 'plugin' && pluginError.value && btHasSavedPrinter.value) {
+        printMode.value = 'bluetooth';
+        reconnectBluetooth();
+    }
+};
+
+// The saved-printer lookup finishes after the dialog is already open (it asks
+// the browser, not localStorage). When the merchant never stored a mode, a
+// printer seen there is enough to make Bluetooth the target of this ticket.
+watch(btHasSavedPrinter, (hasSavedPrinter) => {
+    if (!hasSavedPrinter || savedPrintMode || !props.visible) return;
+    if (printMode.value === 'bluetooth') return;
+
+    printMode.value = 'bluetooth';
+    reconnectBluetooth();
+});
+
 const closeModal = () => {
     // A pending auto close must not reach the next ticket.
     clearAutoClose();
+    clearPaperArm();
+    paperArmed.value = false;
     emit('update:visible', false);
     printJobs.value = [];
     resetPreview();
@@ -676,7 +779,10 @@ const closeModal = () => {
     whatsappPhone.value = '';
 };
 
-onBeforeUnmount(clearAutoClose);
+onBeforeUnmount(() => {
+    clearAutoClose();
+    clearPaperArm();
+});
 
 watch(() => props.visible, (isVisible) => {
     if (!isVisible) return;
@@ -698,17 +804,13 @@ watch(() => props.visible, (isVisible) => {
     whatsappCustomerId.value = null;
     whatsappStoredPhone.value = '';
     whatsappPhone.value = '';
-    // Mobile devices always print over Bluetooth; desktop prefers the plugin.
-    printMode.value = isMobile.value ? 'bluetooth' : 'plugin';
-    // Restarts the ticket animation of the illustration.
+    // Restarts the sheet feed of the illustration, from a clean frame.
     openKey.value += 1;
+    armPaper();
 
     loadPreview(props.dataSource);
     evaluateAutoSelection();
-
-    if (!isMobile.value) {
-        fetchPluginPrinters().then(() => loadOffsetsForPrinter(selectedLabelPrinter.value));
-    }
+    selectPrintTarget();
 }, { immediate: true });
 
 watch(() => props.availableTemplates, () => evaluateAutoSelection(), { deep: true, immediate: true });
@@ -803,7 +905,7 @@ const onEnter = (event) => {
         :style="{ width: '34rem' }"
         :breakpoints="{ '640px': '95vw' }"
         :pt="{
-            root: { class: 'print-dialog-shell !overflow-hidden !rounded-3xl' },
+            root: { class: '!overflow-hidden !rounded-3xl' },
             header: { class: '!px-5 !pb-1 !pt-4' },
             content: { class: '!px-5 !pb-2 !pt-0' },
             footer: { class: '!flex !flex-col !px-5 !pb-4 !pt-2' },
@@ -840,7 +942,7 @@ const onEnter = (event) => {
         </template>
 
         <div class="flex flex-col gap-3" @keydown.enter="onEnter">
-            <!-- The ticket leaves the printer slot as soon as the dialog opens -->
+            <!-- The ticket leaves the printer slot once the dialog is on screen -->
             <ReceiptPaper
                 :key="openKey"
                 :preview="preview"
@@ -850,10 +952,11 @@ const onEnter = (event) => {
                 :error="previewError"
                 :printer-name="printerDeckName"
                 :paper-width="paperWidth"
+                :armed="paperArmed"
             />
 
             <!-- Controls: templates, printer and WhatsApp delivery -->
-            <div class="print-controls flex flex-col gap-2.5">
+            <div class="flex flex-col gap-2.5">
                 <div
                     class="overflow-hidden rounded-3xl border border-gray-200 bg-white dark:border-[#3a3a3a] dark:bg-[#232323]"
                 >
@@ -968,6 +1071,7 @@ const onEnter = (event) => {
         @update:label-offset-y="labelOffsetY = $event"
         @update:open-drawer="openDrawer = $event"
         @scan="btScanAndConnect"
+        @reconnect="btTrySilentReconnect"
         @disconnect="btDisconnect"
         @refresh="fetchPluginPrinters"
         @show-guide="isPluginGuideVisible = true"
@@ -985,56 +1089,4 @@ const onEnter = (event) => {
     <!-- Guided help: printing plugin installation -->
     <PrintPluginGuideDialog v-model:visible="isPluginGuideVisible" :download-url="pluginDownloadUrl" />
 </template>
-
-
-<style>
-/* Phase 1: the machine shows up first with a slight scale-up and fade-in. */
-.print-dialog-shell {
-    animation: print-dialog-in 180ms cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
-@keyframes print-dialog-in {
-    from {
-        opacity: 0;
-        transform: scale(0.95) translateY(8px);
-    }
-
-    to {
-        opacity: 1;
-        transform: scale(1) translateY(0);
-    }
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .print-dialog-shell {
-        animation: none;
-    }
-}
-</style>
-
-<style scoped>
-/* Controls fade in once the sheet has stopped at the tear line. */
-.print-controls {
-    animation: print-controls-in 340ms ease-out both;
-    animation-delay: 600ms;
-}
-
-@keyframes print-controls-in {
-    from {
-        opacity: 0;
-        transform: translateY(10px);
-    }
-
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .print-controls {
-        animation: none;
-    }
-}
-</style>
 

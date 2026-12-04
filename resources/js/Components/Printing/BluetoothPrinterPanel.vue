@@ -1,6 +1,8 @@
 <script setup>
 defineProps({
     deviceName: { type: String, default: null },
+    // Printer already paired in this browser, named even when it is not connected.
+    savedName: { type: String, default: null },
     connected: { type: Boolean, default: false },
     scanning: { type: Boolean, default: false },
     connecting: { type: Boolean, default: false },
@@ -11,7 +13,7 @@ defineProps({
     allowPlugin: { type: Boolean, default: false },
 });
 
-defineEmits(['scan', 'disconnect', 'use-plugin']);
+defineEmits(['scan', 'reconnect', 'disconnect', 'use-plugin']);
 </script>
 
 <template>
@@ -40,16 +42,46 @@ defineEmits(['scan', 'disconnect', 'use-plugin']);
             />
         </div>
 
-        <Button
-            v-else-if="supported && secure"
-            label="Buscar impresora Bluetooth"
-            icon="pi pi-bluetooth"
-            severity="info"
-            outlined
-            class="w-full"
-            :loading="scanning || connecting"
-            @click="$emit('scan')"
-        />
+        <template v-else-if="supported && secure">
+            <!-- The paired printer is offered first: no picker dialog needed. -->
+            <div
+                v-if="savedName"
+                class="flex items-center justify-between gap-2 rounded-2xl border border-gray-200 bg-gray-50 px-3 py-2.5 dark:border-[#3a3a3a] dark:bg-[#1a1a1a]"
+            >
+                <div class="flex min-w-0 items-center gap-2 text-gray-600 dark:text-gray-400">
+                    <i class="pi pi-bluetooth !text-sm" />
+                    <span class="truncate text-xs font-semibold">{{ savedName }}</span>
+                    <span
+                        class="shrink-0 rounded-full bg-gray-200 px-2 py-0.5 text-3xs font-bold uppercase tracking-wider text-gray-600 dark:bg-[#2f2f2f] dark:text-gray-400"
+                    >
+                        Guardada
+                    </span>
+                </div>
+                <Button
+                    icon="pi pi-refresh"
+                    severity="info"
+                    text
+                    rounded
+                    class="!size-7 !shrink-0 !p-0"
+                    :loading="connecting"
+                    :disabled="scanning"
+                    v-tooltip.top="'Reconectar'"
+                    @click="$emit('reconnect')"
+                />
+            </div>
+
+            <Button
+                :label="savedName ? 'Buscar otra impresora' : 'Buscar impresora Bluetooth'"
+                icon="pi pi-bluetooth"
+                :severity="savedName ? 'secondary' : 'info'"
+                :outlined="!savedName"
+                :text="!!savedName"
+                class="w-full"
+                :loading="scanning"
+                :disabled="connecting"
+                @click="$emit('scan')"
+            />
+        </template>
 
         <Message v-else-if="supported && !secure" severity="warn" :closable="false" class="!text-xs">
             <span class="block font-medium">Conexión insegura</span>

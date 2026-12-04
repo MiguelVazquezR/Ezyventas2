@@ -1,6 +1,8 @@
 <script setup>
+import { PLUGIN_DOWNLOAD_URL } from '@/constants/printPlugin';
+
 defineProps({
-    downloadUrl: { type: String, default: '/downloads/ezy_plugin_v1.1.0.exe' },
+    downloadUrl: { type: String, default: PLUGIN_DOWNLOAD_URL },
     allowBluetooth: { type: Boolean, default: false },
 });
 

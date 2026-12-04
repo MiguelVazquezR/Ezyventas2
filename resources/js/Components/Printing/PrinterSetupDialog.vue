@@ -1,6 +1,7 @@
 <script setup>
 import BluetoothPrinterPanel from './BluetoothPrinterPanel.vue';
 import PluginPrinterPanel from './PluginPrinterPanel.vue';
+import { PLUGIN_DOWNLOAD_URL } from '@/constants/printPlugin';
 
 defineProps({
     visible: { type: Boolean, default: false },
@@ -14,7 +15,7 @@ defineProps({
     labelOffsetX: { type: Number, default: 0 },
     labelOffsetY: { type: Number, default: 0 },
     openDrawer: { type: Boolean, default: false },
-    downloadUrl: { type: String, default: '/downloads/ezy_plugin_v1.1.0.exe' },
+    downloadUrl: { type: String, default: PLUGIN_DOWNLOAD_URL },
 });
 
 defineEmits([
@@ -24,6 +25,7 @@ defineEmits([
     'update:labelOffsetY',
     'update:openDrawer',
     'scan',
+    'reconnect',
     'disconnect',
     'refresh',
     'show-guide',
@@ -91,6 +93,7 @@ defineEmits([
             <BluetoothPrinterPanel
                 v-else
                 :device-name="bluetooth.deviceName"
+                :saved-name="bluetooth.savedName"
                 :connected="bluetooth.connected"
                 :scanning="bluetooth.scanning"
                 :connecting="bluetooth.connecting"
@@ -99,6 +102,7 @@ defineEmits([
                 :secure="bluetooth.secure"
                 :allow-plugin="!isMobile"
                 @scan="$emit('scan')"
+                @reconnect="$emit('reconnect')"
                 @disconnect="$emit('disconnect')"
                 @use-plugin="$emit('update:mode', 'plugin')"
             />

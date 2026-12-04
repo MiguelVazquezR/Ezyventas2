@@ -1,7 +1,9 @@
 <script setup>
+import { PLUGIN_DOWNLOAD_URL } from '@/constants/printPlugin';
+
 defineProps({
     visible: { type: Boolean, default: false },
-    downloadUrl: { type: String, default: '/downloads/ezy_plugin_v1.1.0.exe' },
+    downloadUrl: { type: String, default: PLUGIN_DOWNLOAD_URL },
 });
 
 const emit = defineEmits(['update:visible']);
@@ -9,9 +11,17 @@ const emit = defineEmits(['update:visible']);
 // Instructions shown when the printing plugin is not running on the device.
 const steps = [
     'Descarga el instalador y haz doble clic en el archivo descargado.',
-    'Espera unos segundos: el plugin se abre en segundo plano, sin mostrar ninguna ventana.',
-    'Revisa la barra de tareas de Windows (parte inferior de la pantalla) y confirma que aparece el ícono del plugin, como en la imagen.',
+    'Espera unos segundos: el plugin se abre en segundo plano y solo deja su ícono junto al reloj de Windows.',
+    'La primera vez te preguntará si quieres que se abra solo al iniciar la computadora. Si respondes que sí, ya no tendrás que abrirlo a mano cada día.',
     'Si el ícono ya está visible, cierra este aviso y pulsa "Recargar lista" para detectar tus impresoras.',
+];
+
+// Actions offered by the tray icon menu (see mi_servidor_impresion.py).
+const iconOptions = [
+    '"Abrir al iniciar Windows": activa o desactiva el arranque automático.',
+    '"Abrir carpeta de registros": muestra los archivos de apoyo si algo no imprime.',
+    '"Salir": cierra el plugin; los tickets se imprimen de nuevo cuando lo vuelvas a abrir.',
+    'Si lo abres dos veces, un aviso te confirma que ya estaba activo: nunca se ejecutan copias duplicadas.',
 ];
 
 function close() {
@@ -39,7 +49,7 @@ function close() {
             </p>
 
             <p class="text-sm text-gray-500 dark:text-gray-400 m-0">
-                El plugin se abre en segundo plano: no muestra ninguna ventana ni aviso en pantalla.
+                El plugin funciona en segundo plano: no abre ninguna ventana, solo verás su ícono junto al reloj.
             </p>
 
             <ol class="space-y-3 list-none m-0 p-0">
@@ -52,6 +62,24 @@ function close() {
                     <p class="text-sm m-0 text-gray-700 dark:text-gray-300">{{ step }}</p>
                 </li>
             </ol>
+
+            <div
+                class="rounded-2xl border border-gray-100 dark:border-[#3a3a3a] bg-gray-50 dark:bg-[#1a1a1a] p-3"
+            >
+                <p class="m-0 text-2xs uppercase tracking-widest font-bold text-gray-500">
+                    Opciones del ícono
+                </p>
+                <ul class="mt-2 m-0 p-0 list-none space-y-1.5">
+                    <li
+                        v-for="option in iconOptions"
+                        :key="option"
+                        class="flex items-start gap-2 text-sm text-gray-700 dark:text-gray-300"
+                    >
+                        <i class="pi pi-angle-right !text-xs text-gray-400 mt-1" />
+                        <span>{{ option }}</span>
+                    </li>
+                </ul>
+            </div>
 
             <figure
                 class="m-0 rounded-2xl border border-gray-100 dark:border-[#3a3a3a] bg-gray-50 dark:bg-[#1a1a1a] p-3"
