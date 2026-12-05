@@ -30,4 +30,8 @@ Route::middleware('auth')->prefix('pos')->as('pos.')->group(function () {
 
     // Counter orders (pedidos created in the POS that are still on their way)
     Route::get('/counter-orders', [PointOfSaleController::class, 'getCounterOrders'])->name('counter-orders');
+
+    // Money still owed: apartados and credit sales, collected from the POS.
+    Route::get('/layaway-orders', [PointOfSaleController::class, 'getLayawayOrders'])->name('layaway-orders');
+    Route::get('/credit-orders', [PointOfSaleController::class, 'getCreditOrders'])->name('credit-orders');
 });

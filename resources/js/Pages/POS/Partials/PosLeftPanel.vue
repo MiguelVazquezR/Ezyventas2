@@ -27,6 +27,8 @@ const props = defineProps({
     cartItems: { type: Array, default: () => [] },
     posMode: { type: String, default: 'retail' },
     hasOnlineStore: { type: Boolean, default: false },
+    // Bank accounts offered by the refund step of the orders modal.
+    bankAccounts: { type: Array, default: () => [] },
     // Browser fullscreen state of the terminal, owned by the POS page. The toggle
     // is only rendered when the hosting page supports it (desktop terminal).
     isFullscreen: { type: Boolean, default: false },
@@ -292,13 +294,30 @@ const cashBalance = computed(() => {
 const cardTotal = computed(() => props.activeSession?.totals?.card || 0);
 const transferTotal = computed(() => props.activeSession?.totals?.transfer || 0);
 
-/**
- * The summary popup keeps a single cash action: ingreso and retiro share the
- * same dialog, so the cashier picks the direction inside instead of choosing
- * between two buttons.
- */
-const menuItems = ref([
-    { label: 'Movimiento de caja', icon: 'pi pi-arrow-right-arrow-left', command: () => openCashMovementModal() },
+/** Cash collected in the shift (without opening balance or movements). */
+const cashSalesTotal = computed(() => props.activeSession?.payments
+    ? props.activeSession.payments
+        .filter(p => p && p.payment_method === 'efectivo' && p.status === 'completado')
+        .reduce((sum, p) => sum + (parseFloat(p.amount) || 0), 0)
+    : 0);
+
+/** Amounts of the summary follow the shift audit format: es-MX with separators. */
+const formatCurrency = (value) => new Intl.NumberFormat('es-MX', {
+    style: 'currency',
+    currency: 'MXN',
+}).format(Number(value) || 0);
+
+/** Payment method tones shared with the shift audit table (CloseSessionAuditTable). */
+const methodTones = {
+    cash: 'bg-[#F0FDF4] text-[#32A786] dark:bg-accent-green-soft dark:text-accent-green-strong',
+    card: 'bg-[#EFF6FF] text-[#2563EB] dark:bg-accent-blue-soft dark:text-accent-blue-strong',
+    transfer: 'bg-[#FFF7ED] text-[#F97F2A] dark:bg-accent-orange-soft dark:text-accent-orange-strong',
+};
+
+const sessionPaymentRows = computed(() => [
+    { key: 'cash', label: 'Efectivo', icon: 'pi pi-money-bill', amount: cashSalesTotal.value },
+    { key: 'card', label: 'Tarjeta', icon: 'pi pi-credit-card', amount: cardTotal.value },
+    { key: 'transfer', label: 'Transferencia', icon: 'pi pi-arrows-h', amount: transferTotal.value },
 ]);
 
 const isCashMovementModalVisible = ref(false);
@@ -309,6 +328,39 @@ const openCashMovementModal = (type = 'ingreso') => {
     movementType.value = type;
     isCashMovementModalVisible.value = true;
 };
+
+/**
+ * The summary owns the single cash action: ingreso and retiro share the same
+ * dialog, so the cashier picks the direction inside. The popup closes first so
+ * the movement dialog never stacks over an open menu.
+ */
+const openCashMovementFromSummary = () => {
+    menu.value?.hide();
+    openCashMovementModal();
+};
+
+// --- Manual cash movements of the shift (ingresos / retiros) ---
+const cashMovements = computed(() => props.activeSession?.cash_movements ?? []);
+
+const movementsByType = (type) => cashMovements.value.filter(m => m && m.type === type);
+
+const movementTotals = computed(() => [
+    {
+        key: 'ingreso',
+        label: 'Ingresos',
+        icon: 'pi pi-arrow-down-left',
+        tone: 'bg-[#F0FDF4] text-[#32A786] dark:bg-accent-green-soft dark:text-accent-green-strong',
+        amount: movementsByType('ingreso').reduce((sum, m) => sum + (parseFloat(m.amount) || 0), 0),
+    },
+    {
+        key: 'egreso',
+        label: 'Retiros',
+        icon: 'pi pi-arrow-up-right',
+        tone: 'bg-red-50 text-red-500 dark:bg-red-900/25 dark:text-red-400',
+        amount: movementsByType('egreso').reduce((sum, m) => sum + (parseFloat(m.amount) || 0), 0),
+    },
+]);
+
 
 const handleMovementSubmitted = () => {
     emit('refreshSessionData');
@@ -496,7 +548,7 @@ defineExpose({
                 <!-- Botones de Acción Superiores -->
                 <div class="flex flex-wrap items-center gap-2">
                      <Button @click="openOrders" severity="secondary" icon="pi pi-truck" rounded
-                        v-tooltip.bottom="withShortcut('Pedidos', 'orders')"
+                        v-tooltip.bottom="withShortcut('Pedidos | Apartados | Créditos', 'orders')"
                         class="!w-10 !h-10 transition-colors" />
 
                     <Button @click="openCreateProduct" severity="secondary" icon="pi pi-plus" rounded
@@ -510,29 +562,69 @@ defineExpose({
                             class="!w-10 !h-10 transition-colors" />
                     </div>
 
-                    <Menu ref="menu" :model="menuItems" :popup="true">
+                    <!-- The summary popup is content-only: its actions live inside the cards -->
+                    <Menu ref="menu" :model="[]" :popup="true"
+                        :pt="{ root: { class: '!min-w-[22rem] !max-w-[24rem] !rounded-3xl !border-gray-200 dark:!border-[#3a3a3a]' } }">
                         <template #end>
-                            <div class="px-4 py-3 text-sm text-gray-700 dark:text-gray-200 space-y-3 bg-gray-50 dark:bg-[#1a1a1a] m-2 rounded-xl">
-                                <div>
-                                    <span class="text-2xs uppercase tracking-widest text-gray-500">Efectivo en caja</span>
-                                    <p class="text-2xl font-light tracking-tight text-gray-900 dark:text-white m-0">${{ cashBalance.toFixed(2) }}</p>
-                                </div>
-                                <div class="border-t border-gray-200 dark:border-[#3a3a3a] pt-3">
-                                    <span class="text-2xs uppercase tracking-widest text-gray-500">Ventas (sesión)</span>
-                                    <div class="flex justify-between items-center text-xs mt-2">
-                                        <span class="text-gray-600 dark:text-gray-400">Tarjeta</span>
-                                        <span class="font-medium tabular-nums">${{ cardTotal.toFixed(2) }}</span>
+                            <div class="px-4 py-3 m-2 space-y-4 max-h-[70vh] overflow-y-auto">
+                                <!-- Efectivo en caja: el único monto que vive en el cajón + su acción -->
+                                <div class="rounded-2xl border border-gray-200 dark:border-[#3a3a3a] bg-gray-50 dark:bg-[#1a1a1a] p-3 space-y-3">
+                                    <div class="flex items-center gap-3">
+                                        <div class="w-10 h-10 rounded-2xl flex items-center justify-center shrink-0"
+                                            :class="methodTones.cash">
+                                            <i class="pi pi-wallet !text-sm"></i>
+                                        </div>
+                                        <div class="min-w-0">
+                                            <span class="block text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Efectivo en caja</span>
+                                            <p class="text-xl font-light tracking-tight text-gray-900 dark:text-white m-0 tabular-nums whitespace-nowrap">
+                                                {{ formatCurrency(cashBalance) }}
+                                            </p>
+                                        </div>
                                     </div>
-                                    <div class="flex justify-between items-center text-xs mt-1">
-                                        <span class="text-gray-600 dark:text-gray-400">Transferencia</span>
-                                        <span class="font-medium tabular-nums">${{ transferTotal.toFixed(2) }}</span>
+
+                                    <Button label="Movimiento de caja" icon="pi pi-arrow-right-arrow-left"
+                                        severity="secondary" outlined @click="openCashMovementFromSummary"
+                                        class="w-full !rounded-full !text-2xs !uppercase !tracking-widest !font-bold !py-2" />
+                                </div>
+
+                                <!-- Ventas de la sesión por método de pago -->
+                                <div class="space-y-2">
+                                    <span class="block text-2xs uppercase tracking-widest font-bold text-gray-500 m-0 px-1">Ventas (sesión)</span>
+
+                                    <div v-for="row in sessionPaymentRows" :key="row.key"
+                                        class="flex items-center gap-3 rounded-2xl border border-gray-200 dark:border-[#3a3a3a] px-3 py-2.5">
+                                        <div class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0"
+                                            :class="methodTones[row.key]">
+                                            <i :class="[row.icon, '!text-xs']"></i>
+                                        </div>
+                                        <span class="flex-grow min-w-0 truncate text-sm text-gray-700 dark:text-gray-200">{{ row.label }}</span>
+                                        <span class="shrink-0 font-mono text-sm font-medium text-gray-900 dark:text-white tabular-nums whitespace-nowrap">
+                                            {{ formatCurrency(row.amount) }}
+                                        </span>
+                                    </div>
+                                </div>
+
+                                <!-- Movimientos manuales de la sesión: ingresos y retiros -->
+                                <div v-if="activeSession" class="space-y-2">
+                                    <span class="block text-2xs uppercase tracking-widest font-bold text-gray-500 m-0 px-1">Movimientos de caja</span>
+
+                                    <div v-for="total in movementTotals" :key="total.key"
+                                        class="flex items-center gap-3 rounded-2xl border border-gray-200 dark:border-[#3a3a3a] px-3 py-2.5">
+                                        <div class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0"
+                                            :class="total.tone">
+                                            <i :class="[total.icon, '!text-xs']"></i>
+                                        </div>
+                                        <span class="flex-grow min-w-0 truncate text-sm text-gray-700 dark:text-gray-200">{{ total.label }}</span>
+                                        <span class="shrink-0 font-mono text-sm font-medium text-gray-900 dark:text-white tabular-nums whitespace-nowrap">
+                                            {{ formatCurrency(total.amount) }}
+                                        </span>
                                     </div>
                                 </div>
                             </div>
 
                             <!-- Historial de la sesión, dentro del resumen y debajo de los totales -->
                             <button type="button" @click="openHistoryFromMenu"
-                                class="w-[calc(100%-1rem)] mx-2 mb-2 flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-[#2a2a2a] transition-colors">
+                                class="w-[calc(100%-2rem)] mx-4 mb-3 flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-[#2a2a2a] transition-colors">
                                 <i class="pi pi-replay !text-xs"></i>
                                 <span>Ver resumen</span>
                             </button>
@@ -664,7 +756,8 @@ defineExpose({
         <CashMovementModal v-if="activeSession" v-model:visible="isCashMovementModalVisible" :type="movementType"
             :session-id="activeSession.id" @submitted="handleMovementSubmitted" />
 
-        <OrdersModal v-model:visible="isOrdersModalVisible" :has-online-store="hasOnlineStore" />
+        <OrdersModal v-model:visible="isOrdersModalVisible" :has-online-store="hasOnlineStore"
+            :active-session="activeSession" :bank-accounts="bankAccounts" />
 
         <KeyboardShortcutsModal v-model:visible="isKeyboardShortcutsModalVisible" />
 

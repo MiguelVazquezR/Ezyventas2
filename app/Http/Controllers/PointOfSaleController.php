@@ -23,6 +23,7 @@ use App\Services\SmartCheckout\SmartPosSettingsService;
 use App\Services\TransactionPaymentService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\ValidationException;
@@ -35,10 +36,13 @@ use Laravel\Jetstream\Agent;
 
 class PointOfSaleController extends Controller implements HasMiddleware
 {
+    /** Rows each channel contributes to the merged orders board. */
+    private const BOARD_LIMIT = 25;
+
     public static function middleware(): array
     {
         return [
-            new Middleware('can:pos.access', only: ['index', 'searchCustomers', 'customerSummary', 'checkEntity', 'getOnlineOrders', 'getCounterOrders', 'updateOnlineOrderStatus']),
+            new Middleware('can:pos.access', only: ['index', 'searchCustomers', 'customerSummary', 'checkEntity', 'getOnlineOrders', 'getCounterOrders', 'getLayawayOrders', 'getCreditOrders', 'updateOnlineOrderStatus']),
             new Middleware('can:pos.create_sale', only: ['checkout']),
         ];
     }
@@ -78,7 +82,6 @@ class PointOfSaleController extends Controller implements HasMiddleware
 
         $joinableSessions = [];
         $availableCashRegisters = [];
-        $userBankAccounts = null;
 
         if (!$activeSession) {
             $joinableSessions = CashRegisterSession::where('status', CashRegisterSessionStatus::OPEN)
@@ -91,13 +94,18 @@ class PointOfSaleController extends Controller implements HasMiddleware
                 ->where('in_use', false)
                 ->select('id', 'name')
                 ->get();
-
-            if ($isOwner) {
-                $userBankAccounts = Auth::user()->branch->bankAccounts()->get();
-            } else {
-                $userBankAccounts = $user->bankAccounts()->get();
-            }
         }
+
+        // Bank accounts of the money flows that happen inside the POS: opening a
+        // session, refunding a cancellation and charging a transfer payment. The
+        // label is built here so every select shows the same readable option.
+        $userBankAccounts = ($isOwner ? $user->branch->bankAccounts() : $user->bankAccounts())
+            ->get()
+            ->each(function ($account) {
+                $identifier = $account->account_number ?? $account->card_number;
+                $lastDigits = $identifier ? ' (...' . substr($identifier, -4) . ')' : '';
+                $account->name = "{$account->account_name} - {$account->bank_name}{$lastDigits}";
+            });
 
         if ($activeSession) {
             $paymentTotals = $activeSession->payments
@@ -138,7 +146,7 @@ class PointOfSaleController extends Controller implements HasMiddleware
             'availableCashRegisters' => $availableCashRegisters,
             'availableTemplates' => $availableTemplates,
             'userBankAccounts' => $userBankAccounts,
-            'hasOnlineStore' => in_array('module_online_store', $user->branch?->subscription?->getActiveModuleKeys() ?? [], true),
+            'hasOnlineStore' => $this->branchHasOnlineStore($user),
             'scale' => [
                 'enabled' => $scaleEnabled,
                 // The scale has no permission of its own: every POS user may use
@@ -443,36 +451,7 @@ class PointOfSaleController extends Controller implements HasMiddleware
             ->toArray();
 
         return response()->json([
-            'orders' => $orders->through(fn(Order $order) => [
-                'id' => $order->id,
-                'order_number' => $order->formatted_order_number,
-                'customer_name' => $order->customer_name,
-                'customer_phone' => $order->customer_phone,
-                'delivery_type' => $order->delivery_type,
-                'payment_method' => $order->payment_method,
-                'status' => [
-                    'value' => $order->status->value,
-                    'label' => $order->status->label(),
-                    'color' => $order->status->color(),
-                ],
-                'all_statuses' => collect(OrderStatus::cases())
-                    ->reject(fn(OrderStatus $s) => $s === $order->status)
-                    ->map(fn(OrderStatus $s) => [
-                        'value' => $s->value,
-                        'label' => $s->label(),
-                    ])->values(),
-                'total' => (float) $order->total,
-                'items_count' => $order->items->count(),
-                'items' => $order->items->map(fn($item) => [
-                    'product_name' => $item->product_name,
-                    'quantity' => (float) $item->quantity,
-                    'unit_price' => (float) $item->unit_price,
-                    'subtotal' => (float) $item->subtotal,
-                ]),
-                'order_detail_url' => route('online-store.orders.show', $order->id),
-                'created_at' => $order->created_at->toISOString(),
-                'whats_app_link' => $order->whats_app_link,
-            ]),
+            'orders' => $orders->through(fn (Order $order) => $this->onlineOrderCardPayload($order)),
             'counts' => $counts,
             'statuses' => collect(OrderStatus::cases())->map(fn(OrderStatus $s) => [
                 'value' => $s->value,
@@ -483,27 +462,253 @@ class PointOfSaleController extends Controller implements HasMiddleware
     }
 
     /**
-     * Counter (POS) orders waiting to be delivered, for the unified orders modal.
-     *
-     * Read only: the delivery itself is confirmed from the transaction detail, so
-     * this endpoint never moves stock nor money.
+     * One online store order as the POS card renders it: the same shape the counter
+     * cards use, so a single card shows both channels and only the money keys come
+     * empty (the store never touches the till).
      */
-    public function getCounterOrders(Request $request): \Illuminate\Http\JsonResponse
+    private function onlineOrderCardPayload(Order $order): array
+    {
+        return [
+            'id' => $order->id,
+            // Where the order came from: the merged board shows both channels.
+            'source' => 'online',
+            'order_number' => $order->formatted_order_number,
+            'customer_id' => null,
+            'customer_name' => $order->customer_name,
+            'customer_phone' => $order->customer_phone,
+            'customer_balance' => 0.0,
+            'customer_available_credit' => 0.0,
+            'delivery_type' => $order->delivery_type,
+            'payment_method' => $order->payment_method,
+            'status' => [
+                'value' => $order->status->value,
+                'label' => $order->status->label(),
+                'color' => $order->status->color(),
+            ],
+            'all_statuses' => collect(OrderStatus::cases())
+                ->reject(fn (OrderStatus $status) => $status === $order->status)
+                ->map(fn (OrderStatus $status) => [
+                    'value' => $status->value,
+                    'label' => $status->label(),
+                ])->values(),
+            'total' => (float) $order->total,
+            // Nothing is collected here: the store handles its own payments.
+            'paid_amount' => null,
+            'remaining_due' => null,
+            'expiration_date' => null,
+            'days_to_expire' => null,
+            'items_count' => $order->items->count(),
+            'items' => $order->items->map(fn ($item) => [
+                'product_name' => $item->product_name,
+                'quantity' => (float) $item->quantity,
+                'unit_price' => (float) $item->unit_price,
+                'subtotal' => (float) $item->subtotal,
+            ])->values(),
+            'order_detail_url' => route('online-store.orders.show', $order->id),
+            'created_at' => $order->created_at->toISOString(),
+            'scheduled_at' => null,
+            'whats_app_link' => $order->whats_app_link,
+        ];
+    }
+
+    /**
+     * Pending orders of every channel in one single board.
+     *
+     * The counter keeps its delivery flow and the online store keeps its own
+     * statuses, but both share the card shape and are told apart by `source`, so
+     * the cashier reads one list and still knows where each order came from.
+     * Read only: money and delivery move from their own actions.
+     */
+    public function getCounterOrders(Request $request): JsonResponse
+    {
+        $user = Auth::user();
+        $branchId = (int) $user->branch_id;
+        $subscriptionId = (int) $user->branch->subscription_id;
+        $statusFilter = $request->input('status') ?: null;
+        $flowStatuses = TransactionStatus::deliveryFlow();
+        $flowValues = array_map(fn (TransactionStatus $status) => $status->value, $flowStatuses);
+        $hasOnlineStore = $this->branchHasOnlineStore($user);
+
+        // Each channel has its own statuses: a filter simply hides the other one.
+        $counterCards = ! $statusFilter || in_array($statusFilter, $flowValues, true)
+            ? $this->counterOrderCards($branchId, $statusFilter ? [$statusFilter] : $flowValues)
+            : [];
+
+        $onlineCards = $hasOnlineStore && $this->isOnlineStoreStatus($statusFilter)
+            ? $this->onlineOrderCards($subscriptionId, $statusFilter)
+            : [];
+
+        // Soonest scheduled delivery first; an online order falls back to the
+        // moment it was placed. Both are ISO strings, so they sort as text.
+        $cards = collect($counterCards)
+            ->concat($onlineCards)
+            ->sortBy(fn (array $card) => $card['scheduled_at'] ?? $card['created_at'])
+            ->values();
+
+        return response()->json([
+            'orders' => $cards,
+            'counts' => $this->boardCounts($branchId, $subscriptionId, $flowValues, $hasOnlineStore),
+            'statuses' => $this->boardStatuses($flowStatuses, $hasOnlineStore),
+        ]);
+    }
+
+    /**
+     * Counter orders of the merged board, soonest delivery first.
+     *
+     * @param  array<int, string>  $statuses  Statuses to list, already filtered.
+     * @return array<int, array<string, mixed>>
+     */
+    private function counterOrderCards(int $branchId, array $statuses): array
+    {
+        return Transaction::query()
+            ->where('branch_id', $branchId)
+            ->whereIn('status', $statuses)
+            ->with(['items', 'customer:id,name,phone,balance,credit_limit'])
+            ->orderBy('delivery_date')
+            ->limit(self::BOARD_LIMIT)
+            ->get()
+            ->map(fn (Transaction $transaction) => $this->orderCardPayload($transaction))
+            ->all();
+    }
+
+    /**
+     * Online store orders of the merged board, newest first.
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    private function onlineOrderCards(int $subscriptionId, ?string $status): array
+    {
+        return Order::query()
+            ->where('subscription_id', $subscriptionId)
+            ->when($status, fn ($query) => $query->where('status', $status))
+            ->with('items')
+            ->latest()
+            ->limit(self::BOARD_LIMIT)
+            ->get()
+            ->map(fn (Order $order) => $this->onlineOrderCardPayload($order))
+            ->all();
+    }
+
+    /**
+     * How many orders wait in each status: the counter ones plus, when the store
+     * module is active, the online ones (both flows never share a status value).
+     *
+     * @param  array<int, string>  $flowValues
+     * @return array<string, int>
+     */
+    private function boardCounts(int $branchId, int $subscriptionId, array $flowValues, bool $hasOnlineStore): array
+    {
+        $counts = Transaction::query()
+            ->where('branch_id', $branchId)
+            ->whereIn('status', $flowValues)
+            ->selectRaw('status, COUNT(*) as count')
+            ->groupBy('status')
+            ->pluck('count', 'status')
+            ->toArray();
+
+        if (! $hasOnlineStore) {
+            return $counts;
+        }
+
+        Order::query()
+            ->where('subscription_id', $subscriptionId)
+            ->selectRaw('status, COUNT(*) as count')
+            ->groupBy('status')
+            ->pluck('count', 'status')
+            ->each(function ($count, string $status) use (&$counts) {
+                $counts[$status] = ($counts[$status] ?? 0) + (int) $count;
+            });
+
+        return $counts;
+    }
+
+    /**
+     * Filter chips of the board: the counter statuses, plus the online store ones
+     * when the branch has the store module active.
+     *
+     * @param  array<int, TransactionStatus>  $flowStatuses
+     */
+    private function boardStatuses(array $flowStatuses, bool $hasOnlineStore): Collection
+    {
+        $transactionStatuses = collect($flowStatuses)->map(fn (TransactionStatus $status) => [
+            'value' => $status->value,
+            'label' => $status->label(),
+            'color' => $status->color(),
+        ]);
+
+        if (! $hasOnlineStore) {
+            return $transactionStatuses->values();
+        }
+
+        return $transactionStatuses
+            ->concat(collect(OrderStatus::cases())->map(fn (OrderStatus $status) => [
+                'value' => $status->value,
+                'label' => $status->label(),
+                'color' => $status->color(),
+            ]))
+            ->values();
+    }
+
+    /** Without the store module there is no online channel to merge in the board. */
+    private function branchHasOnlineStore($user): bool
+    {
+        return in_array('module_online_store', $user->branch?->subscription?->getActiveModuleKeys() ?? [], true);
+    }
+
+    /** A board filter belongs to the online store when there is none or it is an order status. */
+    private function isOnlineStoreStatus(?string $status): bool
+    {
+        if ($status === null) {
+            return true;
+        }
+
+        return in_array($status, array_map(fn (OrderStatus $case) => $case->value, OrderStatus::cases()), true);
+    }
+
+    /**
+     * Apartados that still owe money: the layaway tab of the orders modal.
+     */
+    public function getLayawayOrders(Request $request): JsonResponse
+    {
+        return $this->transactionOrders($request, [TransactionStatus::ON_LAYAWAY], ['layaway_expiration_date']);
+    }
+
+    /**
+     * Credit sales to settle: open credit and orders delivered but not paid.
+     */
+    public function getCreditOrders(Request $request): JsonResponse
+    {
+        return $this->transactionOrders(
+            $request,
+            [TransactionStatus::PENDING, TransactionStatus::DELIVERED_UNPAID],
+            ['layaway_expiration_date', 'created_at'],
+        );
+    }
+
+    /**
+     * Listing shared by every transaction tab of the orders modal: the same
+     * filters, the same card payload and the same status chips, so all the tabs
+     * behave the same way.
+     *
+     * @param  array<int, TransactionStatus>  $flowStatuses  Statuses the tab lists.
+     * @param  array<int, string>  $orderBy  Columns the tab sorts by.
+     */
+    private function transactionOrders(Request $request, array $flowStatuses, array $orderBy): JsonResponse
     {
         $user = Auth::user();
         $statusFilter = $request->input('status');
-
-        $flowStatuses = TransactionStatus::deliveryFlow();
         $flowValues = array_map(fn (TransactionStatus $status) => $status->value, $flowStatuses);
 
-        $base = Transaction::query()
+        $query = Transaction::query()
             ->where('branch_id', $user->branch_id)
-            ->whereIn('status', $statusFilter ? [$statusFilter] : $flowValues);
+            ->whereIn('status', $statusFilter ? [$statusFilter] : $flowValues)
+            ->with(['items', 'customer:id,name,phone,balance,credit_limit']);
 
-        $orders = $base->with(['items', 'customer:id,name,phone'])
-            ->orderBy('delivery_date')
-            ->paginate(15)
-            ->withQueryString();
+        foreach ($orderBy as $column) {
+            $query->orderBy($column);
+        }
+
+        $orders = $query->paginate(15)->withQueryString();
 
         // Count by status for the filter chips of the modal.
         $counts = Transaction::query()
@@ -515,40 +720,71 @@ class PointOfSaleController extends Controller implements HasMiddleware
             ->toArray();
 
         return response()->json([
-            'orders' => $orders->through(fn (Transaction $order) => [
-                'id' => $order->id,
-                'order_number' => $order->folio,
-                'customer_name' => $order->contact_info['name'] ?? $order->customer?->name ?? 'Público en general',
-                'customer_phone' => $order->contact_info['phone'] ?? $order->customer?->phone ?? '',
-                'delivery_type' => ($order->contact_info['fulfillment'] ?? 'delivery') === 'pickup' ? 'pickup' : 'delivery',
-                'payment_method' => null,
-                'status' => [
-                    'value' => $order->status->value,
-                    'label' => $order->status->label(),
-                    'color' => $order->status->color(),
-                ],
-                'all_statuses' => [],
-                'total' => (float) $order->total,
-                'remaining_due' => (float) $order->remaining_due,
-                'items_count' => $order->items->count(),
-                'items' => $order->items->map(fn ($item) => [
-                    'product_name' => $item->description,
-                    'quantity' => (float) $item->quantity,
-                    'unit_price' => (float) $item->unit_price,
-                    'subtotal' => (float) $item->line_total,
-                ]),
-                'order_detail_url' => route('transactions.show', $order->id),
-                'created_at' => $order->created_at->toISOString(),
-                'scheduled_at' => $order->delivery_date?->toISOString(),
-                'whats_app_link' => null,
-            ]),
+            'orders' => $orders->through(fn (Transaction $order) => $this->orderCardPayload($order)),
             'counts' => $counts,
             'statuses' => collect($flowStatuses)->map(fn (TransactionStatus $status) => [
                 'value' => $status->value,
                 'label' => $status->label(),
                 'color' => $status->color(),
-            ]),
+            ])->values(),
         ]);
+    }
+
+    /**
+     * One transaction as the orders modal card renders it. Counter orders,
+     * apartados and credit sales share the shape, so a single card shows them all
+     * and every action (collect, reschedule, cancel) finds its data in place.
+     */
+    private function orderCardPayload(Transaction $transaction): array
+    {
+        $contact = is_array($transaction->contact_info) ? $transaction->contact_info : [];
+        $expiration = $transaction->layaway_expiration_date;
+        $total = (float) $transaction->total;
+        // One query per row: remaining_due would ask for total_paid again.
+        $paid = (float) $transaction->total_paid;
+
+        return [
+            'id' => $transaction->id,
+            // Where the order came from: the merged board shows both channels.
+            'source' => 'counter',
+            'order_number' => $transaction->folio,
+            'customer_id' => $transaction->customer_id,
+            'customer_name' => $contact['name'] ?? $transaction->customer?->name ?? 'Público en general',
+            'customer_phone' => $contact['phone'] ?? $transaction->customer?->phone ?? '',
+            // The payment dialog shows the store-wide standing of the client, so it
+            // travels with the card instead of asking for it again.
+            'customer_balance' => (float) ($transaction->customer?->balance ?? 0),
+            'customer_available_credit' => (float) ($transaction->customer?->available_credit ?? 0),
+            'delivery_type' => ($contact['fulfillment'] ?? 'delivery') === 'pickup' ? 'pickup' : 'delivery',
+            'payment_method' => null,
+            'status' => [
+                'value' => $transaction->status->value,
+                'label' => $transaction->status->label(),
+                'color' => $transaction->status->color(),
+            ],
+            // Transaction statuses are read only here: money and delivery move
+            // from their own actions, each one with its own rules.
+            'all_statuses' => [],
+            'total' => $total,
+            'paid_amount' => $paid,
+            'remaining_due' => max(0, $total - $paid),
+            // Due date of an apartado or a credit sale (null on a plain order).
+            'expiration_date' => $expiration?->toDateString(),
+            'days_to_expire' => $expiration
+                ? (int) now()->startOfDay()->diffInDays($expiration->copy()->startOfDay(), false)
+                : null,
+            'items_count' => $transaction->items->count(),
+            'items' => $transaction->items->map(fn ($item) => [
+                'product_name' => $item->description,
+                'quantity' => (float) $item->quantity,
+                'unit_price' => (float) $item->unit_price,
+                'subtotal' => (float) $item->line_total,
+            ])->values(),
+            'order_detail_url' => route('transactions.show', $transaction->id),
+            'created_at' => $transaction->created_at->toISOString(),
+            'scheduled_at' => $transaction->delivery_date?->toISOString(),
+            'whats_app_link' => null,
+        ];
     }
 
     /**

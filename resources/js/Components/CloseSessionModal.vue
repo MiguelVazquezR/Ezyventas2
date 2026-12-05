@@ -24,6 +24,16 @@ const otherUsers = computed(() => {
     return props.session.users.filter(user => user.id !== currentUser.value.id);
 });
 
+/**
+ * Every cashier connected to the shift, with the one running the register
+ * flagged: the warning screen has to name who is about to be disconnected.
+ */
+const sessionUsers = computed(() => (props.session?.users ?? []).map(user => ({
+    id: user.id,
+    name: user.name,
+    isCurrent: user.id === currentUser.value.id,
+})));
+
 /** Shift header of the closing screen: terminal, session and opening time. */
 const shiftOpenedAt = computed(() => {
     if (!props.session?.opened_at) return null;
@@ -122,9 +132,31 @@ const submitFinalClose = () => {
                      <i class="pi pi-exclamation-triangle !text-2xl"></i>
                  </div>
                  <h3 class="text-2xl font-light tracking-tight text-gray-900 dark:text-white m-0 mb-3 text-center">Advertencia de sistema</h3>
-                 <p class="text-sm text-gray-600 dark:text-gray-400 mb-8 max-w-md text-center leading-relaxed m-0">
-                    Estás a punto de iniciar el cierre definitivo. Esta acción cerrará los cobros y <strong>expulsará a todos</strong> de la sesión.
+                 <p class="text-sm text-gray-600 dark:text-gray-400 mb-6 max-w-md text-center leading-relaxed m-0">
+                    Estás a punto de iniciar el cierre definitivo. Esta acción cerrará los cobros y <strong>expulsará de la sesión</strong> a los siguientes usuarios:
                  </p>
+
+                 <!-- Cajeros conectados que perderán la sesión al confirmar el corte -->
+                 <div class="w-full max-w-sm rounded-2xl border border-gray-200 dark:border-[#3a3a3a] bg-white dark:bg-[#1a1a1a] p-3 mb-8">
+                     <span class="block text-2xs uppercase tracking-widest font-bold text-gray-500 m-0 mb-2 px-1">
+                         Conectados ahora ({{ sessionUsers.length }})
+                     </span>
+                     <ul class="m-0 p-0 list-none space-y-1">
+                         <li v-for="user in sessionUsers" :key="user.id"
+                             class="flex items-center gap-3 px-1 py-1.5">
+                             <div class="w-8 h-8 rounded-full flex items-center justify-center shrink-0"
+                                 :class="user.isCurrent ? 'bg-red-50 text-red-500 dark:bg-red-900/25 dark:text-red-400' : 'bg-gray-100 text-gray-500 dark:bg-[#2a2a2a] dark:text-gray-400'">
+                                 <i class="pi pi-user !text-2xs"></i>
+                             </div>
+                             <span class="flex-grow min-w-0 truncate text-sm text-gray-900 dark:text-white">{{ user.name }}</span>
+                             <span v-if="user.isCurrent"
+                                 class="shrink-0 rounded-full bg-red-50 px-2 py-0.5 text-2xs font-bold uppercase tracking-widest text-red-600 dark:bg-red-900/25 dark:text-red-400">
+                                 Tú
+                             </span>
+                         </li>
+                     </ul>
+                 </div>
+
                  <div class="flex w-full max-w-sm gap-3">
                      <Button label="Atrás" icon="pi pi-arrow-left" @click="view = 'initial'" severity="secondary" text class="flex-1 !uppercase !tracking-widest !text-xs !font-bold" />
                      <Button label="Proceder al corte" @click="view = 'finalClose'" severity="danger" class="flex-1 !uppercase !tracking-widest !text-xs !font-bold" />

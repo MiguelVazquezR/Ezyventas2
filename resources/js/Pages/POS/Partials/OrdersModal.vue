@@ -1,22 +1,38 @@
 <script setup>
 /**
- * Unified orders modal: one single place for every order a cashier has to keep
- * an eye on, whatever channel it came from.
+ * Unified orders dialog: one single place for every order the cashier has to keep
+ * an eye on, whatever channel it came from. The tabs split the work by what the
+ * order still needs, so the cashier goes from tracking a delivery to collecting
+ * an apartado without leaving the terminal.
  *
- * - "Mostrador": pedidos created in the POS that are still to be delivered or
- *   paid (read only, they link to the transaction detail).
- * - "Tienda en línea": orders from the online store, whose status can be moved
- *   forward from here when the branch has the store enabled.
+ * - "Pedidos": pending deliveries of both channels, counter and online store,
+ *   told apart by the channel tag of each card.
+ * - "Apartados": layaways that still owe money.
+ * - "Créditos": credit sales and orders delivered but not settled.
+ *
+ * Counter orders, apartados and credit sales are collected, cancelled and
+ * rescheduled inside this dialog; the online store orders only change status,
+ * because they live in their own table. Every money action needs an open cash
+ * session, so the cards stay read only when the till is closed.
  */
 import { ref, computed, watch } from 'vue';
 import axios from 'axios';
 import { useToast } from 'primevue/usetoast';
 import { useConfirm } from 'primevue/useconfirm';
+import PaymentModal from '@/Components/PaymentModal.vue';
+import TransactionCancellationModal from '@/Pages/Transaction/Partials/TransactionCancellationModal.vue';
+import ExtendLayawayModal from '@/Pages/Transaction/Partials/ExtendLayawayModal.vue';
+import { usePosOrderActions } from '@/Composables/usePosOrderActions';
 import OrderCard from './OrderCard.vue';
 
 const props = defineProps({
     visible: { type: Boolean, default: false },
+    // Without the store module there is no online channel to tell apart.
     hasOnlineStore: { type: Boolean, default: false },
+    // Open cash session of the terminal: collecting money is impossible without it.
+    activeSession: { type: Object, default: null },
+    // Bank accounts offered when a cancellation refunds by transfer.
+    bankAccounts: { type: Array, default: () => [] },
 });
 
 const emit = defineEmits(['update:visible']);
@@ -24,13 +40,25 @@ const emit = defineEmits(['update:visible']);
 const toast = useToast();
 const confirm = useConfirm();
 
-/** Channel → endpoint that feeds the list. */
-const CHANNEL_ENDPOINTS = {
-    counter: 'pos.counter-orders',
-    online: 'pos.online-orders',
+/** Tab → endpoint that feeds the list. */
+const TAB_ENDPOINTS = {
+    orders: 'pos.counter-orders',
+    layaway: 'pos.layaway-orders',
+    credit: 'pos.credit-orders',
 };
 
-const channel = ref('counter');
+/** Tabs of the dialog, ordered by how often the cashier needs them. */
+const TABS = [
+    // Counter and online store deliveries share this tab.
+    { value: 'orders', label: 'Pedidos', icon: 'pi pi-truck' },
+    { value: 'layaway', label: 'Apartados', icon: 'pi pi-bookmark' },
+    { value: 'credit', label: 'Créditos', icon: 'pi pi-credit-card' },
+];
+
+/** Statuses whose due date can still be moved (`transactions.extend-layaway`). */
+const EXTENDABLE_STATUSES = ['apartado', 'pendiente'];
+
+const activeTab = ref('orders');
 const orders = ref([]);
 const counts = ref({});
 const statuses = ref([]);
@@ -38,24 +66,15 @@ const activeStatus = ref('');
 const isLoading = ref(false);
 const isUpdating = ref(false);
 
-const channels = computed(() => {
-    const options = [{ label: 'Mostrador', value: 'counter', icon: 'pi pi-shop' }];
-
-    if (props.hasOnlineStore) {
-        options.push({ label: 'Tienda en línea', value: 'online', icon: 'pi pi-globe' });
-    }
-
-    return options;
-});
-
 const fetchOrders = async () => {
     isLoading.value = true;
 
     try {
         const params = activeStatus.value ? { status: activeStatus.value } : {};
-        const { data } = await axios.get(route(CHANNEL_ENDPOINTS[channel.value]), { params });
+        const { data } = await axios.get(route(TAB_ENDPOINTS[activeTab.value]), { params });
 
-        orders.value = data.orders?.data || [];
+        // The merged board answers with a plain list, the money tabs with paginators.
+        orders.value = Array.isArray(data.orders) ? data.orders : (data.orders?.data || []);
         counts.value = data.counts || {};
         statuses.value = data.statuses || [];
     } catch (error) {
@@ -71,10 +90,10 @@ const resetAndFetch = () => {
     fetchOrders();
 };
 
-const switchChannel = (value) => {
-    if (channel.value === value) return;
+const switchTab = (value) => {
+    if (activeTab.value === value) return;
 
-    channel.value = value;
+    activeTab.value = value;
     resetAndFetch();
 };
 
@@ -87,10 +106,43 @@ watch(() => props.visible, (value) => {
     if (value) resetAndFetch();
 });
 
-watch(() => props.hasOnlineStore, (hasStore) => {
-    if (!hasStore && channel.value === 'online') {
-        channel.value = 'counter';
-    }
+// ─── Money and due date actions ───────────────────────────
+// The composable owns the three dialogs (collect, cancel, reschedule) and posts
+// to the transaction endpoints, so the rules stay on the server.
+const {
+    collectClient, collectTotal, isPaymentModalVisible, isPaying,
+    closePayment, submitPayment, openPayment,
+    cancellationTarget, isCancellationModalVisible, openCancellation,
+    orderToExtend, isExtendModalVisible, openExtend, closeExtend,
+} = usePosOrderActions({
+    activeSession: computed(() => props.activeSession),
+    onRefresh: fetchOrders,
+});
+
+/** Closing the cancellation dialog means the sale was cancelled: refresh in place. */
+const handleCancellationVisible = (value) => {
+    isCancellationModalVisible.value = value;
+
+    if (!value) fetchOrders();
+};
+
+/** Only a sale that still owes money can be collected. */
+const canCollect = (order) => order.source !== 'online' && Number(order.remaining_due ?? 0) > 0.01;
+
+/** The due date belongs to apartados and credit sales, never to a plain order. */
+const canExtend = (order) => EXTENDABLE_STATUSES.includes(order.status?.value);
+
+/** An online order lives in its own table: it only moves status from here. */
+const canCancel = (order) => order.source !== 'online';
+
+/**
+ * The date picker of the extend dialog reads a full timestamp: noon keeps the
+ * day the server sent without any timezone shift.
+ */
+const extendCurrentDate = computed(() => {
+    const value = orderToExtend.value?.expiration_date;
+
+    return value ? `${value}T12:00:00` : null;
 });
 
 // ─── Status update (online store only) ────────────────────
@@ -120,7 +172,7 @@ const updateOrderStatus = async (order, newStatusValue) => {
             status: newStatusValue,
         });
 
-        const index = orders.value.findIndex((item) => item.id === order.id);
+        const index = orders.value.findIndex((item) => item.source === 'online' && item.id === order.id);
 
         if (index !== -1) {
             orders.value[index].status = data.status;
@@ -141,12 +193,13 @@ const updateOrderStatus = async (order, newStatusValue) => {
 // ─── Helpers ──────────────────────────────────────────────
 const getStatusCount = (statusValue) => counts.value?.[statusValue] || 0;
 
-/** Pending orders of the active channel, printed as the pulsing badge. */
-const pendingTotal = computed(() => {
-    if (channel.value === 'online') return getStatusCount('pending');
+/** Statuses that no longer need work: the badge of the dialog skips them. */
+const CLOSED_STATUSES = ['completado', 'cancelado', 'reembolsado', 'cambiado', 'delivered', 'cancelled'];
 
-    return Object.values(counts.value || {}).reduce((total, count) => total + Number(count), 0);
-});
+/** Orders still waiting for something on the active tab, printed as the badge. */
+const pendingTotal = computed(() => statuses.value
+    .filter((status) => !CLOSED_STATUSES.includes(status.value))
+    .reduce((total, status) => total + getStatusCount(status.value), 0));
 </script>
 
 <template>
@@ -166,7 +219,7 @@ const pendingTotal = computed(() => {
     >
         <template #header>
             <div class="flex items-center gap-3">
-                <h2 class="text-xl font-light tracking-tight text-gray-900 dark:text-white m-0">Pedidos</h2>
+                <h2 class="text-xl font-light tracking-tight text-gray-900 dark:text-white m-0">Pedidos y saldos pendientes</h2>
                 <span v-if="pendingTotal > 0" class="flex items-center gap-1.5 bg-orange-50 dark:bg-orange-900/20 text-orange-700 dark:text-orange-400 text-2xs font-bold px-2.5 py-1 rounded-full border border-orange-200 dark:border-orange-900/30">
                     <span class="w-1.5 h-1.5 rounded-full bg-orange-500 shadow-[0_0_6px_rgba(249,115,22,0.8)] animate-pulse" />
                     {{ pendingTotal }} pendiente{{ pendingTotal !== 1 ? 's' : '' }}
@@ -174,19 +227,28 @@ const pendingTotal = computed(() => {
             </div>
         </template>
 
-        <!-- Channel tabs (the online store tab only exists when the store does) -->
-        <div v-if="channels.length > 1" class="flex flex-wrap gap-2 mb-4">
+        <!-- Tabs: the pending work of the branch, split by what each order needs -->
+        <div class="flex flex-wrap gap-2 mb-3">
             <Button
-                v-for="option in channels"
+                v-for="option in TABS"
                 :key="option.value"
                 :label="option.label"
                 :icon="option.icon"
-                :severity="channel === option.value ? 'primary' : 'secondary'"
-                :outlined="channel !== option.value"
+                :severity="activeTab === option.value ? 'primary' : 'secondary'"
+                :outlined="activeTab !== option.value"
                 size="small"
                 class="!text-2xs !uppercase !tracking-widest !font-bold"
-                @click="switchChannel(option.value)"
+                @click="switchTab(option.value)"
             />
+        </div>
+
+        <!-- Money needs an open till: say it before the cashier taps a card -->
+        <div v-if="!activeSession"
+            class="flex items-start gap-2 bg-orange-50 dark:bg-orange-900/10 border border-orange-100 dark:border-orange-900/30 rounded-2xl px-4 py-3 mb-4">
+            <i class="pi pi-exclamation-triangle !text-xs text-orange-500 mt-0.5" />
+            <p class="text-xs text-orange-700 dark:text-orange-400 m-0">
+                Abre una sesión de caja para cobrar, cancelar o mover fechas.
+            </p>
         </div>
 
         <!-- Status filters -->
@@ -229,11 +291,17 @@ const pendingTotal = computed(() => {
         <div v-else class="space-y-3 max-h-[55vh] overflow-y-auto custom-scrollbar pr-1">
             <OrderCard
                 v-for="order in orders"
-                :key="`${channel}-${order.id}`"
+                :key="`${order.source}-${order.id}`"
                 :order="order"
-                :channel="channel"
+                :show-channel="hasOnlineStore"
                 :updating="isUpdating"
+                :can-collect="canCollect(order)"
+                :can-extend="canExtend(order)"
+                :can-cancel="canCancel(order)"
                 @status-change="(status) => handleStatusChange(order, status)"
+                @collect="openPayment(order)"
+                @cancel="openCancellation(order)"
+                @extend="openExtend(order)"
             />
         </div>
 
@@ -250,4 +318,37 @@ const pendingTotal = computed(() => {
             </div>
         </template>
     </Dialog>
+
+    <!-- Cobro del saldo: el mismo procesador de pagos del POS, sin salir de aquí.
+         Modo "flexible" = el mismo flujo de abono que usa el detalle de la venta. -->
+    <PaymentModal
+        :visible="isPaymentModalVisible"
+        @update:visible="closePayment"
+        :total-amount="collectTotal"
+        :client="collectClient"
+        :allow-credit="false"
+        :allow-layaway="false"
+        :loading="isPaying"
+        payment-mode="flexible"
+        @submit="submitPayment"
+    />
+
+    <!-- Cancelación: si ya hay dinero cobrado pregunta qué hacer con él -->
+    <TransactionCancellationModal
+        :visible="isCancellationModalVisible"
+        @update:visible="handleCancellationVisible"
+        :transaction="cancellationTarget"
+        :active-session="activeSession"
+        :bank-accounts="bankAccounts"
+    />
+
+    <!-- Nueva fecha límite de un apartado o de un crédito -->
+    <ExtendLayawayModal
+        v-if="orderToExtend"
+        :visible="isExtendModalVisible"
+        @update:visible="isExtendModalVisible = $event"
+        :transaction-id="orderToExtend.id"
+        :current-date="extendCurrentDate"
+        @success="closeExtend"
+    />
 </template>

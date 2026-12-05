@@ -5,10 +5,12 @@ import { computed, onMounted, onUnmounted, ref, watch, provide } from 'vue';
 import AppFooter from './AppFooter.vue';
 import AppSidebar from './AppSidebar.vue';
 import AppTopbar from './AppTopbar.vue';
+import MobileBottomNav from './Partials/Navigation/MobileBottomNav.vue';
 import { useToast } from 'primevue/usetoast';
 import { Link } from '@inertiajs/vue3';
 import SessionClosedModal from '@/Components/SessionClosedModal.vue';
 import AiChatDrawer from '@/Components/AiChatDrawer.vue';
+import { useAiAssistant, useAiAssistantShortcut } from '@/Composables/useAiAssistant';
 import { useSessionKeepAlive } from '@/Composables/useSessionKeepAlive';
 
 defineProps({
@@ -51,8 +53,9 @@ provide('activeSession', computed(() => page.props.activeSession));
 const { layoutConfig, layoutState, isSidebarActive } = useLayout();
 const outsideClickListener = ref(null);
 
-// ── AI Chat Drawer ──
-const aiDrawerVisible = ref(false);
+// ── AI Chat Drawer: the state is shared with the topbar field and Ctrl + K ──
+const { visible: aiDrawerVisible } = useAiAssistant();
+useAiAssistantShortcut();
 
 const toast = useToast();
 
@@ -132,9 +135,21 @@ function unbindOutsideClickListener() {
 }
 function isOutsideClicked(event) {
     const sidebarEl = document.querySelector('.layout-sidebar');
-    const topbarEl = document.querySelector('.layout-menu-button');
+    const menuButtonEl = document.querySelector('.mobile-nav-menu-button');
+    const target = event.target;
 
-    return !(sidebarEl.isSameNode(event.target) || sidebarEl.contains(event.target) || topbarEl.isSameNode(event.target) || topbarEl.contains(event.target));
+    // On mobile the hamburger lives in the bottom bar, so that button is part of
+    // the sidebar shell and must not close it on its own click.
+    const clickedSidebar = sidebarEl?.contains(target) ?? false;
+    const clickedMenuButton = menuButtonEl?.contains(target) ?? false;
+
+    // Dialogs and drawers are teleported to <body>: a click inside one of them
+    // (for example the suggestions dialog opened from the sidebar) is not a click
+    // outside the menu.
+    const clickedOverlay = target instanceof Element
+        && target.closest('.p-dialog, .p-drawer, .p-confirmdialog') !== null;
+
+    return !(clickedSidebar || clickedMenuButton || clickedOverlay);
 }
 
 // --- INICIO: NUEVA LÓGICA DE BROADCASTING ---
@@ -231,6 +246,7 @@ watch(activeSession, (newSession, oldSession) => {
                 <slot />
             </main>
         </div>
+        <MobileBottomNav />
         <div class="layout-mask animate-fadein"></div>
     </div>
     <Toast :escape="false" />
@@ -244,186 +260,15 @@ watch(activeSession, (newSession, oldSession) => {
     />
     <!-- --- FIN: NUEVO MODAL AÑADIDO --- -->
 
-    <!-- ── AI Chat floating trigger button ── -->
-    <button
-        type="button"
-        class="ai-fab"
-        @click="aiDrawerVisible = true"
-        :aria-label="'Abrir asistente IA'"
-    >
-        <!-- Lava lamp ring: spinning conic gradient + drifting color blobs -->
-        <span class="ai-fab-lava" aria-hidden="true"></span>
-        <span class="ai-fab-blob ai-fab-blob--a" aria-hidden="true"></span>
-        <span class="ai-fab-blob ai-fab-blob--b" aria-hidden="true"></span>
-
-        <!-- Matte black core with the agent icon -->
-        <span class="ai-fab-core">
-            <i class="pi pi-sparkles ai-fab-icon" aria-hidden="true" />
-        </span>
-    </button>
-
-    <!-- ── AI Chat Drawer ── -->
+    <!-- ── AI Chat Drawer: opened from the topbar field and Ctrl + K ── -->
     <AiChatDrawer v-model:visible="aiDrawerVisible" />
 </template>
 
 <style scoped>
-/* ── AI floating trigger: matte black core with a lava-lamp ring ── */
-.ai-fab {
-    position: fixed;
-    bottom: 0.5rem;
-    right: 0.5rem;
-    z-index: 50;
-    width: 3rem;
-    height: 3rem;
-    padding: 0;
-    border: 0;
-    border-radius: 9999px;
-    background: transparent;
-    cursor: pointer;
-    isolation: isolate;
-    transition: transform 0.25s ease;
-    -webkit-tap-highlight-color: transparent;
-}
-
-.ai-fab:hover {
-    transform: scale(1.06);
-}
-
-.ai-fab:active {
-    transform: scale(0.94);
-}
-
-.ai-fab:focus-visible {
-    outline: 2px solid #c084fc;
-    outline-offset: 4px;
-}
-
-/* Base ring: full color wheel rotating behind the core */
-.ai-fab-lava {
-    position: absolute;
-    inset: -3px;
-    border-radius: 9999px;
-    background: conic-gradient(
-        from 0deg,
-        #ff5f6d,
-        #ff9a3c,
-        #ffe066,
-        #57e389,
-        #22d3ee,
-        #6366f1,
-        #c084fc,
-        #f472b6,
-        #ff5f6d
-    );
-    filter: blur(5px) saturate(1.5);
-    animation: lava-spin 9s linear infinite;
-    transition: filter 0.3s ease;
-    will-change: transform;
-}
-
-.ai-fab:hover .ai-fab-lava {
-    filter: blur(6px) saturate(1.8);
-}
-
-/* Organic color blobs drifting on top of the ring */
-.ai-fab-blob {
-    position: absolute;
-    inset: -3px;
-    border-radius: 9999px;
-    pointer-events: none;
-    mix-blend-mode: screen;
-}
-
-.ai-fab-blob--a {
-    background:
-        radial-gradient(circle at 30% 22%, rgba(244, 114, 182, 0.95), transparent 55%),
-        radial-gradient(circle at 78% 82%, rgba(34, 211, 238, 0.9), transparent 55%);
-    filter: blur(4px);
-    animation: lava-swirl-a 7s ease-in-out infinite;
-    will-change: transform, opacity;
-}
-
-.ai-fab-blob--b {
-    background:
-        radial-gradient(circle at 72% 24%, rgba(250, 204, 21, 0.85), transparent 55%),
-        radial-gradient(circle at 24% 76%, rgba(139, 92, 246, 0.9), transparent 55%);
-    filter: blur(4px);
-    animation: lava-swirl-b 11s ease-in-out infinite;
-    will-change: transform, opacity;
-}
-
-/* Opaque black core keeps the icon crisp above the glow */
-.ai-fab-core {
-    position: absolute;
-    inset: 3px;
-    z-index: 1;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border-radius: 9999px;
-    background: #050505;
-    box-shadow:
-        inset 0 0 0 1px rgba(255, 255, 255, 0.08),
-        inset 0 1px 0 rgba(255, 255, 255, 0.12);
-}
-
-.ai-fab-icon {
-    display: inline-block;
-    font-size: 1.25rem;
-    color: #ffffff;
-    filter: drop-shadow(0 0 6px rgba(244, 114, 182, 0.55));
-    animation: lava-icon-breathe 3.5s ease-in-out infinite;
-}
-
-@keyframes lava-spin {
-    to {
-        transform: rotate(360deg);
-    }
-}
-
-@keyframes lava-swirl-a {
-    0%,
-    100% {
-        transform: rotate(0deg) scale(1);
-        opacity: 0.8;
-    }
-
-    50% {
-        transform: rotate(200deg) scale(1.1);
-        opacity: 1;
-    }
-}
-
-@keyframes lava-swirl-b {
-    0%,
-    100% {
-        transform: rotate(0deg) scale(1.06);
-        opacity: 0.75;
-    }
-
-    50% {
-        transform: rotate(-180deg) scale(0.94);
-        opacity: 1;
-    }
-}
-
-@keyframes lava-icon-breathe {
-    0%,
-    100% {
-        transform: scale(1);
-    }
-
-    50% {
-        transform: scale(1.08);
-    }
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .ai-fab-lava,
-    .ai-fab-blob,
-    .ai-fab-icon {
-        animation: none;
+/* Mobile shell: the fixed bottom navigation needs room at the end of the page. */
+@media (max-width: 991px) {
+    .layout-main {
+        padding-bottom: calc(5rem + env(safe-area-inset-bottom));
     }
 }
 </style>
-

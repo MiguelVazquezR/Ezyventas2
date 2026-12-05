@@ -93,6 +93,8 @@ const submitCancellation = () => {
 
     router.post(route('transactions.cancel', props.transaction.id), payload, {
         preserveScroll: true,
+        // The page that hosts the dialog keeps its state (POS cart, filters).
+        preserveState: true,
         onSuccess: () => {
             isVisible.value = false; // Cerramos el modal
         },

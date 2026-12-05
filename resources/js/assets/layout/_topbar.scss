@@ -13,30 +13,6 @@
     display: flex;
     align-items: center;
 
-    .layout-topbar-logo-container {
-        width: 20rem;
-        display: flex;
-        align-items: center;
-    }
-
-    .layout-topbar-logo {
-        display: inline-flex;
-        align-items: center;
-        font-size: 1.5rem;
-        border-radius: var(--content-border-radius);
-        color: var(--text-color);
-        font-weight: 500;
-        gap: 0.5rem;
-
-        svg {
-            width: 3rem;
-        }
-
-        &:focus-visible {
-            @include focused();
-        }
-    }
-
     .layout-topbar-action {
         display: inline-flex;
         justify-content: center;
@@ -71,10 +47,6 @@
         }
     }
 
-    .layout-menu-button {
-        margin-right: 0.5rem;
-    }
-
     .layout-topbar-menu-button {
         display: none;
     }
@@ -98,16 +70,7 @@
 
 @media (max-width: 991px) {
     .layout-topbar {
-        padding: 0 2rem;
-
-        .layout-topbar-logo-container {
-            width: auto;
-        }
-
-        .layout-menu-button {
-            margin-left: 0;
-            margin-right: 0.5rem;
-        }
+        padding: 0 1rem;
 
         .layout-topbar-menu-button {
             display: inline-flex;

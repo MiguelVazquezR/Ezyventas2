@@ -700,7 +700,7 @@ const orderableCartTotal = computed(() => Math.max(currentCartTotal.value - cart
                 <!-- PANEL IZQUIERDO DE PRODUCTOS (Ocupa toda la pantalla en móvil) -->
                 <PosLeftPanel ref="posLeftPanel" :products="products" :categories="categories" :pending-carts="pendingCarts"
                     :filters="filters" :active-session="activeSession" :cart-items="cartItems"
-                    :pos-mode="posMode" :has-online-store="hasOnlineStore"
+                    :pos-mode="posMode" :has-online-store="hasOnlineStore" :bank-accounts="userBankAccounts"
                     @add-to-cart="handleAddToCart"
                     @resume-cart="resumePendingCart" @delete-cart="deletePendingCart"
                     @product-created-and-add-to-cart="handleProductCreatedAndAddToCart"

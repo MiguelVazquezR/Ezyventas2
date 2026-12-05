@@ -43,6 +43,9 @@ const submit = () => {
     router.put(route('transactions.extend-layaway', props.transactionId), {
         new_expiration_date: toLocalISOString(newDate.value)
     }, {
+        // The dialog is opened over the POS: the terminal keeps its cart.
+        preserveScroll: true,
+        preserveState: true,
         onSuccess: () => {
             isVisible.value = false;
             emit('success');

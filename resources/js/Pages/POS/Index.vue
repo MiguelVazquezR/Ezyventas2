@@ -747,7 +747,7 @@ usePosShortcuts({
                 <div class="lg:w-2/3 xl:w-3/4 h-full overflow-hidden rounded-3xl">
                     <PosLeftPanel ref="posLeftPanel" :products="products" :categories="categories" :pending-carts="pendingCarts"
                         :filters="filters" :active-session="activeSession" :cart-items="cartItems" :pos-mode="posMode"
-                        :has-online-store="hasOnlineStore"
+                        :has-online-store="hasOnlineStore" :bank-accounts="userBankAccounts"
                         :is-fullscreen="isFullscreen" :is-fullscreen-supported="isFullscreenSupported"
                         @add-to-cart="handleAddToCart" @resume-cart="resumePendingCart" @delete-cart="deletePendingCart"
                         @product-created-and-add-to-cart="handleProductCreatedAndAddToCart"

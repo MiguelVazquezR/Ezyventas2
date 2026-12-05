@@ -281,7 +281,7 @@ const paginatorPt = {
                 leave-active-class="transform transition duration-200 ease-in"
                 leave-from-class="translate-y-0 opacity-100" leave-to-class="translate-y-full opacity-0">
 
-                <div v-if="selectedProducts.length > 0" class="fixed bottom-8 left-1/2 transform -translate-x-1/2 z-50 bg-white dark:bg-[#232323] p-3 rounded-full shadow-2xl border border-gray-200 dark:border-[#4a4a4a] flex items-center gap-4 max-w-[95vw] sm:max-w-[90vw]">
+                <div v-if="selectedProducts.length > 0" class="fixed bottom-24 lg:bottom-8 left-1/2 transform -translate-x-1/2 z-50 bg-white dark:bg-[#232323] p-3 rounded-full shadow-2xl border border-gray-200 dark:border-[#4a4a4a] flex items-center gap-4 max-w-[95vw] sm:max-w-[90vw]">
 
                     <div class="flex items-center gap-3 pl-3">
                         <div class="w-8 h-8 rounded-full bg-primary-500 text-white flex items-center justify-center font-bold text-sm shadow-[0_0_10px_rgba(59,130,246,0.5)]">

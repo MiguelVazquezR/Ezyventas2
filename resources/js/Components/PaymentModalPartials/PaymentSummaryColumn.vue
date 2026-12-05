@@ -16,8 +16,8 @@ const props = defineProps({
 const emit = defineEmits(['change-client', 'cancel-client-change', 'remove-client']);
 
 const formatCurrency = (value) => {
-    // if (typeof value != 'number') return '$0.00';
-    return new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN' }).format(value);
+    // A client without balance data must print $0.00, never "$NaN".
+    return new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN' }).format(Number(value) || 0);
 };
 
 const displayAmount = computed(() => {

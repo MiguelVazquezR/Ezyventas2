@@ -6,6 +6,15 @@ import axios from 'axios';
 const page = usePage();
 const notifications = computed(() => page.props.notifications || { unread_updates: 0 });
 
+// 'icon' is the compact topbar button; 'sidebar' is the full width row used in
+// the fixed footer of the lateral menu.
+defineProps({
+    variant: {
+        type: String,
+        default: 'icon',
+    },
+});
+
 const isReleaseNotesDrawerVisible = ref(false);
 const releaseNotes = ref([]);
 const isLoadingNotes = ref(false);
@@ -57,7 +66,19 @@ const drawerPt = {
 </script>
 
 <template>
-    <button type="button" class="relative mr-2 flex items-center justify-center w-10 h-10 rounded-full hover:bg-gray-100 dark:hover:bg-[#1a1a1a] transition-colors" @click="openReleaseNotes" v-tooltip.bottom="'Novedades'">
+    <!-- Variante lateral: renglón de ancho completo para el pie del menú -->
+    <button v-if="variant === 'sidebar'" type="button"
+        class="w-full flex items-center gap-3 px-3 py-2.5 rounded-2xl text-gray-300 hover:text-white hover:bg-white/10 transition-colors text-left"
+        @click="openReleaseNotes">
+        <i class="pi pi-megaphone !text-base" :class="{ '!text-blue-400': notifications.unread_updates > 0 }"></i>
+        <span class="flex-1 min-w-0 text-sm font-medium truncate">Novedades</span>
+        <span v-if="notifications.unread_updates > 0"
+            class="flex-shrink-0 inline-flex items-center justify-center min-w-5 h-5 px-1.5 rounded-full bg-blue-500 text-3xs font-bold text-white">
+            {{ notifications.unread_updates }}
+        </span>
+    </button>
+
+    <button v-else type="button" class="relative mr-2 flex items-center justify-center w-10 h-10 rounded-full hover:bg-gray-100 dark:hover:bg-[#1a1a1a] transition-colors" @click="openReleaseNotes" v-tooltip.bottom="'Novedades'">
         <!-- Anillo de pulso sutil detrás del ícono -->
         <span v-if="notifications.unread_updates > 0" class="absolute inset-0 rounded-full bg-blue-500/20 animate-ping z-0"></span>
         <i class="pi pi-megaphone !text-xl text-gray-400 relative z-10" :class="{'!text-blue-500': notifications.unread_updates > 0}"></i>
