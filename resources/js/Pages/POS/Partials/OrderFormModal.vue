@@ -34,7 +34,9 @@ const form = reactive({
     contact_phone: '',
     address: createEmptyAddress(),
     delivery_date: null,
-    shipping_cost: 0,
+    // Starts blank so the placeholder "$0.00" shows and the cashier types
+    // without clearing a zero first. A blank value means 0.
+    shipping_cost: null,
     notes: '',
     save_customer_address: true,
     // 'on_delivery' (contra entrega) or 'immediate' (pago inmediato). The parent
@@ -127,7 +129,7 @@ const resetForm = () => {
     form.contact_phone = '';
     form.address = createEmptyAddress();
     form.delivery_date = null;
-    form.shipping_cost = 0;
+    form.shipping_cost = null;
     form.notes = '';
     form.save_customer_address = true;
     form.payment_type = 'on_delivery';
@@ -177,16 +179,21 @@ const handleSubmit = () => {
             root: { class: 'overflow-hidden' },
             header: { class: 'px-6 md:px-8 py-5 md:py-6' },
             title: { class: 'text-xl md:text-2xl font-light tracking-tight m-0' },
-            content: { class: 'px-6 md:px-8 py-6' },
+            content: { class: 'px-6 md:px-8 py-0 overflow-x-hidden' },
             footer: { class: 'px-6 md:px-8 py-4 md:py-5' }
         }">
 
-        <Stepper v-model:value="currentStep" linear class="w-full">
-            <StepList :pt="{ root: { class: '!p-0' } }">
-                <Step :value="1">Entrega</Step>
-                <Step :value="2">Cliente</Step>
-                <Step :value="3">Logística</Step>
-            </StepList>
+        <Stepper v-model:value="currentStep" class="w-full" @update:value="stepErrors = []">
+            <!-- The step list stays pinned while the long last step scrolls. -->
+            <div
+                class="sticky top-0 z-10 -mx-6 md:-mx-8 px-6 md:px-8 pt-6 pb-3 bg-white dark:bg-[#232323]">
+                <StepList :pt="{ root: { class: '!p-0 !overflow-x-hidden' } }">
+                    <Step :value="1">Entrega</Step>
+                    <!-- Going back is always allowed; moving forward stays behind "Continuar". -->
+                    <Step :value="2" :disabled="currentStep < 2">Cliente</Step>
+                    <Step :value="3" :disabled="currentStep < 3">Logística</Step>
+                </StepList>
+            </div>
 
             <StepPanels :pt="{ root: { class: '!p-0 !mt-6' } }">
                 <StepPanel :value="1" :pt="{ root: { class: '!p-0' } }">
@@ -215,7 +222,7 @@ const handleSubmit = () => {
             </Message>
         </div>
 
-        <div class="flex justify-end mt-6">
+        <div class="flex justify-end mt-6 pb-6">
             <div
                 class="flex flex-col items-end gap-1 px-6 py-4 rounded-3xl border border-gray-100 dark:border-[#3a3a3a] bg-gray-50 dark:bg-[#1a1a1a]">
                 <p class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Total del pedido</p>

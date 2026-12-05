@@ -98,7 +98,7 @@ const submit = () => {
                 <label for="movement-amount" class="block text-2xs uppercase tracking-widest font-bold text-gray-400 dark:text-gray-500 mb-2">
                     {{ amountLabel }} *
                 </label>
-                <InputNumber id="movement-amount" v-model="form.amount" mode="currency" currency="MXN" locale="es-MX"
+                <InputNumber placeholder="$0.00" id="movement-amount" v-model="form.amount" mode="currency" currency="MXN" locale="es-MX"
                     class="w-full"
                     :autofocus="true"
                     :pt="{

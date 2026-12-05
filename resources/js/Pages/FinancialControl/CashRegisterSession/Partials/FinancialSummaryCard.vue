@@ -103,7 +103,7 @@ function saveClosingCash() {
 
                             <!-- Modo edición -->
                             <div v-if="isEditingClosingCash" class="flex flex-col items-center gap-2">
-                                <InputNumber
+                                <InputNumber placeholder="$0.00"
                                     v-model="closingCashEditValue"
                                     mode="currency"
                                     currency="MXN"

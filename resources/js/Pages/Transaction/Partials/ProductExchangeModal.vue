@@ -685,7 +685,7 @@ const nextStep3 = (activateCallback) => { if (validateStep3()) activateCallback(
                                         </div>
                                         <div>
                                             <InputLabel value="Monto a cobrar" class="mb-1" />
-                                            <InputNumber v-model="paymentAmount" mode="currency" currency="MXN"
+                                            <InputNumber placeholder="$0.00" v-model="paymentAmount" mode="currency" currency="MXN"
                                                 locale="es-MX" class="w-full" :disabled="paymentMethod === 'credito'" />
                                         </div>
                                     </div>

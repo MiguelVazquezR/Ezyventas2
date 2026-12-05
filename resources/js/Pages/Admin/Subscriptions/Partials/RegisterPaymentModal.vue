@@ -125,7 +125,7 @@ const togglePt = {
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
                     <div class="flex flex-col gap-1.5">
                         <label class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Monto *</label>
-                        <InputNumber
+                        <InputNumber placeholder="$0.00"
                             v-model="registerForm.payment_amount"
                             mode="currency"
                             currency="MXN"

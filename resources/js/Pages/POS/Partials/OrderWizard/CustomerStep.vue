@@ -51,7 +51,7 @@ const handleCustomerCreated = (customer) => emit('customer-created', customer);
                 <IconField class="flex-1">
                     <InputIcon>
                         <i v-if="isSearching" class="pi pi-spin pi-spinner"></i>
-                        <i v-else class="pi pi-search"></i>
+                        <i v-else class="pi pi-user-plus"></i>
                     </InputIcon>
                     <AutoComplete v-model="selectedCustomer" :suggestions="customerSuggestions" optionLabel="name"
                         forceSelection fluid :delay="400" emptyMessage="No se encontraron clientes"

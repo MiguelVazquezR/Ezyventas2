@@ -264,7 +264,7 @@ const submit = () => {
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <div>
                         <InputLabel for="credit_limit" value="Límite de crédito" />
-                        <InputNumber id="credit_limit" v-model="form.credit_limit" mode="currency" currency="MXN" locale="es-MX" class="w-full mt-1" />
+                        <InputNumber placeholder="$0.00" id="credit_limit" v-model="form.credit_limit" mode="currency" currency="MXN" locale="es-MX" class="w-full mt-1" />
                         <small class="text-gray-500">Monto máximo que el cliente puede deber.</small>
                     </div>
 

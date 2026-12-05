@@ -212,7 +212,7 @@ const confirmRemovePriceTier = (event, index) => {
                         </div>
                         <div class="flex-1 w-full relative">
                             <InputLabel :value="`Precio unitario`" class="text-xs mb-1 font-semibold" />
-                            <InputNumber v-model="tier.price" mode="currency" currency="MXN" locale="es-MX"
+                            <InputNumber placeholder="$0.00" v-model="tier.price" mode="currency" currency="MXN" locale="es-MX"
                                 class="w-full" />
                             <InputError :message="form.errors[`price_tiers.${index}.price`]" class="mt-1" />
                         </div>

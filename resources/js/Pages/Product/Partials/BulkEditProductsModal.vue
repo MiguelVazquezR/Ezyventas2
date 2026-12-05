@@ -140,12 +140,12 @@ const submitBulkUpdate = () => {
 
                         <!-- Precio -->
                         <td class="px-4 py-2">
-                            <InputNumber v-model="item.selling_price" mode="currency" currency="MXN" locale="es-MX" class="w-full" inputClass="!p-1 !text-sm w-full" />
+                            <InputNumber placeholder="$0.00" v-model="item.selling_price" mode="currency" currency="MXN" locale="es-MX" class="w-full" inputClass="!p-1 !text-sm w-full" />
                         </td>
 
                         <!-- Costo -->
                         <td class="px-4 py-2">
-                            <InputNumber v-if="item.type === 'product'" v-model="item.cost_price" mode="currency" currency="MXN" locale="es-MX" class="w-full" inputClass="!p-1 !text-sm w-full" />
+                            <InputNumber placeholder="$0.00" v-if="item.type === 'product'" v-model="item.cost_price" mode="currency" currency="MXN" locale="es-MX" class="w-full" inputClass="!p-1 !text-sm w-full" />
                             <InputText v-else disabled placeholder="Heredado" class="w-full opacity-60 italic !p-1 !text-sm text-center" v-tooltip.top="'Heredado del producto base'" />
                         </td>
 

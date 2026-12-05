@@ -121,7 +121,7 @@ const cancel = () => {
 
                 <div class="flex flex-col gap-1.5 mb-2">
                     <label class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Precio mensual *</label>
-                    <InputNumber v-model="form.monthly_price" mode="currency" currency="MXN" locale="es-MX" class="w-full" :pt="telemetryNumberPt" />
+                    <InputNumber placeholder="$0.00" v-model="form.monthly_price" mode="currency" currency="MXN" locale="es-MX" class="w-full" :pt="telemetryNumberPt" />
                     <Message v-if="form.errors.monthly_price" severity="error" variant="simple" size="small">{{ form.errors.monthly_price }}</Message>
                 </div>
                 <p class="text-2xs uppercase tracking-widest text-gray-500 m-0 mt-2">Valor en moneda base (MXN).</p>

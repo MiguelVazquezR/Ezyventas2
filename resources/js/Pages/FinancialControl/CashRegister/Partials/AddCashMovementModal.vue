@@ -122,7 +122,7 @@ const textareaPt = {
                 <span class="text-2xs uppercase tracking-widest font-bold text-gray-400 dark:text-gray-500 block mb-2">
                     Monto *
                 </span>
-                <InputNumber id="amount" v-model="form.amount" mode="currency" currency="MXN" locale="es-MX" :min="0.01" :pt="{ input: inputPt }" />
+                <InputNumber placeholder="$0.00" id="amount" v-model="form.amount" mode="currency" currency="MXN" locale="es-MX" :min="0.01" :pt="{ input: inputPt }" />
                 <InputError :message="form.errors.amount" class="mt-2" />
             </div>
 

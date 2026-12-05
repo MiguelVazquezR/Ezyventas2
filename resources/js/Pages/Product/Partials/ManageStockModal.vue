@@ -420,7 +420,7 @@ const submit = () => {
                     <!-- Input Monto Manual -->
                     <div v-if="form.expense_amount_type === 'manual'">
                         <InputLabel value="Total pagado" />
-                        <InputNumber v-model="form.expense_amount" mode="currency" currency="MXN" locale="es-MX"
+                        <InputNumber placeholder="$0.00" v-model="form.expense_amount" mode="currency" currency="MXN" locale="es-MX"
                             class="w-full mt-1" :min="0" />
                         <InputError :message="form.errors.expense_amount" class="mt-1" />
                     </div>

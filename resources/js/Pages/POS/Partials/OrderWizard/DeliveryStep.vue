@@ -71,31 +71,30 @@ const openShippingCostNumpad = (event) => openNumpad({
 
 <template>
     <div class="flex flex-col gap-6">
-        <div class="flex flex-col gap-2">
-            <label class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">
-                {{ isDelivery ? 'Fecha y hora de entrega *' : 'Fecha y hora de recolección *' }}
-            </label>
-            <DatePicker v-model="form.delivery_date" showTime hourFormat="12" dateFormat="dd/mm/yy"
-                placeholder="Selecciona fecha y hora" class="w-full"
-                :pt="{
-                    input: { root: { class: 'w-full transition-colors !py-3' } }
-                }" />
-        </div>
-
-        <div v-if="isDelivery" class="flex flex-col gap-4">
-            <div
+        <div class="flex flex-col gap-4">
+            <div v-if="isDelivery"
                 class="rounded-3xl border border-gray-100 dark:border-[#3a3a3a] overflow-hidden [--p-accordion-panel-border-width:0px] [--p-accordion-header-border-width:0px] [--p-accordion-header-first-border-width:0px] [--p-accordion-header-background:transparent] [--p-accordion-header-hover-background:transparent] [--p-accordion-header-active-background:transparent] [--p-accordion-header-active-hover-background:transparent] [--p-accordion-header-padding:1rem] [--p-accordion-content-border-width:0px] [--p-accordion-content-background:transparent] [--p-accordion-content-padding:0_1rem_1rem_1rem]">
                 <Accordion v-model:value="expandedPanels">
                     <AccordionPanel value="address">
                         <AccordionHeader :pt="{ toggleicon: { class: '!size-4' } }">
                             <div class="flex items-center gap-3">
-                                <div class="w-8 h-8 rounded-full bg-gray-50 dark:bg-[#1a1a1a] border border-gray-100 dark:border-[#3a3a3a] flex items-center justify-center text-gray-500">
-                                    <i class="pi pi-map-marker !text-sm"></i>
+                                <div class="w-8 h-8 rounded-full flex items-center justify-center border"
+                                    :class="addressPreview
+                                        ? 'bg-gray-50 dark:bg-[#1a1a1a] border-gray-100 dark:border-[#3a3a3a] text-gray-500'
+                                        : 'bg-red-50 dark:bg-red-900/20 border-red-100 dark:border-red-900/40 text-red-500 dark:text-red-400'">
+                                    <i class="!text-sm"
+                                        :class="addressPreview ? 'pi pi-map-marker' : 'pi pi-exclamation-triangle'"></i>
                                 </div>
                                 <div class="flex flex-col text-left">
                                     <span class="text-sm font-medium text-gray-900 dark:text-white m-0">Dirección</span>
-                                    <span class="text-2xs uppercase tracking-widest text-gray-500 m-0">
-                                        {{ addressPreview ? 'Dirección de entrega' : 'Sin dirección registrada' }}
+                                    <span v-if="addressPreview"
+                                        class="text-xs text-gray-600 dark:text-gray-400 m-0 leading-relaxed break-words">
+                                        {{ addressPreview }}
+                                    </span>
+                                    <span v-else
+                                        class="flex items-center gap-1.5 text-2xs uppercase tracking-widest font-bold text-red-500 dark:text-red-400 m-0">
+                                        <i class="pi pi-exclamation-triangle !text-xs"></i>
+                                        Sin dirección registrada
                                     </span>
                                 </div>
                             </div>
@@ -180,16 +179,29 @@ const openShippingCostNumpad = (event) => openNumpad({
                 </Accordion>
             </div>
 
-            <div class="flex flex-col gap-2 max-w-xs">
-                <label class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Cargo por envío</label>
-                <InputNumber v-model="form.shipping_cost" mode="currency" currency="MXN" locale="es-MX"
-                    :min="0" placeholder="$0.00" class="w-full"
-                    :pt="{ input: { root: { class: 'w-full transition-colors !py-3', ...numpadInputProps } } }"
-                    @focus="openShippingCostNumpad" @blur="closeNumpad" />
+            <div class="grid grid-cols-1 gap-4" :class="isDelivery ? 'md:grid-cols-2' : ''">
+                <div class="flex flex-col gap-2">
+                    <label class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">
+                        {{ isDelivery ? 'Fecha y hora de entrega *' : 'Fecha y hora de recolección *' }}
+                    </label>
+                    <DatePicker v-model="form.delivery_date" showTime hourFormat="12" dateFormat="dd/mm/yy"
+                        placeholder="Selecciona fecha y hora" class="w-full"
+                        :pt="{
+                            input: { root: { class: 'w-full transition-colors !py-3' } }
+                        }" />
+                </div>
+
+                <div v-if="isDelivery" class="flex flex-col gap-2">
+                    <label class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Cargo por envío</label>
+                    <InputNumber v-model="form.shipping_cost" mode="currency" currency="MXN" locale="es-MX"
+                        :min="0" placeholder="$0.00" class="w-full"
+                        :pt="{ input: { root: { class: 'w-full transition-colors !py-3', ...numpadInputProps } } }"
+                        @focus="openShippingCostNumpad" @blur="closeNumpad" />
+                </div>
             </div>
         </div>
 
-        <div v-else
+        <div v-if="!isDelivery"
             class="flex items-start gap-4 p-4 rounded-2xl border border-blue-100 dark:border-blue-900/30 bg-blue-50 dark:bg-blue-900/10">
             <div class="w-9 h-9 rounded-full bg-blue-100 dark:bg-blue-900/40 text-blue-600 dark:text-blue-400 flex items-center justify-center flex-shrink-0">
                 <i class="pi pi-shop !text-base"></i>
@@ -245,15 +257,6 @@ const openShippingCostNumpad = (event) => openNumpad({
             <div v-if="isDelivery" class="flex items-center justify-between gap-4">
                 <span class="text-2xs uppercase tracking-widest font-bold text-gray-500">Envío</span>
                 <span class="text-sm text-gray-700 dark:text-gray-300">{{ formatCurrency(shippingCost) }}</span>
-            </div>
-            <div class="flex items-end justify-between gap-4 pt-3 border-t border-gray-100 dark:border-[#3a3a3a]">
-                <div class="flex flex-col">
-                    <span class="text-2xs uppercase tracking-widest font-bold text-gray-500">Total del pedido</span>
-                    <span class="text-2xs text-gray-400">Se actualiza al cambiar el envío</span>
-                </div>
-                <span class="text-3xl font-light tracking-tight text-gray-900 dark:text-white leading-none">
-                    {{ formatCurrency(grandTotal) }}
-                </span>
             </div>
         </div>
     </div>

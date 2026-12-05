@@ -9,6 +9,27 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta http-equiv="Permissions-Policy" content="unload=*">
 
+    {{-- Applies the saved theme before the first paint so dark mode users never
+         see the light shell flash white. Mirrors resources/js/Layouts/composables/layout.js --}}
+    <script>
+        (function () {
+            try {
+                var stored = window.localStorage.getItem('ezyventas-theme');
+                var isDark = stored
+                    ? stored === 'dark'
+                    : window.matchMedia('(prefers-color-scheme: dark)').matches;
+
+                if (isDark) {
+                    document.documentElement.classList.add('app-dark');
+                }
+
+                document.documentElement.style.colorScheme = isDark ? 'dark' : 'light';
+            } catch (error) {
+                // Storage blocked: fall back to the light theme for this visit.
+            }
+        })();
+    </script>
+
     <title inertia>{{ config('app.name', 'Ezy Ventas') }}</title>
 
     <!-- Fonts -->

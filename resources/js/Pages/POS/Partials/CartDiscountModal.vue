@@ -17,7 +17,12 @@ const discountModes = [
 ];
 
 const mode = ref('amount');
-const value = ref(0);
+// An empty field is the resting state: a pre-filled zero forces the cashier to
+// clear it before typing the real discount, so the placeholder carries the zero.
+const value = ref(null);
+// Validation stays quiet until the cashier interacts, so the dialog never opens
+// already shouting in red.
+const touched = ref(false);
 
 const roundMoney = (amount) => Math.round((Number(amount) || 0) * 100) / 100;
 
@@ -25,8 +30,11 @@ const roundMoney = (amount) => Math.round((Number(amount) || 0) * 100) / 100;
 watch(() => props.visible, (isVisible) => {
     if (!isVisible) return;
 
+    const currentDiscount = roundMoney(props.discount?.value);
+
     mode.value = props.discount?.mode === 'percent' ? 'percent' : 'amount';
-    value.value = Number(props.discount?.value) || 0;
+    value.value = currentDiscount > 0 ? currentDiscount : null;
+    touched.value = currentDiscount > 0;
 });
 
 /** The discount in money: a percentage is resolved against the current subtotal. */
@@ -43,6 +51,8 @@ const amountPreview = computed(() => {
 const totalPreview = computed(() => roundMoney(props.subtotal - amountPreview.value));
 
 const validationMessage = computed(() => {
+    if (!touched.value) return '';
+
     const numeric = Number(value.value) || 0;
 
     if (numeric <= 0) return 'Captura un descuento mayor a cero.';
@@ -103,11 +113,13 @@ const removeDiscount = () => {
                 <label class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">
                     {{ mode === 'percent' ? 'Porcentaje' : 'Monto' }}
                 </label>
-                <InputNumber v-if="mode === 'amount'" v-model="value" mode="currency" currency="MXN" :min="0"
-                    :minFractionDigits="2" :maxFractionDigits="2" class="w-full" inputId="cart-discount-amount"
+                <InputNumber v-if="mode === 'amount'" v-model="value" mode="currency" currency="MXN" locale="es-MX"
+                    placeholder="$0.00" :min="0" :minFractionDigits="2" :maxFractionDigits="2" class="w-full"
+                    inputId="cart-discount-amount" @input="touched = true"
                     :pt="{ input: { root: { class: 'w-full min-w-0 !py-3 !text-2xl !font-light' } } }" />
-                <InputNumber v-else v-model="value" mode="decimal" suffix="%" :min="0" :minFractionDigits="0"
-                    :maxFractionDigits="2" class="w-full" inputId="cart-discount-percent"
+                <InputNumber v-else v-model="value" mode="decimal" suffix="%" locale="es-MX" placeholder="0" :min="0"
+                    :minFractionDigits="0" :maxFractionDigits="2" class="w-full" inputId="cart-discount-percent"
+                    @input="touched = true"
                     :pt="{ input: { root: { class: 'w-full min-w-0 !py-3 !text-2xl !font-light' } } }" />
                 <Message v-if="validationMessage" severity="error" variant="simple" size="small">{{ validationMessage }}</Message>
             </div>

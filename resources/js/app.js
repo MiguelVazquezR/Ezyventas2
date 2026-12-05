@@ -7,13 +7,14 @@ import { resolvePageComponent } from 'laravel-vite-plugin/inertia-helpers';
 import { ZiggyVue } from '../../vendor/tightenco/ziggy';
 
 import PrimeVue from 'primevue/config';
-import ConfirmationService from 'primevue/confirmationservice';
+import ConfirmationPlugin from './plugins/confirmation';
 import ToastService from 'primevue/toastservice';
 import "primeicons/primeicons.css";
 import "quill/dist/quill.snow.css";
 
 import '@/assets/styles.scss';
 import Ezyventas from './presets/ezyventas';
+import { initializeTheme } from './Layouts/composables/layout';
 import { initEcho } from './bootstrap';
 
 const appName = import.meta.env.VITE_APP_NAME || 'Ezy Ventas';
@@ -35,6 +36,9 @@ createInertiaApp({
     title: (title) => (title ? `${title} - ${appName}` : appName),
     resolve: (name) => resolvePageComponent(`./Pages/${name}.vue`, import.meta.glob('./Pages/**/*.vue')),
     setup({ el, App, props, plugin }) {
+        // Restore the saved theme before the first Inertia page renders.
+        initializeTheme();
+
         // Defer WebSocket initialization to authenticated users only
         if (props.initialPage.props.auth?.user) {
             initEcho();
@@ -77,7 +81,7 @@ createInertiaApp({
                 }
             })
             .use(ToastService)
-            .use(ConfirmationService)
+            .use(ConfirmationPlugin)
             .mount(el);
     },
     progress: {

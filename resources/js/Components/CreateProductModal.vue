@@ -74,7 +74,7 @@ const submit = async () => {
             </div>
             <div>
                 <InputLabel for="product-price" value="Precio de Venta *" />
-                <InputNumber id="product-price" v-model="form.selling_price" mode="currency" currency="MXN" locale="es-MX" class="w-full mt-1" inputClass="w-full" />
+                <InputNumber placeholder="$0.00" id="product-price" v-model="form.selling_price" mode="currency" currency="MXN" locale="es-MX" class="w-full mt-1" inputClass="w-full" />
                 <InputError :message="errors.selling_price ? errors.selling_price[0] : ''" class="mt-1" />
             </div>
             <div class="flex justify-end gap-2 mt-4">

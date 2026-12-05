@@ -9,9 +9,10 @@ import { usePermissions } from '@/Composables';
 import TopbarReleaseNotes from './Partials/Topbar/TopbarReleaseNotes.vue';
 import TopbarNotifications from './Partials/Topbar/TopbarNotifications.vue';
 import TopbarReferrals from './Partials/Topbar/TopbarReferrals.vue';
+import TopbarThemeToggle from './Partials/Topbar/TopbarThemeToggle.vue';
 import SupportModal from './Partials/Topbar/SupportModal.vue';
 
-const { toggleMenu: toggleSidebar, toggleDarkMode, isDarkTheme } = useLayout();
+const { toggleMenu: toggleSidebar } = useLayout();
 const page = usePage();
 const { hasPermission } = usePermissions();
 
@@ -193,6 +194,7 @@ const drawerPt = {
             <TopbarReleaseNotes />
             <TopbarNotifications />
             <TopbarReferrals v-if="isOwner" />
+            <TopbarThemeToggle />
 
             <!-- Menú Usuario (Mobile) -->
             <button type="button" class="relative flex items-center justify-center w-10 h-10 rounded-full hover:bg-gray-100 dark:hover:bg-[#1a1a1a] transition-colors lg:hidden" @click="openMobileUserMenu">

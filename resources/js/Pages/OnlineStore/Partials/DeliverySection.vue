@@ -57,12 +57,12 @@ defineProps({
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div class="flex flex-col gap-1.5">
                     <label class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Costo de envío</label>
-                    <InputNumber v-model="form.delivery_fee" mode="currency" currency="MXN" :pt="{ input: { root: { class: 'w-full !text-sm' } } }" />
+                    <InputNumber placeholder="$0.00" v-model="form.delivery_fee" mode="currency" currency="MXN" :pt="{ input: { root: { class: 'w-full !text-sm' } } }" />
                     <Message v-if="form.errors.delivery_fee" severity="error" variant="simple" size="small">{{ form.errors.delivery_fee }}</Message>
                 </div>
                 <div class="flex flex-col gap-1.5">
                     <label class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Envío gratis a partir de</label>
-                    <InputNumber v-model="form.free_shipping_minimum" mode="currency" currency="MXN" :pt="{ input: { root: { class: 'w-full !text-sm' } } }" />
+                    <InputNumber placeholder="$0.00" v-model="form.free_shipping_minimum" mode="currency" currency="MXN" :pt="{ input: { root: { class: 'w-full !text-sm' } } }" />
                     <p class="text-xs text-gray-400 dark:text-gray-500 m-0 leading-relaxed">
                         <i class="pi pi-info-circle !text-xs mr-1" />
                         Si el total del pedido alcanza este monto, el envío será gratis. Deja en 0 para cobrar envío siempre.

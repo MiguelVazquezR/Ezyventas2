@@ -90,7 +90,7 @@ watch(() => props.form.create_customer, (newValue) => {
                 </div>
                 <div v-if="form.create_customer" class="transition-all">
                     <InputLabel for="credit_limit" value="Asignar límite de crédito" />
-                    <InputNumber id="credit_limit" v-model="form.credit_limit" mode="currency" currency="MXN"
+                    <InputNumber placeholder="$0.00" id="credit_limit" v-model="form.credit_limit" mode="currency" currency="MXN"
                         locale="es-MX" class="w-full mt-1" />
                     <InputError :message="form.errors.credit_limit" class="mt-2" />
                 </div>

@@ -189,7 +189,7 @@ watch(activeSession, (newSession) => {
                 </div>
                 <div class="md:col-span-2">
                     <InputLabel for="amount" value="Monto *" />
-                    <InputNumber id="amount" v-model="form.amount" mode="currency" currency="MXN" locale="es-MX"
+                    <InputNumber placeholder="$0.00" id="amount" v-model="form.amount" mode="currency" currency="MXN" locale="es-MX"
                         class="w-full mt-1" />
                     <InputError :message="form.errors.amount" class="mt-2" />
                 </div>

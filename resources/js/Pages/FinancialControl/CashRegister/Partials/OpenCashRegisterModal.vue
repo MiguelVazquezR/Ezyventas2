@@ -139,7 +139,7 @@ const tagPt = {
                             <span class="text-2xs uppercase tracking-widest font-bold text-gray-400 dark:text-gray-500 block mb-2">
                                 Fondo de caja inicial (Efectivo) *
                             </span>
-                            <InputNumber id="opening_cash_balance" v-model="form.opening_cash_balance" mode="currency"
+                            <InputNumber placeholder="$0.00" id="opening_cash_balance" v-model="form.opening_cash_balance" mode="currency"
                                 currency="MXN" locale="es-MX" :min="0" :pt="{ input: inputPt }" />
                             <InputError :message="form.errors.opening_cash_balance" class="mt-2" />
                         </div>
@@ -150,7 +150,7 @@ const tagPt = {
                                 <span class="text-2xs uppercase tracking-widest font-bold text-gray-400 dark:text-gray-500 block mb-2 flex items-center gap-1">
                                     <i class="pi pi-building !text-3xs"></i> {{ account.bank_name }} ({{ account.account_name }})
                                 </span>
-                                <InputNumber :id="'bank-balance-' + account.id" v-model="account.balance" mode="currency"
+                                <InputNumber placeholder="$0.00" :id="'bank-balance-' + account.id" v-model="account.balance" mode="currency"
                                     currency="MXN" locale="es-MX" :min="0" :pt="{ input: inputPt }" />
                                 <InputError :message="form.errors[`bank_accounts.${index}.balance`]" class="mt-2" />
                             </div>

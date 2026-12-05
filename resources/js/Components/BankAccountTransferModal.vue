@@ -94,7 +94,7 @@ const formatCurrency = (value) => new Intl.NumberFormat('es-MX', { style: 'curre
             <div>
                 <InputLabel for="amount" value="Monto a transferir *" class="!text-2xs !uppercase !tracking-widest !text-gray-500 mb-2" />
                 <div class="relative">
-                    <InputNumber v-model="form.amount" inputId="amount" mode="currency" currency="MXN" locale="es-MX"
+                    <InputNumber placeholder="$0.00" v-model="form.amount" inputId="amount" mode="currency" currency="MXN" locale="es-MX"
                         class="w-full"
                         :pt="{
                             root: { class: 'w-full' },

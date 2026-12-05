@@ -131,7 +131,7 @@ const textareaPt = {
 
             <div class="flex flex-col">
                 <label class="text-2xs uppercase tracking-widest font-bold text-gray-400 dark:text-gray-500 mb-2">Monto del pago *</label>
-                <InputNumber v-model="editForm.amount" mode="currency" currency="MXN" locale="es-MX" :min="0.01" autofocus :pt="{ input: inputPt }" />
+                <InputNumber placeholder="$0.00" v-model="editForm.amount" mode="currency" currency="MXN" locale="es-MX" :min="0.01" autofocus :pt="{ input: inputPt }" />
                 <span v-if="editForm.errors.amount" class="text-xs text-red-500 font-medium mt-1.5">{{ editForm.errors.amount }}</span>
             </div>
 

@@ -81,8 +81,11 @@ const Ezyventas = definePreset(Aura, {
                     filledBackground: '{surface.100}',
                     filledHoverBackground: '{surface.100}',
                     filledFocusBackground: '{surface.50}',
-                    borderColor: '{surface.300}',
-                    hoverBorderColor: '{surface.400}',
+                    // Field outlines stay whisper-soft (gray-200, ~#D1D9E3) so the
+                    // input reads by its fill, not by a dark frame. The border only
+                    // gains weight on hover (gray-300) and turns brand orange on focus.
+                    borderColor: '{surface.200}',
+                    hoverBorderColor: '{surface.300}',
                     focusBorderColor: '{primary.color}',
                     color: '{surface.900}',
                     disabledColor: '{surface.400}',
@@ -148,14 +151,48 @@ const Ezyventas = definePreset(Aura, {
                     floatLabelColor: '{surface.400}',
                     floatLabelActiveColor: '{surface.400}',
                     iconColor: '{surface.400}'
+                },
+                // A selected row keeps a warm brand tint instead of the light
+                // theme's cream, which would glow inside a dark panel.
+                highlight: {
+                    background: 'color-mix(in srgb, {primary.400}, transparent 84%)',
+                    focusBackground: 'color-mix(in srgb, {primary.400}, transparent 76%)',
+                    color: '{primary.100}',
+                    focusColor: '{surface.0}'
+                },
+                // Dropdowns and list rows (Select, AutoComplete, Listbox, table
+                // selection). These tokens mirror the light block on purpose:
+                // when the dark scheme omits them the light values survive the
+                // switch, so every hovered row paints gray-100 — almost white
+                // in dark mode — and the option text disappears behind it.
+                list: {
+                    option: {
+                        focusBackground: '{surface.800}',
+                        selectedBackground: '{highlight.background}',
+                        selectedFocusBackground: '{highlight.focus.background}',
+                        color: '{text.color}',
+                        focusColor: '{text.hover.color}',
+                        selectedColor: '{highlight.color}',
+                        selectedFocusColor: '{highlight.focus.color}',
+                        icon: {
+                            color: '{surface.400}',
+                            focusColor: '{surface.300}'
+                        }
+                    },
+                    optionGroup: {
+                        background: 'transparent',
+                        color: '{text.muted.color}'
+                    }
                 }
             }
         }
     },
     /**
      * Selectable pills (SelectButton and the standalone toggle) share one look:
-     * a low-contrast track with a raised selected segment. Only colors are
-     * declared here — radius, padding and typography stay with the component.
+     * a low-contrast gray track where only the selected segment's content rises
+     * to white — the PrimeVue default, so the group never turns white as a
+     * block when an option is picked. Only colors are declared here — radius,
+     * padding and typography stay with the component.
      */
     components: {
         togglebutton: {
@@ -163,7 +200,6 @@ const Ezyventas = definePreset(Aura, {
                 light: {
                     root: {
                         background: '{surface.100}',
-                        checkedBackground: '{content.background}',
                         hoverBackground: '{surface.200}',
                         borderColor: '{surface.100}',
                         color: '{surface.500}',
@@ -183,7 +219,6 @@ const Ezyventas = definePreset(Aura, {
                 dark: {
                     root: {
                         background: '{surface.950}',
-                        checkedBackground: '{surface.800}',
                         hoverBackground: '{surface.900}',
                         borderColor: '{surface.950}',
                         color: '{surface.400}',

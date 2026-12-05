@@ -51,7 +51,7 @@ const submit = async () => {
             </div>
             <div>
                 <InputLabel for="customer-limit" value="Límite de crédito" />
-                <InputNumber id="customer-limit" v-model="form.credit_limit" mode="currency" currency="MXN"
+                <InputNumber placeholder="$0.00" id="customer-limit" v-model="form.credit_limit" mode="currency" currency="MXN"
                     locale="es-MX" class="w-full mt-1" />
             </div>
             <div class="flex justify-end gap-2 mt-4">

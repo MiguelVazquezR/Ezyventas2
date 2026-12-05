@@ -199,7 +199,7 @@ const confirmRemoveItem = (event, itemId) => {
 
                 <!-- Input de Edición de Precio -->
                 <div v-if="isEditingPrice" class="flex items-center gap-1 mt-1.5">
-                    <InputNumber fluid v-model.number="price" mode="currency" currency="MXN"
+                    <InputNumber placeholder="$0.00" fluid v-model.number="price" mode="currency" currency="MXN"
                         locale="es-MX"
                         :pt="{ input: { root: { class: '!w-24 !h-7 !text-xs' } } }"
                         @keyup.enter="applyPriceChange" @keyup.esc="cancelPriceEdit" />

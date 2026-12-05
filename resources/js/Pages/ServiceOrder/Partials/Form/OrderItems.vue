@@ -273,7 +273,7 @@ const checkUnitPrice = (index) => {
                 </template>
             </Column>
             <Column field="unit_price" header="Precio unit." style="width: 9.5rem"><template #body="{ index }">
-                    <InputNumber v-model="form.items[index].unit_price" @blur="checkUnitPrice(index)"
+                    <InputNumber placeholder="$0.00" v-model="form.items[index].unit_price" @blur="checkUnitPrice(index)"
                         mode="currency" currency="MXN" locale="es-MX" fluid class="w-full" />
                 </template>
             </Column>
@@ -301,7 +301,7 @@ const checkUnitPrice = (index) => {
                             v-tooltip.left="manualSubtotalMode ? 'Cambiar a cálculo automático' : 'Cambiar a subtotal manual'" />
                         <label class="font-semibold text-gray-700 dark:text-gray-300">Subtotal</label>
                     </div>
-                    <InputNumber v-model="form.subtotal" mode="currency" currency="MXN" locale="es-MX"
+                    <InputNumber placeholder="$0.00" v-model="form.subtotal" mode="currency" currency="MXN" locale="es-MX"
                         :disabled="!manualSubtotalMode" inputClass="font-semibold text-right !w-[120px]" />
                 </div>
                 <div class="flex justify-between items-center">

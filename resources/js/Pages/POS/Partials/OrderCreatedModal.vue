@@ -102,16 +102,20 @@ const viewOrders = () => {
                     <p class="text-xs font-semibold text-gray-900 dark:text-white m-0">¿Cómo actualizar el estado?</p>
 
                     <p class="text-xs leading-relaxed text-gray-500 dark:text-gray-400 mt-1 m-0">
-                        Toca <i class="pi pi-ellipsis-h !text-2xs align-middle"></i> y selecciona
-                        <span class="font-semibold text-primary-500">Pedidos</span>
-                        para ver y actualizar el estado de tus pedidos pendientes.
+                        Presiona el botón
+                        <span
+                            class="inline-flex items-center justify-center w-6 h-6 rounded-full align-middle mx-0.5 bg-white dark:bg-[#232323] border border-gray-200 dark:border-[#3a3a3a] text-gray-700 dark:text-gray-200">
+                            <i class="pi pi-truck !text-2xs"></i>
+                        </span>
+                        de la parte superior del punto de venta para ver y actualizar el estado de tus pedidos
+                        pendientes.
                     </p>
 
                     <p class="text-xs leading-relaxed text-gray-500 dark:text-gray-400 mt-1 m-0">
                         También puedes presionar
                         <kbd
                             class="px-1.5 py-0.5 rounded-md bg-white dark:bg-[#232323] border border-gray-200 dark:border-[#3a3a3a] font-mono text-2xs font-semibold text-gray-700 dark:text-gray-200">{{ ordersShortcut }}</kbd>
-                        o el botón de pedidos para verlos todos.
+                        para verlos todos.
                     </p>
                 </div>
             </div>

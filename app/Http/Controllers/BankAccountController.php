@@ -30,7 +30,22 @@ class BankAccountController extends Controller
             $bankAccounts = $user->bankAccounts()->get();
         }
 
-        return response()->json($bankAccounts);
+        // La cuenta marcada como favorita en la sucursal se usa como
+        // predeterminada al cobrar en caja.
+        $favoriteAccountIds = DB::table('bank_account_branch')
+            ->where('branch_id', $user->branch_id)
+            ->where('is_favorite', true)
+            ->pluck('bank_account_id')
+            ->map(fn ($id) => (int) $id)
+            ->all();
+
+        return response()->json(
+            $bankAccounts->map(function (BankAccount $account) use ($favoriteAccountIds) {
+                $account->setAttribute('is_favorite', in_array((int) $account->id, $favoriteAccountIds, true));
+
+                return $account;
+            })
+        );
     }
 
     public function store(Request $request)

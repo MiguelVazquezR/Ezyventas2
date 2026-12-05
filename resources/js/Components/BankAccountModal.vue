@@ -133,7 +133,7 @@ const submit = () => {
             </div>
             <div>
                 <InputLabel for="balance" value="Saldo" />
-                <InputNumber id="balance" mode="currency" currency="MXN" locale="es-MX" v-model="form.balance" class="w-full mt-1" />
+                <InputNumber placeholder="$0.00" id="balance" mode="currency" currency="MXN" locale="es-MX" v-model="form.balance" class="w-full mt-1" />
                 <InputError :message="form.errors.balance" />
             </div>
             

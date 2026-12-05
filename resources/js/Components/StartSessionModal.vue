@@ -95,7 +95,7 @@ const closeModal = () => {
                         <!-- Efectivo -->
                         <div>
                             <InputLabel for="opening-balance" value="Efectivo físico en caja *" class="!text-2xs !uppercase !tracking-widest !text-gray-500 mb-2" />
-                            <InputNumber id="opening-balance" v-model="form.opening_cash_balance" mode="currency" currency="MXN" locale="es-MX"
+                            <InputNumber placeholder="$0.00" id="opening-balance" v-model="form.opening_cash_balance" mode="currency" currency="MXN" locale="es-MX"
                                 class="w-full"
                                 :pt="{ input: { root: { class: 'w-full transition-colors !py-3 !font-light !text-2xl' } } }" />
                             <InputError :message="form.errors.opening_cash_balance" class="mt-1" />
@@ -105,7 +105,7 @@ const closeModal = () => {
                         <div v-if="form.bank_accounts && form.bank_accounts.length > 0" class="space-y-5">
                              <div v-for="(account, index) in form.bank_accounts" :key="account.id">
                                 <InputLabel :for="'bank-balance-' + account.id" :value="`Saldo en banco: ${account.bank_name} (${account.account_name})`" class="!text-2xs !uppercase !tracking-widest !text-gray-500 mb-2" />
-                                <InputNumber :id="'bank-balance-' + account.id" v-model="account.balance" mode="currency" currency="MXN" locale="es-MX"
+                                <InputNumber placeholder="$0.00" :id="'bank-balance-' + account.id" v-model="account.balance" mode="currency" currency="MXN" locale="es-MX"
                                     class="w-full"
                                     :pt="{ input: { root: { class: 'w-full transition-colors !py-3 !font-light !text-2xl' } } }" />
                                 <InputError :message="form.errors[`bank_accounts.${index}.balance`]" class="mt-1" />

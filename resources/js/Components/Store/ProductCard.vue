@@ -34,12 +34,12 @@ const stockLabel = computed(() => {
 const stockTone = computed(() => {
     if (!isOutOfStock.value) {
         return stock.value <= 5
-            ? { dot: 'bg-amber-500', text: 'text-amber-600' }
-            : { dot: 'bg-emerald-500', text: props.dark ? 'text-gray-500' : 'text-gray-400' };
+            ? { dot: 'bg-amber-500', text: props.dark ? 'text-amber-400' : 'text-amber-700' }
+            : { dot: 'bg-emerald-500', text: props.dark ? 'text-gray-400' : 'text-gray-600' };
     }
     return props.allowOutOfStock
-        ? { dot: 'bg-amber-500', text: 'text-amber-600' }
-        : { dot: 'bg-red-500', text: 'text-red-500' };
+        ? { dot: 'bg-amber-500', text: props.dark ? 'text-amber-400' : 'text-amber-700' }
+        : { dot: 'bg-red-500', text: props.dark ? 'text-red-400' : 'text-red-600' };
 });
 </script>
 
@@ -71,14 +71,10 @@ const stockTone = computed(() => {
             <!-- Stock state -->
             <div v-if="isOutOfStock" class="absolute left-3 top-3">
                 <span :class="[
-                    'inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-3xs font-bold uppercase tracking-[0.14em] backdrop-blur',
-                    allowOutOfStock
-                        ? 'bg-amber-500/15 text-amber-700 dark:text-amber-400'
-                        : dark
-                            ? 'bg-black/55 text-gray-200'
-                            : 'bg-gray-900/80 text-white'
+                    'inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-3xs font-bold uppercase tracking-[0.14em]',
+                    allowOutOfStock ? 'bg-amber-500 text-gray-950' : 'bg-gray-950 text-white'
                 ]">
-                    <span class="h-1.5 w-1.5 rounded-full" :class="allowOutOfStock ? 'bg-amber-500' : 'bg-red-400'" />
+                    <span class="h-1.5 w-1.5 rounded-full" :class="allowOutOfStock ? 'bg-gray-900' : 'bg-red-400'" />
                     {{ allowOutOfStock ? 'Bajo pedido' : 'Agotado' }}
                 </span>
             </div>
@@ -128,7 +124,7 @@ const stockTone = computed(() => {
             <div class="mt-2.5 flex items-center gap-1.5 border-t pt-2"
                 :class="dark ? 'border-[#2c2c2c]' : 'border-[#f4f0ea]'">
                 <span class="h-1.5 w-1.5 rounded-full" :class="stockTone.dot" />
-                <span class="text-2xs font-medium" :class="stockTone.text">{{ stockLabel }}</span>
+                <span class="text-2xs font-semibold" :class="stockTone.text">{{ stockLabel }}</span>
             </div>
         </div>
     </article>

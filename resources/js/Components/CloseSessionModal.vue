@@ -1,8 +1,7 @@
 <script setup>
 import { computed, ref } from 'vue';
 import { useForm, router, usePage } from '@inertiajs/vue3';
-import InputLabel from './InputLabel.vue';
-import InputError from './InputError.vue';
+import CloseSessionAuditTable from './CashRegister/CloseSessionAuditTable.vue';
 
 const props = defineProps({
     visible: Boolean,
@@ -15,13 +14,6 @@ const page = usePage();
 // --- STATE MANAGEMENT ---
 const view = ref('initial'); // 'initial', 'confirmClose', 'finalClose'
 
-// Controladores para abrir/cerrar detalles (Acordeones)
-const showCashDetails = ref(false);
-const showCardDetails = ref(false);
-const showTransferDetails = ref(false);
-const showInflowDetails = ref(false);
-const showOutflowDetails = ref(false);
-
 // --- COMPUTED PROPERTIES ---
 const isLastUser = computed(() => props.session?.users?.length <= 1);
 
@@ -32,39 +24,23 @@ const otherUsers = computed(() => {
     return props.session.users.filter(user => user.id !== currentUser.value.id);
 });
 
+/** Shift header of the closing screen: terminal, session and opening time. */
+const shiftOpenedAt = computed(() => {
+    if (!props.session?.opened_at) return null;
+
+    return new Date(props.session.opened_at).toLocaleString('es-MX', {
+        day: '2-digit',
+        month: 'short',
+        hour: '2-digit',
+        minute: '2-digit',
+    });
+});
+
 // --- FORM for Final Close ---
 const form = useForm({
     closing_cash_balance: null,
     notes: '',
 });
-
-// --- LISTAS DETALLADAS ---
-// Filtramos los pagos por método (Abonos o Ventas es igual para la caja si es dinero entrante)
-const cashPaymentsList = computed(() => (props.session?.payments || []).filter(p => p && p.payment_method === 'efectivo' && p.status === 'completado'));
-const cardPaymentsList = computed(() => (props.session?.payments || []).filter(p => p && p.payment_method === 'tarjeta' && p.status === 'completado'));
-const transferPaymentsList = computed(() => (props.session?.payments || []).filter(p => p && p.payment_method === 'transferencia' && p.status === 'completado'));
-
-// Filtramos los movimientos de caja manuales
-const inflowList = computed(() => (props.session?.cash_movements || []).filter(m => m.type === 'ingreso'));
-const outflowList = computed(() => (props.session?.cash_movements || []).filter(m => m.type === 'egreso'));
-
-// --- CALCULOS TOTALES (Basados en las listas) ---
-const cashSales = computed(() => cashPaymentsList.value.reduce((sum, p) => sum + parseFloat(p.amount), 0));
-const cardSales = computed(() => cardPaymentsList.value.reduce((sum, p) => sum + parseFloat(p.amount), 0));
-const transferSales = computed(() => transferPaymentsList.value.reduce((sum, p) => sum + parseFloat(p.amount), 0));
-
-const inflows = computed(() => inflowList.value.reduce((sum, m) => sum + parseFloat(m.amount), 0));
-const outflows = computed(() => outflowList.value.reduce((sum, m) => sum + parseFloat(m.amount), 0));
-
-const expectedCashTotal = computed(() => (parseFloat(props.session?.opening_cash_balance) || 0) + cashSales.value + inflows.value - outflows.value);
-const cashDifference = computed(() => (form.closing_cash_balance === null) ? 0 : form.closing_cash_balance - expectedCashTotal.value);
-
-const formatCurrency = (value) => {
-    return new Intl.NumberFormat('es-MX', {
-        style: 'currency',
-        currency: 'MXN'
-    }).format(value || 0);
-};
 
 // --- ACTIONS ---
 const closeModal = () => {
@@ -72,12 +48,8 @@ const closeModal = () => {
     // Se espera a que la transición del modal termine antes de resetear, para evitar parpadeos.
     setTimeout(() => {
         form.reset();
+        form.clearErrors();
         view.value = 'initial';
-        showCashDetails.value = false;
-        showCardDetails.value = false;
-        showTransferDetails.value = false;
-        showInflowDetails.value = false;
-        showOutflowDetails.value = false;
     }, 300);
 };
 
@@ -94,21 +66,20 @@ const submitFinalClose = () => {
         preserveScroll: true,
     });
 };
-
 </script>
 
 <template>
     <Dialog :visible="visible" @update:visible="closeModal" modal header="Cierre de caja"
-        class="w-full max-w-2xl"
-        :breakpoints="{ '1199px': '75vw', '575px': '95vw' }"
+        class="w-full max-w-3xl"
+        :breakpoints="{ '1199px': '80vw', '575px': '95vw' }"
         :pt="{
             root: { class: 'overflow-hidden' },
             header: { class: 'px-6 md:px-8 py-5 md:py-6' },
             title: { class: 'text-xl md:text-2xl font-light tracking-tight m-0' },
-            content: { class: 'px-6 md:px-8 py-6' },
+            content: { class: 'px-6 md:px-8 py-6 max-h-[72vh] overflow-y-auto overscroll-contain' },
             footer: { class: 'px-6 md:px-8 py-4 md:py-5' }
         }">
-        <div v-if="session" class="p-2">
+        <div v-if="session">
 
             <!-- VISTA 1: Elección para Múltiples Usuarios -->
             <div v-if="!isLastUser && view === 'initial'" class="flex flex-col items-center">
@@ -160,184 +131,65 @@ const submitFinalClose = () => {
                  </div>
              </div>
 
-            <!-- VISTA 3: El Corte de Caja Final -->
-            <div v-if="isLastUser || view === 'finalClose'" class="space-y-6">
 
-                <div class="flex items-center gap-3 mb-2">
-                    <div class="w-10 h-10 rounded-full bg-red-50 dark:bg-red-900/30 text-red-500 flex items-center justify-center border border-red-100 dark:border-red-900/50 shadow-sm flex-shrink-0">
-                        <i class="pi pi-lock !text-sm"></i>
+            <!-- VISTA 3: El corte de caja final -->
+            <div v-if="isLastUser || view === 'finalClose'" class="space-y-5">
+
+                <!-- Encabezado del turno -->
+                <div class="flex flex-wrap items-center gap-x-6 gap-y-3 rounded-2xl border border-gray-200 dark:border-[#3a3a3a] bg-gray-50 dark:bg-[#1a1a1a] px-4 py-3">
+                    <div class="flex items-center gap-2">
+                        <i class="pi pi-desktop !text-xs text-gray-400"></i>
+                        <span class="text-sm font-medium text-gray-900 dark:text-white m-0">
+                            {{ session.cash_register?.name || 'Caja' }}
+                        </span>
                     </div>
-                    <div>
-                        <h3 class="font-medium text-lg text-gray-900 dark:text-white m-0 tracking-tight">Cierre y arqueo</h3>
-                        <p class="text-xs text-gray-500 uppercase tracking-widest m-0">Sesión #{{ session.id }}</p>
+                    <div class="flex items-center gap-2">
+                        <span class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Turno</span>
+                        <span class="text-sm text-gray-900 dark:text-white m-0">#{{ session.id }}</span>
                     </div>
-                </div>
-
-                <!-- Bloque: Resumen Efectivo -->
-                <div class="bg-gray-50 dark:bg-[#1a1a1a] p-5 rounded-3xl border border-gray-100 dark:border-[#3a3a3a]">
-                    <h6 class="text-sm uppercase tracking-widest font-bold text-gray-400 m-0 mb-4 flex items-center gap-2">
-                        <i class="pi pi-wallet !text-sm"></i> Movimientos en Efectivo
-                    </h6>
-
-                    <div class="space-y-3">
-                        <!-- Fondo inicial -->
-                        <div class="flex justify-between items-center bg-white dark:bg-[#232323] p-3 rounded-2xl border border-gray-100 dark:border-[#2a2a2a]">
-                            <span class="text-base text-gray-600 dark:text-gray-400 font-medium">Apertura inicial</span>
-                            <span class="font-mono text-lg font-bold text-gray-900 dark:text-gray-100">{{ formatCurrency(session.opening_cash_balance) }}</span>
-                        </div>
-
-                        <!-- Entradas (+) -->
-                        <div class="bg-white dark:bg-[#232323] rounded-2xl border border-gray-100 dark:border-[#2a2a2a] overflow-hidden">
-                            <button class="w-full flex justify-between items-center p-3 hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors" @click="showCashDetails = !showCashDetails">
-                                <span class="text-base font-bold text-green-600 dark:text-green-500 flex items-center gap-2">
-                                    <i :class="showCashDetails ? 'pi pi-angle-up' : 'pi pi-angle-down'" class="text-sm"></i>
-                                    Ingresos por ventas
-                                </span>
-                                <span class="font-mono text-lg font-bold text-green-600 dark:text-green-500">+ {{ formatCurrency(cashSales) }}</span>
-                            </button>
-                            <div v-show="showCashDetails" class="px-4 py-2 border-t border-gray-100 dark:border-[#2a2a2a] bg-gray-50/50 dark:bg-[#1a1a1a]/50 max-h-40 overflow-y-auto custom-scrollbar">
-                                <div v-for="payment in cashPaymentsList" :key="payment.id" class="flex justify-between items-center py-1.5 border-b border-gray-100 dark:border-[#2a2a2a] last:border-0">
-                                    <div class="flex flex-col">
-                                        <span class="font-mono text-sm text-gray-600 dark:text-gray-400">#{{ payment.transaction?.folio || 'N/A' }}</span>
-                                    </div>
-                                    <span class="font-mono text-base">{{ formatCurrency(payment.amount) }}</span>
-                                </div>
-                                <div v-if="!cashPaymentsList.length" class="text-sm italic text-gray-400 py-2">Sin registros.</div>
-                            </div>
-                        </div>
-
-                        <!-- Otras Entradas (+) -->
-                        <div class="bg-white dark:bg-[#232323] rounded-2xl border border-gray-100 dark:border-[#2a2a2a] overflow-hidden">
-                            <button class="w-full flex justify-between items-center p-3 hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors" @click="showInflowDetails = !showInflowDetails">
-                                <span class="text-base font-bold text-green-600 dark:text-green-500 flex items-center gap-2">
-                                    <i :class="showInflowDetails ? 'pi pi-angle-up' : 'pi pi-angle-down'" class="text-sm"></i>
-                                    Entradas manuales
-                                </span>
-                                <span class="font-mono text-lg font-bold text-green-600 dark:text-green-500">+ {{ formatCurrency(inflows) }}</span>
-                            </button>
-                            <div v-show="showInflowDetails" class="px-4 py-2 border-t border-gray-100 dark:border-[#2a2a2a] bg-gray-50/50 dark:bg-[#1a1a1a]/50 max-h-40 overflow-y-auto custom-scrollbar">
-                                <div v-for="mov in inflowList" :key="mov.id" class="flex justify-between items-center py-1.5 border-b border-gray-100 dark:border-[#2a2a2a] last:border-0">
-                                    <span class="text-xs text-gray-600 dark:text-gray-400 truncate pr-2">{{ mov.description || 'Ingreso manual' }}</span>
-                                    <span class="font-mono text-base">{{ formatCurrency(mov.amount) }}</span>
-                                </div>
-                                <div v-if="!inflowList.length" class="text-sm italic text-gray-400 py-2">Sin registros.</div>
-                            </div>
-                        </div>
-
-                        <!-- Salidas (-) -->
-                        <div class="bg-white dark:bg-[#232323] rounded-2xl border border-gray-100 dark:border-[#2a2a2a] overflow-hidden">
-                            <button class="w-full flex justify-between items-center p-3 hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors" @click="showOutflowDetails = !showOutflowDetails">
-                                <span class="text-base font-bold text-red-500 flex items-center gap-2">
-                                    <i :class="showOutflowDetails ? 'pi pi-angle-up' : 'pi pi-angle-down'" class="text-sm"></i>
-                                    Salidas manuales
-                                </span>
-                                <span class="font-mono text-lg font-bold text-red-500">- {{ formatCurrency(outflows) }}</span>
-                            </button>
-                            <div v-show="showOutflowDetails" class="px-4 py-2 border-t border-gray-100 dark:border-[#2a2a2a] bg-gray-50/50 dark:bg-[#1a1a1a]/50 max-h-40 overflow-y-auto custom-scrollbar">
-                                <div v-for="mov in outflowList" :key="mov.id" class="flex justify-between items-center py-1.5 border-b border-gray-100 dark:border-[#2a2a2a] last:border-0">
-                                    <span class="text-xs text-gray-600 dark:text-gray-400 truncate pr-2">{{ mov.description || 'Retiro manual' }}</span>
-                                    <span class="font-mono text-base text-red-400">-{{ formatCurrency(mov.amount) }}</span>
-                                </div>
-                                <div v-if="!outflowList.length" class="text-sm italic text-gray-400 py-2">Sin registros.</div>
-                            </div>
-                        </div>
-
-                        <!-- Total Esperado -->
-                        <div class="flex justify-between items-end mt-4 pt-4 border-t border-gray-200 dark:border-[#3a3a3a]">
-                            <span class="text-sm font-bold uppercase tracking-widest text-gray-500 m-0 mb-1">Total del sistema</span>
-                            <span class="text-3xl font-light tracking-tight text-gray-900 dark:text-white leading-none">{{ formatCurrency(expectedCashTotal) }}</span>
-                        </div>
+                    <div v-if="shiftOpenedAt" class="flex items-center gap-2">
+                        <span class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Apertura</span>
+                        <span class="text-sm text-gray-900 dark:text-white m-0">{{ shiftOpenedAt }}</span>
                     </div>
                 </div>
 
-                <!-- Bloque: Otros Métodos -->
-                <div class="bg-gray-50 dark:bg-[#1a1a1a] p-5 rounded-3xl border border-gray-100 dark:border-[#3a3a3a]">
-                    <h6 class="text-sm uppercase tracking-widest font-bold text-gray-400 m-0 mb-4 flex items-center gap-2">
-                        <i class="pi pi-credit-card !text-sm"></i> Ingresos Digitales
-                    </h6>
+                <!-- Arqueo: sólo el efectivo se cuenta -->
+                <CloseSessionAuditTable v-model="form.closing_cash_balance" :session="session"
+                    :disabled="form.processing" />
 
-                    <div class="space-y-3">
-                        <!-- Tarjeta -->
-                        <div class="bg-white dark:bg-[#232323] rounded-2xl border border-gray-100 dark:border-[#2a2a2a] overflow-hidden">
-                            <button class="w-full flex justify-between items-center p-3 hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors" @click="showCardDetails = !showCardDetails">
-                                <span class="text-base font-bold text-blue-600 dark:text-blue-500 flex items-center gap-2">
-                                    <i :class="showCardDetails ? 'pi pi-angle-up' : 'pi pi-angle-down'" class="text-sm"></i>
-                                    Cobros con tarjeta
-                                </span>
-                                <span class="font-mono text-lg font-bold text-blue-600 dark:text-blue-500">{{ formatCurrency(cardSales) }}</span>
-                            </button>
-                            <div v-show="showCardDetails" class="px-4 py-2 border-t border-gray-100 dark:border-[#2a2a2a] bg-gray-50/50 dark:bg-[#1a1a1a]/50 max-h-40 overflow-y-auto custom-scrollbar">
-                                <div v-for="payment in cardPaymentsList" :key="payment.id" class="flex justify-between items-center py-1.5 border-b border-gray-100 dark:border-[#2a2a2a] last:border-0">
-                                    <span class="font-mono text-sm text-gray-600 dark:text-gray-400">#{{ payment.transaction?.folio || 'N/A' }}</span>
-                                    <span class="font-mono text-base">{{ formatCurrency(payment.amount) }}</span>
-                                </div>
-                                <div v-if="!cardPaymentsList.length" class="text-sm italic text-gray-400 py-2">Sin registros.</div>
-                            </div>
-                        </div>
+                <Message v-if="form.errors.closing_cash_balance" severity="error" variant="simple" size="small">
+                    {{ form.errors.closing_cash_balance }}
+                </Message>
 
-                        <!-- Transferencia -->
-                        <div class="bg-white dark:bg-[#232323] rounded-2xl border border-gray-100 dark:border-[#2a2a2a] overflow-hidden">
-                            <button class="w-full flex justify-between items-center p-3 hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors" @click="showTransferDetails = !showTransferDetails">
-                                <span class="text-base font-bold text-orange-500 dark:text-orange-400 flex items-center gap-2">
-                                    <i :class="showTransferDetails ? 'pi pi-angle-up' : 'pi pi-angle-down'" class="text-sm"></i>
-                                    Transferencias/SPEI
-                                </span>
-                                <span class="font-mono text-lg font-bold text-orange-500 dark:text-orange-400">{{ formatCurrency(transferSales) }}</span>
-                            </button>
-                            <div v-show="showTransferDetails" class="px-4 py-2 border-t border-gray-100 dark:border-[#2a2a2a] bg-gray-50/50 dark:bg-[#1a1a1a]/50 max-h-40 overflow-y-auto custom-scrollbar">
-                                <div v-for="payment in transferPaymentsList" :key="payment.id" class="flex justify-between items-center py-1.5 border-b border-gray-100 dark:border-[#2a2a2a] last:border-0">
-                                    <span class="font-mono text-sm text-gray-600 dark:text-gray-400">#{{ payment.transaction?.folio || 'N/A' }}</span>
-                                    <span class="font-mono text-xs">{{ formatCurrency(payment.amount) }}</span>
-                                </div>
-                                <div v-if="!transferPaymentsList.length" class="text-sm italic text-gray-400 py-2">Sin registros.</div>
-                            </div>
-                        </div>
-                    </div>
+                <div>
+                    <label for="closing-notes"
+                        class="block text-2xs uppercase tracking-widest font-bold text-gray-500 mb-2">
+                        Comentarios (opcional)
+                    </label>
+                    <Textarea id="closing-notes" v-model="form.notes" rows="2"
+                        class="w-full transition-colors resize-none !py-3"
+                        placeholder="Registra comentarios de este corte" />
                 </div>
-
-                <form @submit.prevent="submitFinalClose" class="space-y-6 pt-4 border-t border-gray-100 dark:border-[#3a3a3a]">
-
-                    <div class="bg-blue-50 dark:bg-blue-900/10 p-5 rounded-3xl border border-blue-100 dark:border-blue-900/30">
-                        <InputLabel for="closing-balance" value="Monto final físico en caja *" class="!text-xs !font-bold !uppercase !tracking-widest !text-blue-800 dark:!text-blue-400 !mb-3" />
-                        <InputNumber id="closing-balance" v-model="form.closing_cash_balance" mode="currency" currency="MXN" locale="es-MX"
-                            class="w-full"
-                            :pt="{ input: { root: { class: 'w-full transition-colors !py-4 !text-3xl !font-light' } } }"
-                            placeholder="$0.00" />
-                        <InputError :message="form.errors.closing_cash_balance" class="mt-2" />
-
-                        <!-- Aviso de Diferencia (Telemetría visual) -->
-                        <div v-if="form.closing_cash_balance !== null" class="mt-4 flex justify-between items-center p-4 rounded-2xl border"
-                            :class="{
-                                'bg-orange-100 dark:bg-orange-900/40 border-orange-200 dark:border-orange-800 text-orange-800 dark:text-orange-400': cashDifference !== 0,
-                                'bg-green-100 dark:bg-green-900/40 border-green-200 dark:border-green-800 text-green-800 dark:text-green-400': cashDifference === 0
-                            }">
-                            <div class="flex items-center gap-3">
-                                <div class="w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0"
-                                     :class="cashDifference === 0 ? 'bg-green-200 dark:bg-green-800' : 'bg-orange-200 dark:bg-orange-800 animate-pulse'">
-                                    <i :class="cashDifference === 0 ? 'pi pi-check' : 'pi pi-exclamation-triangle'" class="!text-lg text-current"></i>
-                                </div>
-                                <span class="font-bold text-lg tracking-tight m-0">Descuadre / Diferencia</span>
-                            </div>
-                            <span class="text-xl font-mono font-bold">{{ formatCurrency(cashDifference) }}</span>
-                        </div>
-                    </div>
-
-                    <div>
-                        <InputLabel for="notes" value="Notas de arqueo (Opcional)" class="!text-sm !uppercase !tracking-widest !text-gray-500 mb-2" />
-                        <Textarea id="notes" v-model="form.notes" rows="2"
-                            class="w-full transition-colors resize-none !py-3"
-                            placeholder="Ej. Faltante por dar cambio incorrecto, se dejó fondo extra..." />
-                    </div>
-
-                    <div class="flex items-center justify-end gap-3 pt-4 border-t border-gray-100 dark:border-[#3a3a3a]">
-                         <Button v-if="!isLastUser" type="button" label="Regresar" severity="secondary" @click="view = 'confirmClose'" text class="!uppercase !tracking-widest !text-xs !font-bold"></Button>
-                         <Button type="submit" label="Finalizar turno" icon="pi pi-check" :loading="form.processing" severity="danger" class="!uppercase !tracking-widest !text-xs !font-bold px-8 !py-3"></Button>
-                    </div>
-                </form>
             </div>
         </div>
-         <template #footer v-if="!isLastUser && view === 'initial'">
-             <Button label="Cancelar" text severity="secondary" @click="closeModal" class="!uppercase !tracking-widest !text-xs !font-bold" />
-         </template>
+
+        <template #footer v-if="view !== 'confirmClose'">
+            <div v-if="!isLastUser && view === 'initial'" class="flex justify-end w-full">
+                <Button label="Cancelar" text severity="secondary" @click="closeModal"
+                    class="!uppercase !tracking-widest !text-xs !font-bold" />
+            </div>
+
+            <div v-else class="flex items-center justify-between gap-3 w-full">
+                <Button v-if="!isLastUser" label="Regresar" severity="secondary" outlined
+                    :disabled="form.processing" @click="view = 'confirmClose'" class="!rounded-full" />
+                <Button v-else label="Cancelar" text severity="secondary"
+                    :disabled="form.processing" @click="closeModal"
+                    class="!uppercase !tracking-widest !text-xs !font-bold" />
+
+                <Button label="Cerrar turno" icon="pi pi-lock" :loading="form.processing"
+                    @click="submitFinalClose" class="!rounded-full px-8 !py-3" />
+            </div>
+        </template>
     </Dialog>
 </template>
+

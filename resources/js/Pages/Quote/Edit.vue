@@ -404,7 +404,7 @@ const formatCurrency = (value) => new Intl.NumberFormat('es-MX', { style: 'curre
                     </Column>
                     <Column field="unit_price" header="Precio Unit." style="width: 9.5rem">
                         <template #body="{ index }">
-                            <InputNumber v-model="form.items[index].unit_price" @blur="checkUnitPrice(index)"
+                            <InputNumber placeholder="$0.00" v-model="form.items[index].unit_price" @blur="checkUnitPrice(index)"
                                 mode="currency" currency="MXN" locale="es-MX" fluid class="w-full" />
                         </template>
                     </Column>
@@ -432,23 +432,23 @@ const formatCurrency = (value) => new Intl.NumberFormat('es-MX', { style: 'curre
                     <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
                         <div class="md:col-start-3">
                             <InputLabel for="subtotal" value="Subtotal" />
-                            <InputNumber id="subtotal" :modelValue="form.subtotal" mode="currency" currency="MXN" locale="es-MX" class="w-full mt-1" readonly />
+                            <InputNumber placeholder="$0.00" id="subtotal" :modelValue="form.subtotal" mode="currency" currency="MXN" locale="es-MX" class="w-full mt-1" readonly />
                         </div>
                         <div>
                             <InputLabel for="total_discount" value="Descuento" />
-                            <InputNumber id="total_discount" v-model="form.total_discount" mode="currency" currency="MXN" locale="es-MX" class="w-full mt-1" />
+                            <InputNumber placeholder="$0.00" id="total_discount" v-model="form.total_discount" mode="currency" currency="MXN" locale="es-MX" class="w-full mt-1" />
                         </div>
                         <div class="md:col-start-3">
                             <InputLabel for="total_tax" value="Impuestos" />
-                            <InputNumber id="total_tax" :modelValue="form.total_tax" mode="currency" currency="MXN" locale="es-MX" class="w-full mt-1" readonly />
+                            <InputNumber placeholder="$0.00" id="total_tax" :modelValue="form.total_tax" mode="currency" currency="MXN" locale="es-MX" class="w-full mt-1" readonly />
                         </div>
                         <div>
                             <InputLabel for="shipping_cost" value="Costo de envío" />
-                            <InputNumber id="shipping_cost" v-model="form.shipping_cost" mode="currency" currency="MXN" locale="es-MX" class="w-full mt-1" />
+                            <InputNumber placeholder="$0.00" id="shipping_cost" v-model="form.shipping_cost" mode="currency" currency="MXN" locale="es-MX" class="w-full mt-1" />
                         </div>
                         <div class="md:col-start-3 col-span-2 border-t pt-2 mt-2">
                             <InputLabel for="total_amount" value="Total" class="font-bold text-lg" />
-                            <InputNumber id="total_amount" :modelValue="form.total_amount" mode="currency" currency="MXN" locale="es-MX" class="w-full mt-1 font-bold text-lg" inputClass="!font-bold !text-lg" readonly />
+                            <InputNumber placeholder="$0.00" id="total_amount" :modelValue="form.total_amount" mode="currency" currency="MXN" locale="es-MX" class="w-full mt-1 font-bold text-lg" inputClass="!font-bold !text-lg" readonly />
                         </div>
                     </div>
                 </div>

@@ -416,7 +416,7 @@ const formatCurrency = (value) => {
 
                     <div class="flex flex-col gap-2">
                         <label class="font-bold text-sm">Monto a pagar ahora</label>
-                        <InputNumber v-model="form.payment_amount" mode="currency" currency="MXN" locale="es-MX"
+                        <InputNumber placeholder="$0.00" v-model="form.payment_amount" mode="currency" currency="MXN" locale="es-MX"
                             :max="balanceDifference" class="w-full" />
                     </div>
 
