@@ -1,4 +1,5 @@
 import { computed, ref } from 'vue';
+import axios from 'axios';
 import { router } from '@inertiajs/vue3';
 import { useToast } from 'primevue/usetoast';
 import { useConfirm } from 'primevue/useconfirm';
@@ -8,9 +9,11 @@ import { useConfirm } from 'primevue/useconfirm';
  * cancel a sale and move the due date of an apartado or a credit sale.
  *
  * Every action posts to the transaction endpoints the back office already uses,
- * so the rules (stock, debt, till) live in one place. The cashier never leaves
- * the terminal: the server answers with the usual flash (toast + ticket) and the
- * list is reloaded in place through `onRefresh`.
+ * so the rules (stock, debt, till) live in one place. That is also why an online
+ * store order is collected against its sale transaction and not against the
+ * order itself. The cashier never leaves the terminal: the server answers with
+ * the usual flash (toast + ticket) and the list is reloaded in place through
+ * `onRefresh`.
  *
  * @param {object} options
  * @param {import('vue').Ref<object|null>} options.activeSession Open cash session: the money needs it.
@@ -102,7 +105,11 @@ export function usePosOrderActions({ activeSession, onRefresh }) {
 
         isPaying.value = true;
 
-        router.post(route('transactions.addPayment', order.id), {
+        // An online store order carries the id of its own row, so the money is
+        // always posted against the sale that mirrors it.
+        const transactionId = order.transaction_id ?? order.id;
+
+        router.post(route('transactions.addPayment', transactionId), {
             ...paymentData,
             cash_register_session_id: activeSession.value.id,
         }, {
@@ -188,6 +195,42 @@ export function usePosOrderActions({ activeSession, onRefresh }) {
         onRefresh();
     };
 
+    // --- Hand a paid order to the customer ------------------------------------
+    const deliveringOrderId = ref(null);
+
+    /**
+     * A paid counter order that already left the store is handed to the customer
+     * from its own card: the server closes the order and takes the stock it was
+     * holding out of the branch, so nothing leaves the terminal unsettled.
+     */
+    const markDelivered = (order) => {
+        confirm.require({
+            message: `El pedido #${order.order_number} se entregará al cliente y sus productos saldrán del inventario de la sucursal.`,
+            header: '¿Marcar como entregado?',
+            icon: 'pi pi-box',
+            acceptLabel: 'Sí, marcar entregado',
+            rejectLabel: 'No',
+            acceptClass: 'p-button-success',
+            accept: () => deliverOrder(order),
+        });
+    };
+
+    const deliverOrder = async (order) => {
+        deliveringOrderId.value = order.id;
+
+        try {
+            const { data } = await axios.put(route('pos.counter-orders.deliver', order.id));
+
+            toast.add({ severity: 'success', summary: 'Pedido entregado', detail: data.message, life: 3000 });
+            onRefresh();
+        } catch (error) {
+            const message = error.response?.data?.message || 'No se pudo marcar el pedido como entregado.';
+            toast.add({ severity: 'error', summary: 'Error', detail: message, life: 5000 });
+        } finally {
+            deliveringOrderId.value = null;
+        }
+    };
+
     return {
         // Collect
         orderToCollect,
@@ -209,5 +252,8 @@ export function usePosOrderActions({ activeSession, onRefresh }) {
         isExtendModalVisible,
         openExtend,
         closeExtend,
+        // Delivery
+        deliveringOrderId,
+        markDelivered,
     };
 }

@@ -14,60 +14,81 @@ const emit = defineEmits(['update:visible']);
 
 const {
     messages,
-    conversations,
+    conversations: history,
     isThinking,
-    writeMode,
+    writeMode: isWriteMode,
     sendMessage,
     fetchConversations,
     loadConversation,
-    startNewChat,
+    startNewChat: createNewChat,
     deleteConversation,
     deleteAllConversations,
 } = useAiChat();
 
 const confirm = useConfirm();
 const page = usePage();
-
-const inputText = ref('');
-const messagesContainer = ref(null);
-const usagePanel = ref(null);
-const menuRef = ref(null);
-const usagePct = ref(0);
-const loadingUsage = ref(false);
-const showHistory = ref(false);
-
-const userName = page.props.auth?.user?.name ?? '';
-
 const { supportWhatsAppUrl } = useSupportWhatsApp();
 
-async function toggleUsage(event) {
-    // Open panel immediately so PrimeVue can anchor it to the button
-    usagePanel.value?.show(event);
+const promptText = ref('');
+const messagesContainer = ref(null);
+const usagePopover = ref(null);
+const optionsMenu = ref(null);
+const usagePercent = ref(0);
+const historySearch = ref('');
+const showHistoryView = ref(false);
+const showClearConfirm = ref(false);
 
-    loadingUsage.value = true;
+const userName = computed(() => page.props.auth?.user?.name ?? '');
+
+const filteredHistory = computed(() => {
+    const term = historySearch.value.trim().toLowerCase();
+
+    if (!term) return history.value;
+
+    return history.value.filter((chat) => (chat.title || '').toLowerCase().includes(term));
+});
+
+/** Drawer pass-through so the panel keeps the Tesla look in both themes. */
+const drawerPt = computed(() => ({
+    mask: { class: '!bg-black/50' },
+    root: {
+        class: [
+            '!bg-white dark:!bg-[#232323]',
+            isWriteMode.value ? '!border-t-[3px] !border-t-amber-500' : '',
+        ].join(' '),
+    },
+    header: { class: '!px-3 !py-3 !border-b !border-gray-200 dark:!border-[#3a3a3a]' },
+    content: { class: '!p-0 !flex !flex-col !flex-1 !min-h-0 !overflow-hidden' },
+    footer: { class: '!px-3 !pt-2.5 !pb-3 !border-t !border-gray-200 dark:!border-[#3a3a3a]' },
+}));
+
+async function refreshUsage() {
     try {
         const { data } = await window.axios.get('/ai-agent/usage');
-        usagePct.value = data.percentage;
+        usagePercent.value = data.percentage;
     } catch {
-        // Silently fail
-    } finally {
-        loadingUsage.value = false;
+        // Usage is decorative — a failed request must never break the chat.
     }
 }
 
-/** Fetch usage data when drawer opens. */
-watch(() => props.visible, async (isVisible) => {
-    if (isVisible) {
-        try {
-            const { data } = await window.axios.get('/ai-agent/usage');
-            usagePct.value = data.percentage;
-        } catch {
-            // Silently fail — usage display is non-critical
-        }
-    }
-});
+function toggleUsagePopover(event) {
+    usagePopover.value?.toggle(event);
+    refreshUsage();
+}
 
-/** Auto-scroll when new messages arrive. */
+function toggleOptionsMenu(event) {
+    optionsMenu.value?.toggle(event);
+}
+
+/** Fetch usage as soon as the drawer opens so the popover is already filled. */
+watch(
+    () => props.visible,
+    (isVisible) => {
+        if (isVisible) refreshUsage();
+    }
+);
+
+/** Keep the conversation pinned to the newest message. */
 watch(
     () => messages.value.length,
     async () => {
@@ -79,19 +100,63 @@ watch(
 );
 
 async function handleSend() {
-    const text = inputText.value.trim();
+    const text = promptText.value.trim();
     if (!text || isThinking.value) return;
 
-    inputText.value = '';
+    promptText.value = '';
 
     await sendMessage(text);
 }
 
-function onKeydown(e) {
-    if (e.key === 'Enter' && !e.shiftKey) {
-        e.preventDefault();
-        handleSend();
+async function sendQuickPrompt(text) {
+    if (isThinking.value) return;
+
+    await sendMessage(text);
+}
+
+function startNewChat() {
+    showHistoryView.value = false;
+    showClearConfirm.value = false;
+    createNewChat();
+}
+
+async function openHistoryView() {
+    showClearConfirm.value = false;
+    await fetchConversations();
+    showHistoryView.value = true;
+}
+
+function closeHistoryView() {
+    showClearConfirm.value = false;
+    showHistoryView.value = false;
+}
+
+async function openConversation(chat) {
+    try {
+        await loadConversation(chat.id);
+        showHistoryView.value = false;
+    } catch {
+        // loadConversation already surfaces a toast.
     }
+}
+
+async function clearAllHistory() {
+    await deleteAllConversations();
+    showClearConfirm.value = false;
+}
+
+function deleteChat(id) {
+    confirm.require({
+        message: '¿Eliminar esta conversación? Esta acción no se puede deshacer.',
+        header: 'Eliminar conversación',
+        icon: 'pi pi-exclamation-triangle',
+        rejectLabel: 'Cancelar',
+        acceptLabel: 'Eliminar',
+        acceptClass: 'p-button-danger',
+        accept: async () => {
+            await deleteConversation(id);
+        },
+    });
 }
 
 function goToManageSubscription() {
@@ -99,50 +164,34 @@ function goToManageSubscription() {
 }
 
 function toggleWriteMode() {
-    if (!writeMode.value) {
+    if (!isWriteMode.value) {
         confirm.require({
-            message: 'El asistente podrá crear, editar y eliminar registros reales en tu sistema. ¿Deseas activar el modo escritura?',
+            message:
+                'El asistente podrá crear, editar y eliminar registros reales en tu sistema. ¿Deseas activar el modo escritura?',
             header: 'Activar modo escritura',
             icon: 'pi pi-exclamation-triangle',
             rejectLabel: 'Cancelar',
             acceptLabel: 'Activar',
             acceptClass: 'p-button-warning',
             accept: () => {
-                writeMode.value = true;
+                isWriteMode.value = true;
             },
         });
-    } else {
-        writeMode.value = false;
+
+        return;
     }
+
+    isWriteMode.value = false;
 }
 
 /** Regex to match [CONFIRM:action:entity_description] markers. */
 const CONFIRM_REGEX = /\[CONFIRM:([a-z_]+):([^\]]+)\]/gi;
 
 /**
- * Extract confirmation data from a message and strip the marker from visible content.
- * Returns { cleanContent, confirmAction, confirmEntity } or null if no marker present.
- */
-function extractConfirmMarker(text) {
-    if (!text) return null;
-
-    CONFIRM_REGEX.lastIndex = 0;
-    const match = CONFIRM_REGEX.exec(text);
-    if (!match) return null;
-
-    return {
-        cleanContent: text.replace(CONFIRM_REGEX, '').trim(),
-        confirmAction: match[1],
-        confirmEntity: match[2],
-    };
-}
-
-/**
  * Handle inline confirmation — sends the confirmation text as a user message
  * so the AI continues the conversation naturally.
  */
 async function handleConfirm(msg, confirmed) {
-    // Mark this message's confirmation as resolved so buttons disappear
     msg.confirmResolved = true;
 
     const response = confirmed
@@ -155,21 +204,19 @@ async function handleConfirm(msg, confirmed) {
 /** Simple markdown-to-html for links in tool results. */
 function renderContent(text) {
     if (!text) return '';
-    let html = text
-        .replace(/&/g, '&')
-        .replace(/</g, '<')
-        .replace(/>/g, '>')
+
+    return text
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
         .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
-        // Strip CONFIRM markers before markdown link processing
         .replace(CONFIRM_REGEX, '')
-        // markdown links: [label](url) — before the raw-URL autolink so it isn't double-processed
         .replace(/\[([^\]]+)\]\((https?:\/\/[^\)\s]+)\)/g, '<a href="$2" data-chat-link="1">$1</a>')
         .replace(/\n/g, '<br>')
         .replace(
             /(?<!["'=])(https?:\/\/[^\s<>"']+)/g,
             '<a href="$1" target="_blank" class="text-primary-500 underline">$1</a>'
         );
-    return html;
 }
 
 /** Handle clicks on chat message links — route same-origin page links through Inertia SPA. */
@@ -189,52 +236,26 @@ function onMessagesClick(e) {
                 if (!url.hash) return;
 
                 window.setTimeout(() => {
-                    document.getElementById(url.hash.slice(1))?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    document
+                        .getElementById(url.hash.slice(1))
+                        ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
                 }, 200);
             },
-        }); // SPA navigation, no full reload
+        });
     }
     // else: same-origin download or external link — let the browser handle it normally
 }
 
-function toggleMenu(event) {
-    menuRef.value?.toggle(event);
-}
-
 const menuItems = [
-    {
-        label: 'Nuevo chat',
-        icon: 'pi pi-plus',
-        command: () => {
-            showHistory.value = false;
-            startNewChat();
-        },
-    },
-    {
-        label: 'Historial',
-        icon: 'pi pi-history',
-        command: async () => {
-            await fetchConversations();
-            showHistory.value = true;
-        },
-    },
+    { label: 'Nuevo chat', icon: 'pi pi-plus', command: () => startNewChat() },
+    { label: 'Historial', icon: 'pi pi-history', command: () => openHistoryView() },
 ];
-
-async function onHistoryItemClick(conversation) {
-    await loadConversation(conversation.id);
-    showHistory.value = false;
-}
-
-function onBackFromHistory() {
-    showHistory.value = false;
-}
 
 function formatRelativeDate(dateStr) {
     if (!dateStr) return '';
 
     const date = new Date(dateStr);
-    const now = new Date();
-    const diffMs = now - date;
+    const diffMs = Date.now() - date.getTime();
     const diffMins = Math.floor(diffMs / 60000);
     const diffHours = Math.floor(diffMs / 3600000);
     const diffDays = Math.floor(diffMs / 86400000);
@@ -247,383 +268,492 @@ function formatRelativeDate(dateStr) {
 
     return date.toLocaleDateString('es-MX', { day: 'numeric', month: 'short' });
 }
-
-/** Reuse the same ProgressBar PT pattern from PlanDetailsCard */
-const progressBarPt = {
-    root: { class: '!h-1.5 overflow-hidden' },
-};
-
-const drawerStyle = computed(() => {
-    const base = { width: '490px' };
-    if (writeMode.value) {
-        return { ...base, borderTop: '3px solid #f59e0b' };
-    }
-    return base;
-});
 </script>
 
 <template>
     <Drawer
         :visible="visible"
         position="right"
-        :style="drawerStyle"
-        :pt="{
-            content: { class: '!p-0' },
-        }"
+        class="!w-full sm:!w-[440px]"
+        :pt="drawerPt"
         @update:visible="emit('update:visible', $event)"
     >
+        <!-- Persistent header: identity, usage, write mode and options -->
         <template #header>
-            <div class="flex items-center gap-3 w-full">
-                <div
-                    class="w-9 h-9 rounded-full bg-gradient-to-br from-primary-500 to-primary-600 flex items-center justify-center flex-shrink-0"
-                >
-                    <i class="pi pi-sparkles !text-white !text-sm" />
-                </div>
-                <div class="flex-1 min-w-0">
-                    <h3 class="m-0 text-sm font-semibold text-gray-900 dark:text-white">
-                        Asistente IA
-                    </h3>
-                    <p class="m-0 text-2xs uppercase tracking-widest font-bold text-gray-500">
-                        EzyVentas AI
-                    </p>
-                </div>
-                <Button
-                    ref="usageButton"
-                    icon="pi pi-chart-bar"
-                    text
-                    rounded
-                    size="small"
-                    @click="toggleUsage"
-                />
-                <Button
-                    v-tooltip.top="writeMode ? 'Modo escritura activado — el asistente puede modificar datos' : 'Modo escritura desactivado — solo consultas'"
-                    :icon="writeMode ? 'pi pi-lock-open' : 'pi pi-lock'"
-                    text
-                    rounded
-                    size="small"
-                    @click="toggleWriteMode"
-                />
-                <Button
-                    icon="pi pi-ellipsis-v"
-                    text
-                    rounded
-                    size="small"
-                    @click="toggleMenu"
-                />
-                <Menu ref="menuRef" id="ai-chat-menu" :model="menuItems" :popup="true" :pt="{  menuitem: { class: '!text-sm' } }" />
-                <Popover ref="usagePanel">
-                    <div class="p-3 w-48">
-                        <p class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0 mb-2">
-                            Uso este mes
+            <div class="flex items-center justify-between w-full gap-2 pr-2">
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <Avatar
+                        icon="pi pi-sparkles"
+                        size="large"
+                        class="!bg-amber-500 !text-white !rounded-xl shrink-0"
+                    />
+                    <div class="min-w-0">
+                        <div class="flex items-center gap-1.5">
+                            <h3 class="m-0 text-base font-bold text-gray-900 dark:text-white truncate">
+                                Asistente IA
+                            </h3>
+                            <Tag value="Beta" severity="warn" class="!text-3xs !py-0.5 !px-1.5" />
+                        </div>
+                        <p class="m-0 text-2xs font-semibold text-gray-500 uppercase tracking-wider">
+                            EZYVENTAS AI
                         </p>
-                        <template v-if="loadingUsage">
-                            <div class="flex items-center justify-center py-3">
-                                <ProgressSpinner style="width: 20px; height: 20px" strokeWidth="6" />
-                            </div>
-                        </template>
-                        <template v-else>
-                            <ProgressBar
-                                :value="usagePct"
-                                :showValue="false"
-                                :pt="progressBarPt"
-                            />
-                            <p class="text-xs text-gray-500 dark:text-gray-400 m-0 mt-1.5 text-right tabular-nums">
-                                {{ usagePct }}%
-                            </p>
-                        </template>
                     </div>
-                </Popover>
-            </div>
-        </template>
-
-        <!-- History panel -->
-        <template v-if="showHistory">
-            <div class="flex flex-col h-full">
-                <div class="flex items-center gap-3 px-4 py-3 border-b border-gray-100 dark:border-[#3a3a3a]">
-                    <Button
-                        icon="pi pi-arrow-left"
-                        text
-                        rounded
-                        size="small"
-                        @click="onBackFromHistory"
-                    />
-                    <span class="flex-1 text-sm font-semibold text-gray-700 dark:text-gray-200">Historial de chats</span>
-                    <Button
-                        v-if="conversations.length > 0"
-                        icon="pi pi-trash"
-                        text
-                        rounded
-                        size="small"
-                        v-tooltip.left="'Borrar todo'"
-                        @click="confirm.require({
-                            message: '¿Eliminar todo el historial de conversaciones? Esta acción no se puede deshacer.',
-                            header: 'Borrar historial',
-                            icon: 'pi pi-exclamation-triangle',
-                            rejectLabel: 'Cancelar',
-                            acceptLabel: 'Eliminar todo',
-                            acceptClass: 'p-button-danger',
-                            accept: async () => {
-                                await deleteAllConversations();
-                                showHistory = false;
-                            },
-                        })"
-                    />
                 </div>
 
-                <div class="flex-1 overflow-y-auto">
-                    <div v-if="conversations.length === 0" class="flex flex-col items-center justify-center h-full text-center px-4">
-                        <i class="pi pi-inbox !text-5xl !text-gray-300 dark:!text-gray-600 mb-3" />
-                        <p class="text-base text-gray-500 dark:text-gray-400 m-0">No hay conversaciones aún.</p>
-                    </div>
+                <div class="flex items-center gap-0.5 shrink-0">
+                    <Button
+                        icon="pi pi-chart-bar"
+                        severity="secondary"
+                        text
+                        rounded
+                        aria-label="Uso este mes"
+                        @click="toggleUsagePopover"
+                    />
 
-                    <div v-else class="p-2 space-y-1">
-                        <div
-                            v-for="conv in conversations"
-                            :key="conv.id"
-                            class="flex items-center gap-3 px-3 py-2.5 rounded-2xl cursor-pointer hover:bg-gray-50 dark:hover:bg-[#1a1a1a] transition-colors group"
-                        >
-                            <div
-                                class="flex items-center gap-3 flex-1 min-w-0"
-                                @click="onHistoryItemClick(conv)"
-                            >
-                                <div class="w-8 h-8 rounded-full bg-gray-100 dark:bg-[#2a2a2a] flex items-center justify-center flex-shrink-0">
-                                    <i class="pi pi-comment !text-xs !text-gray-400" />
-                                </div>
-                                <div class="flex-1 min-w-0">
-                                    <p class="text-sm text-gray-700 dark:text-gray-200 m-0 truncate">
-                                        {{ conv.title || 'Sin título' }}
-                                    </p>
-                                    <p class="text-2xs text-gray-400 m-0 mt-0.5">
-                                        {{ formatRelativeDate(conv.created_at) }}
-                                    </p>
-                                </div>
-                            </div>
-                            <Button
-                                icon="pi pi-trash"
-                                text
-                                rounded
-                                size="small"
-                                v-tooltip.left="'Eliminar'"
-                                :pt="{ root: { class: 'opacity-0 group-hover:opacity-100 transition-opacity' } }"
-                                @click.stop="confirm.require({
-                                    message: '¿Eliminar esta conversación? Esta acción no se puede deshacer.',
-                                    header: 'Eliminar conversación',
-                                    icon: 'pi pi-exclamation-triangle',
-                                    rejectLabel: 'Cancelar',
-                                    acceptLabel: 'Eliminar',
-                                    acceptClass: 'p-button-danger',
-                                    accept: async () => {
-                                        await deleteConversation(conv.id);
-                                    },
-                                })"
-                            />
-                        </div>
-                    </div>
+                    <Button
+                        :icon="isWriteMode ? 'pi pi-lock-open' : 'pi pi-lock'"
+                        :label="isWriteMode ? 'Escritura' : 'Solo lectura'"
+                        :severity="isWriteMode ? 'warn' : 'secondary'"
+                        :outlined="!isWriteMode"
+                        size="small"
+                        class="!rounded-full !text-2xs"
+                        @click="toggleWriteMode"
+                    />
+
+                    <Button
+                        icon="pi pi-ellipsis-v"
+                        severity="secondary"
+                        text
+                        rounded
+                        aria-label="Más opciones"
+                        @click="toggleOptionsMenu"
+                    />
+
+                    <Menu ref="optionsMenu" :model="menuItems" :popup="true" />
                 </div>
             </div>
         </template>
 
-        <!-- Chat area (when not in history) -->
-        <template v-else>
-            <div class="flex flex-col h-full">
-            <!-- Messages area -->
-            <div
-                ref="messagesContainer"
-                class="flex flex-col gap-3 p-4 overflow-y-auto flex-1 min-h-0"
-                @click="onMessagesClick"
-            >
-                <!-- Empty state -->
-                <div
-                    v-if="messages.length === 0 && !isThinking"
-                    class="flex flex-col items-center justify-center h-full text-center px-4"
-                >
-                    <div
-                        class="w-20 h-20 rounded-full bg-gray-50 dark:bg-[#1a1a1a] flex items-center justify-center mb-4"
-                    >
-                        <i class="pi pi-sparkles !text-4xl !text-primary-500" />
-                    </div>
-                    <p class="text-xl font-semibold text-gray-700 dark:text-gray-200 m-0 mb-1">
-                        ¡Hola{{ userName ? ', ' + userName : '' }}!
-                    </p>
-                    <p class="text-lg text-gray-500 dark:text-gray-400 m-0">
-                        ¿En qué puedo ayudarte?
-                    </p>
-                    <div class="mt-4 px-2 text-sm text-gray-400 dark:text-gray-500 text-center leading-relaxed max-w-sm">
-                        <p class="m-0 mb-1">Puedo ayudarte a:</p>
-                        <ul class="list-none p-0 m-0 space-y-0.5">
-                            <li>• Consultar información de tu negocio</li>
-                            <li>• Crear y modificar clientes, productos y más <span class="text-2xs text-amber-500">(modo escritura)</span></li>
-                            <li>• Enviar sugerencias y reportar problemas</li>
-                        </ul>
-                    </div>
+        <!-- Monthly usage popover -->
+        <Popover ref="usagePopover">
+            <div class="w-52">
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-2xs font-bold uppercase tracking-wider text-gray-500">
+                        Uso este mes
+                    </span>
+                    <Tag :value="`${usagePercent}%`" severity="warn" />
                 </div>
-
-                <!-- Messages -->
-                <template v-for="(msg, i) in messages" :key="i">
-                    <!-- User bubble -->
-                    <div v-if="msg.role === 'user'" class="flex justify-end">
-                        <div
-                            class="max-w-[80%] rounded-2xl rounded-br-md px-4 py-2.5 bg-primary-500 text-white text-sm"
-                        >
-                            {{ msg.content }}
-                        </div>
-                    </div>
-
-                    <!-- Module inactive card -->
-                    <div
-                        v-if="msg.role === 'assistant' && msg.moduleInactive && msg.visible"
-                        class="flex justify-start"
-                    >
-                        <div
-                            class="max-w-[85%] rounded-2xl px-4 py-3 bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900 text-sm"
-                        >
-                            <p class="font-semibold text-amber-800 dark:text-amber-300 m-0 mb-1">
-                                Módulo no disponible
-                            </p>
-                            <p class="text-amber-700 dark:text-amber-400 m-0 mb-3">
-                                El módulo de Asistente IA no está activo en tu plan actual. Actívalo desde tu suscripción.
-                            </p>
-                            <Button
-                                label="Gestionar suscripción"
-                                size="small"
-                                class="!text-xs !font-bold"
-                                @click="goToManageSubscription"
-                            />
-                        </div>
-                    </div>
-
-                    <!-- Limit exceeded card -->
-                    <div
-                        v-if="msg.role === 'assistant' && msg.limitExceeded && msg.visible"
-                        class="flex justify-start"
-                    >
-                        <div
-                            class="max-w-[85%] rounded-2xl px-4 py-3 bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900 text-sm"
-                        >
-                            <p class="font-semibold text-amber-800 dark:text-amber-300 m-0 mb-1">
-                                Límite mensual alcanzado
-                            </p>
-                            <p class="text-amber-700 dark:text-amber-400 m-0">
-                                Tu suscripción alcanzó el límite de uso mensual del asistente. Si necesitas aumentar el límite, contacta a soporte.
-                            </p>
-                            <a
-                                v-if="supportWhatsAppUrl"
-                                :href="supportWhatsAppUrl"
-                                target="_blank"
-                                rel="noopener"
-                                class="inline-flex items-center gap-1.5 mt-3 text-xs font-bold text-green-600 dark:text-green-400 hover:underline"
-                            >
-                                <i class="pi pi-whatsapp !text-sm"></i> Contactar por WhatsApp
-                            </a>
-                        </div>
-                    </div>
-
-                    <!-- Assistant bubble -->
-                    <Transition name="fade-in">
-                        <div
-                            v-if="msg.role === 'assistant' && msg.visible"
-                            class="flex justify-start"
-                        >
-                            <div
-                                class="max-w-[85%] rounded-2xl rounded-bl-md px-4 py-2.5 bg-gray-50 dark:bg-[#1a1a1a] border border-gray-100 dark:border-[#3a3a3a] text-sm text-gray-800 dark:text-gray-200"
-                            >
-                                <!-- eslint-disable-next-line vue/no-v-html -->
-                                <div class="chat-content prose prose-sm max-w-none" v-html="renderContent(msg.content)" />
-
-                                <!-- Inline confirmation buttons -->
-                                <div
-                                    v-if="msg.confirmAction && !msg.confirmResolved && !isThinking"
-                                    class="flex items-center gap-2 mt-3 pt-3 border-t border-gray-200 dark:border-[#3a3a3a]"
-                                >
-                                    <span class="text-xs text-gray-500 dark:text-gray-400">¿Confirmas la acción?</span>
-                                    <Button
-                                        label="Sí, confirmar"
-                                        size="small"
-                                        severity="danger"
-                                        class="!text-xs !font-bold"
-                                        :disabled="isThinking"
-                                        @click="handleConfirm(msg, true)"
-                                    />
-                                    <Button
-                                        label="No, cancelar"
-                                        size="small"
-                                        text
-                                        class="!text-xs !font-bold"
-                                        :disabled="isThinking"
-                                        @click="handleConfirm(msg, false)"
-                                    />
-                                </div>
-                            </div>
-                        </div>
-                    </Transition>
-                </template>
-
-                <!-- Thinking indicator -->
-                <div v-if="isThinking" class="flex justify-start">
-                    <div
-                        class="rounded-2xl rounded-bl-md px-5 py-3 bg-gray-50 dark:bg-[#1a1a1a] border border-gray-100 dark:border-[#3a3a3a] flex items-center gap-2"
-                    >
-                        <ProgressSpinner
-                            style="width: 18px; height: 18px"
-                            strokeWidth="6"
-                            animationDuration="0.8s"
-                        />
-                        <span class="text-xs text-gray-500">Pensando...</span>
-                    </div>
-                </div>
-            </div>
-
-            <Divider class="!m-0" />
-
-            <!-- Quick actions -->
-            <div class="px-3 pt-2.5 flex gap-2 flex-wrap">
-                <Button
-                    label="Revisar mi negocio"
-                    icon="pi pi-search"
-                    size="small"
-                    severity="secondary"
-                    :disabled="isThinking"
-                    :loading="isThinking"
-                    class="!text-xs !font-medium"
-                    @click="sendMessage('Revisa los datos de mi negocio y dime si hay algo importante que deba atender hoy.')"
-                />
-            </div>
-
-            <!-- Input area -->
-            <div class="p-3 flex-shrink-0">
-                <div class="flex gap-2 items-end">
-                    <Textarea
-                        v-model="inputText"
-                        placeholder="Escribe tu mensaje..."
-                        class="flex-1"
-                        :disabled="isThinking"
-                        :autoResize="true"
-                        rows="1"
-                        :pt="{
-                            root: {
-                                class:
-                                    'transition-colors !text-sm !max-h-32 !overflow-y-auto',
-                                style: 'resize: none;',
-                            },
-                        }"
-                        @keydown="onKeydown"
-                    />
-                    <Button
-                        icon="pi pi-send"
-                        :loading="isThinking"
-                        :disabled="!inputText.trim() || isThinking"
-                        class="!w-10 !h-10 !p-0 flex-shrink-0"
-                        @click="handleSend"
-                    />
-                </div>
-                <p class="text-2xs text-gray-400 m-0 mt-1.5 text-center">
-                    El asistente puede cometer errores. Verifica la información importante.
+                <ProgressBar :value="usagePercent" :showValue="false" style="height: 8px" />
+                <p class="m-0 mt-2 text-2xs text-gray-400">
+                    Tu capacidad mensual se renueva automáticamente cada mes.
                 </p>
             </div>
+        </Popover>
+
+        <!-- View A: active conversation -->
+        <div v-if="!showHistoryView" class="flex flex-col flex-1 min-h-0">
+            <div
+                ref="messagesContainer"
+                class="flex flex-col flex-1 min-h-0 overflow-y-auto px-4 py-4"
+                @click="onMessagesClick"
+            >
+                <!-- Welcome / empty state -->
+                <div
+                    v-if="messages.length === 0 && !isThinking"
+                    class="my-auto flex flex-col items-center text-center max-w-sm mx-auto w-full"
+                >
+                    <Avatar
+                        icon="pi pi-sparkles"
+                        size="xlarge"
+                        class="!bg-amber-50 !text-amber-500 !rounded-2xl mb-4"
+                    />
+                    <h4 class="m-0 text-xl font-bold text-gray-900 dark:text-white">
+                        ¡Hola, {{ userName }}!
+                    </h4>
+                    <p class="m-0 mt-1 text-sm text-gray-500 dark:text-gray-400">
+                        ¿En qué puedo ayudarte hoy en tu negocio?
+                    </p>
+
+                    <div class="w-full mt-6 space-y-2.5 text-left">
+                        <p class="m-0 text-2xs font-bold uppercase tracking-wider text-gray-400">
+                            Capacidades del asistente
+                        </p>
+
+                        <div
+                            class="p-3 rounded-xl bg-gray-50 dark:bg-[#1a1a1a] border border-gray-200 dark:border-[#3a3a3a] flex items-start gap-3"
+                        >
+                            <Avatar
+                                icon="pi pi-search"
+                                class="!bg-blue-50 !text-blue-600 !rounded-lg shrink-0"
+                            />
+                            <div class="min-w-0">
+                                <p class="m-0 text-sm font-semibold text-gray-900 dark:text-white">
+                                    Consultar información de tu negocio
+                                </p>
+                                <p class="m-0 text-2xs text-gray-500 dark:text-gray-400">
+                                    Ventas del día, inventario, cortes y métricas clave.
+                                </p>
+                            </div>
+                        </div>
+
+                        <div
+                            class="p-3 rounded-xl bg-gray-50 dark:bg-[#1a1a1a] border border-gray-200 dark:border-[#3a3a3a] flex items-start gap-3"
+                        >
+                            <Avatar
+                                icon="pi pi-pen-to-square"
+                                class="!bg-amber-50 !text-amber-600 !rounded-lg shrink-0"
+                            />
+                            <div class="min-w-0">
+                                <div class="flex items-center gap-1.5 flex-wrap">
+                                    <p class="m-0 text-sm font-semibold text-gray-900 dark:text-white">
+                                        Crear y modificar clientes o productos
+                                    </p>
+                                    <Tag
+                                        :value="isWriteMode ? 'Modo escritura' : 'Desactivado'"
+                                        :severity="isWriteMode ? 'warn' : 'secondary'"
+                                        class="!text-3xs"
+                                    />
+                                </div>
+                                <p class="m-0 text-2xs text-gray-500 dark:text-gray-400">
+                                    Registra artículos, actualiza precios y gestiona clientes.
+                                </p>
+                            </div>
+                        </div>
+
+                        <div
+                            class="p-3 rounded-xl bg-gray-50 dark:bg-[#1a1a1a] border border-gray-200 dark:border-[#3a3a3a] flex items-start gap-3"
+                        >
+                            <Avatar
+                                icon="pi pi-question-circle"
+                                class="!bg-emerald-50 !text-emerald-600 !rounded-lg shrink-0"
+                            />
+                            <div class="min-w-0">
+                                <p class="m-0 text-sm font-semibold text-gray-900 dark:text-white">
+                                    Enviar sugerencias y reportar problemas
+                                </p>
+                                <p class="m-0 text-2xs text-gray-500 dark:text-gray-400">
+                                    Comunícate directo con soporte técnico desde el chat.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+
+                <!-- Conversation -->
+                <div v-else class="space-y-4 pb-2">
+                    <template v-for="(msg, i) in messages" :key="i">
+                        <!-- User message -->
+                        <div v-if="msg.role === 'user'" class="flex justify-end">
+                            <div
+                                class="max-w-[82%] rounded-2xl rounded-br-sm bg-gray-900 dark:bg-[#2a2a2a] text-white px-4 py-2.5 text-sm"
+                            >
+                                {{ msg.content }}
+                            </div>
+                        </div>
+
+                        <!-- Module inactive notice -->
+                        <div
+                            v-if="msg.role === 'assistant' && msg.moduleInactive && msg.visible"
+                            class="flex items-start gap-2.5"
+                        >
+                            <Avatar
+                                icon="pi pi-sparkles"
+                                class="!bg-amber-500 !text-white !rounded-lg shrink-0"
+                            />
+                            <div
+                                class="max-w-[85%] rounded-2xl rounded-bl-sm bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900 px-4 py-3"
+                            >
+                                <p class="m-0 mb-1 text-sm font-semibold text-amber-800 dark:text-amber-300">
+                                    Módulo no disponible
+                                </p>
+                                <p class="m-0 mb-3 text-sm text-amber-700 dark:text-amber-400">
+                                    El módulo de Asistente IA no está activo en tu plan actual. Actívalo desde tu
+                                    suscripción.
+                                </p>
+                                <Button
+                                    label="Gestionar suscripción"
+                                    size="small"
+                                    class="!rounded-full !text-2xs !font-bold"
+                                    @click="goToManageSubscription"
+                                />
+                            </div>
+                        </div>
+
+                        <!-- Monthly limit notice -->
+                        <div
+                            v-if="msg.role === 'assistant' && msg.limitExceeded && msg.visible"
+                            class="flex items-start gap-2.5"
+                        >
+                            <Avatar
+                                icon="pi pi-sparkles"
+                                class="!bg-amber-500 !text-white !rounded-lg shrink-0"
+                            />
+                            <div
+                                class="max-w-[85%] rounded-2xl rounded-bl-sm bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900 px-4 py-3"
+                            >
+                                <p class="m-0 mb-1 text-sm font-semibold text-amber-800 dark:text-amber-300">
+                                    Límite mensual alcanzado
+                                </p>
+                                <p class="m-0 text-sm text-amber-700 dark:text-amber-400">
+                                    Tu suscripción alcanzó el límite de uso mensual del asistente. Si necesitas
+                                    aumentar el límite, contacta a soporte.
+                                </p>
+                                <a
+                                    v-if="supportWhatsAppUrl"
+                                    :href="supportWhatsAppUrl"
+                                    target="_blank"
+                                    rel="noopener"
+                                    class="inline-flex items-center gap-1.5 mt-3 text-xs font-bold text-green-600 dark:text-green-400 hover:underline"
+                                >
+                                    <i class="pi pi-whatsapp !text-sm"></i>
+                                    Contactar por WhatsApp
+                                </a>
+                            </div>
+                        </div>
+
+
+                        <!-- Assistant message -->
+                        <Transition name="fade-in">
+                            <div
+                                v-if="msg.role === 'assistant' && msg.visible"
+                                class="flex items-start gap-2.5"
+                            >
+                                <Avatar
+                                    icon="pi pi-sparkles"
+                                    class="!bg-amber-500 !text-white !rounded-lg shrink-0"
+                                />
+                                <div
+                                    class="max-w-[85%] rounded-2xl rounded-bl-sm bg-gray-50 dark:bg-[#1a1a1a] border border-gray-200 dark:border-[#3a3a3a] text-gray-700 dark:text-gray-300 px-4 py-3 text-sm"
+                                >
+                                    <!-- eslint-disable-next-line vue/no-v-html -->
+                                    <div class="chat-content prose prose-sm max-w-none" v-html="renderContent(msg.content)" />
+
+                                    <!-- Inline confirmation -->
+                                    <div
+                                        v-if="msg.confirmAction && !msg.confirmResolved && !isThinking"
+                                        class="flex items-center gap-2 flex-wrap mt-3 pt-3 border-t border-gray-200 dark:border-[#3a3a3a]"
+                                    >
+                                        <span class="text-2xs text-gray-500 dark:text-gray-400">
+                                            ¿Confirmas la acción?
+                                        </span>
+                                        <Button
+                                            label="Sí, confirmar"
+                                            size="small"
+                                            severity="danger"
+                                            class="!rounded-full !text-2xs !font-bold"
+                                            :disabled="isThinking"
+                                            @click="handleConfirm(msg, true)"
+                                        />
+                                        <Button
+                                            label="No, cancelar"
+                                            size="small"
+                                            severity="secondary"
+                                            text
+                                            class="!rounded-full !text-2xs !font-bold"
+                                            :disabled="isThinking"
+                                            @click="handleConfirm(msg, false)"
+                                        />
+                                    </div>
+                                </div>
+                            </div>
+                        </Transition>
+                    </template>
+
+                    <!-- Thinking indicator -->
+                    <div v-if="isThinking" class="flex items-start gap-2.5">
+                        <Avatar
+                            icon="pi pi-sparkles"
+                            class="!bg-amber-500 !text-white !rounded-lg shrink-0"
+                        />
+                        <div
+                            class="rounded-2xl rounded-bl-sm bg-gray-50 dark:bg-[#1a1a1a] border border-gray-200 dark:border-[#3a3a3a] flex items-center gap-2 px-4 py-3"
+                        >
+                            <ProgressSpinner
+                                style="width: 16px; height: 16px"
+                                strokeWidth="6"
+                                animationDuration="0.8s"
+                            />
+                            <span class="text-xs text-gray-500 dark:text-gray-400">Pensando...</span>
+                        </div>
+                    </div>
+                </div>
             </div>
+        </div>
+
+        <!-- View B: conversation history -->
+        <div v-else class="flex flex-col flex-1 min-h-0 px-4 py-3">
+            <div class="flex items-center justify-between gap-2 pb-3 border-b border-gray-200 dark:border-[#3a3a3a]">
+                <div class="flex items-center gap-2 min-w-0">
+                    <Button
+                        icon="pi pi-arrow-left"
+                        severity="secondary"
+                        text
+                        rounded
+                        aria-label="Volver al chat"
+                        @click="closeHistoryView"
+                    />
+                    <div class="min-w-0">
+                        <p class="m-0 text-sm font-bold text-gray-900 dark:text-white">
+                            Historial de chats
+                        </p>
+                        <p class="m-0 text-2xs text-gray-400">
+                            {{ history.length }}
+                            {{ history.length === 1 ? 'conversación guardada' : 'conversaciones guardadas' }}
+                        </p>
+                    </div>
+                </div>
+
+                <Button
+                    v-if="history.length > 0"
+                    label="Vaciar"
+                    icon="pi pi-trash"
+                    severity="danger"
+                    text
+                    size="small"
+                    class="!rounded-full !text-2xs"
+                    @click="showClearConfirm = true"
+                />
+            </div>
+
+            <Message v-if="showClearConfirm" severity="error" :closable="false" class="my-2">
+                <div class="flex flex-col gap-2">
+                    <span class="text-sm">¿Eliminar todas las conversaciones?</span>
+                    <div class="flex items-center gap-2">
+                        <Button
+                            label="Cancelar"
+                            severity="secondary"
+                            text
+                            size="small"
+                            class="!rounded-full !text-2xs"
+                            @click="showClearConfirm = false"
+                        />
+                        <Button
+                            label="Sí, borrar"
+                            severity="danger"
+                            size="small"
+                            class="!rounded-full !text-2xs"
+                            @click="clearAllHistory"
+                        />
+                    </div>
+                </div>
+            </Message>
+
+            <IconField class="my-3">
+                <InputIcon class="pi pi-search" />
+                <InputText
+                    v-model="historySearch"
+                    placeholder="Buscar en conversaciones anteriores..."
+                    size="small"
+                    class="w-full"
+                />
+            </IconField>
+
+            <div class="flex-1 overflow-y-auto space-y-2">
+                <div
+                    v-if="filteredHistory.length === 0"
+                    class="flex flex-col items-center justify-center h-full text-center py-8"
+                >
+                    <i class="pi pi-inbox !text-3xl !text-gray-400" />
+                    <p class="m-0 mt-2 text-sm text-gray-500 dark:text-gray-400">
+                        {{ history.length === 0 ? 'Aún no tienes conversaciones guardadas.' : 'Sin resultados para tu búsqueda.' }}
+                    </p>
+                </div>
+
+                <div
+                    v-for="chat in filteredHistory"
+                    :key="chat.id"
+                    class="p-3 rounded-xl bg-white dark:bg-[#1a1a1a] hover:bg-amber-50/40 dark:hover:bg-[#232323] border border-gray-200 dark:border-[#3a3a3a] flex items-center justify-between gap-3 cursor-pointer transition-colors"
+                    @click="openConversation(chat)"
+                >
+                    <div class="flex items-center gap-3 min-w-0 flex-1">
+                        <Avatar
+                            icon="pi pi-comments"
+                            class="!bg-gray-100 !text-gray-600 !rounded-xl shrink-0"
+                        />
+                        <div class="min-w-0 flex-1">
+                            <p class="m-0 text-xs font-semibold text-gray-800 dark:text-gray-200 truncate">
+                                {{ chat.title || 'Sin título' }}
+                            </p>
+                            <p class="m-0 mt-0.5 flex items-center gap-1 text-2xs text-gray-400">
+                                <i class="pi pi-calendar !text-3xs"></i>
+                                {{ formatRelativeDate(chat.created_at) }}
+                            </p>
+                        </div>
+                    </div>
+
+                    <Button
+                        icon="pi pi-trash"
+                        severity="danger"
+                        text
+                        rounded
+                        size="small"
+                        aria-label="Eliminar chat"
+                        @click.stop="deleteChat(chat.id)"
+                    />
+                </div>
+            </div>
+
+            <Button
+                label="Iniciar nueva conversación"
+                icon="pi pi-plus"
+                severity="warn"
+                class="w-full mt-3 !rounded-full"
+                @click="startNewChat"
+            />
+        </div>
+
+
+        <!-- Footer only exists in the chat view (no input while browsing history) -->
+        <template v-if="!showHistoryView" #footer>
+            <div class="flex items-center gap-2 overflow-x-auto pb-2.5">
+                <Chip
+                    label="Revisar mi negocio"
+                    icon="pi pi-search"
+                    class="cursor-pointer shrink-0 !text-xs"
+                    @click="sendQuickPrompt('Revisar mi negocio')"
+                />
+                <Chip
+                    label="Ventas de hoy"
+                    icon="pi pi-chart-line"
+                    class="cursor-pointer shrink-0 !text-xs"
+                    @click="sendQuickPrompt('¿Cuánto he vendido hoy?')"
+                />
+                <Chip
+                    label="Nuevo producto"
+                    icon="pi pi-plus-circle"
+                    class="cursor-pointer shrink-0 !text-xs"
+                    @click="sendQuickPrompt('Crear un nuevo producto')"
+                />
+            </div>
+
+            <div class="flex items-end gap-2">
+                <Textarea
+                    v-model="promptText"
+                    placeholder="Escribe tu mensaje..."
+                    rows="1"
+                    autoResize
+                    class="w-full min-w-0 !text-sm !max-h-28"
+                    :disabled="isThinking"
+                    :pt="{ root: { style: 'resize: none;' } }"
+                    @keydown.enter.exact.prevent="handleSend"
+                />
+                <Button
+                    icon="pi pi-send"
+                    severity="warn"
+                    :disabled="!promptText.trim() || isThinking"
+                    :loading="isThinking"
+                    aria-label="Enviar mensaje"
+                    class="shrink-0 !rounded-full"
+                    @click="handleSend"
+                />
+            </div>
+
+            <p class="m-0 mt-2 text-2xs text-gray-400 text-center">
+                El asistente puede cometer errores. Verifica la información importante.
+            </p>
         </template>
     </Drawer>
-
 </template>
 
 <style scoped>
@@ -636,10 +766,10 @@ const drawerStyle = computed(() => {
 }
 
 .chat-content :deep(a) {
-    color: #f68c0f;
     text-decoration: underline;
 }
 .chat-content :deep(strong) {
     font-weight: 600;
 }
 </style>
+

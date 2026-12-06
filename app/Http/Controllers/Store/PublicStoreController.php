@@ -5,6 +5,8 @@ namespace App\Http\Controllers\Store;
 use App\Actions\Store\CreateStoreTransactionAction;
 use App\Enums\OrderStatus;
 use App\Enums\TransactionStatus;
+use App\Events\OnlineOrderPlaced;
+use App\Events\OnlineOrderRemoved;
 use App\Http\Controllers\Controller;
 use App\Models\Order;
 use App\Models\Product;
@@ -321,6 +323,15 @@ class PublicStoreController extends Controller
             return $order;
         });
 
+        // The POS terminals of the business announce the order in real time: the
+        // cashier reviews it and moves it out of "pendiente" without reloading.
+        // A broadcast hiccup must never break the checkout of a customer.
+        try {
+            OnlineOrderPlaced::dispatch($order);
+        } catch (\Throwable $e) {
+            Log::warning('Online order broadcast failed', ['order' => $order->id, 'error' => $e->getMessage()]);
+        }
+
         // Send email notifications if enabled
         if ($storeConfig->notify_email_enabled && !empty($storeConfig->notification_emails)) {
             $order->loadMissing('items', 'storeConfig');
@@ -521,6 +532,10 @@ class PublicStoreController extends Controller
      */
     private function deleteUnpaidOrder(Order $order): void
     {
+        $orderId = (int) $order->id;
+        $subscriptionId = (int) $order->subscription_id;
+        $orderNumber = $order->formatted_order_number;
+
         DB::transaction(function () use ($order) {
             // Delete transaction payments and items first
             if ($transaction = $order->transaction) {
@@ -534,5 +549,18 @@ class PublicStoreController extends Controller
             $order->statusLogs()->delete();
             $order->delete();
         });
+
+        // The terminals announced this order a moment ago: tell them it is gone,
+        // so the board and the review badge do not keep a phantom order.
+        try {
+            OnlineOrderRemoved::dispatch(
+                $orderId,
+                $subscriptionId,
+                $orderNumber,
+                Order::pendingReviewCount($subscriptionId),
+            );
+        } catch (\Throwable $e) {
+            Log::warning('Online order removal broadcast failed', ['order' => $orderId, 'error' => $e->getMessage()]);
+        }
     }
 }

@@ -1,7 +1,7 @@
 <script setup>
 import { ref, computed } from 'vue';
 import { router } from '@inertiajs/vue3';
-import InputNumber from 'primevue/inputnumber';
+import InputNumber from '@/Components/Inputs/LiveInputNumber.vue';
 
 const props = defineProps({
     session: {

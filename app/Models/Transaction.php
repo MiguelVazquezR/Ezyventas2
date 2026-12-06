@@ -107,6 +107,22 @@ class Transaction extends Model
     }
 
     /**
+     * The goods still have to be handed to the customer. A paid order keeps this
+     * true: paying settles the money, it does not deliver the order, so the sale
+     * stays on the board until someone marks it as delivered.
+     */
+    public function isAwaitingDelivery(): bool
+    {
+        if (in_array($this->status, [TransactionStatus::TO_DELIVER, TransactionStatus::IN_TRANSIT], true)) {
+            return true;
+        }
+
+        return $this->status === TransactionStatus::COMPLETED
+            && $this->delivery_status !== null
+            && $this->delivery_status !== 'delivered';
+    }
+
+    /**
      * Indica si la transacción es un PEDIDO (creado en el POS con entrega).
      * Todo pedido exige delivery_date, por lo que es un discriminador confiable.
      */
@@ -178,5 +194,29 @@ class Transaction extends Model
     public function scopeUninvoiced(Builder $query): Builder
     {
         return $query->where(fn (Builder $q) => $q->where('invoiced', false)->orWhereNull('invoiced'));
+    }
+
+    /**
+     * Orders nobody has handed over yet: the delivery flow of the counter plus the
+     * orders that were paid in advance and are still waiting for the customer. A
+     * completed plain sale carries no delivery status, so it never lands here.
+     *
+     * @param  array<int, string>|null  $statuses  Delivery statuses to narrow the board.
+     */
+    public function scopeAwaitingDelivery(Builder $query, ?array $statuses = null): Builder
+    {
+        if ($statuses !== null) {
+            return $query->whereIn('status', $statuses);
+        }
+
+        $flowValues = array_map(fn (TransactionStatus $status) => $status->value, TransactionStatus::deliveryFlow());
+
+        return $query->where(function (Builder $query) use ($flowValues) {
+            $query->whereIn('status', $flowValues)
+                ->orWhere(fn (Builder $paid) => $paid
+                    ->where('status', TransactionStatus::COMPLETED)
+                    ->whereNotNull('delivery_status')
+                    ->where('delivery_status', '!=', 'delivered'));
+        });
     }
 }

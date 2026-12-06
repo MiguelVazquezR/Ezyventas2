@@ -4,6 +4,13 @@ import vue from '@vitejs/plugin-vue';
 import Components from 'unplugin-vue-components/vite';
 import { PrimeVueResolver } from '@primevue/auto-import-resolver';
 
+// PrimeVue only writes the InputNumber model on blur or Enter, so live totals
+// (cash count difference, change due, subtotals) lagged one click behind. The
+// wrapper emits the parsed value on every keystroke while keeping the PrimeVue
+// API, so this resolver runs before PrimeVueResolver and applies app-wide.
+const liveInputNumberResolver = (name) =>
+    name === 'InputNumber' ? { from: '@/Components/Inputs/LiveInputNumber.vue' } : undefined;
+
 export default defineConfig({
     plugins: [
         laravel({
@@ -28,6 +35,7 @@ export default defineConfig({
         }),
         Components({
             resolvers: [
+                liveInputNumberResolver,
                 PrimeVueResolver()
             ]
         })
@@ -81,6 +89,7 @@ export default defineConfig({
             'primevue/card',
             'primevue/chart',
             'primevue/checkbox',
+            'primevue/chip',
             'primevue/colorpicker',
             'primevue/column',
             'primevue/confirmdialog',

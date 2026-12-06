@@ -12,7 +12,7 @@ import Menu from 'primevue/menu';
 import Tag from 'primevue/tag';
 import Dialog from 'primevue/dialog';
 import SelectButton from 'primevue/selectbutton';
-import InputNumber from 'primevue/inputnumber';
+import InputNumber from '@/Components/Inputs/LiveInputNumber.vue';
 import Textarea from 'primevue/textarea';
 import DataTable from 'primevue/datatable';
 import Column from 'primevue/column';

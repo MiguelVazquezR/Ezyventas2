@@ -5,6 +5,7 @@ import { useToast } from 'primevue/usetoast';
 import axios from 'axios';
 import AppLayout from '@/Layouts/AppLayout.vue';
 import PosLeftPanel from './Partials/PosLeftPanel.vue';
+import MobileCart from './Partials/MobileCart.vue';
 import ShoppingCart from './Partials/ShoppingCart.vue';
 import StartSessionModal from '@/Components/StartSessionModal.vue';
 import JoinSessionModal from '@/Components/JoinSessionModal.vue';
@@ -30,6 +31,10 @@ const props = defineProps({
     joinableSessions: Array,
     userBankAccounts: Array,
     hasOnlineStore: Boolean,
+    // Online store orders nobody has reviewed yet and the private channel that
+    // announces the new ones in real time (null without the store module).
+    pendingOnlineOrders: { type: Number, default: 0 },
+    onlineOrdersChannel: { type: String, default: null },
     // Weighing (bulk products). Null when the scale is disabled for the business.
     scale: Object,
 });
@@ -49,8 +54,11 @@ const pendingOrder = ref(null);
 // The page drives the panel's internal modals (orders) through this ref.
 const posLeftPanel = ref(null);
 
-const isCartDrawerVisible = ref(false);
-const cartItemCount = computed(() => cartItems.value.reduce((acc, item) => acc + item.quantity, 0));
+// Identifier of a comanda, typed in the main cart and reused by the checkout drawer.
+const guestName = ref('');
+
+// The checkout drawer only opens from the fixed "Finalizar" bar of the cart.
+const isSummaryDrawerVisible = ref(false);
 
 const isStartSessionModalVisible = ref(false);
 const isJoinSessionModalVisible = ref(false);
@@ -293,6 +301,8 @@ const clearCart = () => {
     selectedClient.value = null;
     isPaymentModalVisible.value = false;
     cartManualDiscount.value = 0;
+    guestName.value = '';
+    isSummaryDrawerVisible.value = false;
 };
 
 // --- Báscula (productos a granel) ---
@@ -419,7 +429,7 @@ const saveCartToPending = (payload) => {
         total: payload.total,
     });
     clearCart();
-    isCartDrawerVisible.value = false;
+    isSummaryDrawerVisible.value = false;
     toast.add({ severity: 'success', summary: 'Carrito guardado', detail: 'El carrito actual se movió a la lista de espera.', life: 3000 });
 };
 const resumePendingCart = (cartId) => {
@@ -438,7 +448,7 @@ const resumePendingCart = (cartId) => {
     cartItems.value = cartToResume.items;
     selectedClient.value = cartToResume.client.id === props.defaultCustomer.id ? null : cartToResume.client;
     pendingCarts.value = pendingCarts.value.filter(c => c.id !== cartId);
-    isCartDrawerVisible.value = true;
+    isSummaryDrawerVisible.value = false;
 };
 const deletePendingCart = (cartId) => {
     pendingCarts.value = pendingCarts.value.filter(c => c.id !== cartId);
@@ -697,41 +707,41 @@ const orderableCartTotal = computed(() => Math.max(currentCartTotal.value - cart
         <div class="relative h-[calc(100vh-100px)]">
             <template v-if="activeSession">
 
-                <!-- PANEL IZQUIERDO DE PRODUCTOS (Ocupa toda la pantalla en móvil) -->
+                <!-- TERMINAL MÓVIL: encabezado compacto, buscador y el carrito en el área principal -->
                 <PosLeftPanel ref="posLeftPanel" :products="products" :categories="categories" :pending-carts="pendingCarts"
                     :filters="filters" :active-session="activeSession" :cart-items="cartItems"
                     :pos-mode="posMode" :has-online-store="hasOnlineStore" :bank-accounts="userBankAccounts"
+                    :pending-online-orders="pendingOnlineOrders" :online-orders-channel="onlineOrdersChannel"
+                    mobile-layout
                     @add-to-cart="handleAddToCart"
                     @resume-cart="resumePendingCart" @delete-cart="deletePendingCart"
                     @product-created-and-add-to-cart="handleProductCreatedAndAddToCart"
                     @refresh-session-data="handleRefreshSessionData" @open-history-modal="isHistoryModalVisible = true"
                     @open-close-session-modal="isCloseSessionModalVisible = true"
                     @open-scale="openScalePanel()"
-                    @update:posMode="posMode = $event" class="h-full" />
+                    @update:posMode="posMode = $event" class="h-full">
+                    <!-- El carrito ocupa el lugar que en escritorio tiene el catálogo -->
+                    <template #cart>
+                        <MobileCart :items="cartItems" :client="selectedClient" :pos-mode="posMode" :guest-name="guestName"
+                            @update-quantity="updateCartQuantity" @update-price="updateCartPrice"
+                            @remove-item="removeCartItem" @clear-cart="clearCart" @save-cart="saveCartToPending"
+                            @select-customer="handleSelectCustomer" @customer-created="handleCustomerCreated"
+                            @open-summary="isSummaryDrawerVisible = true"
+                            @update:pos-mode="posMode = $event" @update:guest-name="guestName = $event"
+                            class="h-full" />
+                    </template>
+                </PosLeftPanel>
 
-                <!-- BOTÓN FLOTANTE DEL CARRITO (FAB) -->
-                <div class="fixed bottom-6 right-6 z-40">
-                    <button @click="isCartDrawerVisible = true"
-                        class="w-16 h-16 rounded-full bg-gray-900 dark:bg-[#232323] text-white flex items-center justify-center shadow-2xl border border-gray-700 dark:border-[#3a3a3a] transition-transform active:scale-95 group relative">
-                        <i class="pi pi-shopping-cart text-2xl group-hover:text-primary-500 transition-colors"></i>
-
-                        <!-- Badge de cantidad -->
-                        <span v-if="cartItemCount > 0"
-                            class="absolute top-0 right-0 -mt-1 -mr-1 bg-primary-500 text-white text-2xs font-bold w-6 h-6 flex items-center justify-center rounded-full border-2 border-gray-900 dark:border-[#232323] shadow-sm animate-in zoom-in">
-                            {{ cartItemCount }}
-                        </span>
-                    </button>
-                </div>
-
-                <!-- PANEL LATERAL DEL CARRITO (DRAWER) -->
-                <Drawer v-model:visible="isCartDrawerVisible" position="right" class="!w-full md:!w-[450px]"
+                <!-- CAJÓN DE COBRO: totales, descuentos y botones de pago -->
+                <Drawer v-model:visible="isSummaryDrawerVisible" position="bottom"
                     :pt="{
-                        header: { class: 'px-6 py-4' },
-                        title: { class: 'text-xl font-light tracking-tight m-0' },
-                        content: { class: 'p-0' } // Eliminado el padding nativo para que el ShoppingCart llene el espacio
+                        root: { class: '!h-[92vh] !rounded-t-3xl' },
+                        header: { class: '!px-4 !py-3' },
+                        title: { class: '!text-lg !font-light !tracking-tight' },
+                        content: { class: '!overflow-hidden !p-0' }
                     }">
                     <template #header>
-                        <h2 class="text-xl font-light tracking-tight text-gray-900 dark:text-white m-0">Resumen de venta</h2>
+                        <h2 class="m-0 text-lg font-light tracking-tight text-gray-900 dark:text-white">Resumen de venta</h2>
                     </template>
 
                     <ShoppingCart
@@ -743,6 +753,7 @@ const orderableCartTotal = computed(() => Math.max(currentCartTotal.value - cart
                         :loading="form.processing"
                         :payment-modal-visible="isPaymentModalVisible"
                         :pos-mode="posMode"
+                        :guest-name="guestName"
                         @update-quantity="updateCartQuantity"
                         @update-price="updateCartPrice"
                         @remove-item="removeCartItem"
@@ -754,6 +765,7 @@ const orderableCartTotal = computed(() => Math.max(currentCartTotal.value - cart
                         @open-payment-modal="isPaymentModalVisible = true"
                         @close-payment-modal="isPaymentModalVisible = false"
                         @open-order-modal="handleOpenOrderModal"
+                        @update:guest-name="guestName = $event"
                         class="h-full"
                     />
                 </Drawer>

@@ -26,3 +26,14 @@ Broadcast::channel('cash-register-session.{session}', function ($user, CashRegis
     // Comprueba si el ID del usuario existe en la tabla pivote de la sesión
     return $session->users()->where('user_id', $user->id)->exists();
 });
+
+/**
+ * Pedidos de la tienda en línea del negocio.
+ *
+ * Cada terminal del punto de venta escucha este canal para anunciar, en tiempo
+ * real, los pedidos que los clientes acaban de registrar desde la tienda. Solo
+ * se autoriza a los usuarios de la misma suscripción dueña de esa tienda.
+ */
+Broadcast::channel('online-orders.{subscriptionId}', function ($user, $subscriptionId) {
+    return (int) $user->branch?->subscription_id === (int) $subscriptionId;
+});

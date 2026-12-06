@@ -17,12 +17,17 @@ const user = usePage().props.auth.user;
 const form = useForm({
     cash_register_id: null,
     user_id: user.id,
-    opening_cash_balance: 0.00,
+    opening_cash_balance: null,
     bank_accounts: [],
 });
 
 watch(() => props.visible, (isVisible) => {
     if (isVisible) {
+        // Auto-select the cash register when there is only one available
+        if (props.cashRegisters && props.cashRegisters.length === 1) {
+            form.cash_register_id = props.cashRegisters[0].id;
+        }
+
         if (props.userBankAccounts) {
             form.bank_accounts = props.userBankAccounts.map(account => ({
                 id: account.id,
@@ -38,6 +43,10 @@ watch(() => props.visible, (isVisible) => {
 
 
 const submit = () => {
+    if (form.opening_cash_balance === null || form.opening_cash_balance === '') {
+        form.opening_cash_balance = 0;
+    }
+
     form.post(route('cash-register-sessions.store'), {
         onSuccess: () => {
             closeModal();
@@ -79,7 +88,7 @@ const closeModal = () => {
             <form @submit.prevent="submit" class="space-y-6">
                 <!-- Selector de Caja -->
                 <div>
-                    <InputLabel for="cash-register" value="Equipo asignado *" class="!text-2xs !uppercase !tracking-widest !text-gray-500 mb-2" />
+                    <InputLabel for="cash-register" value="Seleccionar caja *" class="!text-2xs !uppercase !tracking-widest !text-gray-500 mb-2" />
                     <Select v-model="form.cash_register_id" :options="cashRegisters" optionLabel="name" optionValue="id" placeholder="Seleccionar terminal libre..."
                         class="w-full"
                         :pt="{ root: { class: 'transition-colors' } }" />
@@ -94,7 +103,7 @@ const closeModal = () => {
 
                         <!-- Efectivo -->
                         <div>
-                            <InputLabel for="opening-balance" value="Efectivo físico en caja *" class="!text-2xs !uppercase !tracking-widest !text-gray-500 mb-2" />
+                            <InputLabel for="opening-balance" value="Efectivo inicial en caja *" class="!text-2xs !uppercase !tracking-widest !text-gray-500 mb-2" />
                             <InputNumber placeholder="$0.00" id="opening-balance" v-model="form.opening_cash_balance" mode="currency" currency="MXN" locale="es-MX"
                                 class="w-full"
                                 :pt="{ input: { root: { class: 'w-full transition-colors !py-3 !font-light !text-2xl' } } }" />

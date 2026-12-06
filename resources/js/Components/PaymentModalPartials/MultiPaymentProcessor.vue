@@ -1,7 +1,7 @@
 <script setup>
 import { ref, computed, watch, nextTick, onMounted, onBeforeUnmount } from 'vue';
 import Button from 'primevue/button';
-import InputNumber from 'primevue/inputnumber';
+import InputNumber from '@/Components/Inputs/LiveInputNumber.vue';
 import Select from 'primevue/select';
 import DatePicker from 'primevue/datepicker';
 import ToggleSwitch from 'primevue/toggleswitch';

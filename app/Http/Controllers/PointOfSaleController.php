@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Actions\Pos\DeliverCounterOrderAction;
 use App\Enums\CashRegisterSessionStatus;
 use App\Enums\CustomerBalanceMovementType;
 use App\Enums\OrderStatus;
@@ -9,6 +10,7 @@ use App\Enums\PaymentMethod;
 use App\Enums\TemplateContextType;
 use App\Enums\TemplateType;
 use App\Enums\TransactionStatus;
+use App\Events\OnlineOrderStatusChanged;
 use App\Models\CashRegister;
 use App\Models\CashRegisterSession;
 use App\Models\Category;
@@ -39,10 +41,13 @@ class PointOfSaleController extends Controller implements HasMiddleware
     /** Rows each channel contributes to the merged orders board. */
     private const BOARD_LIMIT = 25;
 
+    /** Online statuses that already closed their flow: the board never lists them. */
+    private const CLOSED_ONLINE_STATUSES = [OrderStatus::Delivered, OrderStatus::Cancelled];
+
     public static function middleware(): array
     {
         return [
-            new Middleware('can:pos.access', only: ['index', 'searchCustomers', 'customerSummary', 'checkEntity', 'getOnlineOrders', 'getCounterOrders', 'getLayawayOrders', 'getCreditOrders', 'updateOnlineOrderStatus']),
+            new Middleware('can:pos.access', only: ['index', 'searchCustomers', 'customerSummary', 'checkEntity', 'getOnlineOrders', 'getCounterOrders', 'getLayawayOrders', 'getCreditOrders', 'updateOnlineOrderStatus', 'deliverCounterOrder']),
             new Middleware('can:pos.create_sale', only: ['checkout']),
         ];
     }
@@ -52,6 +57,7 @@ class PointOfSaleController extends Controller implements HasMiddleware
         private readonly ProductCatalogService $productCatalog,
         private readonly SmartPosSettingsService $smartPosSettings,
         private readonly CustomerReadService $customerReadService,
+        private readonly DeliverCounterOrderAction $deliverCounterOrderAction,
     ) {}
 
     public function index(Request $request): Response
@@ -134,6 +140,11 @@ class PointOfSaleController extends Controller implements HasMiddleware
         $smartPosRow = $this->smartPosSettings->forSubscription((int) $user->branch->subscription_id);
         $scaleEnabled = (bool) $smartPosRow->scale_enabled;
 
+        // Online store channel of the business: without the module there is
+        // nothing to announce and no board to merge.
+        $subscriptionId = (int) $user->branch->subscription_id;
+        $hasOnlineStore = $this->branchHasOnlineStore($user);
+
         $props = [
             'products' => $this->getProductsData($search, $categoryId),
             'categories' => Category::getPosCategories($user->branch->subscription_id, $branchId),
@@ -146,7 +157,13 @@ class PointOfSaleController extends Controller implements HasMiddleware
             'availableCashRegisters' => $availableCashRegisters,
             'availableTemplates' => $availableTemplates,
             'userBankAccounts' => $userBankAccounts,
-            'hasOnlineStore' => $this->branchHasOnlineStore($user),
+            'hasOnlineStore' => $hasOnlineStore,
+            // Online store orders nobody has reviewed yet: the badge of the
+            // orders button starts with them and the terminal keeps it alive
+            // through the broadcast channel below.
+            'pendingOnlineOrders' => $hasOnlineStore ? Order::pendingReviewCount($subscriptionId) : 0,
+            // Private channel the terminal listens to for the new online orders.
+            'onlineOrdersChannel' => $hasOnlineStore ? 'online-orders.' . $subscriptionId : null,
             'scale' => [
                 'enabled' => $scaleEnabled,
                 // The scale has no permission of its own: every POS user may use
@@ -436,7 +453,7 @@ class PointOfSaleController extends Controller implements HasMiddleware
 
         $statusFilter = $request->input('status');
 
-        $query = Order::with(['items', 'storeConfig:id,store_name'])
+        $query = Order::with(['items', 'storeConfig:id,store_name', 'transaction.payments'])
             ->where('subscription_id', $subscriptionId)
             ->when($statusFilter, fn($q) => $q->where('status', $statusFilter))
             ->latest();
@@ -463,11 +480,15 @@ class PointOfSaleController extends Controller implements HasMiddleware
 
     /**
      * One online store order as the POS card renders it: the same shape the counter
-     * cards use, so a single card shows both channels and only the money keys come
-     * empty (the store never touches the till).
+     * cards use, so a single card shows both channels. The money comes from the
+     * sale transaction linked to the order, because a cash order is collected in
+     * the POS when the customer picks the order up.
      */
     private function onlineOrderCardPayload(Order $order): array
     {
+        $total = (float) $order->total;
+        $paid = $order->paidAmount();
+
         return [
             'id' => $order->id,
             // Where the order came from: the merged board shows both channels.
@@ -480,21 +501,32 @@ class PointOfSaleController extends Controller implements HasMiddleware
             'customer_available_credit' => 0.0,
             'delivery_type' => $order->delivery_type,
             'payment_method' => $order->payment_method,
+            'payment_method_label' => $order->paymentMethodLabel(),
+            // The sale behind the order: the POS collects against it, not against
+            // the store order.
+            'transaction_id' => $order->transaction?->id,
             'status' => [
                 'value' => $order->status->value,
                 'label' => $order->status->label(),
                 'color' => $order->status->color(),
             ],
-            'all_statuses' => collect(OrderStatus::cases())
-                ->reject(fn (OrderStatus $status) => $status === $order->status)
-                ->map(fn (OrderStatus $status) => [
-                    'value' => $status->value,
-                    'label' => $status->label(),
-                ])->values(),
-            'total' => (float) $order->total,
-            // Nothing is collected here: the store handles its own payments.
-            'paid_amount' => null,
-            'remaining_due' => null,
+            // The status selector prints the status the order has right now, so
+            // the current one travels in the list instead of being filtered out.
+            'all_statuses' => $this->orderStatusOptions(),
+            'total' => $total,
+            // Cash orders are paid when the customer receives them; Mercado Pago
+            // orders are paid by the gateway before they reach this board.
+            'paid_amount' => $paid,
+            'remaining_due' => max(0.0, round($total - $paid, 2)),
+            'is_paid' => $order->isPaid(),
+            // A cancelled or refunded sale takes no more money.
+            'can_collect' => $this->saleAcceptsPayments($order->transaction) && ! $order->isPaid(),
+            // A brand new order nobody has reviewed yet: the card marks it so the
+            // cashier knows it has to move its status.
+            'needs_review' => $order->needsReview(),
+            // A paid order that already left the store is ready to be handed to
+            // the customer: the card offers the delivery action only for it.
+            'can_deliver' => $order->isPaid() && $order->status === OrderStatus::Ready,
             'expiration_date' => null,
             'days_to_expire' => null,
             'items_count' => $order->items->count(),
@@ -531,7 +563,7 @@ class PointOfSaleController extends Controller implements HasMiddleware
 
         // Each channel has its own statuses: a filter simply hides the other one.
         $counterCards = ! $statusFilter || in_array($statusFilter, $flowValues, true)
-            ? $this->counterOrderCards($branchId, $statusFilter ? [$statusFilter] : $flowValues)
+            ? $this->counterOrderCards($branchId, $statusFilter ? [$statusFilter] : null)
             : [];
 
         $onlineCards = $hasOnlineStore && $this->isOnlineStoreStatus($statusFilter)
@@ -545,24 +577,35 @@ class PointOfSaleController extends Controller implements HasMiddleware
             ->sortBy(fn (array $card) => $card['scheduled_at'] ?? $card['created_at'])
             ->values();
 
+        $counts = $this->boardCounts($branchId, $subscriptionId, $hasOnlineStore);
+
         return response()->json([
             'orders' => $cards,
-            'counts' => $this->boardCounts($branchId, $subscriptionId, $flowValues, $hasOnlineStore),
+            'counts' => $counts,
             'statuses' => $this->boardStatuses($flowStatuses, $hasOnlineStore),
+            // Online orders still waiting for a review: the badge of the button
+            // and the marker inside the dialog both read this number.
+            'review_count' => $hasOnlineStore ? Order::pendingReviewCount($subscriptionId) : 0,
+            // Badge of each tab of the dialog, so the cashier sees the workload
+            // of the whole board without opening every tab.
+            'tab_counts' => $this->tabCounts($branchId, $subscriptionId, $hasOnlineStore),
         ]);
     }
 
     /**
      * Counter orders of the merged board, soonest delivery first.
      *
-     * @param  array<int, string>  $statuses  Statuses to list, already filtered.
+     * Paying an order does not deliver it, so an order settled in advance keeps
+     * waiting here until someone hands it to the customer.
+     *
+     * @param  array<int, string>|null  $statuses  Statuses to list, already filtered.
      * @return array<int, array<string, mixed>>
      */
-    private function counterOrderCards(int $branchId, array $statuses): array
+    private function counterOrderCards(int $branchId, ?array $statuses): array
     {
         return Transaction::query()
             ->where('branch_id', $branchId)
-            ->whereIn('status', $statuses)
+            ->awaitingDelivery($statuses)
             ->with(['items', 'customer:id,name,phone,balance,credit_limit'])
             ->orderBy('delivery_date')
             ->limit(self::BOARD_LIMIT)
@@ -580,8 +623,16 @@ class PointOfSaleController extends Controller implements HasMiddleware
     {
         return Order::query()
             ->where('subscription_id', $subscriptionId)
-            ->when($status, fn ($query) => $query->where('status', $status))
-            ->with('items')
+            // A delivered or cancelled order closed its flow: the board lists
+            // work, so it only comes back when the cashier filters it by name.
+            ->when(
+                $status,
+                fn ($query) => $query->where('status', $status),
+                fn ($query) => $query->whereNotIn('status', self::CLOSED_ONLINE_STATUSES),
+            )
+            // The card prints how much has been collected: the payments of the
+            // linked sale travel with the order.
+            ->with(['items', 'transaction.payments'])
             ->latest()
             ->limit(self::BOARD_LIMIT)
             ->get()
@@ -593,14 +644,13 @@ class PointOfSaleController extends Controller implements HasMiddleware
      * How many orders wait in each status: the counter ones plus, when the store
      * module is active, the online ones (both flows never share a status value).
      *
-     * @param  array<int, string>  $flowValues
      * @return array<string, int>
      */
-    private function boardCounts(int $branchId, int $subscriptionId, array $flowValues, bool $hasOnlineStore): array
+    private function boardCounts(int $branchId, int $subscriptionId, bool $hasOnlineStore): array
     {
         $counts = Transaction::query()
             ->where('branch_id', $branchId)
-            ->whereIn('status', $flowValues)
+            ->awaitingDelivery()
             ->selectRaw('status, COUNT(*) as count')
             ->groupBy('status')
             ->pluck('count', 'status')
@@ -612,6 +662,7 @@ class PointOfSaleController extends Controller implements HasMiddleware
 
         Order::query()
             ->where('subscription_id', $subscriptionId)
+            ->whereNotIn('status', self::CLOSED_ONLINE_STATUSES)
             ->selectRaw('status, COUNT(*) as count')
             ->groupBy('status')
             ->pluck('count', 'status')
@@ -641,12 +692,56 @@ class PointOfSaleController extends Controller implements HasMiddleware
         }
 
         return $transactionStatuses
-            ->concat(collect(OrderStatus::cases())->map(fn (OrderStatus $status) => [
-                'value' => $status->value,
-                'label' => $status->label(),
-                'color' => $status->color(),
-            ]))
+            ->concat(collect(OrderStatus::cases())
+                // Delivered and cancelled never reach the board, so their chip
+                // would only ever print a zero.
+                ->reject(fn (OrderStatus $status) => in_array($status, self::CLOSED_ONLINE_STATUSES, true))
+                ->map(fn (OrderStatus $status) => [
+                    'value' => $status->value,
+                    'label' => $status->label(),
+                    'color' => $status->color(),
+                ]))
             ->values();
+    }
+
+    /**
+     * Badge of each tab of the dialog. The orders tab counts everything still
+     * waiting on the board (both channels, paid orders included until they are
+     * handed over); the money tabs count the sales that still owe money, whatever
+     * their due date.
+     *
+     * @return array<string, int>
+     */
+    private function tabCounts(int $branchId, int $subscriptionId, bool $hasOnlineStore): array
+    {
+        // Every counter order the board lists is pending work: the query already
+        // narrowed the delivery flow down.
+        $pendingOrders = Transaction::query()
+            ->where('branch_id', $branchId)
+            ->awaitingDelivery()
+            ->count();
+
+        if ($hasOnlineStore) {
+            // A delivered or cancelled online order is closed: it is not work.
+            $pendingOrders += Order::query()
+                ->where('subscription_id', $subscriptionId)
+                ->whereNotIn('status', [OrderStatus::Delivered, OrderStatus::Cancelled])
+                ->count();
+        }
+
+        $moneyCounts = Transaction::query()
+            ->where('branch_id', $branchId)
+            ->whereIn('status', [TransactionStatus::ON_LAYAWAY, TransactionStatus::PENDING, TransactionStatus::DELIVERED_UNPAID])
+            ->selectRaw('status, COUNT(*) as count')
+            ->groupBy('status')
+            ->pluck('count', 'status');
+
+        return [
+            'orders' => (int) $pendingOrders,
+            'layaway' => (int) ($moneyCounts[TransactionStatus::ON_LAYAWAY->value] ?? 0),
+            'credit' => (int) ($moneyCounts[TransactionStatus::PENDING->value] ?? 0)
+                + (int) ($moneyCounts[TransactionStatus::DELIVERED_UNPAID->value] ?? 0),
+        ];
     }
 
     /** Without the store module there is no online channel to merge in the board. */
@@ -727,6 +822,13 @@ class PointOfSaleController extends Controller implements HasMiddleware
                 'label' => $status->label(),
                 'color' => $status->color(),
             ])->values(),
+            // The money tabs answer with the same badges as the board: collecting
+            // a balance from here has to move the counter of every tab at once.
+            'tab_counts' => $this->tabCounts(
+                (int) $user->branch_id,
+                (int) $user->branch->subscription_id,
+                $this->branchHasOnlineStore($user),
+            ),
         ]);
     }
 
@@ -757,6 +859,9 @@ class PointOfSaleController extends Controller implements HasMiddleware
             'customer_available_credit' => (float) ($transaction->customer?->available_credit ?? 0),
             'delivery_type' => ($contact['fulfillment'] ?? 'delivery') === 'pickup' ? 'pickup' : 'delivery',
             'payment_method' => null,
+            'payment_method_label' => null,
+            // A counter order is collected against its own sale.
+            'transaction_id' => $transaction->id,
             'status' => [
                 'value' => $transaction->status->value,
                 'label' => $transaction->status->label(),
@@ -768,6 +873,14 @@ class PointOfSaleController extends Controller implements HasMiddleware
             'total' => $total,
             'paid_amount' => $paid,
             'remaining_due' => max(0, $total - $paid),
+            'is_paid' => $total - $paid <= 0.01,
+            // A cancelled or refunded sale takes no more money.
+            'can_collect' => $this->saleAcceptsPayments($transaction) && $total - $paid > 0.01,
+            // Only the online store orders have a status to review.
+            'needs_review' => false,
+            // A paid counter order still to be handed over can be delivered: the
+            // action closes the sale and takes the reserved stock out of the branch.
+            'can_deliver' => $transaction->isAwaitingDelivery() && $total - $paid <= 0.01,
             // Due date of an apartado or a credit sale (null on a plain order).
             'expiration_date' => $expiration?->toDateString(),
             'days_to_expire' => $expiration
@@ -785,6 +898,19 @@ class PointOfSaleController extends Controller implements HasMiddleware
             'scheduled_at' => $transaction->delivery_date?->toISOString(),
             'whats_app_link' => null,
         ];
+    }
+
+    /**
+     * A sale takes more money only while it is alive: a cancelled or refunded
+     * sale is settled, whatever the payments say.
+     */
+    private function saleAcceptsPayments(?Transaction $transaction): bool
+    {
+        if (! $transaction) {
+            return false;
+        }
+
+        return ! in_array($transaction->status, [TransactionStatus::CANCELLED, TransactionStatus::REFUNDED], true);
     }
 
     /**
@@ -815,6 +941,18 @@ class PointOfSaleController extends Controller implements HasMiddleware
 
         $order->logStatusChange($oldStatus, $newStatus, $validated['note'] ?? null, $user->id);
 
+        // The other terminals refresh their board and drop the order from the
+        // review badge: two cashiers never work the same order twice. The status
+        // is already saved, so a broadcast failure cannot undo the review.
+        try {
+            OnlineOrderStatusChanged::dispatch($order);
+        } catch (\Throwable $e) {
+            \Illuminate\Support\Facades\Log::warning(
+                'Online order status broadcast failed',
+                ['order' => $order->id, 'error' => $e->getMessage()],
+            );
+        }
+
         return response()->json([
             'message' => "Pedido actualizado a '{$newStatus->label()}'.",
             'status' => [
@@ -822,13 +960,55 @@ class PointOfSaleController extends Controller implements HasMiddleware
                 'label' => $newStatus->label(),
                 'color' => $newStatus->color(),
             ],
-            'all_statuses' => collect(OrderStatus::cases())
-                ->reject(fn(OrderStatus $s) => $s === $newStatus)
-                ->map(fn(OrderStatus $s) => [
-                    'value' => $s->value,
-                    'label' => $s->label(),
-                ])->values(),
+            'all_statuses' => $this->orderStatusOptions(),
         ]);
+    }
+
+    /**
+     * Hands a paid counter order to the customer: the order leaves the delivery
+     * flow as completed and the stock it reserved leaves the branch.
+     */
+    public function deliverCounterOrder(Transaction $transaction): JsonResponse
+    {
+        $user = Auth::user();
+
+        if ((int) $transaction->branch_id !== (int) $user->branch_id) {
+            return response()->json(['message' => 'No autorizado.'], 403);
+        }
+
+        try {
+            $this->deliverCounterOrderAction->execute($transaction, $user);
+        } catch (ValidationException $e) {
+            // The card calls this endpoint with axios and the application only
+            // renders JSON errors for the mobile API, so the message of the
+            // business rule (unpaid order, already delivered) is answered here
+            // instead of being turned into a redirect the cashier never sees.
+            return response()->json([
+                'message' => collect($e->errors())->flatten()->first(),
+                'errors' => $e->errors(),
+            ], 422);
+        }
+
+        return response()->json([
+            'message' => "Pedido #{$transaction->folio} marcado como entregado.",
+        ]);
+    }
+
+    /**
+     * Every online order status as the POS selector renders it. The current
+     * status is included so the select can always print its label: the cashier
+     * reads the status of the order in the same control that changes it.
+     *
+     * @return \Illuminate\Support\Collection<int, array<string, string>>
+     */
+    private function orderStatusOptions(): \Illuminate\Support\Collection
+    {
+        return collect(OrderStatus::cases())
+            ->map(fn (OrderStatus $status) => [
+                'value' => $status->value,
+                'label' => $status->label(),
+                'color' => $status->color(),
+            ])->values();
     }
 
     /**

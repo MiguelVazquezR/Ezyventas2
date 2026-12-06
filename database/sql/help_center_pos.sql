@@ -39,8 +39,8 @@ SELECT
 <ol>
 <li>Entra a Punto de venta. Si no hay una sesión activa verás la tarjeta "Abrir sesión de caja".</li>
 <li>Pulsa "Inicializar caja" para tomar una terminal libre.</li>
-<li>En "Equipo asignado" selecciona la caja que vas a operar.</li>
-<li>Captura el "Efectivo físico en caja" con el que inicias. Si el usuario tiene cuentas bancarias asignadas, captura también el saldo de cada una.</li>
+<li>En "Seleccionar caja" elige la caja que vas a operar.</li>
+<li>Captura el "Efectivo inicial en caja" con el que inicias. Si el usuario tiene cuentas bancarias asignadas, captura también el saldo de cada una.</li>
 <li>Pulsa "Iniciar turno". La barra superior mostrará el indicador "Caja:" con el nombre de la terminal.</li>
 </ol>
 <p>Estos saldos son de control: el sistema los usa para calcular el efectivo esperado al final del turno. No representan una venta ni un ingreso.</p>

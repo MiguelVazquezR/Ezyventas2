@@ -15,14 +15,17 @@ const props = defineProps({
     activePromotions: Array,
     loading: { type: Boolean, default: false },
     paymentModalVisible: { type: Boolean, default: false },
-    posMode: { type: String, default: 'retail' }
+    posMode: { type: String, default: 'retail' },
+    // Identifier of a comanda. The mobile terminal captures it in its own cart,
+    // so the panel mirrors it and hands the edits back through `update:guestName`.
+    guestName: { type: String, default: '' },
 });
 
 const emit = defineEmits([
     'updateQuantity', 'updatePrice', 'removeItem', 'clearCart',
     'selectCustomer', 'customerCreated', 'saveCart', 'checkout',
     'open-payment-modal', 'close-payment-modal',
-    'open-order-modal'
+    'open-order-modal', 'update:guestName'
 ]);
 
 const confirm = useConfirm();
@@ -97,8 +100,18 @@ const customerBalance = computed(() => customerSummary.value?.balance ?? Number(
 const customerAvailableCredit = computed(() => customerSummary.value?.available_credit ?? Number(props.client?.available_credit || 0));
 
 // --- Lógica de Modo Comandas ---
-const guestName = ref('');
+// The local ref stays the source of truth of the panel, but it mirrors the value
+// the mobile terminal captured in its own cart, so both screens never disagree.
+const guestName = ref(props.guestName || '');
 const isEditingGuestName = ref(false);
+
+watch(() => props.guestName, (value) => {
+    if ((value || '') !== guestName.value) guestName.value = value || '';
+});
+
+watch(guestName, (value) => {
+    if (value !== props.guestName) emit('update:guestName', value);
+});
 
 watch(() => props.items, (newItems) => {
     if (newItems.length === 0) {

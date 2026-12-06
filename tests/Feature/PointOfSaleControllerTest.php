@@ -14,6 +14,7 @@ use App\Models\CashRegisterSession;
 use App\Models\Product; 
 use App\Models\Payment;
 use App\Models\Transaction; 
+use App\Models\TransactionItem;
 use App\Enums\TransactionStatus;
 use App\Enums\TransactionChannel;
 use App\Models\SubscriptionVersion;
@@ -570,6 +571,187 @@ class PointOfSaleControllerTest extends TestCase
 
         $this->getJson(route('pos.customers.summary', $foreignCustomer->id))->assertNotFound();
     }
+
+    /**
+     * A paid counter order is still work: paying settles the money, it does not
+     * hand the goods over, so the board keeps listing it until it is delivered. A
+     * sale paid at the counter carries no delivery status and never lands there.
+     */
+    #[Test]
+    public function it_lists_a_paid_counter_order_until_it_is_handed_over(): void
+    {
+        $this->grantPosAccess();
+
+        $paidOrder = Transaction::factory()->create([
+            'customer_id' => $this->customer->id,
+            'branch_id' => $this->branch->id,
+            'user_id' => $this->user->id,
+            'cash_register_session_id' => $this->session->id,
+            // The money was collected at the counter, so the sale is completed.
+            'status' => TransactionStatus::COMPLETED,
+            'delivery_status' => 'pending',
+            'subtotal' => 300.00,
+            'total_discount' => 0.00,
+            'total_tax' => 0.00,
+            'shipping_cost' => 0,
+            'delivery_date' => Carbon::now()->addDay(),
+        ]);
+        Payment::factory()->create([
+            'transaction_id' => $paidOrder->id,
+            'amount' => 300.00,
+        ]);
+
+        // A plain sale paid at the counter: nothing to deliver, nothing pending.
+        Transaction::factory()->create([
+            'customer_id' => $this->customer->id,
+            'branch_id' => $this->branch->id,
+            'user_id' => $this->user->id,
+            'cash_register_session_id' => $this->session->id,
+            'status' => TransactionStatus::COMPLETED,
+            'delivery_status' => null,
+            'subtotal' => 800.00,
+            'total_discount' => 0.00,
+            'total_tax' => 0.00,
+        ]);
+
+        $response = $this->getJson(route('pos.counter-orders'));
+
+        $response->assertOk();
+        $response->assertJsonCount(1, 'orders');
+        $response->assertJsonPath('orders.0.id', $paidOrder->id);
+        $response->assertJsonPath('orders.0.is_paid', true);
+        $response->assertJsonPath('orders.0.can_deliver', true);
+        $response->assertJsonPath('tab_counts.orders', 1);
+    }
+
+    /**
+     * Delivering a paid order closes the sale and takes the stock it was holding
+     * out of the branch, so the reservation never stays behind.
+     */
+    #[Test]
+    public function it_delivers_a_paid_counter_order_and_takes_the_reserved_stock_out(): void
+    {
+        $this->grantPosAccess();
+
+        $order = Transaction::factory()->create([
+            'customer_id' => $this->customer->id,
+            'branch_id' => $this->branch->id,
+            'user_id' => $this->user->id,
+            'cash_register_session_id' => $this->session->id,
+            'status' => TransactionStatus::TO_DELIVER,
+            'delivery_status' => 'pending',
+            'subtotal' => 300.00,
+            'total_discount' => 0.00,
+            'total_tax' => 0.00,
+            'shipping_cost' => 0,
+            'delivery_date' => Carbon::now()->addDay(),
+        ]);
+        Payment::factory()->create([
+            'transaction_id' => $order->id,
+            'amount' => 300.00,
+        ]);
+        TransactionItem::create([
+            'transaction_id' => $order->id,
+            'itemable_id' => $this->product->id,
+            'itemable_type' => Product::class,
+            'description' => $this->product->name,
+            'quantity' => 2,
+            'unit_price' => 150.00,
+            'line_total' => 300.00,
+        ]);
+
+        // The order created the reservation when it was placed.
+        DB::table('branch_product')
+            ->where('branch_id', $this->branch->id)
+            ->where('product_id', $this->product->id)
+            ->update(['reserved_stock' => 2]);
+
+        $response = $this->putJson(route('pos.counter-orders.deliver', $order->id));
+
+        $response->assertOk();
+        $response->assertJsonPath('message', "Pedido #{$order->folio} marcado como entregado.");
+
+        $order->refresh();
+        $this->assertSame(TransactionStatus::COMPLETED, $order->status);
+        $this->assertSame('delivered', $order->delivery_status);
+
+        $pivot = DB::table('branch_product')
+            ->where('branch_id', $this->branch->id)
+            ->where('product_id', $this->product->id)
+            ->first();
+        $this->assertEquals(18, $pivot->current_stock, 'Los productos entregados deben salir del inventario.');
+        $this->assertEquals(0, $pivot->reserved_stock, 'La reserva debe quedar liberada.');
+    }
+
+    /**
+     * Money first: an order that still owes money is not handed over.
+     */
+    #[Test]
+    public function it_rejects_delivering_a_counter_order_that_still_owes_money(): void
+    {
+        $this->grantPosAccess();
+
+        $order = Transaction::factory()->create([
+            'customer_id' => $this->customer->id,
+            'branch_id' => $this->branch->id,
+            'user_id' => $this->user->id,
+            'cash_register_session_id' => $this->session->id,
+            'status' => TransactionStatus::TO_DELIVER,
+            'delivery_status' => 'pending',
+            'subtotal' => 300.00,
+            'total_discount' => 0.00,
+            'total_tax' => 0.00,
+            'shipping_cost' => 0,
+            'delivery_date' => Carbon::now()->addDay(),
+        ]);
+        Payment::factory()->create([
+            'transaction_id' => $order->id,
+            'amount' => 100.00,
+        ]);
+
+        $response = $this->putJson(route('pos.counter-orders.deliver', $order->id));
+
+        $response->assertStatus(422);
+        $response->assertJsonValidationErrors('status');
+
+        $order->refresh();
+        $this->assertSame(TransactionStatus::TO_DELIVER, $order->status);
+        $this->assertSame('pending', $order->delivery_status);
+    }
+
+    /**
+     * The board of a branch only moves its own orders.
+     */
+    #[Test]
+    public function it_rejects_delivering_an_order_of_another_branch(): void
+    {
+        $this->grantPosAccess();
+
+        $siblingBranch = Branch::factory()->create([
+            'subscription_id' => $this->branch->subscription_id,
+        ]);
+        $foreignOrder = Transaction::factory()->create([
+            'branch_id' => $siblingBranch->id,
+            'status' => TransactionStatus::TO_DELIVER,
+            'delivery_status' => 'pending',
+            'subtotal' => 300.00,
+            'total_discount' => 0.00,
+            'total_tax' => 0.00,
+            'shipping_cost' => 0,
+            'delivery_date' => Carbon::now()->addDay(),
+        ]);
+        Payment::factory()->create([
+            'transaction_id' => $foreignOrder->id,
+            'amount' => 300.00,
+        ]);
+
+        $this->putJson(route('pos.counter-orders.deliver', $foreignOrder->id))->assertForbidden();
+
+        $this->assertSame(TransactionStatus::TO_DELIVER, $foreignOrder->fresh()->status);
+    }
+
+
+
 
     /**
      * The POS module has to be contracted by the subscription and granted to

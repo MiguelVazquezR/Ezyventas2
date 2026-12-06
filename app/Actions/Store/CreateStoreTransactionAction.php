@@ -31,13 +31,12 @@ class CreateStoreTransactionAction
         }
 
         $isMercadoPago = $order->payment_method === 'mercadopago';
-        $isCash = $order->payment_method === 'cash';
 
-        // For Mercado Pago, transaction stays pending until payment confirmed.
-        // For cash, assume paid at delivery (pending until delivered).
-        $transactionStatus = $isMercadoPago
-            ? TransactionStatus::PENDING
-            : TransactionStatus::COMPLETED;
+        // Both channels start unpaid: Mercado Pago waits for the gateway to
+        // confirm the charge and cash is collected by the cashier from the POS
+        // (cash on delivery or at pickup). Until then the sale stays pending, so
+        // the orders board can show the balance and collect it.
+        $transactionStatus = TransactionStatus::PENDING;
 
         $transaction = Transaction::create([
             'branch_id'              => $branch->id,
@@ -77,7 +76,8 @@ class CreateStoreTransactionAction
 
             // Deduct stock from the branch for this online store sale.
             // For MercadoPago orders, stock is deducted only when payment is confirmed.
-            // For cash orders, stock is deducted immediately (paid on delivery).
+            // For cash orders the stock leaves the branch right away: the customer
+            // already committed to the order and pays when it is handed over.
             if (! $isMercadoPago) {
                 $product = Product::find($orderItem->product_id);
                 if ($product) {
@@ -91,16 +91,10 @@ class CreateStoreTransactionAction
             }
         }
 
-        // Payment record — status depends on method
-        if ($isCash) {
-            $transaction->payments()->create([
-                'amount'          => $order->total,
-                'payment_method'  => PaymentMethod::CASH->value,
-                'status'          => PaymentStatus::COMPLETED->value,
-                'payment_date'    => now(),
-                'notes'           => "Pago en efectivo — pedido en línea #{$order->formatted_order_number}",
-            ]);
-        } elseif ($isMercadoPago) {
+        // Payment record — only Mercado Pago writes one upfront. A cash order has
+        // no payment yet: it is registered by the cashier when the money arrives,
+        // which is what turns the sale into a completed one.
+        if ($isMercadoPago) {
             $transaction->payments()->create([
                 'amount'          => $order->total,
                 'payment_method'  => PaymentMethod::CARD->value,

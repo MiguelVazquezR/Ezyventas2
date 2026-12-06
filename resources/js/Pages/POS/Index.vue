@@ -33,6 +33,10 @@ const props = defineProps({
     joinableSessions: Array,
     userBankAccounts: Array,
     hasOnlineStore: Boolean,
+    // Online store orders nobody has reviewed yet and the private channel that
+    // announces the new ones in real time (null without the store module).
+    pendingOnlineOrders: { type: Number, default: 0 },
+    onlineOrdersChannel: { type: String, default: null },
     // Weighing (bulk products). Null when the scale is disabled for the business.
     scale: Object,
 });
@@ -748,6 +752,7 @@ usePosShortcuts({
                     <PosLeftPanel ref="posLeftPanel" :products="products" :categories="categories" :pending-carts="pendingCarts"
                         :filters="filters" :active-session="activeSession" :cart-items="cartItems" :pos-mode="posMode"
                         :has-online-store="hasOnlineStore" :bank-accounts="userBankAccounts"
+                        :pending-online-orders="pendingOnlineOrders" :online-orders-channel="onlineOrdersChannel"
                         :is-fullscreen="isFullscreen" :is-fullscreen-supported="isFullscreenSupported"
                         @add-to-cart="handleAddToCart" @resume-cart="resumePendingCart" @delete-cart="deletePendingCart"
                         @product-created-and-add-to-cart="handleProductCreatedAndAddToCart"
@@ -791,7 +796,7 @@ usePosShortcuts({
 
                         <p class="text-sm text-gray-500 dark:text-gray-400 mb-10 max-w-sm mx-auto leading-relaxed">
                             <span v-if="joinableSessions?.length || availableCashRegisters?.length">
-                                El sistema requiere inicializar una sesión de caja para comenzar a procesar ventas.
+                                El sistema requiere inicializar una sesión de caja para comenzar a vender.
                             </span>
                             <span v-else>
                                 No hay cajas disponibles para operar en esta sucursal. Registra una nueva caja desde el botón de abajo.

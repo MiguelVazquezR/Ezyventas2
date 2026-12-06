@@ -1,5 +1,9 @@
 <script setup>
 import { computed } from 'vue';
+// Price filters run a server visit on every change, so these two inputs keep the
+// PrimeVue default (apply on blur or Enter) instead of the app-wide live
+// InputNumber wrapper.
+import InputNumber from 'primevue/inputnumber';
 
 const props = defineProps({
     categories: { type: Array, default: () => [] },

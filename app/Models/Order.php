@@ -106,6 +106,18 @@ class Order extends Model
         return $query->where('status', OrderStatus::Pending);
     }
 
+    /**
+     * Orders of a business that nobody has reviewed yet: they are the ones the
+     * POS terminal announces until a cashier moves them out of "pendiente".
+     */
+    public static function pendingReviewCount(int $subscriptionId): int
+    {
+        return static::query()
+            ->where('subscription_id', $subscriptionId)
+            ->pending()
+            ->count();
+    }
+
     public function scopeInProgress($query)
     {
         return $query->whereIn('status', [OrderStatus::Reviewed, OrderStatus::InPreparation]);
@@ -147,6 +159,56 @@ class Order extends Model
     }
 
     // Helpers
+    /**
+     * Money already collected for the order, read from the sale transaction that
+     * mirrors it in the sales history.
+     *
+     * The payment endpoint settles a sale by summing every payment row, so the
+     * card has to read the same total: that way it never offers a collection the
+     * server would refuse.
+     */
+    public function paidAmount(): float
+    {
+        $transaction = $this->transaction;
+
+        if (! $transaction) {
+            return 0.0;
+        }
+
+        // The orders board eager loads the payments: summing them avoids one
+        // query per card.
+        return (float) ($transaction->relationLoaded('payments')
+            ? $transaction->payments->sum('amount')
+            : $transaction->total_paid);
+    }
+
+    /** Money still owed on the order, never negative. */
+    public function remainingDue(): float
+    {
+        return max(0.0, round((float) $this->total - $this->paidAmount(), 2));
+    }
+
+    public function isPaid(): bool
+    {
+        return $this->remainingDue() <= 0.01;
+    }
+
+    /** A brand new order nobody has looked at yet: it has to be reviewed. */
+    public function needsReview(): bool
+    {
+        return $this->status === OrderStatus::Pending;
+    }
+
+    /** Payment method as the cashier reads it on the POS card. */
+    public function paymentMethodLabel(): string
+    {
+        return match ($this->payment_method) {
+            'mercadopago' => 'Mercado Pago',
+            'cash' => 'Efectivo',
+            default => ucfirst((string) $this->payment_method),
+        };
+    }
+
     public function getFormattedOrderNumberAttribute(): string
     {
         $digits = $this->order_number < 10000 ? 4 : strlen((string) $this->order_number);

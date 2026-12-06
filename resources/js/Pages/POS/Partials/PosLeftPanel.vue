@@ -1,13 +1,14 @@
 <script setup>
-import { ref, watch, computed, onMounted, onUnmounted } from 'vue';
+import { ref, watch, computed, nextTick, onMounted, onUnmounted } from 'vue';
 import { router, usePage } from '@inertiajs/vue3';
 import axios from 'axios';
 import debounce from 'lodash/debounce';
 import { useConfirm } from "primevue/useconfirm";
+import { useToast } from 'primevue/usetoast';
 import { useVirtualNumpad } from '@/Composables/useVirtualNumpad';
 import { shortcutDisplay } from '@/Composables/posShortcuts';
-import ProductCard from './ProductCard.vue';
-import ProductListRow from './ProductListRow.vue';
+import { useOnlineOrderNotifications } from '@/Composables/useOnlineOrderNotifications';
+import CatalogProducts from './CatalogProducts.vue';
 import CategoryFilters from './CategoryFilters.vue';
 import PendingCartsPopover from './PendingCartsPopover.vue';
 import ProductDetailModal from './ProductDetailModal.vue';
@@ -29,21 +30,29 @@ const props = defineProps({
     hasOnlineStore: { type: Boolean, default: false },
     // Bank accounts offered by the refund step of the orders modal.
     bankAccounts: { type: Array, default: () => [] },
+    // Online store orders waiting for a review, as the POS page read them.
+    pendingOnlineOrders: { type: Number, default: 0 },
+    // Private broadcast channel that announces them in real time (null without
+    // the online store module).
+    onlineOrdersChannel: { type: String, default: null },
     // Browser fullscreen state of the terminal, owned by the POS page. The toggle
     // is only rendered when the hosting page supports it (desktop terminal).
     isFullscreen: { type: Boolean, default: false },
     isFullscreenSupported: { type: Boolean, default: false },
+    // Mobile / tablet terminal: the catalogue moves into a bottom drawer and the
+    // cart takes its place through the `cart` slot.
+    mobileLayout: { type: Boolean, default: false },
 });
 
 const emit = defineEmits(['addToCart', 'resumeCart', 'deleteCart', 'productCreatedAndAddToCart', 'refreshSessionData', 'openCloseSessionModal', 'openHistoryModal', 'update:posMode', 'openScale', 'toggleFullscreen']);
 const confirm = useConfirm();
+const toast = useToast();
 const { isEnabled: numpadEnabled, toggle: toggleNumpad } = useVirtualNumpad();
 
 // --- Lógica de Scroll simplificada ---
 const loadedProducts = ref(props.products.data);
 const nextCursor = ref(props.products.next_page_url);
 const isLoadingMore = ref(false);
-const productsContainer = ref(null);
 
 // MODIFICACIÓN CLAVE: Este watcher escucha los cambios reales en los props (cuando hay una venta o filtro nuevo)
 // y reemplaza los productos cargados en memoria, forzando la actualización visual.
@@ -52,7 +61,6 @@ watch(() => props.products, (newProducts) => {
     if (!isLoadingMore.value) {
         loadedProducts.value = newProducts.data;
         nextCursor.value = newProducts.next_page_url;
-        if (productsContainer.value) productsContainer.value.scrollTop = 0;
     }
 }, { deep: true });
 
@@ -75,20 +83,49 @@ const loadMoreProducts = () => {
     });
 };
 
-const handleScroll = (event) => {
-    const el = event.target;
-    if (el.scrollHeight - el.scrollTop <= el.clientHeight + 200) {
-        loadMoreProducts();
+const cartItemCount = computed(() => (props.cartItems || []).reduce(
+    (acc, item) => acc + (Number(item.quantity) || 0),
+    0,
+));
+
+// --- Mobile / tablet: el catálogo vive en un cajón inferior ---
+// On small screens the cart owns the main area, so the catalogue and its
+// category filters open from the search row as a bottom drawer.
+const isCatalogDrawerVisible = ref(false);
+
+/**
+ * Places the caret in the search box of the drawer. The panel mounts it when the
+ * drawer opens, so the first frames are retried instead of losing the focus.
+ */
+const focusDrawerSearch = (attempt = 0) => {
+    if (!isCatalogDrawerVisible.value) return;
+
+    const input = document.querySelector('.pos-search-input');
+
+    if (input) {
+        input.focus();
+        return;
     }
+
+    if (attempt < 6) setTimeout(() => focusDrawerSearch(attempt + 1), 60);
+};
+
+const openCatalogDrawer = () => {
+    isCatalogDrawerVisible.value = true;
+
+    // The drawer opens with the caret already in its search box.
+    nextTick(() => focusDrawerSearch());
+};
+
+const closeCatalogDrawer = () => {
+    isCatalogDrawerVisible.value = false;
 };
 
 onMounted(() => {
-    productsContainer.value?.addEventListener('scroll', handleScroll);
     window.addEventListener('keydown', handleGlobalKeyDown);
 });
 
 onUnmounted(() => {
-    productsContainer.value?.removeEventListener('scroll', handleScroll);
     window.removeEventListener('keydown', handleGlobalKeyDown);
     clearTimeout(barcodeTimer);
 });
@@ -389,6 +426,57 @@ const showProductDetails = (product) => {
 const isCreateProductModalVisible = ref(false);
 const isOrdersModalVisible = ref(false);
 const isKeyboardShortcutsModalVisible = ref(false);
+
+// --- Online store orders in real time --------------------------------------
+// Every new order of the store is announced on the channel of the business: the
+// badge of the toolbar button counts the ones nobody has reviewed yet and the
+// dialog refreshes in place while it is open, so the cashier never reloads.
+const ordersToReview = ref(props.pendingOnlineOrders);
+const ordersRefreshToken = ref(0);
+
+const formatMoney = (value) => new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN' }).format(Number(value) || 0);
+
+/** The broadcast carries the fresh count, so the badge never drifts. */
+const applyReviewCount = (payload) => {
+    const count = Number(payload?.pending_review_count);
+
+    if (Number.isFinite(count)) ordersToReview.value = count;
+};
+
+useOnlineOrderNotifications({
+    channel: props.onlineOrdersChannel,
+    onPlaced: (payload) => {
+        applyReviewCount(payload);
+        ordersRefreshToken.value += 1;
+
+        toast.add({
+            severity: 'info',
+            summary: 'Nuevo pedido en línea',
+            detail: `#${payload.order_number} · ${payload.customer_name} · ${formatMoney(payload.total)}. Revísalo en Pedidos.`,
+            life: 8000,
+        });
+    },
+    onStatusChanged: (payload) => {
+        applyReviewCount(payload);
+        ordersRefreshToken.value += 1;
+    },
+    onRemoved: (payload) => {
+        // The store discarded an unpaid order: drop it from the board silently.
+        applyReviewCount(payload);
+        ordersRefreshToken.value += 1;
+    },
+});
+
+// A page reload brings a fresh count straight from the server.
+watch(() => props.pendingOnlineOrders, (value) => {
+    ordersToReview.value = Number(value) || 0;
+});
+
+/** The dialog read the board: its count is the truth of this moment. */
+const syncReviewCount = (count) => {
+    ordersToReview.value = Number(count) || 0;
+};
+
 const handleProductCreated = (newProduct) => {
     emit('productCreatedAndAddToCart', newProduct);
 };
@@ -528,7 +616,8 @@ defineExpose({
 
         <!-- HEADER -->
         <div class="flex-shrink-0">
-            <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-6">
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-center"
+                :class="mobileLayout ? 'gap-3 mb-3' : 'gap-4 mb-6'">
 
                 <div class="flex items-center gap-4">
                     <h1 class="hidden lg:block text-2xl md:text-3xl font-light tracking-tight text-gray-900 dark:text-white m-0">Registrar ventas</h1>
@@ -537,9 +626,11 @@ defineExpose({
                     <TutorialHelp module="pos" />
 
                     <!-- Badge Caja Activa (Estilo Telemetría) -->
-                    <div v-if="activeSession" class="flex items-center gap-2 bg-gray-50 dark:bg-[#1a1a1a] px-3 py-1.5 rounded-full border border-gray-200 dark:border-[#3a3a3a] shadow-inner">
+                    <div v-if="activeSession" class="flex items-center gap-2 bg-gray-50 dark:bg-[#1a1a1a] px-3 py-1.5 rounded-full border border-gray-200 dark:border-[#3a3a3a] shadow-inner"
+                        :class="mobileLayout ? '!gap-1.5 !px-2 !py-1' : ''">
                         <span class="w-2 h-2 rounded-full bg-green-500 shadow-[0_0_8px_rgba(34,197,94,0.8)] animate-pulse"></span>
-                        <span class="text-2xs font-bold text-gray-600 dark:text-gray-300 tracking-widest uppercase m-0">
+                        <span class="font-bold text-gray-600 dark:text-gray-300 tracking-widest uppercase m-0"
+                            :class="mobileLayout ? '!text-3xs' : 'text-2xs'">
                             Caja: {{ activeSession.cash_register.name }}
                         </span>
                     </div>
@@ -547,9 +638,16 @@ defineExpose({
 
                 <!-- Botones de Acción Superiores -->
                 <div class="flex flex-wrap items-center gap-2">
-                     <Button @click="openOrders" severity="secondary" icon="pi pi-truck" rounded
-                        v-tooltip.bottom="withShortcut('Pedidos | Apartados | Créditos', 'orders')"
-                        class="!w-10 !h-10 transition-colors" />
+                    <!-- Pedidos: el badge cuenta los pedidos en línea sin revisar -->
+                    <div class="relative inline-flex">
+                        <Button @click="openOrders" severity="secondary" icon="pi pi-truck" rounded
+                            v-tooltip.bottom="withShortcut('Pedidos y saldos pendientes', 'orders')"
+                            :aria-label="ordersToReview ? `Pedidos, ${ordersToReview} por revisar` : 'Pedidos'"
+                            class="!w-10 !h-10 transition-colors" />
+                        <Badge v-if="ordersToReview" :value="ordersToReview > 9 ? '9+' : ordersToReview" severity="danger"
+                            class="absolute top-0 right-0 transform translate-x-1/4 -translate-y-1/4 !text-2xs pointer-events-none"
+                            size="small" />
+                    </div>
 
                     <Button @click="openCreateProduct" severity="secondary" icon="pi pi-plus" rounded
                         v-tooltip.bottom="withShortcut('Agregar producto', 'createProduct')"
@@ -582,6 +680,22 @@ defineExpose({
                                         </div>
                                     </div>
 
+                                    <!-- Ingresos y retiros de la sesión: compactos, en dos columnas bajo el efectivo -->
+                                    <div v-if="activeSession" class="grid grid-cols-2 gap-2">
+                                        <div v-for="total in movementTotals" :key="total.key"
+                                            class="min-w-0 rounded-xl border border-gray-200 dark:border-[#3a3a3a] bg-white dark:bg-[#232323] px-2.5 py-2">
+                                            <div class="flex items-center gap-1.5">
+                                                <span class="w-6 h-6 rounded-lg flex items-center justify-center shrink-0" :class="total.tone">
+                                                    <i :class="[total.icon, '!text-3xs']"></i>
+                                                </span>
+                                                <span class="truncate text-3xs uppercase tracking-widest font-bold text-gray-500 m-0">{{ total.label }}</span>
+                                            </div>
+                                            <p class="m-0 mt-1 truncate font-mono text-xs font-medium text-gray-900 dark:text-white tabular-nums">
+                                                {{ formatCurrency(total.amount) }}
+                                            </p>
+                                        </div>
+                                    </div>
+
                                     <Button label="Movimiento de caja" icon="pi pi-arrow-right-arrow-left"
                                         severity="secondary" outlined @click="openCashMovementFromSummary"
                                         class="w-full !rounded-full !text-2xs !uppercase !tracking-widest !font-bold !py-2" />
@@ -600,23 +714,6 @@ defineExpose({
                                         <span class="flex-grow min-w-0 truncate text-sm text-gray-700 dark:text-gray-200">{{ row.label }}</span>
                                         <span class="shrink-0 font-mono text-sm font-medium text-gray-900 dark:text-white tabular-nums whitespace-nowrap">
                                             {{ formatCurrency(row.amount) }}
-                                        </span>
-                                    </div>
-                                </div>
-
-                                <!-- Movimientos manuales de la sesión: ingresos y retiros -->
-                                <div v-if="activeSession" class="space-y-2">
-                                    <span class="block text-2xs uppercase tracking-widest font-bold text-gray-500 m-0 px-1">Movimientos de caja</span>
-
-                                    <div v-for="total in movementTotals" :key="total.key"
-                                        class="flex items-center gap-3 rounded-2xl border border-gray-200 dark:border-[#3a3a3a] px-3 py-2.5">
-                                        <div class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0"
-                                            :class="total.tone">
-                                            <i :class="[total.icon, '!text-xs']"></i>
-                                        </div>
-                                        <span class="flex-grow min-w-0 truncate text-sm text-gray-700 dark:text-gray-200">{{ total.label }}</span>
-                                        <span class="shrink-0 font-mono text-sm font-medium text-gray-900 dark:text-white tabular-nums whitespace-nowrap">
-                                            {{ formatCurrency(total.amount) }}
                                         </span>
                                     </div>
                                 </div>
@@ -680,7 +777,7 @@ defineExpose({
             </div>
 
             <!-- BARRA DE BÚSQUEDA INTEGRADA -->
-            <div
+            <div v-if="!mobileLayout"
                 class="mb-6 flex flex-col md:flex-row gap-2 bg-gray-50 dark:bg-[#1a1a1a] p-2 rounded-3xl border border-gray-100 dark:border-[#3a3a3a] transition-colors focus-within:border-gray-300 dark:focus-within:border-[#4a4a4a]">
                 <div class="flex flex-grow items-center gap-2">
                     <div class="relative flex-grow">
@@ -713,40 +810,34 @@ defineExpose({
                     class="!text-xs !uppercase !tracking-widest !font-bold transition-all md:w-auto w-full" />
             </div>
 
+            <!-- DISPARADOR DE BÚSQUEDA (móvil): abre el catálogo en un cajón inferior -->
+            <button v-else type="button" @click="openCatalogDrawer" aria-label="Buscar productos"
+                class="mb-3 flex w-full items-center gap-2 rounded-full border border-gray-100 bg-gray-50 px-4 py-3 text-left transition-colors active:bg-gray-100 dark:border-[#3a3a3a] dark:bg-[#1a1a1a] dark:active:bg-[#2a2a2a]">
+                <i class="pi pi-search !text-sm text-gray-500"></i>
+                <span class="min-w-0 flex-grow truncate text-sm text-gray-500 dark:text-gray-400">
+                    {{ searchTerm || 'Buscar o escanear producto' }}
+                </span>
+                <Badge v-if="cartItemCount" :value="cartItemCount" class="!text-2xs"></Badge>
+            </button>
+
             <!-- FILTROS DE CATEGORÍA -->
-            <CategoryFilters :categories="categories" :active-category-id="selectedCategoryId"
+            <CategoryFilters v-if="!mobileLayout" :categories="categories" :active-category-id="selectedCategoryId"
                 @filter="handleCategoryFilter" class="mb-4" />
         </div>
 
-        <!-- CONTENEDOR DE PRODUCTOS -->
-        <div class="flex-grow overflow-y-auto custom-scrollbar -mx-2 px-2" ref="productsContainer">
-            <template v-if="loadedProducts.length > 0">
-                <div v-if="productView === 'grid'"
-                    class="grid grid-cols-2 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-3 lg:gap-4 pb-6">
-                    <ProductCard v-for="product in loadedProducts" :key="`${product.id}-${product.sku}`"
-                        :product="product" :cart-items="cartItems" @showDetails="showProductDetails"
-                        @addToCart="$emit('addToCart', $event)" />
-                </div>
+        <!-- CONTENEDOR DE PRODUCTOS (escritorio) -->
+        <CatalogProducts v-if="!mobileLayout" :products="loadedProducts" :product-view="productView"
+            :cart-items="cartItems" :loading-more="isLoadingMore" @load-more="loadMoreProducts"
+            @show-details="showProductDetails" @add-to-cart="$emit('addToCart', $event)" />
 
-                <!-- List view: one row per product, separated only by a hairline border -->
-                <div v-else class="flex flex-col divide-y divide-gray-100 dark:divide-[#3a3a3a] pb-6">
-                    <ProductListRow v-for="product in loadedProducts" :key="`${product.id}-${product.sku}`"
-                        :product="product" :cart-items="cartItems" @showDetails="showProductDetails"
-                        @addToCart="$emit('addToCart', $event)" />
+        <!-- ÁREA PRINCIPAL (móvil): el carrito ocupa el lugar del catálogo -->
+        <div v-else class="mt-1 flex min-h-0 flex-grow flex-col">
+            <slot name="cart">
+                <div class="flex flex-col items-center justify-center py-12 text-center">
+                    <i class="pi pi-shopping-cart mb-3 !text-3xl text-gray-400"></i>
+                    <p class="m-0 text-sm text-gray-500">Agrega productos para comenzar la venta.</p>
                 </div>
-            </template>
-
-            <div v-else-if="!isLoadingMore" class="flex flex-col items-center justify-center h-full text-center py-12">
-                <div class="w-16 h-16 bg-gray-50 dark:bg-[#1a1a1a] rounded-full flex items-center justify-center mb-4 border border-gray-100 dark:border-[#3a3a3a]">
-                    <i class="pi pi-box !text-2xl text-gray-400"></i>
-                </div>
-                <h3 class="text-xl font-light text-gray-900 dark:text-white tracking-tight m-0 mb-2">Sin resultados</h3>
-                <p class="text-sm text-gray-500">No se encontraron productos con esos filtros.</p>
-            </div>
-
-            <div v-if="isLoadingMore" class="flex justify-center items-center py-8">
-                <i class="pi pi-spin pi-spinner-dotted !text-3xl text-primary-500"></i>
-            </div>
+            </slot>
         </div>
 
         <!-- MODALES HIJOS -->
@@ -757,7 +848,8 @@ defineExpose({
             :session-id="activeSession.id" @submitted="handleMovementSubmitted" />
 
         <OrdersModal v-model:visible="isOrdersModalVisible" :has-online-store="hasOnlineStore"
-            :active-session="activeSession" :bank-accounts="bankAccounts" />
+            :active-session="activeSession" :bank-accounts="bankAccounts"
+            :refresh-token="ordersRefreshToken" @review-count="syncReviewCount" />
 
         <KeyboardShortcutsModal v-model:visible="isKeyboardShortcutsModalVisible" />
 
@@ -837,5 +929,64 @@ defineExpose({
                 </div>
             </template>
         </Dialog>
+
+        <!-- CAJÓN DEL CATÁLOGO (móvil): buscador, filtros y productos -->
+        <Drawer v-if="mobileLayout" v-model:visible="isCatalogDrawerVisible" position="bottom"
+            :pt="{
+                root: { class: '!h-[90vh] !rounded-t-3xl !border-t !border-gray-200 dark:!border-[#3a3a3a]' },
+                header: { class: '!px-4 !py-3 !border-b !border-gray-100 dark:!border-[#3a3a3a]' },
+                title: { class: '!text-base !font-light !tracking-tight' },
+                content: { class: '!p-0 !overflow-hidden' },
+                footer: { class: '!px-4 !py-3 !border-t !border-gray-100 dark:!border-[#3a3a3a]' },
+            }">
+            <template #header>
+                <div class="flex w-full items-center justify-between gap-3 pr-2">
+                    <h2 class="m-0 text-base font-light tracking-tight text-gray-900 dark:text-white">Productos</h2>
+                    <span class="text-2xs font-bold uppercase tracking-widest text-gray-500">
+                        {{ loadedProducts.length }} resultados
+                    </span>
+                </div>
+            </template>
+
+            <div class="flex h-full min-h-0 flex-col gap-3 px-4 pt-3">
+                <div class="flex items-center gap-2">
+                    <IconField iconPosition="left" class="w-full">
+                        <InputIcon v-if="!isCheckingEntity" class="pi pi-search" />
+                        <InputIcon v-else class="pi pi-spin pi-spinner font-bold" />
+
+                        <InputText v-model="searchTerm" @keydown.enter="handleManualSearch"
+                            placeholder="Escanear o buscar producto..." class="pos-search-input w-full !py-2.5 !pl-10 !text-sm" />
+                    </IconField>
+
+                    <Button v-if="searchTerm" @click="clearSearch" icon="pi pi-times" rounded severity="secondary"
+                        aria-label="Limpiar búsqueda" class="!h-10 !w-10 !shrink-0" />
+
+                    <!-- Escáner por cámara: los terminales móviles no tienen lector físico -->
+                    <Button v-if="isTouchTerminal" @click="isScannerVisible = true" icon="pi pi-camera" rounded
+                        aria-label="Escanear con la cámara" class="!h-10 !w-10 !shrink-0" />
+                </div>
+
+                <CategoryFilters :categories="categories" :active-category-id="selectedCategoryId"
+                    @filter="handleCategoryFilter" />
+
+                <CatalogProducts :products="loadedProducts" :product-view="productView" :cart-items="cartItems"
+                    :loading-more="isLoadingMore" :grid-class="'grid-cols-2 sm:grid-cols-3 gap-2'"
+                    @load-more="loadMoreProducts" @show-details="showProductDetails"
+                    @add-to-cart="$emit('addToCart', $event)" />
+            </div>
+
+            <template #footer>
+                <div class="flex items-center justify-between gap-3">
+                    <span class="text-2xs font-bold uppercase tracking-widest text-gray-500">
+                        {{ cartItemCount }} {{ cartItemCount === 1 ? 'artículo en el carrito' : 'artículos en el carrito' }}
+                    </span>
+
+                    <Button label="Ver carrito" icon="pi pi-shopping-cart" @click="closeCatalogDrawer"
+                        class="!rounded-full !px-5" />
+                </div>
+            </template>
+        </Drawer>
+
+
     </div>
 </template>
