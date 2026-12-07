@@ -25,17 +25,23 @@ const isOwner = computed(() => usePage().props.auth.is_subscription_owner);
             <app-menu></app-menu>
         </div>
 
-        <!-- Fixed footer: referrals, release notes and suggestions -->
-        <div class="sidebar-footer shrink-0 pt-2 mt-2 border-t border-white/10 flex flex-col gap-1">
-            <TopbarReferrals v-if="isOwner" variant="sidebar" />
-            <TopbarReleaseNotes variant="sidebar" />
+        <!-- Fixed footer: referrals, release notes and suggestions.
+             Rendered as an inset panel so it reads as a separate utility area
+             and not as one more block of the navigation above. -->
+        <div class="sidebar-footer shrink-0 px-2 pt-3 mt-3 flex flex-col">
+            <div class="rounded-2xl bg-white/[0.04] border border-white/10 p-1.5 flex flex-col gap-1">
+                <span class="px-2 pt-0.5 text-3xs uppercase tracking-widest font-bold text-gray-400">Cuenta y ayuda</span>
 
-            <button type="button"
-                class="w-full flex items-center gap-3 px-3 py-2.5 rounded-2xl text-gray-300 hover:text-white hover:bg-white/10 transition-colors text-left"
-                @click="feedbackDialogVisible = true">
-                <i class="pi pi-lightbulb !text-base"></i>
-                <span class="flex-1 min-w-0 text-sm font-medium truncate">Sugerencias y reportes</span>
-            </button>
+                <TopbarReferrals v-if="isOwner" variant="sidebar" />
+                <TopbarReleaseNotes variant="sidebar" />
+
+                <button type="button"
+                    class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-gray-300 hover:text-white hover:bg-white/10 transition-colors text-left"
+                    @click="feedbackDialogVisible = true">
+                    <i class="pi pi-lightbulb !text-base"></i>
+                    <span class="flex-1 min-w-0 text-sm font-medium truncate">Sugerencias y reportes</span>
+                </button>
+            </div>
         </div>
     </div>
 

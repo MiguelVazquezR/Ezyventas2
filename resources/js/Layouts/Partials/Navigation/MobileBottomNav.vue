@@ -47,20 +47,20 @@ const isActive = (routeName) => route().current(routeName);
 
 <template>
     <nav class="mobile-bottom-nav min-[992px]:hidden bg-panel border-t border-gray-200 dark:border-[#3a3a3a]" aria-label="Accesos rápidos">
-        <div class="flex items-stretch justify-around px-1.5 h-16">
+        <div class="flex items-stretch justify-around px-1.5 h-14">
             <template v-for="item in items" :key="item.label">
                 <!-- Vender: acción principal elevada -->
-                <Link v-if="item.highlight" :href="item.to" class="flex-1 flex flex-col items-center justify-end gap-1 pb-1.5" :aria-label="item.label">
-                    <span class="flex items-center justify-center w-14 h-14 -mt-6 rounded-full bg-accent-orange text-white shadow-lg shadow-accent-orange/30 transition-transform active:scale-95">
-                        <i :class="item.icon" class="!text-xl"></i>
+                <Link v-if="item.highlight" :href="item.to" class="flex-1 flex flex-col items-center justify-end gap-1 pb-1" :aria-label="item.label">
+                    <span class="flex items-center justify-center w-12 h-12 -mt-5 rounded-full bg-accent-orange text-white shadow-lg shadow-accent-orange/30 transition-transform active:scale-95">
+                        <i :class="item.icon" class="!text-lg"></i>
                     </span>
                     <span class="text-2xs font-bold uppercase tracking-widest" :class="isActive(item.routeName) ? 'text-accent-orange-strong' : 'text-gray-500 dark:text-gray-400'">
                         {{ item.label }}
                     </span>
                 </Link>
 
-                <Link v-else :href="item.to" class="flex-1 flex flex-col items-center justify-center gap-1 py-2 transition-colors" :aria-label="item.label">
-                    <i :class="[item.icon, isActive(item.routeName) ? 'text-accent-orange-strong' : 'text-gray-500 dark:text-gray-400']" class="!text-lg"></i>
+                <Link v-else :href="item.to" class="flex-1 flex flex-col items-center justify-center gap-0.5 py-1.5 transition-colors" :aria-label="item.label">
+                    <i :class="[item.icon, isActive(item.routeName) ? 'text-accent-orange-strong' : 'text-gray-500 dark:text-gray-400']" class="!text-base"></i>
                     <span class="text-2xs font-medium truncate" :class="isActive(item.routeName) ? 'text-accent-orange-strong' : 'text-gray-500 dark:text-gray-400'">
                         {{ item.label }}
                     </span>
@@ -68,8 +68,8 @@ const isActive = (routeName) => route().current(routeName);
             </template>
 
             <!-- Menú lateral -->
-            <button type="button" class="mobile-nav-menu-button flex-1 flex flex-col items-center justify-center gap-1 py-2 text-gray-500 dark:text-gray-400 transition-colors" aria-label="Abrir menú" @click="toggleMenu">
-                <i class="pi pi-bars !text-lg"></i>
+            <button type="button" class="mobile-nav-menu-button flex-1 flex flex-col items-center justify-center gap-0.5 py-1.5 text-gray-500 dark:text-gray-400 transition-colors" aria-label="Abrir menú" @click="toggleMenu">
+                <i class="pi pi-bars !text-base"></i>
                 <span class="text-2xs font-medium">Menú</span>
             </button>
         </div>

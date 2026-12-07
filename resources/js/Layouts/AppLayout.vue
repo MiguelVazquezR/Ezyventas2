@@ -267,8 +267,14 @@ watch(activeSession, (newSession, oldSession) => {
 <style scoped>
 /* Mobile shell: the fixed bottom navigation needs room at the end of the page. */
 @media (max-width: 991px) {
+    /* Dynamic viewport: with the browser chrome visible the layout must shrink
+       instead of pushing a small scroll into every screen. */
+    .layout-main-container {
+        min-height: 100dvh;
+    }
+
     .layout-main {
-        padding-bottom: calc(5rem + env(safe-area-inset-bottom));
+        padding-bottom: calc(4.25rem + env(safe-area-inset-bottom));
     }
 }
 </style>

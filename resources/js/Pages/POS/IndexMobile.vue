@@ -704,7 +704,9 @@ const orderableCartTotal = computed(() => Math.max(currentCartTotal.value - cart
 <template>
     <Head title="Punto de venta" />
     <AppLayout>
-        <div class="relative h-[calc(100vh-100px)]">
+        <!-- Altura exacta del terminal: viewport menos el relleno superior del layout
+             (5rem / topbar) y el relleno inferior móvil (4.25rem + safe area). -->
+        <div class="relative h-[calc(100dvh-148px-env(safe-area-inset-bottom))]">
             <template v-if="activeSession">
 
                 <!-- TERMINAL MÓVIL: encabezado compacto, buscador y el carrito en el área principal -->
@@ -732,13 +734,13 @@ const orderableCartTotal = computed(() => Math.max(currentCartTotal.value - cart
                     </template>
                 </PosLeftPanel>
 
-                <!-- CAJÓN DE COBRO: totales, descuentos y botones de pago -->
+                <!-- CAJÓN DE COBRO: conceptos, total y botones de pago -->
                 <Drawer v-model:visible="isSummaryDrawerVisible" position="bottom"
                     :pt="{
-                        root: { class: '!h-[92vh] !rounded-t-3xl' },
+                        root: { class: '!h-auto !max-h-[94vh] !rounded-t-3xl' },
                         header: { class: '!px-4 !py-3' },
                         title: { class: '!text-lg !font-light !tracking-tight' },
-                        content: { class: '!overflow-hidden !p-0' }
+                        content: { class: '!overflow-visible !p-0' }
                     }">
                     <template #header>
                         <h2 class="m-0 text-lg font-light tracking-tight text-gray-900 dark:text-white">Resumen de venta</h2>
@@ -754,6 +756,7 @@ const orderableCartTotal = computed(() => Math.max(currentCartTotal.value - cart
                         :payment-modal-visible="isPaymentModalVisible"
                         :pos-mode="posMode"
                         :guest-name="guestName"
+                        :show-items="false"
                         @update-quantity="updateCartQuantity"
                         @update-price="updateCartPrice"
                         @remove-item="removeCartItem"

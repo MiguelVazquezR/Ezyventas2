@@ -50,10 +50,10 @@ const onMouseMove = (e) => {
 </script>
 
 <template>
-    <div class="flex items-center pb-2 overflow-x-auto category-scroll-container cursor-grab" ref="scrollContainer"
+    <div class="flex shrink-0 items-center pt-1 pb-2 overflow-x-auto category-scroll-container cursor-grab" ref="scrollContainer"
         @mousedown.prevent="onMouseDown" @mouseleave="onMouseLeaveOrUp" @mouseup="onMouseLeaveOrUp"
         @mousemove="onMouseMove">
-        <div class="flex gap-3 px-1 py-1">
+        <div class="flex gap-3 px-1 py-1.5">
             <button v-for="category in categories" :key="category.id" @click="selectCategory(category.id)"
                 :class="selectedCategoryId === category.id 
                     ? 'bg-gray-900 dark:bg-white border-gray-900 dark:border-white text-white dark:text-gray-900 shadow-md scale-100' 

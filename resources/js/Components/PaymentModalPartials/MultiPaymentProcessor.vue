@@ -423,22 +423,23 @@ const dateSectionStyle = computed(() => {
 </script>
 
 <template>
-    <div ref="rootEl" class="flex flex-col min-h-[400px]">
+    <div ref="rootEl" class="flex flex-col min-h-[400px] max-lg:min-h-0">
         <!-- Título dinámico -->
-        <div class="flex items-center gap-3 mb-4 p-3 rounded-lg"
+        <div class="flex items-center gap-3 mb-4 p-3 rounded-lg max-lg:mb-2 max-lg:gap-2 max-lg:p-0"
             :style="{ color: currentTransactionInfo.textColor }">
-            <img :src="currentTransactionInfo.image" :alt="currentTransactionInfo.label" class="h-8 w-8 object-contain">
-            <h3 class="text-lg font-semibold m-0">{{ currentTransactionInfo.label }}</h3>
+            <img :src="currentTransactionInfo.image" :alt="currentTransactionInfo.label"
+                class="h-8 w-8 object-contain max-lg:h-5 max-lg:w-5">
+            <h3 class="text-lg font-semibold m-0 max-lg:text-sm">{{ currentTransactionInfo.label }}</h3>
         </div>
 
         <!-- Resumen de Montos -->
-        <div v-if="props.transactionType !== 'balance'" class="space-y-2 mb-4">
-            <div class="flex justify-between text-2xl font-bold">
+        <div v-if="props.transactionType !== 'balance'" class="space-y-2 mb-4 max-lg:mb-2 max-lg:space-y-0.5">
+            <div class="flex justify-between text-2xl font-bold max-lg:text-base">
                 <span class="text-gray-800 dark:text-gray-200">Total de venta:</span>
                 <span class="font-mono">{{ formatCurrency(totalAmount) }}</span>
             </div>
 
-            <div class="flex justify-between text-lg">
+            <div class="flex justify-between text-lg max-lg:text-xs">
                 <span class="font-semibold" :class="{
                     'text-gray-600 dark:text-gray-300': remainingAmount > 0.01,
                     'text-green-600 dark:text-green-400': remainingAmount < 0.0
@@ -454,14 +455,15 @@ const dateSectionStyle = computed(() => {
 
         <!-- Toggle de Saldo -->
         <div v-if="clientBalanceToUse > 0 && props.transactionType == 'contado'"
-            class="mb-4 bg-yellow-100 dark:bg-yellow-900/50 border border-yellow-300 dark:border-yellow-700 p-3 rounded-lg flex items-center justify-between">
-            <span class="text-sm font-medium text-yellow-800 dark:text-yellow-200">
+            class="mb-4 bg-yellow-100 dark:bg-yellow-900/50 border border-yellow-300 dark:border-yellow-700 p-3 rounded-lg flex items-center justify-between max-lg:mb-2 max-lg:p-2">
+            <span class="text-sm font-medium text-yellow-800 dark:text-yellow-200 max-lg:text-2xs">
                 Usar saldo a favor ({{ formatCurrency(clientBalanceToUse) }})
             </span>
             <ToggleSwitch v-model="useBalance" inputId="use-customer-balance" :pt="togglePt" />
         </div>
-        <div v-if="effectiveBalanceUsed > 0" class="mb-4">
-            <div class="flex justify-between items-center bg-green-100 dark:bg-green-700 p-3 rounded-lg text-sm">
+        <div v-if="effectiveBalanceUsed > 0" class="mb-4 max-lg:mb-2">
+            <div
+                class="flex justify-between items-center bg-green-100 dark:bg-green-700 p-3 rounded-lg text-sm max-lg:p-2 max-lg:text-2xs">
                 <div class="flex items-center gap-2">
                     <i class="pi pi-wallet text-green-600"></i>
                     <span class="font-medium text-gray-800 dark:text-gray-200">Pago con saldo</span>
@@ -473,19 +475,20 @@ const dateSectionStyle = computed(() => {
         </div>
 
         <!-- Combinar distintos métodos de pago -->
-        <div class="flex items-start justify-between gap-4 mb-4 p-3 rounded-2xl bg-gray-50 dark:bg-[#1a1a1a] border border-gray-100 dark:border-[#3a3a3a]">
+        <div
+            class="flex items-start justify-between gap-4 mb-4 p-3 rounded-2xl bg-gray-50 dark:bg-[#1a1a1a] border border-gray-100 dark:border-[#3a3a3a] max-lg:mb-2 max-lg:gap-2 max-lg:p-2">
             <div class="flex flex-col gap-0.5">
                 <div class="flex items-center gap-2">
                     <label for="mixed-payment-toggle"
-                        class="text-sm font-medium text-gray-800 dark:text-gray-200 cursor-pointer select-none m-0">
+                        class="text-sm font-medium text-gray-800 dark:text-gray-200 cursor-pointer select-none m-0 max-lg:text-2xs">
                         Combinar distintos métodos de pago
                     </label>
                     <kbd
-                        class="rounded-md border border-gray-300 bg-white px-1.5 text-3xs font-bold uppercase tracking-wider text-gray-500 dark:border-[#3a3a3a] dark:bg-[#232323] dark:text-gray-400">
+                        class="rounded-md border border-gray-300 bg-white px-1.5 text-3xs font-bold uppercase tracking-wider text-gray-500 dark:border-[#3a3a3a] dark:bg-[#232323] dark:text-gray-400 max-lg:hidden">
                         C
                     </kbd>
                 </div>
-                <span class="text-xs text-gray-500 dark:text-gray-400">
+                <span class="text-xs text-gray-500 dark:text-gray-400 max-lg:hidden">
                     Se muestran los tres métodos en blanco; captura el monto de los que uses.
                 </span>
             </div>
@@ -495,25 +498,25 @@ const dateSectionStyle = computed(() => {
 
         <!-- Botones de Método de Pago (se ocultan en pago combinado para ahorrar espacio) -->
         <template v-if="!allowMixedPayments">
-            <label class="text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Agregar método de pago:</label>
-            <div class="grid grid-cols-3 gap-3 mb-4">
+            <label class="text-sm font-medium text-gray-700 dark:text-gray-300 mb-2 max-lg:mb-1 max-lg:text-2xs max-lg:uppercase max-lg:tracking-widest max-lg:text-gray-500">Agregar método de pago:</label>
+            <div class="grid grid-cols-3 gap-3 mb-4 max-lg:mb-2 max-lg:gap-2">
                 <button v-for="(method, index) in paymentMethodButtons" :key="method.id" @click="addPaymentMethod(method)"
                     :disabled="usedPaymentMethods.has(method.id)"
-                    class="relative flex flex-col items-center justify-center p-4 border rounded-lg transition-all duration-200 disabled:opacity-30 disabled:cursor-not-allowed hover:brightness-90"
+                    class="relative flex flex-col items-center justify-center p-4 border rounded-lg transition-all duration-200 disabled:opacity-30 disabled:cursor-not-allowed hover:brightness-90 max-lg:p-2 max-lg:gap-1"
                     :style="{ backgroundColor: method.bgColor, color: method.textColor }">
                     <kbd
-                        class="absolute top-2 right-2 rounded-md border border-black/10 bg-white/60 px-1.5 text-3xs font-bold uppercase tracking-wider">
+                        class="absolute top-2 right-2 rounded-md border border-black/10 bg-white/60 px-1.5 text-3xs font-bold uppercase tracking-wider max-lg:hidden">
                         {{ index + 1 }}
                     </kbd>
-                    <img :src="method.image" :alt="method.label" class="h-10 w-10 object-contain mb-2">
-                    <span class="font-semibold text-sm text-center">{{ method.label }}</span>
+                    <img :src="method.image" :alt="method.label" class="h-10 w-10 object-contain mb-2 max-lg:mb-0 max-lg:h-6 max-lg:w-6">
+                    <span class="font-semibold text-sm text-center max-lg:text-2xs">{{ method.label }}</span>
                 </button>
             </div>
         </template>
 
         <!-- Lista de Pagos Editable -->
         <div v-if="payments.length > 0" class="mb-4 flex-grow">
-            <label class="text-sm font-medium text-gray-700 dark:text-gray-300 col-span-full mb-2">Pagos registrados:</label>
+            <label class="text-sm font-medium text-gray-700 dark:text-gray-300 col-span-full mb-2 max-lg:hidden">Pagos registrados:</label>
 
             <!-- Modo combinado: los tres métodos con monto manual en una sola tarjeta -->
             <div v-if="allowMixedPayments"
@@ -556,8 +559,8 @@ const dateSectionStyle = computed(() => {
             <!-- Modo único: un método por cobro -->
             <div v-else class="mt-2 grid grid-cols-1 gap-3">
                 <div v-for="payment in payments" :key="payment.id" ref="paymentCards"
-                    class="bg-white dark:bg-[#1a1a1a] p-3 rounded-2xl border border-gray-200 dark:border-[#3a3a3a]">
-                    <div class="flex justify-between items-center mb-2">
+                    class="bg-white dark:bg-[#1a1a1a] p-3 rounded-2xl border border-gray-200 dark:border-[#3a3a3a] max-lg:p-2">
+                    <div class="flex justify-between items-center mb-2 max-lg:mb-1">
                         <span class="font-semibold capitalize text-gray-800 dark:text-gray-200">{{ payment.method }}</span>
                         <div class="relative">
                             <Button icon="pi pi-trash" text rounded severity="danger" @click="removePayment(payment.id)"
@@ -569,7 +572,7 @@ const dateSectionStyle = computed(() => {
                         </div>
                     </div>
 
-                    <div class="space-y-3">
+                    <div class="space-y-3 max-lg:space-y-2">
                         <div class="payment-amount-field">
                             <label class="text-2xs uppercase tracking-widest font-bold text-gray-500 dark:text-gray-400 m-0">
                                 {{ payment.method === 'efectivo' ? 'Monto recibido' : 'Monto' }}
@@ -582,10 +585,10 @@ const dateSectionStyle = computed(() => {
 
                             <!-- Montos rápidos (solo efectivo): cerrados y mayores al total -->
                             <div v-if="payment.method === 'efectivo' && quickCashAmounts.length"
-                                class="grid grid-cols-3 gap-2 mt-2">
+                                class="grid grid-cols-3 gap-2 mt-2 max-lg:mt-1">
                                 <button v-for="amount in quickCashAmounts" :key="amount" type="button"
                                     @click="payment.amount = amount"
-                                    class="rounded-xl border bg-white dark:bg-[#1a1a1a] py-2 text-sm font-bold text-accent-orange-strong transition-colors hover:border-accent-orange"
+                                    class="rounded-xl border bg-white dark:bg-[#1a1a1a] py-2 text-sm font-bold text-accent-orange-strong transition-colors hover:border-accent-orange max-lg:py-1.5 max-lg:text-xs"
                                     :class="payment.amount === amount
                                         ? 'border-accent-orange'
                                         : 'border-gray-200 dark:border-[#3a3a3a]'">
@@ -616,17 +619,18 @@ const dateSectionStyle = computed(() => {
 
         <!-- SECCIÓN: CONFIGURACIÓN DE FECHA (APARTADO O CRÉDITO) -->
         <div v-if="transactionType === 'apartado' || transactionType === 'credito'"
-             class="mb-6 p-4 border rounded-lg transition-colors duration-300"
+             class="mb-6 p-4 border rounded-lg transition-colors duration-300 max-lg:mb-2 max-lg:p-2"
              :class="dateSectionStyle.containerClass">
 
-            <h4 class="text-sm font-semibold mb-3 flex items-center gap-2" :class="dateSectionStyle.titleClass">
+            <h4 class="text-sm font-semibold mb-3 flex items-center gap-2 max-lg:mb-1 max-lg:text-2xs" :class="dateSectionStyle.titleClass">
                 <i class="pi pi-calendar-clock"></i> {{ dateSectionStyle.titleText }}
             </h4>
 
             <div class="flex flex-col gap-1">
-                <label class="text-xs font-medium text-gray-600 dark:text-gray-400">Fecha límite para liquidar:</label>
-                <DatePicker v-model="expirationDate" showIcon :minDate="new Date()" dateFormat="dd/mm/yy" class="w-full" />
-                <small class="text-xs text-gray-500">El cliente debe pagar el total antes de esta fecha.</small>
+                <label class="text-xs font-medium text-gray-600 dark:text-gray-400 max-lg:hidden">Fecha límite para liquidar:</label>
+                <DatePicker v-model="expirationDate" showIcon :minDate="new Date()" dateFormat="dd/mm/yy" class="w-full"
+                    :pt="{ root: { class: 'max-lg:!h-9' } }" />
+                <small class="text-xs text-gray-500 max-lg:hidden">El cliente debe pagar el total antes de esta fecha.</small>
             </div>
         </div>
 
@@ -647,11 +651,11 @@ const dateSectionStyle = computed(() => {
             </Message>
 
             <Button :disabled="isFinalizeButtonDisabled || props.loading" :loading="props.loading"
-                @click="handleSubmit" class="w-full !py-3">
+                @click="handleSubmit" class="w-full !py-3 max-lg:!py-2.5">
                 <span class="inline-flex items-center justify-center gap-2">
                     <i class="pi pi-check !text-sm"></i>
                     <span class="text-sm font-semibold">{{ finalizeButtonLabel }}</span>
-                    <kbd class="rounded-md border border-white/30 bg-white/15 px-1.5 text-3xs font-bold uppercase tracking-wider">
+                    <kbd class="rounded-md border border-white/30 bg-white/15 px-1.5 text-3xs font-bold uppercase tracking-wider max-lg:hidden">
                         Enter
                     </kbd>
                 </span>

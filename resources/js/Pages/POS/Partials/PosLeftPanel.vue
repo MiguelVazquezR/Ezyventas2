@@ -169,6 +169,20 @@ const handleCategoryFilter = (categoryId) => {
     applyFilters();
 };
 
+/**
+ * Menú de categorías para tablet y móvil: en pantallas pequeñas los pills de
+ * filtro robaban demasiado alto, así que se concentran en un menú emergente.
+ */
+const categoryMenu = ref();
+
+// "Todos" ya viene en el listado (id null) como primera opción y selección por defecto.
+const categoryMenuItems = computed(() => props.categories.map((category) => ({
+    label: category.name,
+    count: category.products_count,
+    active: selectedCategoryId.value === category.id,
+    command: () => handleCategoryFilter(category.id),
+})));
+
 // --- Lógica de Detección de Entidades (Ventas / Clientes) ---
 const isCheckingEntity = ref(false);
 const isSmartSearchHelpVisible = ref(false);
@@ -612,12 +626,13 @@ defineExpose({
 </script>
 
 <template>
-    <div class="flex flex-col h-full bg-white dark:bg-[#232323] p-4 lg:p-6 rounded-3xl border border-gray-100 dark:border-[#3a3a3a] shadow-sm">
+    <div class="flex flex-col h-full bg-white dark:bg-[#232323] p-4 lg:p-6 rounded-3xl border border-gray-100 dark:border-[#3a3a3a] shadow-sm"
+        :class="mobileLayout ? '!p-3' : ''">
 
         <!-- HEADER -->
         <div class="flex-shrink-0">
             <div class="flex flex-col md:flex-row justify-between items-start md:items-center"
-                :class="mobileLayout ? 'gap-3 mb-3' : 'gap-4 mb-6'">
+                :class="mobileLayout ? 'gap-2 mb-2' : 'gap-4 mb-6'">
 
                 <div class="flex items-center gap-4">
                     <h1 class="hidden lg:block text-2xl md:text-3xl font-light tracking-tight text-gray-900 dark:text-white m-0">Registrar ventas</h1>
@@ -625,19 +640,18 @@ defineExpose({
                     <!-- Videotutoriales del punto de venta (oculto si el módulo no tiene videos) -->
                     <TutorialHelp module="pos" />
 
-                    <!-- Badge Caja Activa (Estilo Telemetría) -->
-                    <div v-if="activeSession" class="flex items-center gap-2 bg-gray-50 dark:bg-[#1a1a1a] px-3 py-1.5 rounded-full border border-gray-200 dark:border-[#3a3a3a] shadow-inner"
-                        :class="mobileLayout ? '!gap-1.5 !px-2 !py-1' : ''">
+                    <!-- Badge Caja Activa (Estilo Telemetría). En móvil vive en el resumen de caja: el terminal necesita cada píxel de alto. -->
+                    <div v-if="activeSession && !mobileLayout" class="flex items-center gap-2 bg-gray-50 dark:bg-[#1a1a1a] px-3 py-1.5 rounded-full border border-gray-200 dark:border-[#3a3a3a] shadow-inner">
                         <span class="w-2 h-2 rounded-full bg-green-500 shadow-[0_0_8px_rgba(34,197,94,0.8)] animate-pulse"></span>
-                        <span class="font-bold text-gray-600 dark:text-gray-300 tracking-widest uppercase m-0"
-                            :class="mobileLayout ? '!text-3xs' : 'text-2xs'">
+                        <span class="font-bold text-gray-600 dark:text-gray-300 tracking-widest uppercase m-0 text-2xs">
                             Caja: {{ activeSession.cash_register.name }}
                         </span>
                     </div>
                 </div>
 
                 <!-- Botones de Acción Superiores -->
-                <div class="flex flex-wrap items-center gap-2">
+                <div class="flex flex-wrap items-center gap-2"
+                    :class="mobileLayout ? 'gap-1.5 [&_.p-button]:!w-9 [&_.p-button]:!h-9' : ''">
                     <!-- Pedidos: el badge cuenta los pedidos en línea sin revisar -->
                     <div class="relative inline-flex">
                         <Button @click="openOrders" severity="secondary" icon="pi pi-truck" rounded
@@ -665,6 +679,16 @@ defineExpose({
                         :pt="{ root: { class: '!min-w-[22rem] !max-w-[24rem] !rounded-3xl !border-gray-200 dark:!border-[#3a3a3a]' } }">
                         <template #end>
                             <div class="px-4 py-3 m-2 space-y-4 max-h-[70vh] overflow-y-auto">
+                                <!-- Caja de la sesión: en móvil el encabezado ya no lo muestra -->
+                                <div v-if="activeSession"
+                                    class="flex items-center gap-2 rounded-2xl border border-gray-200 dark:border-[#3a3a3a] bg-gray-50 dark:bg-[#1a1a1a] px-3 py-2">
+                                    <span class="w-2 h-2 rounded-full bg-green-500 shadow-[0_0_8px_rgba(34,197,94,0.8)] animate-pulse"></span>
+                                    <span class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Caja</span>
+                                    <span class="ml-auto truncate text-sm font-medium text-gray-900 dark:text-white m-0">
+                                        {{ activeSession.cash_register.name }}
+                                    </span>
+                                </div>
+
                                 <!-- Efectivo en caja: el único monto que vive en el cajón + su acción -->
                                 <div class="rounded-2xl border border-gray-200 dark:border-[#3a3a3a] bg-gray-50 dark:bg-[#1a1a1a] p-3 space-y-3">
                                     <div class="flex items-center gap-3">
@@ -812,7 +836,7 @@ defineExpose({
 
             <!-- DISPARADOR DE BÚSQUEDA (móvil): abre el catálogo en un cajón inferior -->
             <button v-else type="button" @click="openCatalogDrawer" aria-label="Buscar productos"
-                class="mb-3 flex w-full items-center gap-2 rounded-full border border-gray-100 bg-gray-50 px-4 py-3 text-left transition-colors active:bg-gray-100 dark:border-[#3a3a3a] dark:bg-[#1a1a1a] dark:active:bg-[#2a2a2a]">
+                class="mb-2 flex w-full items-center gap-2 rounded-full border border-gray-100 bg-gray-50 px-3 py-2 text-left transition-colors active:bg-gray-100 dark:border-[#3a3a3a] dark:bg-[#1a1a1a] dark:active:bg-[#2a2a2a]">
                 <i class="pi pi-search !text-sm text-gray-500"></i>
                 <span class="min-w-0 flex-grow truncate text-sm text-gray-500 dark:text-gray-400">
                     {{ searchTerm || 'Buscar o escanear producto' }}
@@ -933,11 +957,11 @@ defineExpose({
         <!-- CAJÓN DEL CATÁLOGO (móvil): buscador, filtros y productos -->
         <Drawer v-if="mobileLayout" v-model:visible="isCatalogDrawerVisible" position="bottom"
             :pt="{
-                root: { class: '!h-[90vh] !rounded-t-3xl !border-t !border-gray-200 dark:!border-[#3a3a3a]' },
-                header: { class: '!px-4 !py-3 !border-b !border-gray-100 dark:!border-[#3a3a3a]' },
+                root: { class: '!h-[97vh] !rounded-t-3xl !border-t !border-gray-200 dark:!border-[#3a3a3a]' },
+                header: { class: '!px-4 !py-2 !border-b !border-gray-100 dark:!border-[#3a3a3a]' },
                 title: { class: '!text-base !font-light !tracking-tight' },
                 content: { class: '!p-0 !overflow-hidden' },
-                footer: { class: '!px-4 !py-3 !border-t !border-gray-100 dark:!border-[#3a3a3a]' },
+                footer: { class: '!px-4 !py-2 !border-t !border-gray-100 dark:!border-[#3a3a3a]' },
             }">
             <template #header>
                 <div class="flex w-full items-center justify-between gap-3 pr-2">
@@ -948,26 +972,43 @@ defineExpose({
                 </div>
             </template>
 
-            <div class="flex h-full min-h-0 flex-col gap-3 px-4 pt-3">
-                <div class="flex items-center gap-2">
+            <div class="flex h-full min-h-0 flex-col gap-2.5 px-3 pb-1 pt-2">
+                <div class="flex shrink-0 items-center gap-2">
                     <IconField iconPosition="left" class="w-full">
                         <InputIcon v-if="!isCheckingEntity" class="pi pi-search" />
                         <InputIcon v-else class="pi pi-spin pi-spinner font-bold" />
 
                         <InputText v-model="searchTerm" @keydown.enter="handleManualSearch"
-                            placeholder="Escanear o buscar producto..." class="pos-search-input w-full !py-2.5 !pl-10 !text-sm" />
+                            placeholder="Escanear o buscar producto..." class="pos-search-input w-full !py-1.5 !pl-9 !text-xs" />
                     </IconField>
 
                     <Button v-if="searchTerm" @click="clearSearch" icon="pi pi-times" rounded severity="secondary"
-                        aria-label="Limpiar búsqueda" class="!h-10 !w-10 !shrink-0" />
+                        aria-label="Limpiar búsqueda" class="!h-9 !w-9 !shrink-0" />
 
                     <!-- Escáner por cámara: los terminales móviles no tienen lector físico -->
                     <Button v-if="isTouchTerminal" @click="isScannerVisible = true" icon="pi pi-camera" rounded
-                        aria-label="Escanear con la cámara" class="!h-10 !w-10 !shrink-0" />
-                </div>
+                        aria-label="Escanear con la cámara" class="!h-9 !w-9 !shrink-0" />
 
-                <CategoryFilters :categories="categories" :active-category-id="selectedCategoryId"
-                    @filter="handleCategoryFilter" />
+                    <!-- Filtros de categoría: en tablet y móvil viven en un menú para no robar alto -->
+                    <Button icon="pi pi-folder" rounded severity="secondary" aria-label="Filtrar por categoría"
+                        @click="categoryMenu.toggle($event)" class="!h-9 !w-9 !shrink-0"
+                        :pt="{ root: { class: selectedCategoryId ? '!bg-accent-orange-soft !text-accent-orange-strong' : '' } }" />
+
+                    <Menu ref="categoryMenu" :model="categoryMenuItems" :popup="true"
+                        :pt="{ root: { class: '!w-64 !max-h-[60vh] !rounded-2xl' } }">
+                        <template #item="{ item, props: itemProps }">
+                            <div v-bind="itemProps.action" class="flex items-center gap-2 !rounded-xl !px-3 !py-2"
+                                :class="item.active ? 'bg-accent-orange-soft text-accent-orange-strong' : ''">
+                                <i class="pi !text-xs" :class="item.active ? 'pi-check-circle' : 'pi-folder'"></i>
+                                <span class="min-w-0 flex-grow truncate text-sm">{{ item.label }}</span>
+                                <span v-if="item.count !== null"
+                                    class="shrink-0 rounded-full bg-gray-100 px-2 py-0.5 text-2xs font-bold tracking-widest text-gray-600 dark:bg-[#2a2a2a] dark:text-gray-300">
+                                    {{ item.count }}
+                                </span>
+                            </div>
+                        </template>
+                    </Menu>
+                </div>
 
                 <CatalogProducts :products="loadedProducts" :product-view="productView" :cart-items="cartItems"
                     :loading-more="isLoadingMore" :grid-class="'grid-cols-2 sm:grid-cols-3 gap-2'"

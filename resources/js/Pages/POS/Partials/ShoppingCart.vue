@@ -19,6 +19,9 @@ const props = defineProps({
     // Identifier of a comanda. The mobile terminal captures it in its own cart,
     // so the panel mirrors it and hands the edits back through `update:guestName`.
     guestName: { type: String, default: '' },
+    // The mobile terminal already lists the lines in its own cart, so the summary
+    // drawer only prints the concepts, the total and the payment buttons.
+    showItems: { type: Boolean, default: true },
 });
 
 const emit = defineEmits([
@@ -348,8 +351,8 @@ defineExpose({ requestCheckout, requestHoldSale, requestClearCart, focusCustomer
 
         <div class="bg-white dark:bg-[#232323] p-4 lg:px-5 lg:py-4 rounded-3xl shadow-sm border border-gray-100 dark:border-[#3a3a3a] h-full flex flex-col transition-colors">
 
-            <!-- HEADER DEL CARRITO (Más compacto) -->
-            <div class="flex justify-between items-center pb-3 mb-2 border-b border-gray-100 dark:border-[#3a3a3a]">
+            <!-- HEADER DEL CARRITO (Más compacto) — oculto en el cajón de resumen, ahí sólo van totales y cobro -->
+            <div v-if="showItems" class="flex justify-between items-center pb-3 mb-2 border-b border-gray-100 dark:border-[#3a3a3a]">
                 <div class="flex items-center gap-2">
                     <div class="w-8 h-8 rounded-full bg-primary-50 dark:bg-primary-900/30 flex items-center justify-center text-primary-500">
                         <i class="pi" :class="posMode === 'retail' ? 'pi-shopping-cart !text-sm' : 'pi-receipt !text-sm'"></i>
@@ -527,24 +530,27 @@ defineExpose({ requestCheckout, requestHoldSale, requestClearCart, focusCustomer
             </div>
 
             <!-- LISTA DE ITEMS (Ahora toma más espacio visual) -->
-            <div class="flex items-center justify-between mb-2">
-                <span class="text-2xs font-bold text-gray-400 uppercase tracking-widest m-0">Artículos en orden</span>
-                <Badge v-if="items.length > 0" :value="items.length" class="!text-2xs"></Badge>
-            </div>
-
-            <div class="flex-grow overflow-y-auto custom-scrollbar space-y-2 pr-1 -mr-1">
-                <div v-if="items.length === 0" class="flex flex-col items-center justify-center h-full text-center py-10 opacity-50">
-                    <i class="pi pi-shopping-cart !text-4xl text-gray-300 dark:text-gray-600 mb-3"></i>
-                    <p class="text-sm text-gray-500 dark:text-gray-400 m-0">Tu orden está vacía.</p>
+            <template v-if="showItems">
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-2xs font-bold text-gray-400 uppercase tracking-widest m-0">Artículos en orden</span>
+                    <Badge v-if="items.length > 0" :value="items.length" class="!text-2xs"></Badge>
                 </div>
-                <!-- El componente CartItem mantendrá su propia lógica, pero vivirá dentro de este contenedor estilizado -->
-                <CartItem v-for="item in items" :key="item.cartItemId" :item="item"
-                    :applied-cart-promo-names="appliedCartPromoNames" @update-quantity="$emit('updateQuantity', $event)"
-                    @update-price="$emit('updatePrice', $event)" @remove-item="$emit('removeItem', $event)" />
-            </div>
+
+                <div class="flex-grow overflow-y-auto custom-scrollbar space-y-2 pr-1 -mr-1">
+                    <div v-if="items.length === 0" class="flex flex-col items-center justify-center h-full text-center py-10 opacity-50">
+                        <i class="pi pi-shopping-cart !text-4xl text-gray-300 dark:text-gray-600 mb-3"></i>
+                        <p class="text-sm text-gray-500 dark:text-gray-400 m-0">Tu orden está vacía.</p>
+                    </div>
+                    <!-- El componente CartItem mantendrá su propia lógica, pero vivirá dentro de este contenedor estilizado -->
+                    <CartItem v-for="item in items" :key="item.cartItemId" :item="item"
+                        :applied-cart-promo-names="appliedCartPromoNames" @update-quantity="$emit('updateQuantity', $event)"
+                        @update-price="$emit('updatePrice', $event)" @remove-item="$emit('removeItem', $event)" />
+                </div>
+            </template>
 
             <!-- ZONA DE TOTALES Y PAGO -->
-            <div class="mt-3 pt-3 border-t border-gray-100 dark:border-[#3a3a3a] flex flex-col gap-1">
+            <div class="pt-3 border-t border-gray-100 dark:border-[#3a3a3a] flex flex-col gap-1"
+                :class="showItems ? 'mt-3' : 'mt-auto'">
 
                 <div class="flex justify-between items-center">
                     <span class="text-2xs uppercase tracking-widest text-gray-500">Subtotal</span>

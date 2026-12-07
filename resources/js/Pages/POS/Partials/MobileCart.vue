@@ -124,7 +124,7 @@ const handleCustomerCreated = (newCustomer) => {
         <ConfirmPopup group="mobile-cart-actions" />
 
         <!-- OPCIONES DEL CARRITO -->
-        <div class="mb-3 flex items-center gap-2">
+        <div class="mb-2 flex items-center gap-2">
             <SelectButton v-model="mode" :options="modeOptions" optionLabel="label" optionValue="value"
                 :allow-empty="false" size="small" class="min-w-0 flex-grow"
                 :pt="{ root: { class: '!w-full !rounded-full' } }" />
@@ -139,7 +139,7 @@ const handleCustomerCreated = (newCustomer) => {
         </div>
 
         <!-- CLIENTE O COMANDA -->
-        <div class="mb-3">
+        <div class="mb-2">
             <template v-if="posMode === 'retail'">
                 <div v-if="!client" class="flex items-center gap-2">
                     <IconField iconPosition="left" class="w-full">
@@ -150,7 +150,7 @@ const handleCustomerCreated = (newCustomer) => {
                             @complete="searchCustomer" @option-select="handleCustomerSelect" optionLabel="name"
                             forceSelection placeholder="Buscar cliente por nombre o teléfono" class="w-full" :delay="400"
                             emptyMessage="No se encontraron clientes" fluid
-                            :pt="{ input: { root: { class: 'transition-colors !py-2 !pl-10 !text-sm' } } }">
+                            :pt="{ input: { root: { class: 'transition-colors !py-1.5 !pl-10 !text-sm' } } }">
                             <template #option="slotProps">
                                 <div class="flex flex-col py-1">
                                     <span class="font-medium text-sm text-gray-900 dark:text-gray-100 m-0">{{ slotProps.option.name }}</span>
@@ -183,7 +183,7 @@ const handleCustomerCreated = (newCustomer) => {
                 <IconField iconPosition="left" class="w-full">
                     <InputIcon class="pi pi-tag"></InputIcon>
                     <InputText v-model="guestName" placeholder="Identificador (Ej. Mesa 3)..."
-                        class="w-full transition-colors !py-2 !pl-10 !text-sm" />
+                        class="w-full transition-colors !py-1.5 !pl-10 !text-sm" />
                 </IconField>
             </template>
         </div>
@@ -207,18 +207,18 @@ const handleCustomerCreated = (newCustomer) => {
         </div>
 
         <!-- BARRA FIJA: RESUMEN DE PRODUCTOS Y FINALIZAR -->
-        <div class="mt-3 flex items-center gap-3 border-t border-gray-100 pt-3 dark:border-[#3a3a3a]">
+        <div class="mt-2 flex items-center gap-3 border-t border-gray-100 pt-2 dark:border-[#3a3a3a]">
             <div class="min-w-0 flex-grow">
                 <span class="block text-3xs font-bold uppercase tracking-widest text-gray-500">
                     {{ itemCount > 0 ? `${itemCount} ${itemCount === 1 ? 'artículo' : 'artículos'}` : 'Sin artículos' }}
                 </span>
-                <span class="block text-2xl font-light leading-none tracking-tight text-gray-900 tabular-nums dark:text-white">
+                <span class="block text-xl font-light leading-none tracking-tight text-gray-900 tabular-nums dark:text-white">
                     {{ formatCurrency(itemsTotal) }}
                 </span>
             </div>
 
             <Button label="Finalizar" icon="pi pi-arrow-right" iconPos="right" :disabled="!hasItems"
-                @click="emit('openSummary')" class="!shrink-0 !rounded-full !px-6 !py-3" />
+                @click="emit('openSummary')" class="!shrink-0 !rounded-full !px-5 !py-2.5" />
         </div>
 
         <CreateCustomerModal v-model:visible="isCreateCustomerModalVisible" @created="handleCustomerCreated" />

@@ -37,7 +37,7 @@ watch(() => props.products, () => {
 </script>
 
 <template>
-    <div ref="container" class="flex-grow overflow-y-auto custom-scrollbar -mx-2 px-2" @scroll="handleScroll">
+    <div ref="container" class="min-h-0 flex-grow overflow-y-auto custom-scrollbar -mx-2 px-2" @scroll="handleScroll">
         <template v-if="products.length > 0">
             <div v-if="productView === 'grid'" class="grid pb-6" :class="gridClass">
                 <ProductCard v-for="product in products" :key="`${product.id}-${product.sku}`" :product="product"

@@ -166,7 +166,10 @@ watch(() => props.visible, async (isVisible) => {
 </script>
 
 <template>
-    <Dialog :visible="visible" @update:visible="closeModal" modal header="Procesar pago" class="w-full max-w-4xl mx-4">
+    <!-- En tablet y móvil el diálogo ocupa el ancho útil y se compacta para caber sin scroll -->
+    <Dialog :visible="visible" @update:visible="closeModal" modal header="Procesar pago"
+        class="w-full max-w-4xl mx-4 max-lg:!mx-2"
+        :pt="{ content: { class: 'max-lg:!p-2' }, header: { class: 'max-lg:!px-3 max-lg:!py-2' }, title: { class: 'max-lg:!text-base' } }">
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-0">
             <PaymentSummaryColumn :payment-mode="paymentMode" :total-amount="totalAmount" :client="client"
                 :transaction-type="transactionType" :can-change-client="paymentMode === 'strict'"
@@ -180,32 +183,32 @@ watch(() => props.visible, async (isVisible) => {
                 </template>
             </PaymentSummaryColumn>
 
-            <div class="lg:col-span-2 p-4 lg:p-8">
+            <div class="lg:col-span-2 p-4 lg:p-8 max-lg:p-2 max-lg:pt-3">
                 <!-- Selector de Tipo -->
                 <div v-if="paymentMode === 'strict' && currentStep === 'selecType'">
-                    <h3 class="text-xl font-semibold text-center mb-6 text-gray-800 dark:text-gray-200">¿Cómo deseas
-                        registrar esta venta?</h3>
-                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <h3 class="text-xl font-semibold text-center mb-6 text-gray-800 dark:text-gray-200 max-lg:mb-2 max-lg:text-xs max-lg:uppercase max-lg:tracking-widest max-lg:font-bold max-lg:text-gray-500">
+                        ¿Cómo deseas registrar esta venta?</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 max-lg:gap-2">
                         <button v-for="(type, index) in transactionTypes" :key="type.id" @click="selectTransactionType(type.id)"
                             :disabled="type.disabled"
-                            class="relative flex flex-col items-center justify-center p-4 border rounded-xl transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed hover:brightness-90"
+                            class="relative flex flex-col items-center justify-center p-4 border rounded-xl transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed hover:brightness-90 max-lg:flex-row max-lg:gap-2 max-lg:p-2"
                             :style="{ backgroundColor: type.bgColor, color: type.textColor }"
                             v-tooltip.bottom="type.disabled ? 'Selecciona un cliente primero' : ''">
                             <kbd
-                                class="absolute top-2 right-2 rounded-md border border-black/10 bg-white/60 px-1.5 text-3xs font-bold uppercase tracking-wider">
+                                class="absolute top-2 right-2 rounded-md border border-black/10 bg-white/60 px-1.5 text-3xs font-bold uppercase tracking-wider max-lg:hidden">
                                 {{ index + 1 }}
                             </kbd>
-                            <p class="font-bold text-center mb-2 text-sm">{{ type.label }}</p>
-                            <img :src="type.image" :alt="type.label" class="size-24 object-contain">
+                            <p class="font-bold text-center mb-2 text-sm max-lg:m-0 max-lg:text-2xs max-lg:text-left">{{ type.label }}</p>
+                            <img :src="type.image" :alt="type.label" class="size-24 object-contain max-lg:size-8 max-lg:order-first">
                         </button>
                     </div>
 
                     <!-- AutoComplete para Cliente en Modal -->
-                    <div v-if="!client && (allowCredit || allowLayaway)" class="mt-8">
+                    <div v-if="!client && (allowCredit || allowLayaway)" class="mt-8 max-lg:mt-2">
                         <Message severity="info" :closable="false">
                             <span class="font-semibold">Se requiere un cliente</span> para ventas a crédito o apartado.
                         </Message>
-                        <div class="mt-4">
+                        <div class="mt-4 max-lg:mt-2">
                             <CustomerSearchSelect :model-value="selectedCustomerModel" show-create
                                 @update:model-value="onCustomerModelUpdate" @create="showCreateCustomerModal = true" />
                         </div>
@@ -215,8 +218,8 @@ watch(() => props.visible, async (isVisible) => {
                 <!-- Procesador de Pagos -->
                 <div v-else-if="currentStep === 'processPayment'">
                     <a v-if="paymentMode === 'strict'" @click="currentStep = 'selecType'"
-                        class="text-sm text-primary cursor-pointer mb-5 block hover:underline">&larr; Volver</a>
-                    <div v-if="isLoadingAccounts" class="flex items-center justify-center min-h-[400px]"><i
+                        class="text-sm text-primary cursor-pointer mb-5 block hover:underline max-lg:mb-2 max-lg:text-xs">&larr; Volver</a>
+                    <div v-if="isLoadingAccounts" class="flex items-center justify-center min-h-[400px] max-lg:min-h-[160px]"><i
                             class="pi pi-spin pi-spinner !text-4xl text-gray-500"></i></div>
                     <MultiPaymentProcessor v-else :total-amount="totalAmount" :client="client"
                         :transaction-type="transactionType" :bank-accounts="bankAccounts"
