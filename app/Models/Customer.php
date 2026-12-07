@@ -6,6 +6,7 @@ use App\Enums\CustomerBalanceMovementType;
 use App\Enums\TransactionStatus;
 use Carbon\Carbon;
 use App\Traits\HasSubscription;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -160,4 +161,18 @@ class Customer extends Model
     public function balanceMovements(): HasMany { return $this->hasMany(CustomerBalanceMovement::class); }
     public function layawayTransactions(): HasMany { return $this->hasMany(Transaction::class)->where('status', TransactionStatus::ON_LAYAWAY); }
     public function layawayItems(): HasManyThrough { return $this->hasManyThrough(TransactionItem::class, Transaction::class)->where('transactions.status', TransactionStatus::ON_LAYAWAY); }
+
+    /* SCOPES DE LISTADO (pastillas del Index) */
+
+    /** Clients that owe money (negative balance = debt). */
+    public function scopeWithDebt(Builder $query): Builder
+    {
+        return $query->where('balance', '<', 0);
+    }
+
+    /** Clients with at least one product on layaway. */
+    public function scopeWithLayaways(Builder $query): Builder
+    {
+        return $query->whereHas('layawayItems');
+    }
 }

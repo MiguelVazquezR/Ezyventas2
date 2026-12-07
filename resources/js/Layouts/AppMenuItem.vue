@@ -82,27 +82,48 @@ function itemClick(event, item) {
 
     setActiveMenuItem(foundItemKey);
 }
+
+// Rows share one geometry: parent entries carry the full label, children sit a
+// step smaller so the hierarchy is readable at a glance.
+const rowClass = computed(() => [
+    'transition-colors',
+    props.root
+        ? 'text-base font-medium text-gray-600 dark:text-gray-400'
+        : 'text-sm font-medium text-gray-600 dark:text-gray-400',
+    'hover:bg-gray-50 hover:text-gray-900 dark:hover:bg-[#1a1a1a] dark:hover:text-white',
+]);
+
+// The current screen is painted with the brand orange: soft background, strong
+// label and a solid icon, the same pairing used by badges across the app.
+const activeRowClass = computed(() => [
+    'bg-accent-orange-soft text-accent-orange-strong font-semibold',
+    'hover:bg-accent-orange-soft hover:text-accent-orange-strong dark:hover:bg-accent-orange-soft',
+]);
+
+const iconClass = computed(() => [
+    props.root ? '!text-base' : '!text-sm',
+    isLinkActive.value ? 'text-accent-orange' : 'text-gray-400 dark:text-gray-500',
+]);
 </script>
 
 <template>
     <li :class="{ 'layout-root-menuitem': root, 'active-menuitem': isActiveMenu || isLinkActive }">
-        <div v-if="root && item.visible !== false" class="layout-menuitem-root-text text-gray-100">{{ item.label }}
+        <div v-if="root && item.label && item.visible !== false" class="layout-menuitem-root-text">{{ item.label }}
         </div>
 
         <!-- Elemento del menú que es un submenú (no es un enlace) -->
         <a v-if="(!item.to || item.items) && item.visible !== false" :href="item.url"
-            @click.prevent="itemClick($event, item)" :class="item.class"
-            class="text-gray-300 hover:text-gray-600 dark:hover:text-gray-300" :target="item.target" tabindex="0">
-            <i :class="item.icon" class="layout-menuitem-icon"></i>
-            <span class="layout-menuitem-text">{{ item.label }}</span>
-            <i class="pi pi-fw pi-angle-down layout-submenu-toggler" v-if="item.items"></i>
+            @click.prevent="itemClick($event, item)" :class="[item.class, rowClass]" :target="item.target" tabindex="0">
+            <i :class="[item.icon, iconClass]" class="layout-menuitem-icon"></i>
+            <span class="layout-menuitem-text flex-1 min-w-0 truncate">{{ item.label }}</span>
+            <i class="pi pi-fw pi-angle-down layout-submenu-toggler !text-2xs text-gray-400 dark:text-gray-500"
+                v-if="item.items"></i>
         </a>
 
         <Link v-if="item.to && !item.items && item.visible !== false" @click="itemClick($event, item)"
-            :class="[item.class, { 'text-gray-600 bg-gray-50 dark:text-gray-300 dark:bg-neutral-900 font-semibold': isLinkActive }]"
-            class="text-gray-300 hover:text-gray-600 dark:hover:text-gray-300" tabindex="0" :href="item.to">
-        <i :class="item.icon" class="layout-menuitem-icon"></i>
-        <span class="layout-menuitem-text">{{ item.label }}</span>
+            :class="[item.class, rowClass, isLinkActive ? activeRowClass : null]" tabindex="0" :href="item.to">
+        <i :class="[item.icon, iconClass]" class="layout-menuitem-icon"></i>
+        <span class="layout-menuitem-text flex-1 min-w-0 truncate">{{ item.label }}</span>
         <i class="pi pi-fw pi-angle-down layout-submenu-toggler" v-if="item.items"></i>
         </Link>
 

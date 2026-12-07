@@ -841,7 +841,6 @@ defineExpose({
                 <span class="min-w-0 flex-grow truncate text-sm text-gray-500 dark:text-gray-400">
                     {{ searchTerm || 'Buscar o escanear producto' }}
                 </span>
-                <Badge v-if="cartItemCount" :value="cartItemCount" class="!text-2xs"></Badge>
             </button>
 
             <!-- FILTROS DE CATEGORÍA -->

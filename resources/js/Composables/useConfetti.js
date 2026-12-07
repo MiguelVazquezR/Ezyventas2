@@ -12,7 +12,7 @@
  * Users who asked their system to reduce motion get no confetti at all.
  */
 
-const COLORS = ['#F68C0F', '#FCDCB5', '#10b981', '#34d399', '#60a5fa'];
+const COLORS = ['#FE6A12', '#FFE4D2', '#10b981', '#34d399', '#60a5fa'];
 const GRAVITY = 0.18;
 const DRAG = 0.985;
 const FADE_FRAMES = 40;

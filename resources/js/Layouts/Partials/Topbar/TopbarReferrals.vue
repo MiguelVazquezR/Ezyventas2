@@ -28,7 +28,7 @@ defineProps({
 
 <template>
     <button v-if="variant === 'sidebar'" type="button"
-        class="w-full flex items-center gap-3 px-3 py-2.5 rounded-2xl text-gray-300 hover:text-white hover:bg-white/10 transition-colors text-left"
+        class="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-sm font-medium text-gray-600 dark:text-gray-400 hover:bg-gray-50 hover:text-gray-900 dark:hover:bg-[#1a1a1a] dark:hover:text-white transition-colors text-left"
         @click="$inertia.visit(route('referrals.index'))">
         <i class="pi pi-users !text-base"
             :class="hasNoReferralCode ? '!text-violet-400' : (referralBadgeCount > 0 ? '!text-amber-400' : '')"></i>

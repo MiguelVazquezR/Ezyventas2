@@ -1,42 +1,119 @@
 <script setup>
-import { ref, watch, computed } from 'vue';
-import { router, usePage, Head } from '@inertiajs/vue3';
+import { computed, ref } from 'vue';
+import { router, usePage } from '@inertiajs/vue3';
 import AppLayout from '@/Layouts/AppLayout.vue';
-import { useConfirm } from "primevue/useconfirm";
+import { useConfirm } from 'primevue/useconfirm';
 import ImportServiceOrdersModal from './Partials/ImportServiceOrdersModal.vue';
+import ServiceOrderDrawerDetail from './Partials/ServiceOrderDrawerDetail.vue';
 import PrintModal from '@/Components/PrintModal.vue';
 import BarcodeScannerModal from '@/Components/Scanner/BarcodeScannerModal.vue';
+import PageHeader from '@/Components/Tables/PageHeader.vue';
+import TableToolbar from '@/Components/Tables/TableToolbar.vue';
+import TableCardList from '@/Components/Tables/TableCardList.vue';
+import EmptyState from '@/Components/Tables/EmptyState.vue';
+import { dataTablePt, drawerPt, menuPt, tagPt } from '@/Components/Tables/pt';
 import { usePermissions } from '@/Composables';
-
-// Importamos el nuevo componente
-import ServiceOrderDrawerDetail from './Partials/ServiceOrderDrawerDetail.vue';
+import { useTableQuery } from '@/Composables/useTableQuery';
 
 const props = defineProps({
     serviceOrders: Object,
     filters: Object,
     availableTemplates: Array,
+    statusCounts: { type: Object, default: () => ({}) },
 });
 
 const page = usePage();
 const confirm = useConfirm();
 const { hasPermission } = usePermissions();
 
-// --- Estado y Lógica ---
+// --- LISTADO: búsqueda, orden, paginación y filtros (todo vive en la URL) ---
+const {
+    search,
+    filterValues,
+    sortField,
+    sortOrderNumber,
+    sortValue,
+    activeFilterCount,
+    onSort,
+    onPage,
+    setFilter,
+    resetAll,
+} = useTableQuery({
+    routeName: 'service-orders.index',
+    filters: props.filters,
+    defaults: { status: 'all' },
+    defaultSortField: 'received_at',
+    defaultSortOrder: 'desc',
+    rows: 20,
+});
+
+// Etiquetas cortas en plural para las pastillas de estatus.
+const STATUS_LABELS = {
+    pendiente: 'Recibidos',
+    en_progreso: 'En reparación',
+    esperando_refaccion: 'Esperando refacciones',
+    terminado: 'Listos para entregar',
+    entregado: 'Entregados',
+    cancelado: 'Cancelados',
+};
+
+const statusTabs = computed(() => [
+    { label: `Todas (${props.statusCounts.all ?? 0})`, value: 'all' },
+    ...Object.entries(STATUS_LABELS).map(([value, label]) => ({
+        label: `${label} (${props.statusCounts[value] ?? 0})`,
+        value,
+    })),
+]);
+
+const sortOptions = [
+    { label: 'Recepción más reciente', value: 'received_at:desc' },
+    { label: 'Recepción más antigua', value: 'received_at:asc' },
+    { label: 'Promesa más próxima', value: 'promised_at:asc' },
+    { label: 'Total mayor', value: 'final_total:desc' },
+    { label: 'Folio (A-Z)', value: 'folio:asc' },
+];
+
+// --- ESTADO DE SELECCIÓN, MENÚS Y MODALES ---
 const selectedOrders = ref([]);
-const searchTerm = ref(props.filters.search || '');
 const showImportModal = ref(false);
+
+const isDrawerVisible = ref(false);
+const drawerOrder = ref(null);
+
+const isPrintModalVisible = ref(false);
+const printDataSource = ref(null);
+
+const headerMenu = ref();
+const toggleHeaderMenu = (event) => headerMenu.value.toggle(event);
+
+const toolbarMenuItems = computed(() => [
+    {
+        label: 'Importar órdenes',
+        icon: 'pi pi-upload',
+        command: () => { showImportModal.value = true; },
+    },
+    {
+        label: 'Exportar órdenes',
+        icon: 'pi pi-download',
+        command: () => { window.location.href = route('import-export.service-orders.export'); },
+    },
+]);
+
+const menu = ref();
+const selectedOrderForMenu = ref(null);
+
+const openPrintModal = (serviceOrder) => {
+    if (!serviceOrder) return;
+
+    printDataSource.value = { type: 'service_order', id: serviceOrder.id };
+    isPrintModalVisible.value = true;
+};
 
 // --- ESCÁNER DE FOLIOS POR CÁMARA (sólo en la vista móvil) ---
 // En el teléfono no hay lector físico: la cámara lee el folio impreso de la orden
 // y lo escribe en el buscador, que es el que filtra la lista.
 const isScannerVisible = ref(false);
 
-/**
- * El folio leído entra al buscador y dispara el mismo filtro que la búsqueda
- * escrita a mano (watch sobre `searchTerm`).
- *
- * @param {string} code
- */
 const handleScannedCode = (code) => {
     isScannerVisible.value = false;
 
@@ -44,71 +121,46 @@ const handleScannedCode = (code) => {
 
     if (!cleanCode) return;
 
-    searchTerm.value = cleanCode;
+    search.value = cleanCode;
 };
-
-const headerMenu = ref();
-const toggleHeaderMenu = (event) => {
-    headerMenu.value.toggle(event);
-};
-
-const splitButtonItems = ref([
-    { label: 'Exportar Órdenes', icon: 'pi pi-download', command: () => window.location.href = route('import-export.service-orders.export') },
-]);
-
-const menu = ref();
-const selectedOrderForMenu = ref(null);
-
-// --- Lógica del Modal de Impresión ---
-const isPrintModalVisible = ref(false);
-const printDataSource = ref(null);
-
-const openPrintModal = (serviceOrder) => {
-    printDataSource.value = {
-        type: 'service_order',
-        id: serviceOrder.id
-    };
-    isPrintModalVisible.value = true;
-};
-
-// --- Estado para el Drawer (Panel lateral) ---
-const isDrawerVisible = ref(false);
-const drawerOrder = ref(null);
-
-// --- Lógica de Acciones ---
+// --- ACCIONES ---
 const deleteSingleOrder = () => {
     if (!selectedOrderForMenu.value) return;
+
+    const orderToDelete = selectedOrderForMenu.value;
+
     confirm.require({
-        message: `¿Estás seguro de que quieres eliminar esta orden de servicio?`,
+        message: '¿Estás seguro de que quieres eliminar esta orden de servicio?',
         header: 'Confirmar eliminación',
         icon: 'pi pi-info-circle',
         acceptClass: 'p-button-danger',
         acceptLabel: 'Sí, eliminar',
         rejectLabel: 'Cancelar',
         accept: () => {
-            router.delete(route('service-orders.destroy', selectedOrderForMenu.value.id), {
+            router.delete(route('service-orders.destroy', orderToDelete.id), {
                 preserveScroll: true,
                 onSuccess: () => {
-                    selectedOrders.value = selectedOrders.value.filter(o => o.id !== selectedOrderForMenu.value.id);
-                    if (drawerOrder.value?.id === selectedOrderForMenu.value.id) {
+                    selectedOrders.value = selectedOrders.value.filter((order) => order.id !== orderToDelete.id);
+                    if (drawerOrder.value?.id === orderToDelete.id) {
                         isDrawerVisible.value = false;
                     }
-                }
+                },
             });
-        }
+        },
     });
 };
 
 const deleteSelectedOrders = () => {
     confirm.require({
         message: `¿Estás seguro de que quieres eliminar las ${selectedOrders.value.length} órdenes seleccionadas?`,
-        header: 'Eliminación Masiva',
+        header: 'Confirmación de eliminación masiva',
         icon: 'pi pi-exclamation-triangle',
         acceptClass: 'p-button-danger',
         acceptLabel: 'Sí, eliminar',
         rejectLabel: 'Cancelar',
         accept: () => {
-            const idsToDelete = selectedOrders.value.map(o => o.id);
+            const idsToDelete = selectedOrders.value.map((order) => order.id);
+
             router.post(route('service-orders.batchDestroy'), { ids: idsToDelete }, {
                 onSuccess: () => {
                     selectedOrders.value = [];
@@ -116,7 +168,7 @@ const deleteSelectedOrders = () => {
                 },
                 preserveScroll: true,
             });
-        }
+        },
     });
 };
 
@@ -124,30 +176,35 @@ const deleteSelectedOrders = () => {
 // La venta generada por la orden es facturable si está completada, pagada en
 // su totalidad y aún no tiene factura.
 const canInvoiceOrder = (serviceOrder) => {
-    const t = serviceOrder?.transaction;
-    if (!t) return false;
-    if (!['completado', 'entregado_por_pagar'].includes(t.status)) return false;
-    if (t.invoiced) return false;
-    return (parseFloat(t.remaining_due ?? t.total ?? 0) <= 0.01);
+    const transaction = serviceOrder?.transaction;
+    if (!transaction) return false;
+    if (!['completado', 'entregado_por_pagar'].includes(transaction.status)) return false;
+    if (transaction.invoiced) return false;
+    return (parseFloat(transaction.remaining_due ?? transaction.total ?? 0) <= 0.01);
 };
 
-// Navega a la creación de factura con la venta pre-seleccionada para que
-// el formulario se llene automáticamente con los datos de la orden.
+// Navega a la creación de factura con la venta pre-seleccionada para que el
+// formulario se llene automáticamente con los datos de la orden.
 const goToInvoice = (serviceOrder) => {
+    if (!serviceOrder?.transaction?.id) return;
     router.get(route('billing.invoices.create', { transaction: serviceOrder.transaction.id }));
 };
 
 // Una orden ya facturada muestra un enlace a su factura: "Ver factura" si ya
 // fue timbrada (certificada) o "Ver prefactura" si aún es borrador/pendiente.
 const PREFACTURA_STATUSES = ['borrador', 'pendiente'];
+
 const invoiceLinkInfo = (invoice) => {
     if (!invoice) return null;
+
     const isPrefactura = PREFACTURA_STATUSES.includes(invoice?.status);
+
     return {
         label: isPrefactura ? 'Ver prefactura' : 'Ver factura',
         icon: isPrefactura ? 'pi pi-file-edit' : 'pi pi-file-pdf',
     };
 };
+
 const goToInvoiceShow = (invoice) => {
     if (!invoice?.id) return;
     router.get(route('billing.invoices.show', invoice.id));
@@ -170,13 +227,13 @@ const menuItems = computed(() => [
         label: 'Facturar',
         icon: 'pi pi-file-edit',
         command: () => goToInvoice(selectedOrderForMenu.value),
-        visible: hasPermission('invoices.create') && canInvoiceOrder(selectedOrderForMenu.value)
+        visible: hasPermission('invoices.create') && canInvoiceOrder(selectedOrderForMenu.value),
     },
     {
         label: invoiceLinkInfo(selectedOrderForMenu.value?.transaction?.invoice)?.label ?? 'Ver factura',
         icon: invoiceLinkInfo(selectedOrderForMenu.value?.transaction?.invoice)?.icon ?? 'pi pi-file-pdf',
         command: () => goToInvoiceShow(selectedOrderForMenu.value?.transaction?.invoice),
-        visible: !!selectedOrderForMenu.value?.transaction?.invoice
+        visible: !!selectedOrderForMenu.value?.transaction?.invoice,
     },
     { separator: true },
     { label: 'Eliminar', icon: 'pi pi-trash', class: 'text-red-500', command: deleteSingleOrder, visible: hasPermission('services.orders.delete') },
@@ -186,64 +243,46 @@ const toggleMenu = (event, data) => {
     selectedOrderForMenu.value = data;
     menu.value.toggle(event);
 };
+// --- NAVEGACIÓN ---
+const onRowClick = (event) => {
+    const target = event.originalEvent.target;
 
-// --- Lógica de la Tabla ---
-const fetchData = (options = {}) => {
-    const queryParams = {
-        page: options.page || 1,
-        rows: options.rows || props.serviceOrders.per_page,
-        sortField: options.sortField || props.filters.sortField,
-        sortOrder: options.sortOrder === 1 ? 'asc' : (options.sortOrder === -1 ? 'desc' : (props.filters.sortOrder || 'desc')),
-        search: searchTerm.value,
-    };
-    router.get(route('service-orders.index'), queryParams, { preserveState: true, replace: true });
+    if (target.closest('button') || target.closest('.p-button') || target.closest('.p-checkbox') || target.closest('a')) {
+        return;
+    }
+
+    openOrder(event.data);
 };
 
-const onPage = (event) => fetchData({ page: event.page + 1, rows: event.rows });
-const onSort = (event) => fetchData({ sortField: event.sortField, sortOrder: event.sortOrder });
-watch(searchTerm, () => fetchData());
+// Abre la orden respetando la preferencia de navegación del usuario.
+const openOrder = (serviceOrder) => {
+    const clickAction = page.props.auth.preferences?.service_order_table_row_click_action || 'Vista lateral con algunos detalles';
 
-// --- ORDEN EN MÓVIL (la tabla no se muestra en pantallas pequeñas) ---
-const MOBILE_SORT_OPTIONS = [
-    { label: 'Recepción más reciente', value: 'received_at:desc' },
-    { label: 'Recepción más antigua', value: 'received_at:asc' },
-    { label: 'Promesa más próxima', value: 'promised_at:asc' },
-    { label: 'Total mayor', value: 'final_total:desc' },
-    { label: 'Folio (A-Z)', value: 'folio:asc' },
-];
-
-const mobileSort = ref(`${props.filters.sortField || 'received_at'}:${props.filters.sortOrder || 'desc'}`);
-
-watch(mobileSort, (value) => {
-    if (!value) return;
-    const [sortField, sortOrder] = value.split(':');
-    fetchData({ sortField, sortOrder: sortOrder === 'asc' ? 1 : -1 });
-});
-
-// Mantiene el selector sincronizado cuando se ordena desde la tabla de escritorio.
-watch(() => [props.filters.sortField, props.filters.sortOrder], ([sortField, sortOrder]) => {
-    const next = `${sortField || 'received_at'}:${sortOrder || 'desc'}`;
-    if (MOBILE_SORT_OPTIONS.some((option) => option.value === next) && next !== mobileSort.value) {
-        mobileSort.value = next;
+    if (clickAction === 'Redirección a vista de detalles') {
+        router.get(route('service-orders.show', serviceOrder.id));
+    } else {
+        drawerOrder.value = serviceOrder;
+        isDrawerVisible.value = true;
     }
-});
+};
 
-// --- Funciones de formato y visualización ---
+const goToDetails = (id) => router.visit(route('service-orders.show', id));
+const goToEdit = (id) => router.visit(route('service-orders.edit', id));
+
+// --- HELPERS DE FORMATO ---
 const formatDate = (dateString) => {
     if (!dateString) return '--';
-    const date = new Date(dateString);
-    return date.toLocaleDateString('es-MX', { year: 'numeric', month: 'short', day: 'numeric' });
+    return new Date(dateString).toLocaleDateString('es-MX', { year: 'numeric', month: 'short', day: 'numeric' });
 };
 
 const formatCurrency = (value) => {
-     if (value === null || value === undefined) return '';
-     const numberValue = Number(value);
-     if (isNaN(numberValue)) return '';
-     return new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN' }).format(numberValue);
+    if (value === null || value === undefined) return '';
+    const numberValue = Number(value);
+    if (Number.isNaN(numberValue)) return '';
+    return new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN' }).format(numberValue);
 };
 
 const getStatusSeverity = (status) => {
-    if (!status) return 'secondary';
     const map = {
         cancelado: 'danger',
         pendiente: 'warn',
@@ -265,147 +304,183 @@ const statusDotClass = (status) => {
         esperando_refaccion: 'bg-violet-500 shadow-[0_0_8px_rgba(139,92,246,0.8)]',
         cancelado: 'bg-red-500 shadow-[0_0_8px_rgba(239,68,68,0.8)]',
     };
-    return map[status] || 'bg-gray-400 shadow-[0_0_8px_rgba(156,163,175,0.6)]';
+    return map[status] || 'bg-gray-400';
 };
 
-// --- NAVEGACIÓN Y APERTURA DEL DRAWER ---
-const onRowClick = (event) => {
-    const target = event.originalEvent.target;
-    if (target.closest('button') || target.closest('.p-button') || target.closest('.p-checkbox') || target.closest('a')) {
-        return;
-    }
-
-    openOrder(event.data);
-};
-
-// Abre la orden respetando la preferencia de navegación del usuario.
-const openOrder = (serviceOrder) => {
-    const clickAction = page.props.auth.preferences?.service_order_table_row_click_action || 'Vista lateral con algunos detalles';
-
-    if (clickAction === 'Redirección a vista de detalles') {
-        router.get(route('service-orders.show', serviceOrder.id));
-    } else {
-        drawerOrder.value = serviceOrder;
-        isDrawerVisible.value = true;
-    }
-};
-
-const goToDetails = (id) => {
-    router.visit(route('service-orders.show', id));
-};
-
-const goToEdit = (id) => {
-    router.visit(route('service-orders.edit', id));
-};
-
-// --- TESLA UI PASS-THROUGH (PT) CONFIGURATIONS ---
-const menuPt = {
-    root: { class: '!p-2' },
-    content: { class: '!transition-colors' },
-    label: { class: 'text-sm font-medium' },
-    icon: { class: '!text-sm mr-3' }
-};
-
-const dataTablePt = {
-    root: { class: 'overflow-hidden' },
-    headerCell: { class: 'text-2xs uppercase tracking-widest font-bold py-4 px-4' },
-    bodyRow: { class: 'transition-colors text-sm group' },
-    bodyCell: { class: 'py-4 px-4' },
-    paginator: { root: { class: 'p-3' } }
-};
-
-const inputPt = {
-    root: { class: 'transition-colors !py-2 !text-sm w-full' }
-};
-
-const tagPt = {
-    root: { class: '!px-3 !py-1 !text-2xs !uppercase !tracking-widest !font-bold' }
-};
-
-const selectPt = {
-    root: { class: 'transition-colors !text-sm w-full' },
-    label: { class: '!text-sm !py-2' },
-    dropdown: { class: '!text-sm' },
-    panel: { class: '!p-2' },
-    item: { class: '!text-sm' }
-};
-
-const drawerPt = {
-    header: { class: 'px-6 py-5' },
-    title: { class: 'text-lg font-medium tracking-tight m-0' },
-    content: { class: 'p-0 custom-scrollbar' },
-    closeButton: { class: 'transition-colors w-8 h-8 flex items-center justify-center' },
-    closeButtonIcon: { class: '!text-sm' },
-    mask: { class: 'backdrop-blur-sm' }
-};
+const statusLabel = (status) => (status || '').replace(/_/g, ' ');
 </script>
 
 <template>
-    <Head title="Órdenes de servicio" />
-    <AppLayout>
-        <div class="w-full px-3 sm:px-4 lg:px-6 py-4 md:py-6 space-y-4 md:space-y-6">
+    <AppLayout title="Órdenes de servicio">
+        <div class="w-full px-3 sm:px-4 lg:px-6 py-4 md:py-6 space-y-4">
+            <PageHeader title="Órdenes de servicio">
+                <template #actions>
+                    <Button
+                        v-if="hasPermission('services.orders.create')"
+                        label="Nueva orden"
+                        icon="pi pi-plus"
+                        severity="warning"
+                        class="flex-grow md:flex-none"
+                        @click="router.get(route('service-orders.create'))"
+                    />
+                    <Button
+                        v-if="hasPermission('services.orders.import_export')"
+                        icon="pi pi-chevron-down"
+                        severity="warning"
+                        v-tooltip.top="'Más opciones'"
+                        aria-haspopup="true"
+                        aria-controls="service-order-toolbar-menu"
+                        @click="toggleHeaderMenu"
+                    />
+                </template>
+            </PageHeader>
 
-            <div class="md:bg-white md:dark:bg-[#232323] md:p-6 lg:p-8 md:rounded-3xl md:border md:border-gray-100 md:dark:border-[#3a3a3a]">
+            <TableToolbar
+                v-model:search="search"
+                placeholder="Buscar por folio, cliente o equipo..."
+                :tabs="statusTabs"
+                :active-tab="filterValues.status"
+                :filter-count="activeFilterCount"
+                :sort-options="sortOptions"
+                :sort-value="sortValue"
+                :selected-count="selectedOrders.length"
+                :show-filters="false"
+                @update:active-tab="setFilter('status', $event)"
+                @update:sort-value="sortValue = $event"
+                @clear-selection="selectedOrders = []"
+            >
+                <template #bulk>
+                    <Button
+                        v-if="hasPermission('services.orders.delete')"
+                        label="Eliminar"
+                        icon="pi pi-trash"
+                        size="small"
+                        severity="danger"
+                        outlined
+                        @click="deleteSelectedOrders"
+                    />
+                </template>
 
-                <!-- Header con Título -->
-                <div class="mb-4 md:mb-8">
-                    <h1 class="text-2xl md:text-4xl font-light tracking-tight text-gray-900 dark:text-white m-0">Órdenes de servicio</h1>
-                    <p class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0 mt-2 flex items-center gap-2">
-                        <span class="w-1.5 h-1.5 rounded-full bg-blue-500 shadow-[0_0_8px_rgba(59,130,246,0.8)] animate-pulse shrink-0"></span>
-                        {{ serviceOrders.total }} órdenes · Gestión de reparaciones y mantenimientos
-                    </p>
-                </div>
+                <template #search-trailing>
+                    <Button
+                        icon="pi pi-camera"
+                        severity="secondary"
+                        outlined
+                        class="md:!hidden shrink-0"
+                        aria-label="Escanear folio con la cámara"
+                        v-tooltip.top="'Escanear folio con la cámara'"
+                        @click="isScannerVisible = true"
+                    />
+                </template>
+            </TableToolbar>
+            <!-- Tabla de órdenes (escritorio) -->
+            <div class="hidden md:block bg-panel dark:bg-[#232323] border border-gray-200 dark:border-[#3a3a3a] rounded-border overflow-hidden">
+                <DataTable
+                    :value="serviceOrders.data"
+                    v-model:selection="selectedOrders"
+                    lazy
+                    paginator
+                    :totalRecords="serviceOrders.total"
+                    :rows="serviceOrders.per_page"
+                    :rowsPerPageOptions="[20, 50, 100, 200]"
+                    :sortField="sortField"
+                    :sortOrder="sortOrderNumber"
+                    dataKey="id"
+                    removableSort
+                    rowHover
+                    class="cursor-pointer"
+                    tableStyle="min-width: 62rem"
+                    paginatorTemplate="FirstPageLink PrevPageLink PageLinks NextPageLink LastPageLink CurrentPageReport RowsPerPageDropdown"
+                    currentPageReportTemplate="Mostrando {first} a {last} de {totalRecords} órdenes"
+                    :pt="dataTablePt"
+                    @page="onPage"
+                    @sort="onSort"
+                    @row-click="onRowClick"
+                >
+                    <Column selectionMode="multiple" headerStyle="width: 3rem" />
 
-                <!-- Barra de Herramientas de Filtros (Estilo Panel de Control) -->
-                <div class="flex flex-col md:flex-row gap-3 md:gap-4 items-center justify-between bg-gray-50 dark:bg-[#1a1a1a] p-3 rounded-2xl border border-gray-100 dark:border-[#3a3a3a] mb-4 md:mb-6">
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 w-full md:flex md:items-center md:w-1/2 lg:w-2/3">
-                        <div class="flex items-center gap-2 w-full min-w-0 sm:col-span-2 md:flex-1">
-                            <IconField iconPosition="left" class="w-full flex-1 min-w-0">
-                                <InputIcon class="pi pi-search !text-sm"></InputIcon>
-                                <InputText v-model="searchTerm" placeholder="Buscar por folio, cliente o equipo..." :pt="inputPt" class="!pl-10" />
-                            </IconField>
+                    <Column field="folio" header="Folio" sortable style="min-width: 9rem">
+                        <template #body="{ data }">
+                            <div class="flex items-center gap-2 min-w-0">
+                                <span class="w-1.5 h-1.5 rounded-full animate-pulse shrink-0" :class="statusDotClass(data.status)"></span>
+                                <span class="font-mono text-xs font-bold text-gray-700 dark:text-gray-300 truncate">{{ data.folio }}</span>
+                            </div>
+                        </template>
+                    </Column>
 
-                            <!-- Escáner por cámara: sólo vista móvil, ahí no hay lector físico -->
-                            <Button @click="isScannerVisible = true" icon="pi pi-camera" severity="primary" rounded
-                                aria-label="Escanear folio con la cámara" v-tooltip.top="'Escanear folio con la cámara'"
-                                class="md:!hidden !size-10 !p-0 shrink-0" />
-                        </div>
-                        <Select v-model="mobileSort" :options="MOBILE_SORT_OPTIONS" optionLabel="label"
-                            optionValue="value" class="w-full md:hidden" :pt="selectPt"
-                            v-tooltip.top="'Ordenar órdenes'" />
-                    </div>
+                    <Column field="customer_name" header="Cliente" sortable style="min-width: 14rem">
+                        <template #body="{ data }">
+                            <span class="font-medium text-gray-900 dark:text-white truncate">{{ data.customer_name || 'Público general' }}</span>
+                        </template>
+                    </Column>
 
-                    <div class="flex flex-wrap items-center gap-2 w-full md:w-auto">
-                        <Button v-if="hasPermission('services.orders.create')" label="Nueva orden"
-                            icon="pi pi-plus" @click="router.get(route('service-orders.create'))"
-                            severity="warning"
-                            class="!text-xs !uppercase !tracking-wider flex-grow md:flex-none" />
+                    <Column field="item_description" header="Equipo" sortable style="min-width: 15rem">
+                        <template #body="{ data }">
+                            <span class="block truncate max-w-[18rem] text-sm text-gray-600 dark:text-gray-400" :title="data.item_description">
+                                {{ data.item_description || 'Sin equipo' }}
+                            </span>
+                        </template>
+                    </Column>
 
-                        <Button v-if="hasPermission('services.orders.import_export')" icon="pi pi-chevron-down"
-                            @click="toggleHeaderMenu" severity="warning" class="!size-9 !p-0 shrink-0" />
+                    <Column field="status" header="Estatus" sortable style="min-width: 10rem">
+                        <template #body="{ data }">
+                            <Tag :value="statusLabel(data.status)" :severity="getStatusSeverity(data.status)" :pt="tagPt" class="capitalize" />
+                        </template>
+                    </Column>
 
-                        <Menu ref="headerMenu" :model="splitButtonItems" :popup="true" :pt="menuPt" />
-                    </div>
-                </div>
+                    <Column field="received_at" header="Recepción" sortable style="min-width: 9rem">
+                        <template #body="{ data }">
+                            <span class="text-sm text-gray-600 dark:text-gray-400">{{ formatDate(data.received_at) }}</span>
+                        </template>
+                    </Column>
 
-                <!-- Barra de Acciones Masivas Contextual -->
-                <div v-if="selectedOrders.length > 0" class="bg-blue-50 dark:bg-blue-900/10 border border-blue-100 dark:border-blue-900/30 rounded-2xl p-3 mb-4 md:mb-6 flex flex-col md:flex-row justify-between items-center gap-4 transition-all duration-300">
-                    <span class="font-bold text-xs uppercase tracking-widest text-blue-700 dark:text-blue-300 m-0">
-                        <i class="pi pi-check-square mr-1"></i> {{ selectedOrders.length }} seleccionados
-                    </span>
-                    <div class="flex items-center gap-2 w-full md:w-auto overflow-x-auto custom-scrollbar pb-1 md:pb-0">
-                        <Button @click="deleteSelectedOrders" label="Eliminar"
-                            icon="pi pi-trash" size="small" severity="danger" outlined
-                            class="!text-xs !uppercase !tracking-wider shrink-0" />
-                    </div>
-                </div>
+                    <Column field="promised_at" header="Promesa" sortable style="min-width: 9rem">
+                        <template #body="{ data }">
+                            <span class="text-sm text-gray-600 dark:text-gray-400">{{ formatDate(data.promised_at) }}</span>
+                        </template>
+                    </Column>
 
-                <!-- Tarjetas de órdenes (móvil) -->
-                <div class="md:hidden space-y-3">
-                    <div v-for="serviceOrder in serviceOrders.data" :key="serviceOrder.id"
-                        class="bg-white dark:bg-[#232323] rounded-3xl border border-gray-100 dark:border-[#3a3a3a] p-4 transition-colors active:bg-gray-50 dark:active:bg-[#1a1a1a]"
-                        @click="openOrder(serviceOrder)">
+                    <Column field="final_total" header="Total" sortable style="min-width: 9rem">
+                        <template #body="{ data }">
+                            <span class="font-light tracking-tight text-lg text-gray-900 dark:text-white">{{ formatCurrency(data.final_total) }}</span>
+                        </template>
+                    </Column>
 
+                    <Column headerStyle="width: 5rem; text-align: center">
+                        <template #body="{ data }">
+                            <Button
+                                icon="pi pi-ellipsis-v"
+                                text
+                                rounded
+                                class="!w-8 !h-8"
+                                aria-haspopup="true"
+                                aria-controls="service-order-overlay-menu"
+                                v-tooltip.top="'Más acciones'"
+                                @click.stop="toggleMenu($event, data)"
+                            />
+                        </template>
+                    </Column>
+
+                    <template #empty>
+                        <EmptyState icon="pi pi-clipboard" message="No hay órdenes de servicio que coincidan con la búsqueda actual.">
+                            <template #actions>
+                                <Button label="Limpiar filtros" severity="secondary" outlined size="small"
+                                    icon="pi pi-filter-slash" @click="resetAll" />
+                            </template>
+                        </EmptyState>
+                    </template>
+                </DataTable>
+            </div>
+            <!-- Tarjetas de órdenes (móvil) -->
+            <TableCardList
+                :items="serviceOrders.data"
+                :paginator="serviceOrders"
+                empty-icon="pi pi-clipboard"
+                empty-message="No hay órdenes de servicio que coincidan con la búsqueda actual."
+                @page="onPage"
+            >
+                <template #item="{ item: serviceOrder }">
+                    <div @click="openOrder(serviceOrder)">
                         <div class="flex items-start justify-between gap-2">
                             <div class="min-w-0 w-full">
                                 <div class="flex items-center gap-1.5 min-w-0">
@@ -415,7 +490,7 @@ const drawerPt = {
                                 <p class="text-sm font-medium text-gray-900 dark:text-white truncate m-0 mt-1">
                                     {{ serviceOrder.customer_name || 'Público general' }}
                                 </p>
-                                <p class="text-xs text-gray-500 dark:text-gray-400 truncate m-0 mt-0.5" :title="serviceOrder.item_description">
+                                <p class="text-sm text-gray-600 dark:text-gray-400 truncate m-0 mt-0.5" :title="serviceOrder.item_description">
                                     {{ serviceOrder.item_description || 'Sin equipo' }}
                                 </p>
                             </div>
@@ -427,7 +502,8 @@ const drawerPt = {
                                 <span class="text-2xs uppercase tracking-widest font-bold text-gray-500">Total</span>
                                 <span class="text-2xl font-light tracking-tight text-gray-900 dark:text-white">{{ formatCurrency(serviceOrder.final_total) }}</span>
                             </div>
-                            <Tag :value="(serviceOrder.status || '').replace('_', ' ')" :severity="getStatusSeverity(serviceOrder.status)" class="capitalize" :pt="tagPt" />
+                            <Tag :value="statusLabel(serviceOrder.status)" :severity="getStatusSeverity(serviceOrder.status)"
+                                class="capitalize" :pt="tagPt" />
                         </div>
 
                         <div class="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-gray-500 dark:text-gray-400">
@@ -443,121 +519,40 @@ const drawerPt = {
                             </span>
                         </div>
 
-                        <div class="mt-3 pt-3 border-t border-gray-100 dark:border-[#2a2a2a] flex items-center justify-end gap-1">
-                            <Button v-if="hasPermission('services.orders.see_details')" @click.stop="openOrder(serviceOrder)"
-                                icon="pi pi-eye" text rounded size="small"
-                                class="!w-8 !h-8 !transition-colors"
-                                v-tooltip.top="'Ver detalle'" />
-                            <Button v-if="hasPermission('services.orders.edit')" @click.stop="goToEdit(serviceOrder.id)"
-                                icon="pi pi-pencil" text rounded size="small"
-                                class="!w-8 !h-8 !transition-colors"
-                                v-tooltip.top="'Editar orden'" />
-                            <Button @click.stop="openPrintModal(serviceOrder)" icon="pi pi-print" text rounded size="small"
-                                class="!w-8 !h-8 !transition-colors"
-                                v-tooltip.top="'Imprimir'" />
-                            <Button @click.stop="toggleMenu($event, serviceOrder)" icon="pi pi-ellipsis-v" text rounded size="small"
-                                class="!w-8 !h-8 !transition-colors"
-                                v-tooltip.top="'Más acciones'" aria-haspopup="true" aria-controls="overlay_menu" />
+                        <div class="mt-3 pt-3 border-t border-gray-200 dark:border-[#3a3a3a] flex items-center justify-end gap-1" @click.stop>
+                            <Button v-if="hasPermission('services.orders.see_details')" icon="pi pi-eye" text rounded
+                                class="!w-9 !h-9" v-tooltip.top="'Ver detalle'" @click="openOrder(serviceOrder)" />
+                            <Button v-if="hasPermission('services.orders.edit')" icon="pi pi-pencil" text rounded
+                                class="!w-9 !h-9" v-tooltip.top="'Editar orden'" @click="goToEdit(serviceOrder.id)" />
+                            <Button icon="pi pi-print" text rounded class="!w-9 !h-9" v-tooltip.top="'Imprimir'"
+                                @click="openPrintModal(serviceOrder)" />
+                            <Button icon="pi pi-ellipsis-v" text rounded class="!w-9 !h-9"
+                                aria-haspopup="true" aria-controls="service-order-overlay-menu"
+                                v-tooltip.top="'Más acciones'" @click="toggleMenu($event, serviceOrder)" />
                         </div>
                     </div>
+                </template>
 
-                    <div v-if="!serviceOrders.data.length"
-                        class="flex flex-col items-center justify-center text-center py-12 bg-white dark:bg-[#232323] rounded-3xl border border-gray-100 dark:border-[#3a3a3a]">
-                        <i class="pi pi-clipboard !text-3xl text-gray-400 mb-3"></i>
-                        <p class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Sin resultados</p>
-                        <p class="text-xs text-gray-400 mt-1">No hay órdenes de servicio que coincidan con la búsqueda actual.</p>
-                    </div>
-
-                    <Paginator v-if="serviceOrders.data.length" :rows="serviceOrders.per_page" :totalRecords="serviceOrders.total"
-                        :rowsPerPageOptions="[20, 50, 100, 200]"
-                        :first="(serviceOrders.current_page - 1) * serviceOrders.per_page" @page="onPage"
-                        template="FirstPageLink PrevPageLink CurrentPageReport NextPageLink LastPageLink"
-                        currentPageReportTemplate="{first}-{last} de {totalRecords}"
-                        class="!p-0" />
-                </div>
-
-                <!-- Tabla de Órdenes (escritorio) -->
-                <div class="hidden md:block">
-                <DataTable :value="serviceOrders.data" v-model:selection="selectedOrders" lazy paginator
-                    :totalRecords="serviceOrders.total" :rows="serviceOrders.per_page" :rowsPerPageOptions="[20, 50, 100, 200]"
-                    dataKey="id" @page="onPage" @sort="onSort" removableSort tableStyle="min-width: 60rem"
-                    paginatorTemplate="FirstPageLink PrevPageLink PageLinks NextPageLink LastPageLink CurrentPageReport RowsPerPageDropdown"
-                    currentPageReportTemplate="Mostrando {first} a {last} de {totalRecords} órdenes"
-                    class="cursor-pointer" rowHover @row-click="onRowClick" :pt="dataTablePt">
-
-                    <Column selectionMode="multiple" headerStyle="width: 3rem"></Column>
-
-                    <Column field="folio" header="Folio" sortable>
-                        <template #body="{ data }">
-                            <span class="font-mono font-bold dark:text-gray-300">{{ data.folio }}</span>
+                <template #empty>
+                    <EmptyState icon="pi pi-clipboard" message="No hay órdenes de servicio que coincidan con la búsqueda actual.">
+                        <template #actions>
+                            <Button label="Limpiar filtros" severity="secondary" outlined size="small"
+                                icon="pi pi-filter-slash" @click="resetAll" />
                         </template>
-                    </Column>
+                    </EmptyState>
+                </template>
+            </TableCardList>
 
-                    <Column field="customer_name" header="Cliente" sortable>
-                        <template #body="{ data }">
-                            <span class="font-medium text-gray-900 dark:text-gray-100">{{ data.customer_name || 'Público general' }}</span>
-                        </template>
-                    </Column>
-
-                    <Column field="item_description" header="Equipo" sortable>
-                        <template #body="{ data }">
-                            <span class="text-gray-600 dark:text-gray-400 truncate max-w-[200px] block" :title="data.item_description">
-                                {{ data.item_description }}
-                            </span>
-                        </template>
-                    </Column>
-
-                    <Column field="status" header="Estatus" sortable>
-                        <template #body="{ data }">
-                            <Tag :value="(data.status || '').replace('_', ' ')" :severity="getStatusSeverity(data.status)" class="capitalize" :pt="tagPt" />
-                        </template>
-                    </Column>
-
-                    <Column field="received_at" header="Fecha recepción" sortable>
-                        <template #body="{ data }">
-                            <span class="text-gray-600 dark:text-gray-400">{{ formatDate(data.received_at) }}</span>
-                        </template>
-                    </Column>
-
-                    <Column field="promised_at" header="Fecha promesa" sortable>
-                        <template #body="{ data }">
-                            <span class="text-gray-600 dark:text-gray-400">{{ formatDate(data.promised_at) }}</span>
-                        </template>
-                    </Column>
-
-                    <Column field="final_total" header="Total" sortable>
-                        <template #body="{ data }">
-                            <span class="font-light tracking-tight text-lg dark:text-white">{{ formatCurrency(data.final_total) }}</span>
-                        </template>
-                    </Column>
-
-                    <Column headerStyle="width: 5rem; text-align: center">
-                        <template #body="{ data }">
-                            <Button @click.stop="toggleMenu($event, data)" icon="pi pi-ellipsis-v" text rounded
-                                class="!w-8 !h-8 !transition-colors" aria-haspopup="true" aria-controls="overlay_menu" />
-                        </template>
-                    </Column>
-
-                    <template #empty>
-                        <div class="flex flex-col items-center justify-center text-center py-10">
-                            <i class="pi pi-clipboard !text-3xl text-gray-400 mb-3"></i>
-                            <p class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Sin resultados</p>
-                            <p class="text-xs text-gray-400 mt-1">No hay órdenes de servicio que coincidan con la búsqueda actual.</p>
-                        </div>
-                    </template>
-                </DataTable>
-                </div>
-
-                <Menu ref="menu" id="overlay_menu" :model="menuItems" :popup="true" :pt="menuPt" />
-            </div>
+            <Menu ref="headerMenu" id="service-order-toolbar-menu" :model="toolbarMenuItems" :popup="true" :pt="menuPt" />
+            <Menu ref="menu" id="service-order-overlay-menu" :model="menuItems" :popup="true" :pt="menuPt" />
         </div>
 
-        <!-- Drawer de Detalles de la Orden Aislado -->
+        <!-- Detalles rápidos de la orden -->
         <Drawer v-model:visible="isDrawerVisible" position="right" class="w-full md:!w-[30rem]" :pt="drawerPt">
             <template #header>
                 <div class="flex items-center gap-2">
-                    <div class="w-8 h-8 rounded-full bg-blue-50 dark:bg-blue-900/20 flex items-center justify-center flex-shrink-0 border border-blue-100 dark:border-blue-900/30">
-                        <i class="pi pi-clipboard text-blue-500 !text-sm"></i>
+                    <div class="w-8 h-8 shrink-0 flex items-center justify-center bg-accent-blue-soft rounded-full">
+                        <i class="pi pi-clipboard !text-sm text-accent-blue-strong"></i>
                     </div>
                     <span class="text-lg font-medium text-gray-900 dark:text-white tracking-tight m-0">Detalles rápidos</span>
                 </div>
@@ -573,12 +568,16 @@ const drawerPt = {
             />
         </Drawer>
 
-        <!-- Modal de Importación -->
+        <!-- Importación masiva de órdenes -->
         <ImportServiceOrdersModal :visible="showImportModal" @update:visible="showImportModal = false" />
 
-        <!-- Modal de Impresión -->
-        <PrintModal v-if="printDataSource" v-model:visible="isPrintModalVisible" :data-source="printDataSource"
-            :available-templates="availableTemplates" />
+        <!-- Impresión de la orden -->
+        <PrintModal
+            v-if="printDataSource"
+            v-model:visible="isPrintModalVisible"
+            :data-source="printDataSource"
+            :available-templates="availableTemplates"
+        />
 
         <!-- Escáner de folios por cámara (móvil) -->
         <BarcodeScannerModal v-model:visible="isScannerVisible" @detected="handleScannedCode" />

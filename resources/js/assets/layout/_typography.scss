@@ -6,7 +6,8 @@ h5,
 h6 {
     margin: 1.5rem 0 1rem 0;
     font-family: inherit;
-    font-weight: 700;
+    /* 600 keeps Inter crisp at heading sizes without the heavy 700 look. */
+    font-weight: 600;
     line-height: 1.5;
     color: var(--text-color);
 

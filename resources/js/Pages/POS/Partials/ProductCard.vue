@@ -219,7 +219,7 @@ const formatStock = (stock, isBulkProduct) => {
 
             <!-- BADGE: Cantidad en Carrito -->
             <div v-if="quantityInCart > 0"
-                 class="absolute bottom-2 left-2 bg-primary-500 text-white text-2xs uppercase tracking-widest font-bold px-3 py-1 rounded-full shadow-[0_0_10px_rgba(246,140,15,0.4)] flex items-center gap-1.5 animate-in fade-in zoom-in duration-300">
+                 class="absolute bottom-2 left-2 bg-primary-500 text-white text-2xs uppercase tracking-widest font-bold px-3 py-1 rounded-full shadow-[0_0_10px_rgba(254, 106, 18,0.4)] flex items-center gap-1.5 animate-in fade-in zoom-in duration-300">
                 <i class="pi pi-shopping-cart !text-2xs"></i>
                 <span>{{ formatStock(quantityInCart, product.is_bulk) }} en carrito</span>
             </div>

@@ -14,8 +14,8 @@ const scrollToElement = (id) => {
     <footer class="relative bg-[#050505] text-white pt-16 pb-8 overflow-hidden font-krub border-t border-white/5">
         
         <!-- ELEMENTOS DE FONDO (Glow effects) -->
-        <div class="absolute top-0 left-1/4 w-1/2 h-px bg-gradient-to-r from-transparent via-[#F68C0F]/40 to-transparent"></div>
-        <div class="absolute -top-[300px] left-1/2 -translate-x-1/2 w-[600px] h-[500px] bg-[#F68C0F] opacity-[0.03] blur-[120px] rounded-full pointer-events-none"></div>
+        <div class="absolute top-0 left-1/4 w-1/2 h-px bg-gradient-to-r from-transparent via-[#FE6A12]/40 to-transparent"></div>
+        <div class="absolute -top-[300px] left-1/2 -translate-x-1/2 w-[600px] h-[500px] bg-[#FE6A12] opacity-[0.03] blur-[120px] rounded-full pointer-events-none"></div>
 
         <div class="max-w-7xl mx-auto px-6 md:px-12 relative z-10">
             
@@ -51,9 +51,9 @@ const scrollToElement = (id) => {
                 <div class="flex flex-col items-center md:items-start space-y-0 text-center md:text-left">
                     <h4 class="text-sm font-bold text-white uppercase tracking-widest">Producto</h4>
                     <ul class="space-y-3 text-sm text-gray-300 font-medium">
-                        <li><button @click="scrollToElement('features')" class="hover:text-[#F68C0F] transition-colors duration-200">Funcionalidades</button></li>
-                        <li><button @click="scrollToElement('prices')" class="hover:text-[#F68C0F] transition-colors duration-200">Planes y precios</button></li>
-                        <li><button @click="scrollToElement('app-movil')" class="hover:text-[#F68C0F] transition-colors duration-200">App móvil</button></li>
+                        <li><button @click="scrollToElement('features')" class="hover:text-[#FE6A12] transition-colors duration-200">Funcionalidades</button></li>
+                        <li><button @click="scrollToElement('prices')" class="hover:text-[#FE6A12] transition-colors duration-200">Planes y precios</button></li>
+                        <li><button @click="scrollToElement('app-movil')" class="hover:text-[#FE6A12] transition-colors duration-200">App móvil</button></li>
                         <li><span class="text-gray-300 cursor-not-allowed flex items-center gap-2 justify-center md:justify-start">Ezy Restaurant <span class="text-2xs bg-white/10 text-white/70 px-1.5 py-0.5 rounded border border-white/5">Pronto</span></span></li>
                     </ul>
                 </div>
@@ -62,8 +62,8 @@ const scrollToElement = (id) => {
                 <div class="flex flex-col items-center md:items-start space-y-0 text-center md:text-left">
                     <h4 class="text-sm font-bold text-white uppercase tracking-widest">Recursos</h4>
                     <ul class="space-y-3 text-sm text-gray-300 font-medium">
-                        <li><button @click="scrollToElement('faq')" class="hover:text-[#F68C0F] transition-colors duration-200">Preguntas Frecuentes</button></li>
-                        <li><a :href="route('app.download')" class="hover:text-[#F68C0F] transition-colors duration-200">Descargar app</a></li>
+                        <li><button @click="scrollToElement('faq')" class="hover:text-[#FE6A12] transition-colors duration-200">Preguntas Frecuentes</button></li>
+                        <li><a :href="route('app.download')" class="hover:text-[#FE6A12] transition-colors duration-200">Descargar app</a></li>
                     </ul>
                 </div>
 
@@ -71,8 +71,8 @@ const scrollToElement = (id) => {
                 <div class="flex flex-col items-center md:items-start space-y-0 text-center md:text-left">
                     <h4 class="text-sm font-bold text-white uppercase tracking-widest">Legal</h4>
                     <ul class="space-y-3 text-sm text-gray-300 font-medium">
-                        <li><a :href="route('policy.show')" target="_blank" class="hover:text-[#F68C0F] transition-colors duration-200">Política de Privacidad</a></li>
-                        <li><a :href="route('terms.show')" target="_blank" class="hover:text-[#F68C0F] transition-colors duration-200">Términos y Condiciones</a></li>
+                        <li><a :href="route('policy.show')" target="_blank" class="hover:text-[#FE6A12] transition-colors duration-200">Política de Privacidad</a></li>
+                        <li><a :href="route('terms.show')" target="_blank" class="hover:text-[#FE6A12] transition-colors duration-200">Términos y Condiciones</a></li>
                     </ul>
                 </div>
 
@@ -87,7 +87,7 @@ const scrollToElement = (id) => {
                             </span>
                             <span>Soporte Activo</span>
                         </li>
-                        <li><a href="mailto:notificaciones@ezyventas.com" class="hover:text-[#F68C0F] transition-colors duration-200 text-white">notificaciones@ezyventas.com</a></li>
+                        <li><a href="mailto:notificaciones@ezyventas.com" class="hover:text-[#FE6A12] transition-colors duration-200 text-white">notificaciones@ezyventas.com</a></li>
                         <li class="text-gray-300">Zapopan, Jalisco, MX</li>
                     </ul>
                 </div>

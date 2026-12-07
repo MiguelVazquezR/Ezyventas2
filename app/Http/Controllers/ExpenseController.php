@@ -59,6 +59,20 @@ class ExpenseController extends Controller implements HasMiddleware
             });
         }
 
+        // Contadores de las pastillas de estatus: se calculan antes de aplicar el
+        // filtro para que el usuario siempre vea el total de cada estado.
+        $statusCounts = ['all' => (clone $query)->count()];
+
+        foreach (ExpenseStatus::cases() as $statusOption) {
+            $statusCounts[$statusOption->value] = (clone $query)
+                ->where('expenses.status', $statusOption->value)
+                ->count();
+        }
+
+        if (ExpenseStatus::tryFrom((string) $request->input('status'))) {
+            $query->where('expenses.status', $request->input('status'));
+        }
+
         $sortField = $request->input('sortField', 'expense_date');
         $sortOrder = $request->input('sortOrder', 'desc');
         $query->orderBy($sortField === 'user.name' ? 'users.name' : ($sortField === 'category.name' ? 'expense_categories.name' : 'expenses.' . $sortField), $sortOrder);
@@ -67,7 +81,8 @@ class ExpenseController extends Controller implements HasMiddleware
 
         return Inertia::render('Expense/Index', [
             'expenses' => $expenses,
-            'filters' => $request->only(['search', 'sortField', 'sortOrder']),
+            'filters' => $request->only(['search', 'status', 'sortField', 'sortOrder']),
+            'statusCounts' => $statusCounts,
         ]);
     }
 

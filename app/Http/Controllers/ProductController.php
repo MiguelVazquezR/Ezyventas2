@@ -78,43 +78,30 @@ class ProductController extends Controller implements HasMiddleware
             });
         }
 
+        // Filtro por categoría (columna Categoría y panel de filtros)
+        if ($request->filled('category_id')) {
+            $query->where('products.category_id', $request->input('category_id'));
+        }
+
         // Filtro por apartados (reserved_stock > 0) en la sucursal del usuario
         $reservedFilter = $request->input('reserved');
 
         if ($reservedFilter === 'with_reserved') {
-            $query->where(function ($q) use ($branchId) {
-                $q->whereExists(function ($sub) use ($branchId) {
-                    $sub->selectRaw('1')
-                        ->from('branch_product')
-                        ->whereColumn('branch_product.product_id', 'products.id')
-                        ->where('branch_product.branch_id', $branchId)
-                        ->where('branch_product.reserved_stock', '>', 0);
-                })->orWhereExists(function ($sub) use ($branchId) {
-                    $sub->selectRaw('1')
-                        ->from('product_attributes')
-                        ->join('branch_product_attribute', 'branch_product_attribute.product_attribute_id', '=', 'product_attributes.id')
-                        ->whereColumn('product_attributes.product_id', 'products.id')
-                        ->where('branch_product_attribute.branch_id', $branchId)
-                        ->where('branch_product_attribute.reserved_stock', '>', 0);
-                });
-            });
+            $query->withReservedStock($branchId);
         } elseif ($reservedFilter === 'without_reserved') {
-            $query->where(function ($q) use ($branchId) {
-                $q->whereNotExists(function ($sub) use ($branchId) {
-                    $sub->selectRaw('1')
-                        ->from('branch_product')
-                        ->whereColumn('branch_product.product_id', 'products.id')
-                        ->where('branch_product.branch_id', $branchId)
-                        ->where('branch_product.reserved_stock', '>', 0);
-                })->whereNotExists(function ($sub) use ($branchId) {
-                    $sub->selectRaw('1')
-                        ->from('product_attributes')
-                        ->join('branch_product_attribute', 'branch_product_attribute.product_attribute_id', '=', 'product_attributes.id')
-                        ->whereColumn('product_attributes.product_id', 'products.id')
-                        ->where('branch_product_attribute.branch_id', $branchId)
-                        ->where('branch_product_attribute.reserved_stock', '>', 0);
-                });
-            });
+            $query->withoutReservedStock($branchId);
+        }
+
+        // Contadores de las pastillas de stock: se calculan antes de aplicar el
+        // filtro para que el usuario siempre vea el total de cada nivel.
+        $productCounts = [
+            'all' => (clone $query)->count(),
+            'low' => (clone $query)->stockLevel($branchId, 'low')->count(),
+            'out' => (clone $query)->stockLevel($branchId, 'out')->count(),
+        ];
+
+        if (in_array($request->input('stock'), ['low', 'out'], true)) {
+            $query->stockLevel($branchId, $request->input('stock'));
         }
 
         $sortField = $request->input('sortField', 'created_at');
@@ -212,7 +199,8 @@ class ProductController extends Controller implements HasMiddleware
 
         return Inertia::render('Product/Index', [
             'products' => $products,
-            'filters' => $request->only(['search', 'sortField', 'sortOrder', 'reserved']),
+            'filters' => $request->only(['search', 'sortField', 'sortOrder', 'reserved', 'stock', 'category_id']),
+            'productCounts' => $productCounts,
             'productLimit' => (int) $limitProducts,
             'productUsage' => (int) $productsCount,
             'productLimitReached' => $productLimitReached,

@@ -1,5 +1,5 @@
 <script setup>
-import { watch } from 'vue';
+import { computed, watch } from 'vue';
 import { useForm } from '@inertiajs/vue3';
 
 const props = defineProps({
@@ -8,16 +8,31 @@ const props = defineProps({
 
 const emit = defineEmits(['update:visible']);
 
-// The two categories the admin panel already understands (see Admin/Suggestions).
+const MAX_DESCRIPTION_LENGTH = 2000;
+const MIN_DESCRIPTION_LENGTH = 10;
+
+// Categories the admin panel already understands (see Admin/Suggestions).
 const feedbackTypes = [
-    { label: 'Sugerencia', value: 'feature', icon: 'pi pi-lightbulb' },
-    { label: 'Reporte de errores', value: 'bug', icon: 'pi pi-exclamation-triangle' },
+    { label: 'Función', value: 'feature' },
+    { label: 'Mejora', value: 'improvement' },
+    { label: 'Problema', value: 'bug' },
+    { label: 'Otro', value: 'other' },
 ];
 
 const form = useForm({
     category: 'feature',
     description: '',
 });
+
+const descriptionLength = computed(() => (form.description || '').length);
+
+// The backend rejects messages shorter than ten characters, so the send button
+// stays disabled until the text is long enough.
+const canSubmit = computed(() => form.description.trim().length >= MIN_DESCRIPTION_LENGTH);
+
+const descriptionPlaceholder = computed(() => (form.category === 'bug'
+    ? 'Cuéntanos qué intentabas hacer y qué salió mal'
+    : 'Cuéntanos qué necesitas o cómo te gustaría que funcionara'));
 
 // Every opening starts clean so a cancelled message is never resent by accident.
 watch(() => props.visible, (isOpen) => {
@@ -32,6 +47,8 @@ watch(() => props.visible, (isOpen) => {
 const closeDialog = () => emit('update:visible', false);
 
 const submit = () => {
+    if (!canSubmit.value) return;
+
     form.post(route('suggestions.store'), {
         preserveScroll: true,
         onSuccess: () => closeDialog(),
@@ -48,8 +65,8 @@ const submit = () => {
         :breakpoints="{ '1199px': '75vw', '575px': '92vw' }"
         :pt="{
             root: { class: 'overflow-hidden' },
-            header: { class: 'px-6 py-5' },
-            content: { class: 'px-6 py-5' }
+            header: { class: 'px-6 pt-5 pb-4' },
+            content: { class: '!p-0' }
         }"
     >
         <template #header>
@@ -64,11 +81,9 @@ const submit = () => {
             </div>
         </template>
 
-        <form class="space-y-5" @submit.prevent="submit">
-            <div>
-                <span class="block text-2xs uppercase tracking-widest font-bold text-gray-500 mb-2">
-                    Tipo de mensaje *
-                </span>
+        <form class="flex flex-col" @submit.prevent="submit">
+            <div class="flex flex-col px-6 py-5">
+                <!-- Segmented control: the preset paints the track gray and lifts only the selected pill. -->
                 <SelectButton
                     v-model="form.category"
                     :options="feedbackTypes"
@@ -76,55 +91,62 @@ const submit = () => {
                     optionValue="value"
                     :allow-empty="false"
                     fluid
-                >
-                    <template #option="slotProps">
-                        <span class="flex items-center justify-center gap-2 text-2xs font-bold uppercase">
-                            <i :class="slotProps.option.icon + ' !text-xs'"></i>
-                            {{ slotProps.option.label }}
-                        </span>
-                    </template>
-                </SelectButton>
-
-                <Message v-if="form.errors.category" severity="error" variant="simple" size="small" class="mt-1">
-                    {{ form.errors.category }}
-                </Message>
-            </div>
-
-            <div>
-                <label for="feedback-description" class="block text-2xs uppercase tracking-widest font-bold text-gray-500 mb-2">
-                    {{ form.category === 'bug' ? 'Describe el error que encontraste *' : 'Describe tu idea para Ezyventas *' }}
-                </label>
-                <Textarea
-                    id="feedback-description"
-                    v-model="form.description"
-                    rows="5"
-                    autoResize
-                    class="w-full !rounded-2xl !text-sm !py-3 transition-colors"
-                    :placeholder="form.category === 'bug'
-                        ? 'Cuéntanos qué intentabas hacer y qué salió mal'
-                        : 'Cuéntanos cómo te gustaría que funcionara'"
+                    :pt="{
+                        root: { class: '!flex !w-full !gap-1 !rounded-full !bg-gray-100 dark:!bg-[#1a1a1a] !border-none !p-1' },
+                        pcToggleButton: {
+                            root: { class: '!flex-1 !rounded-full !border-none !shadow-none !py-2 !px-2' },
+                            label: { class: '!text-sm' }
+                        }
+                    }"
                 />
 
-                <Message v-if="form.errors.description" severity="error" variant="simple" size="small" class="mt-1">
-                    {{ form.errors.description }}
+                <Message v-if="form.errors.category" severity="error" variant="simple" size="small" class="mt-2">
+                    {{ form.errors.category }}
                 </Message>
+
+                <div class="mt-5">
+                    <label for="feedback-description" class="block text-sm font-medium text-gray-900 dark:text-white mb-2">
+                        Tu mensaje
+                    </label>
+                    <Textarea
+                        id="feedback-description"
+                        v-model="form.description"
+                        rows="7"
+                        :maxlength="MAX_DESCRIPTION_LENGTH"
+                        class="w-full resize-y !rounded-2xl !px-4 !py-3 !text-sm !leading-relaxed !bg-gray-50 dark:!bg-[#1a1a1a] !border-gray-200 dark:!border-[#3a3a3a] hover:!border-gray-300 dark:hover:!border-[#4a4a4a] focus:!border-accent-orange focus:!ring-0 transition-colors"
+                        :placeholder="descriptionPlaceholder"
+                    />
+
+                    <div class="mt-2 flex items-center justify-between gap-2 min-h-4">
+                        <p class="text-2xs tabular-nums text-gray-500 m-0">
+                            {{ descriptionLength }}/{{ MAX_DESCRIPTION_LENGTH }}
+                        </p>
+                        <p v-if="descriptionLength > 0 && !canSubmit" class="text-2xs text-gray-500 m-0">
+                            Escribe al menos {{ MIN_DESCRIPTION_LENGTH }} caracteres
+                        </p>
+                    </div>
+
+                    <Message v-if="form.errors.description" severity="error" variant="simple" size="small" class="mt-1">
+                        {{ form.errors.description }}
+                    </Message>
+                </div>
             </div>
 
-            <div class="flex items-center justify-end gap-3 pt-5 border-t border-gray-200 dark:border-[#3a3a3a]">
+            <div class="flex gap-3 border-t border-gray-200 dark:border-[#3a3a3a] px-6 py-4">
                 <Button
                     type="button"
                     label="Cancelar"
                     severity="secondary"
-                    text
-                    class="!uppercase !tracking-widest !text-2xs !font-bold"
+                    outlined
+                    class="flex-1 !rounded-xl !py-2.5"
                     @click="closeDialog"
                 />
                 <Button
                     type="submit"
-                    label="Enviar mensaje"
-                    icon="pi pi-send"
+                    label="Enviar"
+                    :disabled="!canSubmit"
                     :loading="form.processing"
-                    class="!rounded-full !uppercase !tracking-widest !text-2xs !font-bold !px-6 !py-3"
+                    class="flex-1 !rounded-xl !py-2.5"
                 />
             </div>
         </form>

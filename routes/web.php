@@ -20,7 +20,23 @@ Route::middleware('track.visit')->get('/', function () {
 
 // Android app download page. The release APK is served as a static file from
 // public/downloads/ezyventas-android.apk (see resources/js/Pages/DownloadApp.vue).
-Route::get('/descargar-app', fn () => inertia('DownloadApp'))->name('app.download')->middleware('track.visit');
+Route::get('/descargar-app', function (Request $request) {
+    // Signed in users come here from the sidebar, so the page needs a way back
+    // to the screen they were on instead of dropping them on the landing page.
+    $previousUrl = url()->previous();
+    $isAuthenticated = (bool) $request->user();
+    $canReturnToPrevious = $previousUrl
+        && $previousUrl !== $request->fullUrl()
+        && ! str_contains($previousUrl, '/descargar-app');
+
+    return inertia('DownloadApp', [
+        'isAuthenticated' => $isAuthenticated,
+        'backUrl' => $isAuthenticated
+            ? ($canReturnToPrevious ? $previousUrl : route('dashboard'))
+            : url('/'),
+        'backLabel' => $isAuthenticated ? 'Volver al panel' : 'Volver al inicio',
+    ]);
+})->name('app.download')->middleware('track.visit');
 
 Route::middleware(['auth:sanctum', config('jetstream.auth_session'), 'verified'])->group(function () {
     Route::get('/dashboard', DashboardController::class)->name('dashboard');

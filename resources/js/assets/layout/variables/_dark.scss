@@ -1,5 +1,6 @@
 :root[class*='app-dark'] {
-    --surface-ground: var(--p-surface-950);
+    /* Same token, dark value (#1A1A1A) declared in resources/css/app.css. */
+    --surface-ground: rgb(var(--ez-page-background));
     --code-background: var(--p-surface-800);
     --code-color: var(--p-surface-100);
 }

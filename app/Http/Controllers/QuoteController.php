@@ -61,12 +61,27 @@ class QuoteController extends Controller implements HasMiddleware
             });
         }
 
+        // Pastillas de estatus: se cuentan antes de aplicar el filtro para que el
+        // usuario siempre vea el total de cada estado.
+        $statusCounts = ['all' => (clone $query)->count()];
+
+        foreach ([QuoteStatus::DRAFT, QuoteStatus::SENT, QuoteStatus::AUTHORIZED, QuoteStatus::SALE_GENERATED] as $statusOption) {
+            $statusCounts[$statusOption->value] = (clone $query)
+                ->where('quotes.status', $statusOption->value)
+                ->count();
+        }
+
+        if (QuoteStatus::tryFrom((string) $request->input('status'))) {
+            $query->where('quotes.status', $request->input('status'));
+        }
+
         $sortField = $request->input('sortField', 'created_at');
         $query->orderBy($sortField === 'customer.name' ? 'customers.name' : $sortField, $request->input('sortOrder', 'desc'));
 
         return Inertia::render('Quote/Index', [
             'quotes' => $query->paginate($request->input('rows', 20))->withQueryString(),
-            'filters' => $request->only(['search', 'sortField', 'sortOrder']),
+            'filters' => $request->only(['search', 'sortField', 'sortOrder', 'status']),
+            'statusCounts' => $statusCounts,
         ]);
     }
 

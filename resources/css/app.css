@@ -36,9 +36,9 @@
     --ez-gray-950: 10 15 24;
 
     /* Accents taken from the reference UI */
-    --ez-accent-orange: 249 115 22;
-    --ez-accent-orange-soft: 255 243 230;
-    --ez-accent-orange-strong: 180 83 9;
+    --ez-accent-orange: 254 106 18;
+    --ez-accent-orange-soft: 255 240 232;
+    --ez-accent-orange-strong: 194 74 6;
     --ez-accent-blue: 37 99 235;
     --ez-accent-blue-soft: 234 241 255;
     --ez-accent-blue-strong: 29 78 216;
@@ -49,8 +49,23 @@
     --ez-accent-purple-soft: 242 236 255;
     --ez-accent-purple-strong: 109 40 217;
 
+    /* Danger scale — anchored on the brand danger red (#EC003F at step 500).
+       Shared by Tailwind (red-*) and PrimeVue (severity="danger"/"error"), so
+       one red paints every destructive surface in both themes. */
+    --ez-red-50: 254 240 243;
+    --ez-red-100: 253 224 232;
+    --ez-red-200: 250 194 209;
+    --ez-red-300: 247 148 174;
+    --ez-red-400: 242 82 124;
+    --ez-red-500: 236 0 63;
+    --ez-red-600: 208 0 55;
+    --ez-red-700: 179 0 48;
+    --ez-red-800: 156 0 42;
+    --ez-red-900: 132 0 35;
+    --ez-red-950: 94 0 25;
+
     /* Page and surface helpers */
-    --ez-page-background: 247 249 252;
+    --ez-page-background: 250 250 249;
     --ez-surface-background: 255 255 255;
     --ez-surface-inner: 237 240 245;
 }
@@ -70,8 +85,8 @@
     --ez-gray-900: 35 35 35;
     --ez-gray-950: 26 26 26;
 
-    --ez-accent-orange-soft: 60 33 9;
-    --ez-accent-orange-strong: 253 186 116;
+    --ez-accent-orange-soft: 66 30 12;
+    --ez-accent-orange-strong: 255 169 122;
     --ez-accent-blue-soft: 21 32 66;
     --ez-accent-blue-strong: 147 178 255;
     --ez-accent-green-soft: 15 46 30;

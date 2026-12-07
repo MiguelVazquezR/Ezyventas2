@@ -115,7 +115,7 @@ onUnmounted(() => {
 <template>
     <div 
         ref="chartContainer"
-        class="relative w-full h-[300px] md:h-[450px] bg-white rounded-[24px] md:rounded-[32px] shadow-[0_30px_60px_-15px_rgba(0,0,0,0.1)] border border-gray-100 overflow-hidden select-none group transition-all duration-500 hover:shadow-[0_40px_80px_-12px_rgba(246,140,15,0.15)]"
+        class="relative w-full h-[300px] md:h-[450px] bg-white rounded-[24px] md:rounded-[32px] shadow-[0_30px_60px_-15px_rgba(0,0,0,0.1)] border border-gray-100 overflow-hidden select-none group transition-all duration-500 hover:shadow-[0_40px_80px_-12px_rgba(254, 106, 18,0.15)]"
         @mousemove="handleMouseMove"
         @mouseleave="handleMouseLeave"
     >
@@ -142,14 +142,14 @@ onUnmounted(() => {
             <svg viewBox="0 0 400 200" preserveAspectRatio="none" class="w-full h-3/4 transition-all duration-[2000ms] ease-in-out">
                 <defs>
                     <linearGradient id="chartGradient" x1="0" x2="0" y1="0" y2="1">
-                        <stop offset="0%" stop-color="#F68C0F" stop-opacity="0.2"/>
-                        <stop offset="100%" stop-color="#F68C0F" stop-opacity="0"/>
+                        <stop offset="0%" stop-color="#FE6A12" stop-opacity="0.2"/>
+                        <stop offset="100%" stop-color="#FE6A12" stop-opacity="0"/>
                     </linearGradient>
                 </defs>
                 <!-- Area -->
                 <path :d="areaPath" fill="url(#chartGradient)" class="transition-all duration-[2000ms] ease-in-out" />
                 <!-- Línea -->
-                <path :d="linePath" fill="none" stroke="#F68C0F" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" class="drop-shadow-lg transition-all duration-[2000ms] ease-in-out" />
+                <path :d="linePath" fill="none" stroke="#FE6A12" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" class="drop-shadow-lg transition-all duration-[2000ms] ease-in-out" />
                 
                 <!-- Puntos (Dots) -->
                 <!-- Solo dibujamos el último punto para efecto 'live' -->
@@ -158,7 +158,7 @@ onUnmounted(() => {
                     :cy="200 - (chartData[chartData.length-1] / maxVal * 200)" 
                     r="4" 
                     fill="#fff" 
-                    stroke="#F68C0F" 
+                    stroke="#FE6A12" 
                     stroke-width="3"
                     class="transition-all duration-[2000ms] ease-in-out animate-pulse"
                  />
@@ -213,7 +213,7 @@ onUnmounted(() => {
                     <div class="w-6 h-6 md:w-8 md:h-8 rounded-full bg-purple-100 border border-white flex items-center justify-center text-purple-600 text-2xs md:text-xs font-bold">C</div>
                 </div>
                 <div class="text-xs md:text-sm font-bold text-gray-600 leading-tight">
-                    <span class="text-[#F68C0F]">3 Pagos</span> <br class="md:hidden"> <span class="hidden sm:inline">pendientes</span>
+                    <span class="text-[#FE6A12]">3 Pagos</span> <br class="md:hidden"> <span class="hidden sm:inline">pendientes</span>
                 </div>
             </div>
         </div>

@@ -58,8 +58,8 @@ const readyFeatures = computed(() => {
         <!-- Header -->
         <div class="relative px-6 pt-6 pb-5 text-center bg-gray-50 dark:bg-[#1a1a1a] border-b border-gray-100 dark:border-[#3a3a3a] overflow-hidden">
             <!-- Decoración sutil de fondo -->
-            <div class="pointer-events-none absolute -top-16 -left-16 w-40 h-40 rounded-full bg-[#f68c0f]/10 blur-3xl"></div>
-            <div class="pointer-events-none absolute -top-16 -right-16 w-40 h-40 rounded-full bg-[#f68c0f]/10 blur-3xl"></div>
+            <div class="pointer-events-none absolute -top-16 -left-16 w-40 h-40 rounded-full bg-[#FE6A12]/10 blur-3xl"></div>
+            <div class="pointer-events-none absolute -top-16 -right-16 w-40 h-40 rounded-full bg-[#FE6A12]/10 blur-3xl"></div>
 
             <div class="relative flex justify-center mb-4">
                 <img src="@/../../public/images/black_logo.png" alt="Logo Ezyventas"
@@ -139,7 +139,7 @@ const readyFeatures = computed(() => {
             <!-- CTA principal con animación -->
             <div class="ez-pop">
                 <Button type="button" :loading="form.processing" @click="submit"
-                    class="ez-glow w-full !from-[#f68c0f] !via-[#ffa31a] !to-[#ffc24d] font-bold !py-3 transition-all duration-200 hover:!brightness-110">
+                    class="ez-glow w-full !from-[#FE6A12] !via-[#ffa31a] !to-[#ffc24d] font-bold !py-3 transition-all duration-200 hover:!brightness-110">
                     <span class="flex items-center justify-center gap-2.5">
                         <span>Ir a mi negocio</span>
                         <i class="pi pi-arrow-right !text-sm ez-nudge"></i>
@@ -166,10 +166,10 @@ const readyFeatures = computed(() => {
 /* Animaciones de la pantalla de bienvenida */
 @keyframes ez-glow {
     0%, 100% {
-        box-shadow: 0 0 0 0 rgba(246, 140, 15, 0.45), 0 12px 32px -12px rgba(246, 140, 15, 0.6);
+        box-shadow: 0 0 0 0 rgba(254, 106, 18, 0.45), 0 12px 32px -12px rgba(254, 106, 18, 0.6);
     }
     50% {
-        box-shadow: 0 0 0 9px rgba(246, 140, 15, 0), 0 16px 42px -10px rgba(246, 140, 15, 0.85);
+        box-shadow: 0 0 0 9px rgba(254, 106, 18, 0), 0 16px 42px -10px rgba(254, 106, 18, 0.85);
     }
 }
 

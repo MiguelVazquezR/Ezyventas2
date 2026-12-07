@@ -49,14 +49,10 @@ const isActive = (routeName) => route().current(routeName);
     <nav class="mobile-bottom-nav min-[992px]:hidden bg-panel border-t border-gray-200 dark:border-[#3a3a3a]" aria-label="Accesos rápidos">
         <div class="flex items-stretch justify-around px-1.5 h-14">
             <template v-for="item in items" :key="item.label">
-                <!-- Vender: acción principal elevada -->
-                <Link v-if="item.highlight" :href="item.to" class="flex-1 flex flex-col items-center justify-end gap-1 pb-1" :aria-label="item.label">
-                    <span class="flex items-center justify-center w-12 h-12 -mt-5 rounded-full bg-accent-orange text-white shadow-lg shadow-accent-orange/30 transition-transform active:scale-95">
-                        <i :class="item.icon" class="!text-lg"></i>
-                    </span>
-                    <span class="text-2xs font-bold uppercase tracking-widest" :class="isActive(item.routeName) ? 'text-accent-orange-strong' : 'text-gray-500 dark:text-gray-400'">
-                        {{ item.label }}
-                    </span>
+                <!-- Vender: acción principal, mismo tamaño pero con fondo propio -->
+                <Link v-if="item.highlight" :href="item.to" class="flex-1 flex flex-col items-center justify-center gap-0.5 mx-1 my-1.5 rounded-2xl bg-accent-orange text-white transition-colors" :aria-label="item.label">
+                    <i :class="item.icon" class="!text-base"></i>
+                    <span class="text-2xs font-medium truncate">{{ item.label }}</span>
                 </Link>
 
                 <Link v-else :href="item.to" class="flex-1 flex flex-col items-center justify-center gap-0.5 py-1.5 transition-colors" :aria-label="item.label">

@@ -51,6 +51,22 @@ class CustomerController extends Controller implements HasMiddleware
             });
         }
 
+        // Contadores de las pastillas: se calculan antes del filtro de estatus
+        // para que el usuario siempre vea el total de cada grupo.
+        $statusCounts = [
+            'all' => (clone $query)->count(),
+            'debt' => (clone $query)->withDebt()->count(),
+            'layaway' => (clone $query)->withLayaways()->count(),
+        ];
+
+        $statusFilter = $request->input('status');
+
+        if ($statusFilter === 'debt') {
+            $query->withDebt();
+        } elseif ($statusFilter === 'layaway') {
+            $query->withLayaways();
+        }
+
         $query->orderBy($request->input('sortField', 'created_at'), $request->input('sortOrder', 'desc'));
 
         $customers = $query->paginate($request->input('rows', 20))->withQueryString();
@@ -62,7 +78,8 @@ class CustomerController extends Controller implements HasMiddleware
 
         return Inertia::render('Customer/Index', [
             'customers' => $customers,
-            'filters' => $request->only(['search', 'sortField', 'sortOrder']),
+            'filters' => $request->only(['search', 'sortField', 'sortOrder', 'status']),
+            'statusCounts' => $statusCounts,
         ]);
     }
 

@@ -32,8 +32,7 @@ export default {
         },
         extend: {
             fontFamily: {
-                // sans: ['Livvic', ...defaultTheme.fontFamily.sans],
-                sans: ['Figtree', ...defaultTheme.fontFamily.sans],
+                sans: ['Inter', ...defaultTheme.fontFamily.sans],
             },
             /**
              * Readable type scale. The root font size is 14px, so the default
@@ -54,11 +53,11 @@ export default {
                 '5xl': ['40px', { lineHeight: '48px' }],
             },
             colors: {
-                primary: '#F68C0F',
-                primarylight: '#FCDCB5',
+                primary: '#FE6A12',
+                primarylight: '#FFE4D2',
                 secondary: '#E9A527',
                 secondarylight: '#F8E2BA',
-                redDanger: '#F80505',
+                redDanger: tokenColor('red-500'),
                 grayD9: '#D9D9D9',
                 gray99: '#999999',
                 gray9A: '#9A9A9A',
@@ -87,6 +86,25 @@ export default {
                     800: tokenColor('gray-800'),
                     900: tokenColor('gray-900'),
                     950: tokenColor('gray-950'),
+                },
+
+                /**
+                 * Danger scale. Overrides Tailwind's default red so every
+                 * destructive action (errors, delete buttons, warnings) paints
+                 * the brand danger red (#EC003F at red-500) in both themes.
+                 */
+                red: {
+                    50: tokenColor('red-50'),
+                    100: tokenColor('red-100'),
+                    200: tokenColor('red-200'),
+                    300: tokenColor('red-300'),
+                    400: tokenColor('red-400'),
+                    500: tokenColor('red-500'),
+                    600: tokenColor('red-600'),
+                    700: tokenColor('red-700'),
+                    800: tokenColor('red-800'),
+                    900: tokenColor('red-900'),
+                    950: tokenColor('red-950'),
                 },
 
                 /** Semantic shortcuts so screens do not repeat the scale numbers. */

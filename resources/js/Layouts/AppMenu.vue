@@ -171,6 +171,42 @@ const filterMenu = (items) => {
 
 const filteredModel = computed(() => filterMenu(model.value));
 
+/**
+ * Section headers give the menu a reading order instead of one long list:
+ * what the counter uses all day, then the management tools, then the settings.
+ * Entries not listed here fall into the management block.
+ */
+const SECTION_BY_LABEL = {
+    Inicio: 'Operación',
+    'Punto de venta': 'Operación',
+    'Reporte financiero': 'Operación',
+    'Historial de ventas': 'Operación',
+    Configuraciones: 'Ajustes',
+};
+
+const DEFAULT_SECTION = 'Gestión';
+const SECTION_ORDER = ['Operación', 'Gestión', 'Ajustes'];
+
+const groupedModel = computed(() => {
+    const items = filteredModel.value.flatMap((entry) => entry.items ?? [entry]);
+    const buckets = new Map();
+
+    items.forEach((item) => {
+        const section = SECTION_BY_LABEL[item.label] ?? DEFAULT_SECTION;
+
+        if (!buckets.has(section)) {
+            buckets.set(section, []);
+        }
+
+        buckets.get(section).push(item);
+    });
+
+    return SECTION_ORDER.filter((section) => buckets.has(section)).map((section) => ({
+        label: section,
+        items: buckets.get(section),
+    }));
+});
+
 // Obtener el usuario autenticado
 const authUser = computed(() => usePage().props.auth.user);
 
@@ -291,11 +327,11 @@ const adminModel = ref([
 
 <template>
     <ul class="layout-menu">
-        <!-- Se itera sobre 'filteredModel' en lugar de 'model'. -->
-        <template v-for="(item, i) in filteredModel" :key="item">
-            <app-menu-item v-if="!item.separator" :item="item" :index="i"></app-menu-item>
-            <li v-if="item.separator" class="menu-separator"></li>
+        <!-- Sections keep the menu ordered: Operación, Gestión, Ajustes. -->
+        <template v-for="(section, i) in groupedModel" :key="section.label">
+            <app-menu-item :item="section" :index="i"></app-menu-item>
         </template>
+
         <template v-if="isSuperAdmin">
             <!-- Separador -->
             <li class="menu-separator"></li>

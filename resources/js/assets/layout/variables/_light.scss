@@ -1,6 +1,7 @@
 :root {
-    /* Slightly lighter page ground so white cards and panels stand out. */
-    --surface-ground: var(--p-surface-50);
+    /* Page ground comes from the design tokens (--ez-page-background = #FAFAF9)
+       so the canvas is defined once and follows the theme. */
+    --surface-ground: rgb(var(--ez-page-background));
     --code-background: var(--p-surface-900);
     --code-color: var(--p-surface-200);
 }

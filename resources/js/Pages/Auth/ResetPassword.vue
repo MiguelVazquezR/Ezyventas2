@@ -30,9 +30,9 @@ const submit = () => {
 <!-- Estilos consistentes con las otras vistas -->
 <style>
 :root {
-    --p-primary-color: #f68c0f;
+    --p-primary-color: #FE6A12;
     --p-primary-color-text: #1A1A1A;
-    --p-primary-500: #f68c0f;
+    --p-primary-500: #FE6A12;
     --p-primary-600: #e07e0e;
     --p-primary-700: #c9700d;
 }

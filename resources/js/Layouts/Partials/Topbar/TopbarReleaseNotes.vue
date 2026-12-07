@@ -68,7 +68,7 @@ const drawerPt = {
 <template>
     <!-- Variante lateral: renglón de ancho completo para el pie del menú -->
     <button v-if="variant === 'sidebar'" type="button"
-        class="w-full flex items-center gap-3 px-3 py-2.5 rounded-2xl text-gray-300 hover:text-white hover:bg-white/10 transition-colors text-left"
+        class="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-sm font-medium text-gray-600 dark:text-gray-400 hover:bg-gray-50 hover:text-gray-900 dark:hover:bg-[#1a1a1a] dark:hover:text-white transition-colors text-left"
         @click="openReleaseNotes">
         <i class="pi pi-megaphone !text-base" :class="{ '!text-blue-400': notifications.unread_updates > 0 }"></i>
         <span class="flex-1 min-w-0 text-sm font-medium truncate">Novedades</span>

@@ -8,7 +8,7 @@ import CreateCustomerModal from '@/Components/CreateCustomerModal.vue';
 /**
  * Cart of the mobile terminal: it owns the space the catalogue used to fill on
  * small screens. The totals live in the summary drawer (ShoppingCart), so this
- * panel only shows the options, the lines and the fixed finalize bar.
+ * panel only shows the client selector, the lines and the fixed finalize bar.
  */
 const props = defineProps({
     items: { type: Array, default: () => [] },
@@ -40,36 +40,19 @@ const formatCurrency = (value) => new Intl.NumberFormat('es-MX', { style: 'curre
 // promotion rules; the inline list only needs an empty set.
 const emptyPromoSet = new Set();
 
-// --- Modo de venta ---
-const modeOptions = [
-    { label: 'Tienda', value: 'retail' },
-    { label: 'Comandas', value: 'food' },
-];
-
-const mode = computed({
-    get: () => props.posMode,
-    set: (value) => { if (value) emit('update:posMode', value); },
-});
-
+// --- Identificador de comanda ---
 const guestName = computed({
     get: () => props.guestName,
     set: (value) => emit('update:guestName', value),
 });
 
-// --- Pausar y limpiar ---
-const clearCartButton = ref(null);
-
-const holdSale = () => {
-    if (!hasItems.value) return;
-    emit('saveCart', { total: itemsTotal.value });
-};
-
-const requestClearCart = () => {
+// --- Limpiar carrito ---
+const requestClearCart = (event) => {
     if (!hasItems.value) return;
 
     confirm.require({
-        target: clearCartButton.value?.$el ?? undefined,
-        group: 'mobile-cart-actions',
+        target: event.currentTarget,
+        group: 'mobile-cart-clear',
         message: '¿Estás seguro de que quieres limpiar el carrito?',
         icon: 'pi pi-exclamation-triangle',
         acceptLabel: 'Sí, limpiar',
@@ -121,22 +104,7 @@ const handleCustomerCreated = (newCustomer) => {
 
 <template>
     <div class="flex h-full min-h-0 flex-col">
-        <ConfirmPopup group="mobile-cart-actions" />
-
-        <!-- OPCIONES DEL CARRITO -->
-        <div class="mb-2 flex items-center gap-2">
-            <SelectButton v-model="mode" :options="modeOptions" optionLabel="label" optionValue="value"
-                :allow-empty="false" size="small" class="min-w-0 flex-grow"
-                :pt="{ root: { class: '!w-full !rounded-full' } }" />
-
-            <Button @click="holdSale" :disabled="!hasItems" icon="pi pi-clock" rounded severity="secondary"
-                aria-label="Poner venta en espera" v-tooltip.bottom="'Poner venta en espera'"
-                class="!h-9 !w-9 !shrink-0" />
-
-            <Button @click="requestClearCart" ref="clearCartButton" :disabled="!hasItems" icon="pi pi-trash" rounded
-                severity="danger" aria-label="Limpiar carrito" v-tooltip.bottom="'Limpiar carrito'"
-                class="!h-9 !w-9 !shrink-0" />
-        </div>
+        <ConfirmPopup group="mobile-cart-clear" />
 
         <!-- CLIENTE O COMANDA -->
         <div class="mb-2">
@@ -189,9 +157,16 @@ const handleCustomerCreated = (newCustomer) => {
         </div>
 
         <!-- ARTÍCULOS -->
-        <div class="mb-2 flex items-center justify-between">
+        <div class="mb-2 flex items-center justify-between gap-2">
             <span class="m-0 text-2xs font-bold uppercase tracking-widest text-gray-500">Artículos en orden</span>
-            <Badge v-if="items.length > 0" :value="items.length" class="!text-2xs"></Badge>
+            <div class="flex items-center gap-1">
+                <Badge v-if="items.length > 0" :value="items.length" class="!text-2xs"></Badge>
+                <button v-if="items.length > 0" type="button" @click="requestClearCart($event)"
+                    aria-label="Limpiar carrito" v-tooltip.bottom="'Limpiar carrito'"
+                    class="flex h-7 w-7 items-center justify-center rounded-full text-gray-400 transition-colors hover:bg-red-50 hover:text-red-500 dark:hover:bg-red-900/20">
+                    <i class="pi pi-trash !text-xs"></i>
+                </button>
+            </div>
         </div>
 
         <div class="custom-scrollbar min-h-0 flex-grow space-y-2 overflow-y-auto pb-1">

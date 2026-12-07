@@ -326,7 +326,7 @@ const limitRows = computed(() => {
                 @click="emit('go-back')" class="!px-5 !text-sm" />
             <Button label="Comenzar ahora" icon="pi pi-rocket"
                 @click="emit('finish')" :loading="saving || form.processing"
-                class="ez-glow w-full sm:w-auto !from-[#f68c0f] !via-[#ffa31a] !to-[#ffc24d] font-bold !py-3 !px-6 !text-sm hover:!brightness-110 transition-all duration-200" />
+                class="ez-glow w-full sm:w-auto !from-[#FE6A12] !via-[#ffa31a] !to-[#ffc24d] font-bold !py-3 !px-6 !text-sm hover:!brightness-110 transition-all duration-200" />
         </div>
     </div>
 </template>

@@ -49,14 +49,23 @@ class ServiceController extends Controller implements HasMiddleware
             $query->where('services.name', 'LIKE', "%{$request->input('search')}%");
         }
 
+        // Filtro por categoría (columna Categoría y panel de filtros)
+        if ($request->filled('category_id')) {
+            $query->where('services.category_id', $request->input('category_id'));
+        }
+
         $sortField = $request->input('sortField', 'created_at');
         $sortColumn = $sortField === 'category.name' ? 'categories.name' : "services.{$sortField}";
         $query->orderBy($sortColumn, $request->input('sortOrder', 'desc'));
 
         return Inertia::render('Service/Index', [
             'services' => $query->paginate($request->input('rows', 20))->withQueryString(),
-            'filters' => $request->only(['search', 'sortField', 'sortOrder']),
-            'serviceLimitReached' => $subscription->hasReachedServiceLimit(), 
+            'filters' => $request->only(['search', 'category_id', 'sortField', 'sortOrder']),
+            'categories' => Category::where('subscription_id', $subscription->id)
+                ->where('type', 'service')
+                ->orderBy('name')
+                ->get(['id', 'name']),
+            'serviceLimitReached' => $subscription->hasReachedServiceLimit(),
         ]);
     }
 

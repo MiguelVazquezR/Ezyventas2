@@ -2,19 +2,18 @@
 
 .layout-sidebar {
     position: fixed;
-    width: 17rem;
+    width: 18rem;
     height: calc(100vh - 6rem);
     z-index: 999;
-    overflow-y: auto;
+    overflow: hidden;
     user-select: none;
     top: 5rem;
     left: 0.5rem;
     transition:
         transform var(--layout-section-transition-duration),
         left var(--layout-section-transition-duration);
-    // background-color: var(--surface-overlay);
-    border-radius: var(--content-border-radius);
-    padding: 0.4rem 1rem;
+    border-radius: 1.5rem;
+    padding: 0.75rem 0.5rem;
 }
 
 .layout-menu {
@@ -24,11 +23,20 @@
 
     .layout-root-menuitem {
         > .layout-menuitem-root-text {
-            font-size: 0.857rem;
+            /* Section label: uppercase micro type, the same voice as the
+               field labels used across the app. */
+            font-size: 0.72rem;
+            line-height: 1.2;
             text-transform: uppercase;
+            letter-spacing: 0.12em;
             font-weight: 700;
-            // color: var(--text-color);
-            margin: 0.75rem 0;
+            color: rgb(var(--ez-gray-500));
+            margin: 1rem 0 0.375rem;
+            padding: 0 0.625rem;
+
+            &:first-child {
+                margin-top: 0.25rem;
+            }
         }
 
         > a {
@@ -62,33 +70,19 @@
         a {
             display: flex;
             align-items: center;
+            gap: 0.75rem;
             position: relative;
             outline: 0 none;
-            // color: var(--text-color);
             cursor: pointer;
-            padding: 0.75rem 1rem;
-            border-radius: var(--content-border-radius);
+            padding: 0.625rem 0.75rem;
+            border-radius: 0.75rem;
             transition:
                 background-color var(--element-transition-duration),
-                box-shadow var(--element-transition-duration);
-
-            .layout-menuitem-icon {
-                margin-right: 0.5rem;
-            }
+                color var(--element-transition-duration);
 
             .layout-submenu-toggler {
-                font-size: 75%;
                 margin-left: auto;
                 transition: transform var(--element-transition-duration);
-            }
-
-            &.active-route {
-                font-weight: 700;
-                color: var(--primary-color);
-            }
-
-            &:hover {
-                background-color: var(--surface-hover);
             }
 
             &:focus {
@@ -98,43 +92,11 @@
 
         ul {
             overflow: hidden;
+            margin-left: 1rem;
+            padding-left: 0.5rem;
+            /* Hairline guide so a nested block reads as one group. */
+            border-left: 1px solid rgb(var(--ez-gray-300) / 0.35);
             border-radius: var(--content-border-radius);
-
-            li {
-                a {
-                    margin-left: 1rem;
-                }
-
-                li {
-                    a {
-                        margin-left: 2rem;
-                    }
-
-                    li {
-                        a {
-                            margin-left: 2.5rem;
-                        }
-
-                        li {
-                            a {
-                                margin-left: 3rem;
-                            }
-
-                            li {
-                                a {
-                                    margin-left: 3.5rem;
-                                }
-
-                                li {
-                                    a {
-                                        margin-left: 4rem;
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-            }
         }
     }
 }

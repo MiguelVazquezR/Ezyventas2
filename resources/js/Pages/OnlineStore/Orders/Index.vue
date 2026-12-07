@@ -1,10 +1,14 @@
 <script setup>
-import { ref, watch, computed } from 'vue';
-import { Head, router } from '@inertiajs/vue3';
+import { computed } from 'vue';
+import { router } from '@inertiajs/vue3';
 import { useConfirm } from 'primevue/useconfirm';
 import AppLayout from '@/Layouts/AppLayout.vue';
-
-const confirm = useConfirm();
+import PageHeader from '@/Components/Tables/PageHeader.vue';
+import TableToolbar from '@/Components/Tables/TableToolbar.vue';
+import TableCardList from '@/Components/Tables/TableCardList.vue';
+import EmptyState from '@/Components/Tables/EmptyState.vue';
+import { dataTablePt, tagPt } from '@/Components/Tables/pt';
+import { useTableQuery } from '@/Composables/useTableQuery';
 
 const props = defineProps({
     orders: Object,
@@ -13,49 +17,37 @@ const props = defineProps({
     counts: Object,
 });
 
-// --- Estado ---
-const activeStatus = ref(props.filters.status || '');
-const searchTerm = ref(props.filters.search || '');
+const confirm = useConfirm();
 
-const totalPending = computed(() => props.counts?.pending || 0);
+// --- LISTADO: búsqueda, orden, paginación y filtros (todo vive en la URL) ---
+const {
+    search,
+    filterValues,
+    sortField,
+    sortOrderNumber,
+    sortValue,
+    activeFilterCount,
+    onSort,
+    onPage,
+    setFilter,
+    resetAll,
+} = useTableQuery({
+    routeName: 'online-store.orders.index',
+    filters: props.filters,
+    defaults: { status: '' },
+    defaultSortField: 'created_at',
+    defaultSortOrder: 'desc',
+    rows: 20,
+});
 
-const formatCurrency = (num) => {
-    return new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN' }).format(num || 0);
-};
-
-const formatDateTime = (dateString) => {
-    if (!dateString) return 'N/A';
-    return new Date(dateString).toLocaleDateString('es-MX', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
-};
-
-const deliveryLabel = (type) => (type === 'pickup' ? 'Recoger' : 'Envío');
-
-// Punto de telemetría del estatus para las tarjetas móviles.
-const statusDotClass = (status) => {
-    const map = {
-        pending: 'bg-amber-500 shadow-[0_0_8px_rgba(245,158,11,0.8)]',
-        reviewed: 'bg-sky-500 shadow-[0_0_8px_rgba(14,165,233,0.8)]',
-        in_preparation: 'bg-blue-500 shadow-[0_0_8px_rgba(59,130,246,0.8)]',
-        ready: 'bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.8)]',
-        delivered: 'bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.8)]',
-        cancelled: 'bg-red-500 shadow-[0_0_8px_rgba(239,68,68,0.8)]',
-    };
-    return map[status] || 'bg-gray-400 shadow-[0_0_8px_rgba(156,163,175,0.6)]';
-};
-
-const openOrder = (order) => {
-    router.get(route('online-store.orders.show', order.id));
-};
-
-const onRowClick = (event) => {
-    const target = event.originalEvent.target;
-    // Evita navegar cuando se interactúa con los botones de la fila.
-    if (target.closest('button') || target.closest('.p-button') || target.closest('a')) {
-        return;
-    }
-
-    openOrder(event.data);
-};
+const sortOptions = [
+    { label: 'Más recientes', value: 'created_at:desc' },
+    { label: 'Más antiguos', value: 'created_at:asc' },
+    { label: 'Total mayor', value: 'total:desc' },
+    { label: 'Total menor', value: 'total:asc' },
+    { label: 'Cliente (A-Z)', value: 'customer_name:asc' },
+    { label: 'Pedido # ascendente', value: 'order_number:asc' },
+];
 
 const statusLabelMap = {
     pending: 'Pendiente',
@@ -75,56 +67,58 @@ const statusSeverityMap = {
     cancelled: 'danger',
 };
 
-// --- Filtros, orden y paginación ---
-const fetchData = (options = {}) => {
-    const sortOrder = options.sortOrder === 1 ? 'asc' : (options.sortOrder === -1 ? 'desc' : (props.filters.sortOrder || 'desc'));
+// El contador de "Todas" es la suma de los pedidos de cada estatus.
+const allCount = computed(() =>
+    Object.values(props.counts ?? {}).reduce((total, value) => total + Number(value || 0), 0),
+);
 
-    router.get(route('online-store.orders.index'), {
-        status: activeStatus.value || undefined,
-        search: searchTerm.value || undefined,
-        sortField: options.sortField || props.filters.sortField || 'created_at',
-        sortOrder,
-        page: options.page || 1,
-        rows: options.rows || props.orders.per_page,
-    }, { preserveState: true, replace: true });
+const statusTabs = computed(() => [
+    { label: `Todas (${allCount.value})`, value: '' },
+    ...(props.statuses ?? []).map((status) => ({
+        label: `${statusLabelMap[status] ?? status} (${props.counts?.[status] ?? 0})`,
+        value: status,
+    })),
+]);
+
+// --- HELPERS DE FORMATO ---
+const formatCurrency = (value) =>
+    new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN' }).format(value || 0);
+
+const formatDateTime = (dateString) => {
+    if (!dateString) return '--';
+    return new Date(dateString).toLocaleDateString('es-MX', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 };
 
-const onPage = (event) => fetchData({ page: event.page + 1, rows: event.rows });
-const onSort = (event) => fetchData({ sortField: event.sortField, sortOrder: event.sortOrder });
+const deliveryLabel = (type) => (type === 'pickup' ? 'Recoger' : 'Envío');
 
-const filterByStatus = (status) => {
-    activeStatus.value = status;
-    fetchData({ page: 1 });
+// Punto de telemetría del estatus para las tarjetas móviles.
+const statusDotClass = (status) => {
+    const map = {
+        pending: 'bg-amber-500 shadow-[0_0_8px_rgba(245,158,11,0.8)]',
+        reviewed: 'bg-sky-500 shadow-[0_0_8px_rgba(14,165,233,0.8)]',
+        in_preparation: 'bg-blue-500 shadow-[0_0_8px_rgba(59,130,246,0.8)]',
+        ready: 'bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.8)]',
+        delivered: 'bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.8)]',
+        cancelled: 'bg-red-500 shadow-[0_0_8px_rgba(239,68,68,0.8)]',
+    };
+    return map[status] || 'bg-gray-400';
 };
 
-watch(searchTerm, () => fetchData({ page: 1 }));
+// --- NAVEGACIÓN ---
+const openOrder = (order) => router.get(route('online-store.orders.show', order.id));
 
-// --- Orden en móvil (la tabla se oculta en pantallas pequeñas) ---
-const MOBILE_SORT_OPTIONS = [
-    { label: 'Más recientes', value: 'created_at:desc' },
-    { label: 'Más antiguos', value: 'created_at:asc' },
-    { label: 'Total mayor', value: 'total:desc' },
-    { label: 'Total menor', value: 'total:asc' },
-    { label: 'Cliente (A-Z)', value: 'customer_name:asc' },
-    { label: 'Pedido # ascendente', value: 'order_number:asc' },
-];
+const onRowClick = (event) => {
+    const target = event.originalEvent.target;
 
-const mobileSort = ref(`${props.filters.sortField || 'created_at'}:${props.filters.sortOrder || 'desc'}`);
-
-watch(mobileSort, (value) => {
-    if (!value) return;
-    const [sortField, sortOrder] = value.split(':');
-    fetchData({ page: 1, sortField, sortOrder: sortOrder === 'asc' ? 1 : -1 });
-});
-
-// Mantiene el selector sincronizado cuando se ordena desde la tabla de escritorio.
-watch(() => [props.filters.sortField, props.filters.sortOrder], ([sortField, sortOrder]) => {
-    const next = `${sortField || 'created_at'}:${sortOrder || 'desc'}`;
-    if (MOBILE_SORT_OPTIONS.some((option) => option.value === next) && next !== mobileSort.value) {
-        mobileSort.value = next;
+    // Evita navegar cuando se interactúa con los botones de la fila.
+    if (target.closest('button') || target.closest('.p-button') || target.closest('a')) {
+        return;
     }
-});
 
+    openOrder(event.data);
+};
+
+// --- ACCIONES ---
 const confirmDeleteOrder = (order) => {
     confirm.require({
         message: `¿Estás seguro de que quieres eliminar el pedido #${order.formatted_order_number}? Esta acción no se puede deshacer y repondrá el stock de sus productos.`,
@@ -135,83 +129,129 @@ const confirmDeleteOrder = (order) => {
         rejectLabel: 'Cancelar',
         accept: () => {
             router.delete(route('online-store.orders.destroy', order.id), { preserveScroll: true });
-        }
+        },
     });
 };
-
-// --- TESLA UI PASS-THROUGH (PT) CONFIGURATIONS ---
-const inputPt = {
-    root: { class: 'transition-colors !py-2 !text-sm w-full' }
-};
-
-const tagPt = {
-    root: { class: '!px-3 !py-1 !text-2xs !uppercase !tracking-widest !font-bold' }
-};
-
-const selectPt = {
-    root: { class: 'transition-colors !text-sm w-full' },
-    label: { class: '!text-sm !py-2' },
-    dropdown: { class: '!text-sm' },
-    panel: { class: '!p-2' },
-    item: { class: '!text-sm' }
-};
-
-const dataTablePt = {
-    root: { class: 'overflow-hidden' },
-    headerCell: { class: 'text-2xs uppercase tracking-widest font-bold py-4 px-4' },
-    bodyRow: { class: 'transition-colors text-sm' },
-    bodyCell: { class: 'py-4 px-4' },
-    paginator: { root: { class: 'p-3' } }
-};
 </script>
-
 <template>
-    <Head title="Pedidos" />
-    <AppLayout>
-        <div class="w-full px-3 sm:px-4 lg:px-6 py-4 md:py-6 space-y-4 md:space-y-6">
+    <AppLayout title="Pedidos">
+        <div class="w-full px-3 sm:px-4 lg:px-6 py-4 md:py-6 space-y-4">
+            <PageHeader title="Pedidos" />
 
-            <div class="md:bg-white md:dark:bg-[#232323] md:p-6 lg:p-8 md:rounded-3xl md:border md:border-gray-100 md:dark:border-[#3a3a3a]">
+            <TableToolbar
+                v-model:search="search"
+                placeholder="Buscar por pedido, cliente o teléfono..."
+                :tabs="statusTabs"
+                :active-tab="filterValues.status"
+                :filter-count="activeFilterCount"
+                :sort-options="sortOptions"
+                :sort-value="sortValue"
+                @update:sort-value="sortValue = $event"
+                :show-filters="false"
+                @update:active-tab="setFilter('status', $event)"
+            />
 
-                <!-- Header con Título -->
-                <div class="mb-4 md:mb-8">
-                    <h1 class="text-2xl md:text-4xl font-light tracking-tight text-gray-900 dark:text-white m-0">Pedidos</h1>
-                    <p class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0 mt-2 flex items-center gap-2">
-                        <span v-if="totalPending > 0" class="w-1.5 h-1.5 rounded-full bg-orange-500 shadow-[0_0_8px_rgba(249,115,22,0.8)] animate-pulse shrink-0"></span>
-                        {{ orders.total }} pedidos · {{ totalPending > 0 ? `${totalPending} pendiente(s) por atender` : 'Gestiona los pedidos de tu tienda' }}
-                    </p>
-                </div>
+            <!-- Tabla de pedidos (escritorio) -->
+            <div class="hidden md:block bg-panel dark:bg-[#232323] border border-gray-200 dark:border-[#3a3a3a] rounded-border overflow-hidden">
+                <DataTable
+                    :value="orders.data"
+                    lazy
+                    paginator
+                    :totalRecords="orders.total"
+                    :rows="orders.per_page"
+                    :rowsPerPageOptions="[20, 50, 100, 200]"
+                    :sortField="sortField"
+                    :sortOrder="sortOrderNumber"
+                    dataKey="id"
+                    removableSort
+                    rowHover
+                    class="cursor-pointer"
+                    tableStyle="min-width: 60rem"
+                    paginatorTemplate="FirstPageLink PrevPageLink PageLinks NextPageLink LastPageLink CurrentPageReport RowsPerPageDropdown"
+                    currentPageReportTemplate="Mostrando {first} a {last} de {totalRecords} pedidos"
+                    :pt="dataTablePt"
+                    @page="onPage"
+                    @sort="onSort"
+                    @row-click="onRowClick"
+                >
+                    <Column field="order_number" header="Pedido" sortable style="min-width: 9rem">
+                        <template #body="{ data }">
+                            <div class="flex items-center gap-2 min-w-0">
+                                <span class="w-1.5 h-1.5 rounded-full animate-pulse shrink-0" :class="statusDotClass(data.status)"></span>
+                                <span class="font-mono text-xs font-bold text-gray-700 dark:text-gray-300 truncate">
+                                    #{{ data.formatted_order_number }}
+                                </span>
+                            </div>
+                        </template>
+                    </Column>
 
-                <!-- Estatus -->
-                <div class="flex gap-2 mb-4 md:mb-6 overflow-x-auto pb-1 md:flex-wrap md:overflow-visible md:pb-0">
-                    <Button label="Todas" :severity="!activeStatus ? 'primary' : 'secondary'" :outlined="!!activeStatus"
-                        size="small" class="!text-2xs !uppercase !tracking-widest !font-bold shrink-0"
-                        @click="filterByStatus('')" />
-                    <Button v-for="status in statuses" :key="status"
-                        :label="`${statusLabelMap[status]} (${counts?.[status] || 0})`"
-                        :severity="activeStatus === status ? 'primary' : 'secondary'" :outlined="activeStatus !== status"
-                        size="small" class="!text-2xs !uppercase !tracking-widest !font-bold shrink-0"
-                        @click="filterByStatus(status)" />
-                </div>
+                    <Column field="customer_name" header="Cliente" sortable style="min-width: 15rem">
+                        <template #body="{ data }">
+                            <div class="flex flex-col gap-0.5 min-w-0">
+                                <span class="font-medium text-gray-900 dark:text-white truncate">{{ data.customer_name }}</span>
+                                <span class="text-2xs uppercase tracking-widest text-gray-500 truncate">
+                                    {{ data.customer_phone || 'Sin teléfono' }}
+                                </span>
+                            </div>
+                        </template>
+                    </Column>
 
-                <!-- Barra de Búsqueda y Orden -->
-                <div class="flex flex-col md:flex-row gap-3 md:gap-4 items-center justify-between bg-gray-50 dark:bg-[#1a1a1a] p-3 rounded-2xl border border-gray-100 dark:border-[#3a3a3a] mb-4 md:mb-6">
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 w-full md:flex md:items-center md:w-full">
-                        <IconField iconPosition="left" class="w-full sm:col-span-2 md:flex-1">
-                            <InputIcon class="pi pi-search !text-sm"></InputIcon>
-                            <InputText v-model="searchTerm" placeholder="Buscar por pedido, cliente o teléfono..." :pt="inputPt" class="!pl-10" />
-                        </IconField>
-                        <Select v-model="mobileSort" :options="MOBILE_SORT_OPTIONS" optionLabel="label"
-                            optionValue="value" class="w-full md:hidden" :pt="selectPt"
-                            v-tooltip.top="'Ordenar pedidos'" />
-                    </div>
-                </div>
+                    <Column field="total" header="Total" sortable style="min-width: 9rem">
+                        <template #body="{ data }">
+                            <span class="font-light tracking-tight text-lg text-gray-900 dark:text-white">{{ formatCurrency(data.total) }}</span>
+                        </template>
+                    </Column>
 
-                <!-- Tarjetas de pedidos (móvil) -->
-                <div class="md:hidden space-y-3">
-                    <div v-for="order in orders.data" :key="order.id"
-                        class="bg-white dark:bg-[#232323] rounded-3xl border border-gray-100 dark:border-[#3a3a3a] p-4 transition-colors active:bg-gray-50 dark:active:bg-[#1a1a1a]"
-                        @click="openOrder(order)">
+                    <Column field="delivery_type" header="Tipo" style="min-width: 8rem">
+                        <template #body="{ data }">
+                            <Tag :value="deliveryLabel(data.delivery_type)"
+                                :severity="data.delivery_type === 'pickup' ? 'info' : 'warn'" :pt="tagPt" />
+                        </template>
+                    </Column>
 
+                    <Column field="status" header="Estado" style="min-width: 9rem">
+                        <template #body="{ data }">
+                            <Tag :value="statusLabelMap[data.status]" :severity="statusSeverityMap[data.status]" :pt="tagPt" />
+                        </template>
+                    </Column>
+
+                    <Column field="created_at" header="Fecha" sortable style="min-width: 11rem">
+                        <template #body="{ data }">
+                            <span class="text-sm text-gray-600 dark:text-gray-400">{{ formatDateTime(data.created_at) }}</span>
+                        </template>
+                    </Column>
+
+                    <Column headerStyle="width: 9rem; text-align: center">
+                        <template #body="{ data }">
+                            <div class="flex items-center justify-center gap-1" @click.stop>
+                                <Button icon="pi pi-eye" text rounded class="!w-8 !h-8"
+                                    v-tooltip.top="'Ver detalle'" @click="openOrder(data)" />
+                                <Button icon="pi pi-trash" text rounded severity="danger" class="!w-8 !h-8"
+                                    v-tooltip.top="'Eliminar pedido'" @click="confirmDeleteOrder(data)" />
+                            </div>
+                        </template>
+                    </Column>
+
+                    <template #empty>
+                        <EmptyState icon="pi pi-shopping-bag" message="No hay pedidos que coincidan con la búsqueda actual.">
+                            <template #actions>
+                                <Button label="Limpiar filtros" severity="secondary" outlined size="small"
+                                    icon="pi pi-filter-slash" @click="resetAll" />
+                            </template>
+                        </EmptyState>
+                    </template>
+                </DataTable>
+            </div>
+            <!-- Tarjetas de pedidos (móvil) -->
+            <TableCardList
+                :items="orders.data"
+                :paginator="orders"
+                empty-icon="pi pi-shopping-bag"
+                empty-message="No hay pedidos que coincidan con la búsqueda actual."
+                @page="onPage"
+            >
+                <template #item="{ item: order }">
+                    <div @click="openOrder(order)">
                         <div class="flex items-start justify-between gap-2 min-w-0">
                             <div class="min-w-0">
                                 <div class="flex flex-wrap items-center gap-1.5 min-w-0">
@@ -247,99 +287,24 @@ const dataTablePt = {
                             </span>
                         </div>
 
-                        <div class="mt-3 pt-3 border-t border-gray-100 dark:border-[#2a2a2a] flex items-center justify-end gap-1">
-                            <Button icon="pi pi-eye" text rounded size="small"
-                                class="!w-8 !h-8 !transition-colors"
-                                v-tooltip.top="'Ver detalle'" @click.stop="openOrder(order)" />
-                            <Button icon="pi pi-trash" text rounded size="small"
-                                class="!w-8 !h-8 !transition-colors"
-                                v-tooltip.top="'Eliminar pedido'" @click.stop="confirmDeleteOrder(order)" />
+                        <div class="mt-3 pt-3 border-t border-gray-200 dark:border-[#3a3a3a] flex items-center justify-end gap-1" @click.stop>
+                            <Button icon="pi pi-eye" text rounded class="!w-9 !h-9"
+                                v-tooltip.top="'Ver detalle'" @click="openOrder(order)" />
+                            <Button icon="pi pi-trash" text rounded severity="danger" class="!w-9 !h-9"
+                                v-tooltip.top="'Eliminar pedido'" @click="confirmDeleteOrder(order)" />
                         </div>
                     </div>
+                </template>
 
-                    <div v-if="!orders.data.length"
-                        class="flex flex-col items-center justify-center text-center py-12 bg-white dark:bg-[#232323] rounded-3xl border border-gray-100 dark:border-[#3a3a3a]">
-                        <i class="pi pi-shopping-bag !text-3xl text-gray-400 mb-3"></i>
-                        <p class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Sin resultados</p>
-                        <p class="text-xs text-gray-400 mt-1">No hay pedidos que coincidan con la búsqueda actual.</p>
-                    </div>
-
-                    <Paginator v-if="orders.data.length" :rows="orders.per_page" :totalRecords="orders.total"
-                        :rowsPerPageOptions="[20, 50, 100, 200]"
-                        :first="(orders.current_page - 1) * orders.per_page" @page="onPage"
-                        template="FirstPageLink PrevPageLink CurrentPageReport NextPageLink LastPageLink"
-                        currentPageReportTemplate="{first}-{last} de {totalRecords}"
-                        class="!p-0" />
-                </div>
-                <!-- Tabla de pedidos (escritorio) -->
-                <div class="hidden md:block">
-                    <DataTable :value="orders.data" lazy paginator
-                        :totalRecords="orders.total" :rows="orders.per_page" :rowsPerPageOptions="[20, 50, 100, 200]"
-                        dataKey="id" @page="onPage" @sort="onSort" tableStyle="min-width: 60rem"
-                        paginatorTemplate="FirstPageLink PrevPageLink PageLinks NextPageLink LastPageLink CurrentPageReport RowsPerPageDropdown"
-                        currentPageReportTemplate="Mostrando {first} a {last} de {totalRecords} pedidos"
-                        rowHover @row-click="onRowClick" class="cursor-pointer" :pt="dataTablePt">
-
-                        <Column field="order_number" header="Pedido #" sortable style="width: 8rem">
-                            <template #body="{ data }">
-                                <span class="font-mono font-bold text-primary-600 dark:text-primary-400">{{ data.formatted_order_number }}</span>
-                            </template>
-                        </Column>
-
-                        <Column field="customer_name" header="Cliente" sortable>
-                            <template #body="{ data }">
-                                <div>
-                                    <p class="font-medium text-sm m-0">{{ data.customer_name }}</p>
-                                    <p class="text-xs text-gray-400 m-0">{{ data.customer_phone }}</p>
-                                </div>
-                            </template>
-                        </Column>
-
-                        <Column field="total" header="Total" sortable style="width: 9rem">
-                            <template #body="{ data }">
-                                <span class="font-mono text-sm font-semibold">{{ formatCurrency(data.total) }}</span>
-                            </template>
-                        </Column>
-
-                        <Column field="delivery_type" header="Tipo" style="width: 8rem">
-                            <template #body="{ data }">
-                                <Tag :value="deliveryLabel(data.delivery_type)"
-                                    :severity="data.delivery_type === 'pickup' ? 'info' : 'warn'" :pt="tagPt" />
-                            </template>
-                        </Column>
-
-                        <Column field="status" header="Estado" style="width: 9rem">
-                            <template #body="{ data }">
-                                <Tag :value="statusLabelMap[data.status]" :severity="statusSeverityMap[data.status]" :pt="tagPt" />
-                            </template>
-                        </Column>
-
-                        <Column field="created_at" header="Fecha" sortable style="width: 11rem">
-                            <template #body="{ data }">
-                                <span class="text-xs text-gray-500">{{ formatDateTime(data.created_at) }}</span>
-                            </template>
-                        </Column>
-
-                        <Column header="" style="width: 60px">
-                            <template #body="{ data }">
-                                <Button icon="pi pi-trash" severity="danger" text rounded size="small"
-                                    class="!text-sm"
-                                    :aria-label="`Eliminar pedido #${data.formatted_order_number}`"
-                                    @click.stop="confirmDeleteOrder(data)" />
-                            </template>
-                        </Column>
-
-                        <template #empty>
-                            <div class="text-center py-10">
-                                <i class="pi pi-shopping-bag !text-3xl text-gray-400 mb-3 block"></i>
-                                <p class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Sin resultados</p>
-                                <p class="text-xs text-gray-400 mt-1">No se ha encontrado ningún pedido.</p>
-                            </div>
+                <template #empty>
+                    <EmptyState icon="pi pi-shopping-bag" message="No hay pedidos que coincidan con la búsqueda actual.">
+                        <template #actions>
+                            <Button label="Limpiar filtros" severity="secondary" outlined size="small"
+                                icon="pi pi-filter-slash" @click="resetAll" />
                         </template>
-                    </DataTable>
-                </div>
-            </div>
+                    </EmptyState>
+                </template>
+            </TableCardList>
         </div>
     </AppLayout>
 </template>
-

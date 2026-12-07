@@ -43,17 +43,74 @@ watch(quantity, (newQuantity) => {
     }
 });
 
+// Minimum quantity allowed for this line: bulk items accept fractions, the
+// rest are sold in whole units.
+const minQuantity = computed(() => (props.item.is_bulk ? 0.001 : 1));
+
+// True while the decrement button can still lower the quantity. Once the line
+// sits on that floor the button turns into a trash can.
+const canDecreaseQuantity = computed(() => Number(quantity.value) > minQuantity.value);
+
+// The icon travels as a prop (not as a slot) so InputNumber re-renders it every
+// time the quantity crosses the minimum: a minus while the line can still be
+// lowered, a trash can once it sits on the floor.
+const decrementIconClass = computed(() => (canDecreaseQuantity.value
+    ? 'pi pi-minus !text-2xs'
+    : 'pi pi-trash !text-2xs text-red-500 dark:text-red-400'));
+
+// PrimeVue decrements on mousedown, so by the time the click event fires the
+// quantity already sits on the floor even when the user pressed the minus to
+// go from 2 to 1. The intent is captured on pointerdown (which the browser
+// dispatches before mousedown) and consumed on click, so the line is only
+// removed when the press started with the line already at the minimum.
+const isRemovalIntent = ref(false);
+
+const captureDecrementIntent = () => {
+    isRemovalIntent.value = !canDecreaseQuantity.value;
+};
+
+const handleDecrementClick = (event) => {
+    // Keyboard activation arrives as a click with detail 0 and does not go
+    // through pointerdown, so the current state is used as the intent instead.
+    const isKeyboardActivation = event?.detail === 0;
+    const shouldRemove = isRemovalIntent.value
+        || (isKeyboardActivation && !canDecreaseQuantity.value);
+
+    isRemovalIntent.value = false;
+
+    if (shouldRemove) {
+        emit('removeItem', props.item.cartItemId);
+    }
+};
+
+// PrimeVue flags the decrement button as `.p-disabled` (pointer-events: none)
+// once the minimum is reached. The trash can must stay clickable, so this
+// state re-enables pointer events and drops the dimmed opacity.
+const decrementButtonPt = computed(() => ({
+    class: [
+        '!w-7 !h-7 !px-0 transition-colors',
+        canDecreaseQuantity.value ? null : '!pointer-events-auto !opacity-100',
+    ],
+    title: canDecreaseQuantity.value ? 'Disminuir cantidad' : 'Quitar del carrito',
+    onPointerdown: captureDecrementIntent,
+    onClick: handleDecrementClick,
+}));
+
 // INTERCEPTAR EL CAMBIO DE PRECIO
-const applyPriceChange = () => {
+const applyPriceChange = (closeCallback) => {
     const validPrice = Math.max(0, price.value || 0);
+
+    // El Inplace se cierra antes de pedir el alcance del cambio de precio.
+    closeCallback?.();
+
     if (validPrice !== props.item.price) {
         pendingPriceChange.value = validPrice;
         isUpdatePriceModalVisible.value = true;
     } else {
-         price.value = props.item.price;
-         isEditingPrice.value = false;
+        price.value = props.item.price;
+        isEditingPrice.value = false;
     }
-}
+};
 
 const cancelPriceEdit = () => {
     price.value = props.item.price;
@@ -174,111 +231,124 @@ const confirmRemoveItem = (event, itemId) => {
 </script>
 
 <template>
-    <div class="flex gap-3 relative bg-gray-50 dark:bg-[#1a1a1a] p-3 rounded-2xl border border-gray-100 dark:border-[#3a3a3a] transition-all group hover:border-gray-200 dark:hover:border-gray-600">
-        <!-- Imagen del Producto -->
-        <div class="w-14 h-14 rounded-xl bg-white dark:bg-[#232323] border border-gray-100 dark:border-[#2a2a2a] p-1 flex items-center justify-center flex-shrink-0">
-            <img :src="item.image" :alt="item.name" class="w-full h-full object-contain drop-shadow-sm">
-        </div>
+    <div class="relative overflow-hidden rounded-2xl border border-gray-100 bg-gray-50 transition-all group hover:border-gray-200 dark:border-[#3a3a3a] dark:bg-[#1a1a1a] dark:hover:border-gray-600">
+        <!-- INFORMACIÓN DEL PRODUCTO -->
+        <div class="flex gap-3 p-3">
+            <!-- Imagen del Producto -->
+            <div class="w-14 h-14 rounded-xl bg-white dark:bg-[#232323] border border-gray-100 dark:border-[#2a2a2a] p-1 flex items-center justify-center flex-shrink-0">
+                <img :src="item.image" :alt="item.name" class="w-full h-full object-contain drop-shadow-sm">
+            </div>
 
-        <!-- Detalles del Producto y Controles -->
-        <div class="flex-grow flex flex-col justify-between">
-
-            <div class="pr-6">
-                <!-- Nombre -->
+            <!-- Nombre, variantes y precio -->
+            <div class="flex min-w-0 flex-grow flex-col justify-center gap-0.5 pr-6">
                 <p class="font-medium text-sm leading-tight text-gray-900 dark:text-white m-0 line-clamp-2" :title="item.name">
                     {{ item.name }}
                 </p>
 
                 <!-- Mostrar Variantes Seleccionadas (Oculto si no tiene) -->
-                <p class="text-3xs uppercase tracking-widest text-gray-400 dark:text-gray-500 m-0 mt-0.5 truncate"
+                <p class="text-3xs uppercase tracking-widest text-gray-400 dark:text-gray-500 m-0 truncate"
                     v-if="item.selectedVariant && Object.keys(item.selectedVariant).length > 0">
                     <span v-for="(value, key, index) in item.selectedVariant" :key="key">
                         <span class="font-bold">{{ key }}</span>: {{ value }}{{ index <
                             Object.keys(item.selectedVariant).length - 1 ? ' / ' : '' }} </span>
                 </p>
 
-                <!-- Input de Edición de Precio -->
-                <div v-if="isEditingPrice" class="flex items-center gap-1 mt-1.5">
-                    <InputNumber placeholder="$0.00" fluid v-model.number="price" mode="currency" currency="MXN"
-                        locale="es-MX"
-                        :pt="{ input: { root: { class: '!w-24 !h-7 !text-xs' } } }"
-                        @keyup.enter="applyPriceChange" @keyup.esc="cancelPriceEdit" />
-                    <Button icon="pi pi-check" rounded @click="applyPriceChange" size="small" />
-                    <Button icon="pi pi-times" rounded severity="secondary" @click="cancelPriceEdit" size="small" />
-                    <StarIcon v-if="isTierPriceActive" class="size-3.5 text-amber-500 ml-1" v-tooltip.bottom="'Precio original de mayoreo'"/>
-                </div>
+                <!-- Precio unitario editable en sitio -->
+                <Inplace v-if="hasPermission('pos.edit_prices')"
+                    :disabled="isTierPriceActive && !item.isManualPrice"
+                    @open="isEditingPrice = true"
+                    @close="cancelPriceEdit"
+                    :pt="{
+                        root: { class: 'w-fit' },
+                        display: { class: '!p-0 !bg-transparent' },
+                        content: { class: '!p-0 !bg-transparent' }
+                    }">
+                    <template #display>
+                        <span class="flex cursor-pointer items-center gap-1.5 text-xs tabular-nums"
+                            v-tooltip.bottom="isTierPriceActive ? 'Editar precio (anula mayoreo)' : 'Editar precio unitario'">
+                            <del v-if="isItemDiscountApplied" class="text-3xs text-gray-400">{{ formatCurrency(item.original_price) }}</del>
+                            <span class="m-0"
+                                :class="isItemDiscountApplied || isTierPriceActive ? 'font-bold text-gray-900 dark:text-gray-200' : 'text-gray-600 dark:text-gray-400'">
+                                {{ formatCurrency(item.price) }}
+                                <span v-if="item.is_bulk" class="text-3xs font-normal text-gray-400">/ {{ item.measure_unit || 'Ud' }}</span>
+                            </span>
+                            <StarIcon v-if="isTierPriceActive" class="size-3.5 text-amber-500" v-tooltip.bottom="'Precio de mayoreo aplicado'" />
+                            <i class="pi pi-pencil !text-3xs text-gray-400"></i>
+                        </span>
+                    </template>
 
-                <!-- Visualización Normal de Precio Unitario -->
-                <div v-else class="flex items-center gap-2 mt-1">
-                     <p v-if="!isItemDiscountApplied && !isTierPriceActive" class="text-xs tabular-nums text-gray-600 dark:text-gray-400 m-0">
+                    <template #content="{ closeCallback }">
+                        <div class="mt-1 flex items-center gap-1">
+                            <InputNumber placeholder="$0.00" v-model.number="price" mode="currency" currency="MXN"
+                                locale="es-MX"
+                                :pt="{ input: { root: { class: '!w-24 !h-8 !text-xs' } } }"
+                                @keyup.enter="applyPriceChange(closeCallback)" @keyup.esc="closeCallback()" />
+                            <Button icon="pi pi-check" rounded size="small" aria-label="Aplicar precio"
+                                @click="applyPriceChange(closeCallback)" />
+                            <Button icon="pi pi-times" rounded size="small" severity="secondary" aria-label="Cancelar"
+                                @click="closeCallback()" />
+                        </div>
+                    </template>
+                </Inplace>
+
+                <!-- Precio de solo lectura (sin permiso de edición) -->
+                <div v-else class="flex items-center gap-1.5 text-xs tabular-nums">
+                    <del v-if="isItemDiscountApplied" class="text-3xs text-gray-400">{{ formatCurrency(item.original_price) }}</del>
+                    <span class="m-0"
+                        :class="isItemDiscountApplied || isTierPriceActive ? 'font-bold text-gray-900 dark:text-gray-200' : 'text-gray-600 dark:text-gray-400'">
                         {{ formatCurrency(item.price) }}
-                        <!-- Texto de unidad si es a granel -->
-                        <span v-if="item.is_bulk" class="text-3xs text-gray-400 ml-0.5">/ {{ item.measure_unit || 'Ud' }}</span>
-                     </p>
-                     <div v-else class="flex items-center gap-1.5">
-                         <del v-if="item.original_price && item.price < item.original_price" class="text-3xs text-gray-400">{{ formatCurrency(item.original_price) }}</del>
-                         <p class="text-xs font-bold tabular-nums text-gray-900 dark:text-gray-200 m-0">
-                            {{ formatCurrency(item.price) }}
-                            <span v-if="item.is_bulk" class="text-3xs font-normal text-gray-400 ml-0.5">/ {{ item.measure_unit || 'Ud' }}</span>
-                         </p>
-                         <StarIcon v-if="isTierPriceActive" class="size-3.5 text-amber-500" v-tooltip.bottom="'Precio de mayoreo aplicado'"/>
-                     </div>
-
-                     <button v-if="hasPermission('pos.edit_prices')" @click="isEditingPrice = true"
-                         class="text-gray-400 hover:text-primary-500 transition-colors bg-transparent border-none p-0 cursor-pointer flex items-center justify-center disabled:opacity-30 disabled:cursor-not-allowed"
-                         v-tooltip.bottom="isTierPriceActive ? 'Editar precio (anula mayoreo)' : 'Editar precio unitario'"
-                         :disabled="isTierPriceActive && !props.item.isManualPrice">
-                         <i class="pi pi-pencil !text-3xs"></i>
-                     </button>
+                        <span v-if="item.is_bulk" class="text-3xs font-normal text-gray-400">/ {{ item.measure_unit || 'Ud' }}</span>
+                    </span>
+                    <StarIcon v-if="isTierPriceActive" class="size-3.5 text-amber-500" v-tooltip.bottom="'Precio de mayoreo aplicado'" />
                 </div>
             </div>
+        </div>
 
-            <!-- Controles de Cantidad y Total -->
-            <div class="flex justify-between items-end mt-2">
-                <!-- Input de Cantidad (Estilo Integrado) -->
-                <div class="flex items-center gap-1.5 flex-shrink-0">
-                    <InputNumber v-model="quantity" fluid showButtons buttonLayout="horizontal"
-                        :min="item.is_bulk ? 0.001 : 1"
-                        :maxFractionDigits="item.is_bulk ? 3 : 0"
-                        :step="item.is_bulk ? 0.25 : 1"
-                        incrementIcon="pi pi-plus !text-2xs"
-                        decrementIcon="pi pi-minus !text-2xs"
-                        :pt="{
-                            root: { class: 'h-7 max-w-[8.5rem] flex-shrink-0' },
-                            input: { root: { class: 'min-w-0 !w-8 md:!w-10 !h-7 !text-center !text-2xs !font-bold !p-0' } },
-                            incrementButton: { root: { class: '!w-7 !h-7 !px-0 transition-colors' } },
-                            decrementButton: { root: { class: '!w-7 !h-7 !px-0 transition-colors' } }
-                        }"
-                    />
-                    <span v-if="item.is_bulk" class="text-3xs font-bold text-gray-500 uppercase tracking-widest">
-                        {{ item.measure_unit || 'UD' }}
-                    </span>
-                </div>
+        <!-- SEPARADOR: CANTIDAD, PROMOCIONES Y TOTAL (fondo blanco) -->
+        <div class="flex items-center justify-between gap-2 border-t border-gray-200 bg-white px-3 py-2 dark:border-[#3a3a3a] dark:bg-[#232323]">
+            <!-- Input de Cantidad (Estilo Integrado) -->
+            <div class="flex items-center gap-1.5 flex-shrink-0">
+                <InputNumber v-model="quantity" fluid showButtons buttonLayout="horizontal"
+                    :min="minQuantity"
+                    :maxFractionDigits="item.is_bulk ? 3 : 0"
+                    :step="item.is_bulk ? 0.25 : 1"
+                    incrementIcon="pi pi-plus !text-2xs"
+                    :decrementIcon="decrementIconClass"
+                    :pt="{
+                        root: { class: 'h-7 max-w-[8.5rem] flex-shrink-0' },
+                        input: { root: { class: 'min-w-0 !w-8 md:!w-10 !h-7 !text-center !text-2xs !font-bold !p-0' } },
+                        incrementButton: { class: '!w-7 !h-7 !px-0 transition-colors' },
+                        decrementButton: decrementButtonPt
+                    }"
+                />
+                <span v-if="item.is_bulk" class="text-3xs font-bold text-gray-500 uppercase tracking-widest">
+                    {{ item.measure_unit || 'UD' }}
+                </span>
+            </div>
 
-                <!-- Total de Línea y Promociones -->
-                <div class="flex items-center gap-2">
-                     <div v-if="item.promotions && item.promotions.length > 0">
-                        <button @click="togglePromoPopover($event)" class="bg-transparent border-none p-0 cursor-pointer flex items-center justify-center" v-tooltip.bottom="'Ver promociones activas'">
-                            <FireIcon class="size-4"
-                                :class="isPromoActive ? 'text-red-500 animate-pulse' : 'text-gray-400 dark:text-gray-600'" />
-                        </button>
-                        <Popover ref="promoPopover">
-                            <div class="p-4 w-60">
-                                <h4 class="font-medium text-sm mb-3 border-b border-gray-100 dark:border-[#3a3a3a] pb-2 m-0 text-gray-900 dark:text-white tracking-tight">Promociones disponibles</h4>
-                                <div class="space-y-3 max-h-48 overflow-y-auto custom-scrollbar pr-1">
-                                    <div v-for="promo in item.promotions" :key="promo.name">
-                                        <p class="text-2xs font-bold uppercase tracking-widest text-gray-800 dark:text-gray-200 m-0 mb-1">{{ promo.name }}</p>
-                                        <p class="text-xs text-gray-600 dark:text-gray-400 m-0 leading-tight">{{ getPromotionSummary(promo) }}</p>
-                                    </div>
+            <!-- Total de Línea y Promociones -->
+            <div class="flex items-center gap-2">
+                <div v-if="item.promotions && item.promotions.length > 0">
+                    <button @click="togglePromoPopover($event)" class="bg-transparent border-none p-0 cursor-pointer flex items-center justify-center" v-tooltip.bottom="'Ver promociones activas'">
+                        <FireIcon class="size-4"
+                            :class="isPromoActive ? 'text-red-500 animate-pulse' : 'text-gray-400 dark:text-gray-600'" />
+                    </button>
+                    <Popover ref="promoPopover">
+                        <div class="p-4 w-60">
+                            <h4 class="font-medium text-sm mb-3 border-b border-gray-100 dark:border-[#3a3a3a] pb-2 m-0 text-gray-900 dark:text-white tracking-tight">Promociones disponibles</h4>
+                            <div class="space-y-3 max-h-48 overflow-y-auto custom-scrollbar pr-1">
+                                <div v-for="promo in item.promotions" :key="promo.name">
+                                    <p class="text-2xs font-bold uppercase tracking-widest text-gray-800 dark:text-gray-200 m-0 mb-1">{{ promo.name }}</p>
+                                    <p class="text-xs text-gray-600 dark:text-gray-400 m-0 leading-tight">{{ getPromotionSummary(promo) }}</p>
                                 </div>
                             </div>
-                        </Popover>
-                    </div>
-                    <!-- Total en la partida -->
-                    <p class="font-light tracking-tight text-lg text-gray-900 dark:text-white m-0 leading-none">
-                        {{ formatCurrency(item.price * quantity) }}
-                    </p>
+                        </div>
+                    </Popover>
                 </div>
+                <!-- Total en la partida -->
+                <p class="font-light tracking-tight text-lg text-gray-900 dark:text-white m-0 leading-none">
+                    {{ formatCurrency(item.price * quantity) }}
+                </p>
             </div>
         </div>
 

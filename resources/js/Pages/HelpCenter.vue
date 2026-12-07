@@ -132,10 +132,10 @@ const chartData = [40, 70, 45, 90, 60, 85, 100];
 
             <!-- Derecha: Links Alineados -->
             <div class="flex items-center gap-6">
-                <Link href="/" class="text-sm font-medium text-gray-500 hover:text-[#F68C0F] dark:hover:text-[#F68C0F] transition-colors whitespace-nowrap">
+                <Link href="/" class="text-sm font-medium text-gray-500 hover:text-[#FE6A12] dark:hover:text-[#FE6A12] transition-colors whitespace-nowrap">
                     Volver al inicio
                 </Link>
-                <Link :href="route('login')" class="bg-[#F68C0F] text-white px-6 py-2.5 rounded-full text-sm font-bold hover:bg-orange-600 transition-all shadow-md hover:shadow-lg transform active:scale-95 whitespace-nowrap">
+                <Link :href="route('login')" class="bg-[#FE6A12] text-white px-6 py-2.5 rounded-full text-sm font-bold hover:bg-orange-600 transition-all shadow-md hover:shadow-lg transform active:scale-95 whitespace-nowrap">
                     Iniciar sesión
                 </Link>
             </div>
@@ -148,14 +148,14 @@ const chartData = [40, 70, 45, 90, 60, 85, 100];
             </h1>
             <div class="relative max-w-2xl mx-auto group">
                 <div class="absolute inset-y-0 left-0 pl-5 flex items-center pointer-events-none">
-                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-6 h-6 text-gray-400 group-focus-within:text-[#F68C0F] transition-colors">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-6 h-6 text-gray-400 group-focus-within:text-[#FE6A12] transition-colors">
                         <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z" />
                     </svg>
                 </div>
                 <input 
                     type="text" 
                     placeholder="Buscar temas (ej. 'restablecer contraseña')" 
-                    class="w-full pl-14 pr-6 py-5 bg-white dark:bg-gray-900 border-none rounded-2xl shadow-xl shadow-gray-200/50 dark:shadow-none ring-1 ring-gray-200 dark:ring-gray-800 text-lg placeholder-gray-400 focus:ring-2 focus:ring-[#F68C0F] transition-all"
+                    class="w-full pl-14 pr-6 py-5 bg-white dark:bg-gray-900 border-none rounded-2xl shadow-xl shadow-gray-200/50 dark:shadow-none ring-1 ring-gray-200 dark:ring-gray-800 text-lg placeholder-gray-400 focus:ring-2 focus:ring-[#FE6A12] transition-all"
                 >
             </div>
         </div>
@@ -165,7 +165,7 @@ const chartData = [40, 70, 45, 90, 60, 85, 100];
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
                 <div v-for="(topic, index) in topics" :key="index" 
                      @click="openModal(topic)"
-                     class="bg-white dark:bg-gray-900 p-8 rounded-3xl shadow-sm border border-gray-100 dark:border-gray-800 hover:shadow-2xl hover:border-[#F68C0F]/30 hover:-translate-y-1 transition-all duration-300 cursor-pointer group relative overflow-hidden">
+                     class="bg-white dark:bg-gray-900 p-8 rounded-3xl shadow-sm border border-gray-100 dark:border-gray-800 hover:shadow-2xl hover:border-[#FE6A12]/30 hover:-translate-y-1 transition-all duration-300 cursor-pointer group relative overflow-hidden">
                     
                     <!-- Decoración de fondo sutil -->
                     <div class="absolute top-0 right-0 w-24 h-24 bg-gray-50 dark:bg-gray-800 rounded-bl-[100px] -mr-4 -mt-4 transition-all group-hover:scale-150 group-hover:bg-orange-50 dark:group-hover:bg-orange-900/20 z-0"></div>
@@ -175,7 +175,7 @@ const chartData = [40, 70, 45, 90, 60, 85, 100];
                         <h3 class="text-xl font-bold text-gray-900 dark:text-white mb-2">{{ topic.title }}</h3>
                         <p class="text-gray-500 dark:text-gray-400 leading-relaxed text-sm">{{ topic.desc }}</p>
                         
-                        <div class="mt-4 flex items-center text-[#F68C0F] font-semibold text-sm opacity-0 group-hover:opacity-100 transform translate-y-2 group-hover:translate-y-0 transition-all duration-300">
+                        <div class="mt-4 flex items-center text-[#FE6A12] font-semibold text-sm opacity-0 group-hover:opacity-100 transform translate-y-2 group-hover:translate-y-0 transition-all duration-300">
                             Ver más <span class="ml-1">&rarr;</span>
                         </div>
                     </div>
@@ -191,11 +191,11 @@ const chartData = [40, 70, 45, 90, 60, 85, 100];
                     <div v-for="(faq, index) in faqs" :key="index" 
                          class="border-b border-gray-100 dark:border-gray-800 last:border-0 pb-4">
                         <button @click="toggleFaq(index)" class="w-full flex justify-between items-center py-4 text-left group">
-                            <span class="text-lg font-medium text-gray-900 dark:text-gray-200 group-hover:text-[#F68C0F] transition-colors">
+                            <span class="text-lg font-medium text-gray-900 dark:text-gray-200 group-hover:text-[#FE6A12] transition-colors">
                                 {{ faq.question }}
                             </span>
-                            <span class="ml-4 flex-shrink-0 w-8 h-8 rounded-full bg-gray-50 dark:bg-gray-800 flex items-center justify-center text-gray-400 group-hover:bg-orange-50 group-hover:text-[#F68C0F] transition-all"
-                                  :class="{ 'rotate-180 bg-orange-50 text-[#F68C0F]': faq.open }">
+                            <span class="ml-4 flex-shrink-0 w-8 h-8 rounded-full bg-gray-50 dark:bg-gray-800 flex items-center justify-center text-gray-400 group-hover:bg-orange-50 group-hover:text-[#FE6A12] transition-all"
+                                  :class="{ 'rotate-180 bg-orange-50 text-[#FE6A12]': faq.open }">
                                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" class="w-4 h-4"><path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5" /></svg>
                             </span>
                         </button>
@@ -217,20 +217,20 @@ const chartData = [40, 70, 45, 90, 60, 85, 100];
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <div>
                             <label class="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2 ml-1">Nombre</label>
-                            <input v-model="form.name" type="text" required class="w-full px-4 py-3 rounded-xl border-gray-200 dark:border-gray-700 dark:bg-gray-900 focus:border-[#F68C0F] focus:ring-[#F68C0F] transition-shadow">
+                            <input v-model="form.name" type="text" required class="w-full px-4 py-3 rounded-xl border-gray-200 dark:border-gray-700 dark:bg-gray-900 focus:border-[#FE6A12] focus:ring-[#FE6A12] transition-shadow">
                         </div>
                         <div>
                             <label class="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2 ml-1">Correo electrónico</label>
-                            <input v-model="form.email" type="email" required class="w-full px-4 py-3 rounded-xl border-gray-200 dark:border-gray-700 dark:bg-gray-900 focus:border-[#F68C0F] focus:ring-[#F68C0F] transition-shadow">
+                            <input v-model="form.email" type="email" required class="w-full px-4 py-3 rounded-xl border-gray-200 dark:border-gray-700 dark:bg-gray-900 focus:border-[#FE6A12] focus:ring-[#FE6A12] transition-shadow">
                         </div>
                     </div>
                     
                     <div>
                         <label class="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2 ml-1">Mensaje</label>
-                        <textarea v-model="form.message" rows="4" required class="w-full px-4 py-3 rounded-xl border-gray-200 dark:border-gray-700 dark:bg-gray-900 focus:border-[#F68C0F] focus:ring-[#F68C0F] transition-shadow" placeholder="Describe tu problema..."></textarea>
+                        <textarea v-model="form.message" rows="4" required class="w-full px-4 py-3 rounded-xl border-gray-200 dark:border-gray-700 dark:bg-gray-900 focus:border-[#FE6A12] focus:ring-[#FE6A12] transition-shadow" placeholder="Describe tu problema..."></textarea>
                     </div>
 
-                    <button :disabled="isSending" type="submit" class="w-full bg-[#F68C0F] hover:bg-orange-600 text-white font-bold py-4 rounded-xl shadow-lg shadow-orange-500/30 transition-all transform active:scale-95 disabled:opacity-70 disabled:cursor-not-allowed">
+                    <button :disabled="isSending" type="submit" class="w-full bg-[#FE6A12] hover:bg-orange-600 text-white font-bold py-4 rounded-xl shadow-lg shadow-orange-500/30 transition-all transform active:scale-95 disabled:opacity-70 disabled:cursor-not-allowed">
                         <span v-if="!isSending">Enviar Mensaje</span>
                         <span v-else>Enviando...</span>
                     </button>
@@ -280,21 +280,21 @@ const chartData = [40, 70, 45, 90, 60, 85, 100];
 
                                     <!-- Paso 1 -->
                                     <div class="relative pl-16 mb-8 group">
-                                        <div class="absolute left-0 top-0 w-14 h-14 bg-white dark:bg-gray-800 border-2 border-[#F68C0F] text-[#F68C0F] rounded-2xl flex items-center justify-center font-bold text-xl shadow-lg z-10 group-hover:bg-[#F68C0F] group-hover:text-white transition-colors duration-300">1</div>
+                                        <div class="absolute left-0 top-0 w-14 h-14 bg-white dark:bg-gray-800 border-2 border-[#FE6A12] text-[#FE6A12] rounded-2xl flex items-center justify-center font-bold text-xl shadow-lg z-10 group-hover:bg-[#FE6A12] group-hover:text-white transition-colors duration-300">1</div>
                                         <h4 class="text-xl font-bold text-gray-900 dark:text-white mb-1">Crea tu cuenta</h4>
                                         <p class="text-gray-500 dark:text-gray-400 leading-relaxed">Ingresa tus datos básicos y verifica tu correo electrónico para activar tu perfil de administrador.</p>
                                     </div>
 
                                     <!-- Paso 2 -->
                                     <div class="relative pl-16 mb-8 group">
-                                        <div class="absolute left-0 top-0 w-14 h-14 bg-white dark:bg-gray-800 border-2 border-gray-200 dark:border-gray-700 text-gray-400 rounded-2xl flex items-center justify-center font-bold text-xl shadow-sm z-10 group-hover:border-[#F68C0F] group-hover:text-[#F68C0F] transition-all duration-300">2</div>
+                                        <div class="absolute left-0 top-0 w-14 h-14 bg-white dark:bg-gray-800 border-2 border-gray-200 dark:border-gray-700 text-gray-400 rounded-2xl flex items-center justify-center font-bold text-xl shadow-sm z-10 group-hover:border-[#FE6A12] group-hover:text-[#FE6A12] transition-all duration-300">2</div>
                                         <h4 class="text-xl font-bold text-gray-900 dark:text-white mb-1">Configura tu Negocio</h4>
                                         <p class="text-gray-500 dark:text-gray-400 leading-relaxed">Añade el nombre de tu tienda, logo y dirección. Esto aparecerá en tus tickets de venta.</p>
                                     </div>
 
                                     <!-- Paso 3 -->
                                     <div class="relative pl-16 mb-8 group">
-                                        <div class="absolute left-0 top-0 w-14 h-14 bg-white dark:bg-gray-800 border-2 border-gray-200 dark:border-gray-700 text-gray-400 rounded-2xl flex items-center justify-center font-bold text-xl shadow-sm z-10 group-hover:border-[#F68C0F] group-hover:text-[#F68C0F] transition-all duration-300">3</div>
+                                        <div class="absolute left-0 top-0 w-14 h-14 bg-white dark:bg-gray-800 border-2 border-gray-200 dark:border-gray-700 text-gray-400 rounded-2xl flex items-center justify-center font-bold text-xl shadow-sm z-10 group-hover:border-[#FE6A12] group-hover:text-[#FE6A12] transition-all duration-300">3</div>
                                         <h4 class="text-xl font-bold text-gray-900 dark:text-white mb-1">Sube tus Productos</h4>
                                         <p class="text-gray-500 dark:text-gray-400 leading-relaxed">Usa la carga masiva de Excel o escanea los códigos de barras de tus artículos uno por uno.</p>
                                     </div>
@@ -314,8 +314,8 @@ const chartData = [40, 70, 45, 90, 60, 85, 100];
 
                                 <div class="grid grid-cols-1 gap-4">
                                     <!-- Paso 1 -->
-                                    <div class="bg-gray-50 dark:bg-gray-800 p-5 rounded-2xl border border-gray-100 dark:border-gray-700 flex items-start gap-4 hover:border-[#F68C0F]/50 transition-colors">
-                                        <div class="w-10 h-10 rounded-full bg-orange-100 text-[#F68C0F] flex items-center justify-center shrink-0">
+                                    <div class="bg-gray-50 dark:bg-gray-800 p-5 rounded-2xl border border-gray-100 dark:border-gray-700 flex items-start gap-4 hover:border-[#FE6A12]/50 transition-colors">
+                                        <div class="w-10 h-10 rounded-full bg-orange-100 text-[#FE6A12] flex items-center justify-center shrink-0">
                                             <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-5 h-5"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" /></svg>
                                         </div>
                                         <div>
@@ -325,8 +325,8 @@ const chartData = [40, 70, 45, 90, 60, 85, 100];
                                     </div>
 
                                     <!-- Paso 2 -->
-                                    <div class="bg-gray-50 dark:bg-gray-800 p-5 rounded-2xl border border-gray-100 dark:border-gray-700 flex items-start gap-4 hover:border-[#F68C0F]/50 transition-colors">
-                                        <div class="w-10 h-10 rounded-full bg-orange-100 text-[#F68C0F] flex items-center justify-center shrink-0">
+                                    <div class="bg-gray-50 dark:bg-gray-800 p-5 rounded-2xl border border-gray-100 dark:border-gray-700 flex items-start gap-4 hover:border-[#FE6A12]/50 transition-colors">
+                                        <div class="w-10 h-10 rounded-full bg-orange-100 text-[#FE6A12] flex items-center justify-center shrink-0">
                                             <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-5 h-5"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 0 0-3.375-3.375h-1.5A1.125 1.125 0 0 1 13.5 7.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 0 0-9-9Z" /></svg>
                                         </div>
                                         <div>
@@ -336,8 +336,8 @@ const chartData = [40, 70, 45, 90, 60, 85, 100];
                                     </div>
 
                                     <!-- Paso 3 -->
-                                    <div class="bg-gray-50 dark:bg-gray-800 p-5 rounded-2xl border border-gray-100 dark:border-gray-700 flex items-start gap-4 hover:border-[#F68C0F]/50 transition-colors">
-                                        <div class="w-10 h-10 rounded-full bg-orange-100 text-[#F68C0F] flex items-center justify-center shrink-0">
+                                    <div class="bg-gray-50 dark:bg-gray-800 p-5 rounded-2xl border border-gray-100 dark:border-gray-700 flex items-start gap-4 hover:border-[#FE6A12]/50 transition-colors">
+                                        <div class="w-10 h-10 rounded-full bg-orange-100 text-[#FE6A12] flex items-center justify-center shrink-0">
                                             <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-5 h-5"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h3.75M9 15h3.75M9 18h3.75m3 .75H18a2.25 2.25 0 0 0 2.25-2.25V6.108c0-1.135-.845-2.098-1.976-2.192a48.424 48.424 0 0 0-1.123-.08m-5.801 0c-.065.21-.1.433-.1.664 0 .414.336.75.75.75h4.5a.75.75 0 0 0 .75-.75 2.25 2.25 0 0 0-.1-.664m-5.8 0A2.251 2.251 0 0 1 13.5 2.25H15c1.012 0 1.867.668 2.15 1.586m-5.8 0c-.376.023-.75.05-1.124.08C9.095 4.01 8.25 4.973 8.25 6.108V8.25m0 0H4.875c-.621 0-1.125.504-1.125 1.125v11.25c0 .621.504 1.125 1.125 1.125h9.75c.621 0 1.125-.504 1.125-1.125V9.375c0-.621-.504-1.125-1.125-1.125H8.25ZM6.75 12h.008v.008H6.75V12Zm0 3h.008v.008H6.75V15Zm0 3h.008v.008H6.75V18Z" /></svg>
                                         </div>
                                         <div>
@@ -347,8 +347,8 @@ const chartData = [40, 70, 45, 90, 60, 85, 100];
                                     </div>
 
                                     <!-- Paso 4 -->
-                                    <div class="bg-gray-50 dark:bg-gray-800 p-5 rounded-2xl border border-gray-100 dark:border-gray-700 flex items-start gap-4 hover:border-[#F68C0F]/50 transition-colors">
-                                        <div class="w-10 h-10 rounded-full bg-orange-100 text-[#F68C0F] flex items-center justify-center shrink-0">
+                                    <div class="bg-gray-50 dark:bg-gray-800 p-5 rounded-2xl border border-gray-100 dark:border-gray-700 flex items-start gap-4 hover:border-[#FE6A12]/50 transition-colors">
+                                        <div class="w-10 h-10 rounded-full bg-orange-100 text-[#FE6A12] flex items-center justify-center shrink-0">
                                             <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-5 h-5"><path stroke-linecap="round" stroke-linejoin="round" d="M6 12L3.269 3.126A59.768 59.768 0 0 1 21.485 12 59.77 59.77 0 0 1 3.27 20.876L5.999 12zm0 0h7.5" /></svg>
                                         </div>
                                         <div>
@@ -375,7 +375,7 @@ const chartData = [40, 70, 45, 90, 60, 85, 100];
                                         <p class="text-sm text-gray-500 dark:text-gray-400 mb-4 leading-relaxed">
                                             Requiere descargar e instalar un <strong>plugin especializado</strong> en tu computadora.
                                         </p>
-                                        <a href="https://api.whatsapp.com/send?phone=523321705650" target="_blank" class="mt-auto inline-flex items-center gap-2 text-sm font-bold text-[#F68C0F] hover:text-orange-600 bg-orange-50 dark:bg-orange-900/20 px-4 py-2 rounded-full transition-colors">
+                                        <a href="https://api.whatsapp.com/send?phone=523321705650" target="_blank" class="mt-auto inline-flex items-center gap-2 text-sm font-bold text-[#FE6A12] hover:text-orange-600 bg-orange-50 dark:bg-orange-900/20 px-4 py-2 rounded-full transition-colors">
                                             <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18.364 5.636l-3.536 3.536m0 5.656l3.536 3.536M9.172 9.172L5.636 5.636m3.536 9.192l-3.536 3.536M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-5 0a4 4 0 11-8 0 4 4 0 018 0z" /></svg>
                                             Solicitar Ayuda Remota
                                         </a>
@@ -417,7 +417,7 @@ const chartData = [40, 70, 45, 90, 60, 85, 100];
                                     
                                     <!-- Barras animadas -->
                                     <div v-for="(val, idx) in chartData" :key="idx" 
-                                         class="w-full bg-[#F68C0F] dark:bg-orange-500 rounded-t-lg relative group transition-all duration-500 hover:bg-orange-600 cursor-pointer"
+                                         class="w-full bg-[#FE6A12] dark:bg-orange-500 rounded-t-lg relative group transition-all duration-500 hover:bg-orange-600 cursor-pointer"
                                          :style="{ height: val + '%' }">
                                         
                                         <!-- Tooltip al hover -->
@@ -432,7 +432,7 @@ const chartData = [40, 70, 45, 90, 60, 85, 100];
                                 
                                 <div class="mt-6 flex gap-4 text-sm text-gray-500">
                                     <div class="flex items-center gap-2">
-                                        <span class="w-3 h-3 rounded-full bg-[#F68C0F]"></span> Ventas
+                                        <span class="w-3 h-3 rounded-full bg-[#FE6A12]"></span> Ventas
                                     </div>
                                     <div class="flex items-center gap-2">
                                         <span class="w-3 h-3 rounded-full bg-gray-300 dark:bg-gray-600"></span> Meta

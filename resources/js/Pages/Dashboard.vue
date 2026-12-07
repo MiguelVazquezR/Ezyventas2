@@ -313,7 +313,7 @@ const getExpirationSeverity = (days) => {
                             <div v-for="day in stats.weekly_sales_trend" :key="day.day"
                                 class="text-center w-full group flex flex-col items-center justify-end h-[150px]">
                                 <div v-tooltip.top="formatCurrency(day.total)"
-                                    class="bg-primary-500/80 dark:bg-primary-500/60 w-full max-w-[40px] rounded-t-lg mx-auto transition-all duration-500 group-hover:bg-primary-500 group-hover:shadow-[0_0_15px_rgba(246,140,15,0.5)] cursor-pointer relative"
+                                    class="bg-primary-500/80 dark:bg-primary-500/60 w-full max-w-[40px] rounded-t-lg mx-auto transition-all duration-500 group-hover:bg-primary-500 group-hover:shadow-[0_0_15px_rgba(254, 106, 18,0.5)] cursor-pointer relative"
                                     :style="{ height: `${(day.total / maxWeeklySale) * 100}%`, minHeight: '4px' }">
                                     <div class="absolute -top-6 left-1/2 -translate-x-1/2 opacity-0 group-hover:opacity-100 transition-opacity text-2xs font-bold text-gray-700 dark:text-gray-200 pointer-events-none">
                                         {{ formatCurrency(day.total).split('.')[0] }}

@@ -27,21 +27,47 @@ const neutralScale = {
     950: grayToken(950),
 };
 
+/**
+ * Danger scale shared with Tailwind.
+ *
+ * Anchored on the brand danger red (#EC003F at step 500), declared once in
+ * resources/css/app.css. Overriding the primitive palette makes every
+ * danger/error token resolve to the same red the Tailwind red-* utilities use.
+ */
+const dangerToken = (step) => `rgb(var(--ez-red-${step}))`;
+
+const dangerScale = {
+    50: dangerToken(50),
+    100: dangerToken(100),
+    200: dangerToken(200),
+    300: dangerToken(300),
+    400: dangerToken(400),
+    500: dangerToken(500),
+    600: dangerToken(600),
+    700: dangerToken(700),
+    800: dangerToken(800),
+    900: dangerToken(900),
+    950: dangerToken(950),
+};
+
 const Ezyventas = definePreset(Aura, {
+    primitive: {
+        red: dangerScale
+    },
     semantic: {
         // Brand orange
         primary: {
-            50: '#FEF4E7',
-            100: '#FDE6C8',
-            200: '#FBD3A0',
-            300: '#F9B96F',
-            400: '#F79F43',
-            500: '#F68C0F',
-            600: '#DD7A08',
-            700: '#B85F06',
-            800: '#944C08',
-            900: '#7C4112',
-            950: '#422007'
+            50: '#FFF4EC',
+            100: '#FFE4D2',
+            200: '#FFC7A6',
+            300: '#FFA573',
+            400: '#FF8742',
+            500: '#FE6A12',
+            600: '#E25A08',
+            700: '#BC4A06',
+            800: '#973C08',
+            900: '#7A330A',
+            950: '#421A05'
         },
         colorScheme: {
             light: {

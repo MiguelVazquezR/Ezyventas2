@@ -63,6 +63,20 @@ class ServiceOrderController extends Controller implements HasMiddleware
             });
         }
 
+        // Pastillas de estatus: se cuentan antes de aplicar el filtro para que el
+        // usuario siempre vea el total de cada estado.
+        $statusCounts = ['all' => (clone $query)->count()];
+
+        foreach (ServiceOrderStatus::cases() as $statusOption) {
+            $statusCounts[$statusOption->value] = (clone $query)
+                ->where('status', $statusOption->value)
+                ->count();
+        }
+
+        if (ServiceOrderStatus::tryFrom((string) $request->input('status'))) {
+            $query->where('status', $request->input('status'));
+        }
+
         $query->orderBy($request->input('sortField', 'received_at'), $request->input('sortOrder', 'desc'));
 
         $availableTemplates = $user->branch->printTemplates()
@@ -72,8 +86,9 @@ class ServiceOrderController extends Controller implements HasMiddleware
 
         return Inertia::render('ServiceOrder/Index', [
             'serviceOrders' => $query->paginate($request->input('rows', 20))->withQueryString(),
-            'filters' => $request->only(['search', 'sortField', 'sortOrder']),
+            'filters' => $request->only(['search', 'status', 'sortField', 'sortOrder']),
             'availableTemplates' => $availableTemplates,
+            'statusCounts' => $statusCounts,
         ]);
     }
 

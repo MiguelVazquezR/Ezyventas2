@@ -1,40 +1,90 @@
 <script setup>
-import { ref, watch } from 'vue';
-import { Head, router, usePage, Link } from '@inertiajs/vue3';
+import { computed, ref } from 'vue';
+import { router, usePage, Link } from '@inertiajs/vue3';
 import AppLayout from '@/Layouts/AppLayout.vue';
-import { useConfirm } from "primevue/useconfirm";
+import { useConfirm } from 'primevue/useconfirm';
 import ImportServicesModal from './Partials/ImportServicesModal.vue';
-import { usePermissions } from '@/Composables';
-
-// Importamos el nuevo componente
 import ServiceDrawerDetails from './Partials/ServiceDrawerDetails.vue';
+import PageHeader from '@/Components/Tables/PageHeader.vue';
+import TableToolbar from '@/Components/Tables/TableToolbar.vue';
+import FilterPanel from '@/Components/Tables/FilterPanel.vue';
+import TableCardList from '@/Components/Tables/TableCardList.vue';
+import EmptyState from '@/Components/Tables/EmptyState.vue';
+import ColumnFilterMenu from '@/Components/Tables/ColumnFilterMenu.vue';
+import { dataTablePt, drawerPt, menuPt, selectPt, tagPt } from '@/Components/Tables/pt';
+import { usePermissions } from '@/Composables';
+import { useTableQuery } from '@/Composables/useTableQuery';
 
 const props = defineProps({
     services: Object,
     filters: Object,
+    categories: { type: Array, default: () => [] },
     serviceLimitReached: Boolean,
 });
 
 const page = usePage();
-
 const confirm = useConfirm();
 const { hasPermission } = usePermissions();
 
-// --- Estado y Lógica ---
+// --- LISTADO: búsqueda, orden, paginación y filtros (todo vive en la URL) ---
+const {
+    search,
+    filterValues,
+    sortField,
+    sortOrderNumber,
+    sortValue,
+    activeFilterCount,
+    onSort,
+    onPage,
+    setFilter,
+    clearFilters,
+    resetAll,
+} = useTableQuery({
+    routeName: 'services.index',
+    filters: props.filters,
+    defaults: { category_id: null },
+    defaultSortField: 'created_at',
+    defaultSortOrder: 'desc',
+    rows: 20,
+});
+
+const isFiltersOpen = ref(false);
+
+const sortOptions = [
+    { label: 'Más recientes', value: 'created_at:desc' },
+    { label: 'Nombre (A-Z)', value: 'name:asc' },
+    { label: 'Categoría (A-Z)', value: 'category.name:asc' },
+    { label: 'Precio mayor', value: 'base_price:desc' },
+    { label: 'Precio menor', value: 'base_price:asc' },
+];
+
+const categoryOptions = computed(() => [
+    { label: 'Todas las categorías', value: null },
+    ...props.categories.map((category) => ({ label: category.name, value: category.id })),
+]);
+
+// --- ESTADO DE SELECCIÓN, MENÚS Y MODALES ---
 const selectedServices = ref([]);
-const searchTerm = ref(props.filters.search || '');
 const showImportModal = ref(false);
 
-// Estado para el Drawer (Panel lateral)
 const isDrawerVisible = ref(false);
 const drawerService = ref(null);
 
 const headerMenu = ref();
-const toggleHeaderMenu = (event) => {
-    headerMenu.value.toggle(event);
-};
-const splitButtonItems = ref([
-    { label: 'Exportar Servicios', icon: 'pi pi-download', command: () => window.location.href = route('import-export.services.export') },
+const toggleHeaderMenu = (event) => headerMenu.value.toggle(event);
+
+// "Más opciones": importación y exportación del catálogo de servicios.
+const toolbarMenuItems = computed(() => [
+    {
+        label: 'Importar servicios',
+        icon: 'pi pi-upload',
+        command: () => { showImportModal.value = true; },
+    },
+    {
+        label: 'Exportar servicios',
+        icon: 'pi pi-download',
+        command: () => { window.location.href = route('import-export.services.export'); },
+    },
 ]);
 
 const menu = ref();
@@ -42,35 +92,41 @@ const selectedServiceForMenu = ref(null);
 
 const deleteSingleService = () => {
     if (!selectedServiceForMenu.value) return;
-    confirm.require({
-        message: `¿Estás seguro de que quieres eliminar "${selectedServiceForMenu.value.name}"?`,
-        header: 'Confirmar Eliminación',
-        icon: 'pi pi-exclamation-triangle',
-        acceptClass: 'p-button-danger',
-        accept: () => {
-            router.delete(route('services.destroy', selectedServiceForMenu.value.id), {
-                preserveScroll: true,
-                onSuccess: () => {
-                    selectedServices.value = selectedServices.value.filter(s => s.id !== selectedServiceForMenu.value.id);
-                    if (drawerService.value?.id === selectedServiceForMenu.value.id) {
-                        isDrawerVisible.value = false;
-                    }
-                }
-            });
-        }
-    });
-};
 
-const deleteSelectedServices = () => {
+    const serviceToDelete = selectedServiceForMenu.value;
+
     confirm.require({
-        message: `¿Estás seguro de que quieres eliminar los ${selectedServices.value.length} servicios seleccionados?`,
-        header: 'Eliminación Masiva',
+        message: `¿Estás seguro de que quieres eliminar "${serviceToDelete.name}"?`,
+        header: 'Confirmar eliminación',
         icon: 'pi pi-exclamation-triangle',
         acceptClass: 'p-button-danger',
         acceptLabel: 'Sí, eliminar',
         rejectLabel: 'Cancelar',
         accept: () => {
-            const idsToDelete = selectedServices.value.map(s => s.id);
+            router.delete(route('services.destroy', serviceToDelete.id), {
+                preserveScroll: true,
+                onSuccess: () => {
+                    selectedServices.value = selectedServices.value.filter((service) => service.id !== serviceToDelete.id);
+                    if (drawerService.value?.id === serviceToDelete.id) {
+                        isDrawerVisible.value = false;
+                    }
+                },
+            });
+        },
+    });
+};
+
+const deleteSelectedServices = () => {
+    confirm.require({
+        message: `¿Estás seguro de que quieres eliminar los ${selectedServices.value.length} servicios seleccionados? Esta acción no se puede deshacer.`,
+        header: 'Confirmación de eliminación masiva',
+        icon: 'pi pi-exclamation-triangle',
+        acceptClass: 'p-button-danger',
+        acceptLabel: 'Sí, eliminar',
+        rejectLabel: 'Cancelar',
+        accept: () => {
+            const idsToDelete = selectedServices.value.map((service) => service.id);
+
             router.post(route('services.batchDestroy'), { ids: idsToDelete }, {
                 onSuccess: () => {
                     selectedServices.value = [];
@@ -78,7 +134,7 @@ const deleteSelectedServices = () => {
                 },
                 preserveScroll: true,
             });
-        }
+        },
     });
 };
 
@@ -93,55 +149,10 @@ const toggleMenu = (event, data) => {
     selectedServiceForMenu.value = data;
     menu.value.toggle(event);
 };
-
-const fetchData = (options = {}) => {
-    const queryParams = {
-        page: options.page || 1,
-        rows: options.rows || props.services.per_page,
-        sortField: options.sortField || props.filters.sortField,
-        sortOrder: options.sortOrder === 1 ? 'asc' : (options.sortOrder === -1 ? 'desc' : (props.filters.sortOrder || 'desc')),
-        search: searchTerm.value,
-    };
-    router.get(route('services.index'), queryParams, { preserveState: true, replace: true });
-};
-
-const onPage = (event) => fetchData({ page: event.page + 1, rows: event.rows });
-const onSort = (event) => fetchData({ sortField: event.sortField, sortOrder: event.sortOrder });
-watch(searchTerm, () => fetchData());
-
-// --- ORDEN EN MÓVIL (la tabla no se muestra en pantallas pequeñas) ---
-const MOBILE_SORT_OPTIONS = [
-    { label: 'Más recientes', value: 'created_at:desc' },
-    { label: 'Nombre (A-Z)', value: 'name:asc' },
-    { label: 'Categoría (A-Z)', value: 'category.name:asc' },
-    { label: 'Precio mayor', value: 'base_price:desc' },
-    { label: 'Precio menor', value: 'base_price:asc' },
-];
-
-const mobileSort = ref(`${props.filters.sortField || 'created_at'}:${props.filters.sortOrder || 'desc'}`);
-
-watch(mobileSort, (value) => {
-    if (!value) return;
-    const [sortField, sortOrder] = value.split(':');
-    fetchData({ sortField, sortOrder: sortOrder === 'asc' ? 1 : -1 });
-});
-
-// Mantiene el selector sincronizado cuando se ordena desde la tabla de escritorio.
-watch(() => [props.filters.sortField, props.filters.sortOrder], ([sortField, sortOrder]) => {
-    const next = `${sortField || 'created_at'}:${sortOrder || 'desc'}`;
-    if (MOBILE_SORT_OPTIONS.some((option) => option.value === next) && next !== mobileSort.value) {
-        mobileSort.value = next;
-    }
-});
-
-const formatCurrency = (value) => {
-    const num = Number(value);
-    if (isNaN(num)) return '$0.00';
-    return new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN' }).format(num);
-};
-
+// --- NAVEGACIÓN ---
 const onRowClick = (event) => {
     const target = event.originalEvent.target;
+
     if (target.closest('button') || target.closest('.p-button') || target.closest('.p-checkbox')) {
         return;
     }
@@ -161,257 +172,188 @@ const openService = (service) => {
     }
 };
 
-const goToDetails = (id) => {
-    router.visit(route('services.show', id));
+const goToDetails = (id) => router.visit(route('services.show', id));
+const goToEdit = (id) => router.visit(route('services.edit', id));
+
+// --- HELPERS DE FORMATO ---
+const formatCurrency = (value) => {
+    const num = Number(value);
+    if (Number.isNaN(num)) return '$0.00';
+    return new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN' }).format(num);
 };
 
-const goToEdit = (id) => {
-    router.visit(route('services.edit', id));
-};
-
-// --- TESLA UI PASS-THROUGH (PT) CONFIGURATIONS ---
-const menuPt = {
-    root: { class: '!p-2' },
-    content: { class: '!transition-colors' },
-    label: { class: 'text-sm font-medium' },
-    icon: { class: '!text-sm mr-3' }
-};
-
-const dataTablePt = {
-    root: { class: 'overflow-hidden' },
-    headerCell: { class: 'text-2xs uppercase tracking-widest font-bold py-4 px-4' },
-    bodyRow: { class: 'transition-colors text-sm group' },
-    bodyCell: { class: 'py-4 px-4' },
-    paginator: { root: { class: 'p-3' } }
-};
-
-const inputPt = {
-    root: { class: 'transition-colors !py-2 !text-sm w-full' }
-};
-
-const tagPt = {
-    root: { class: '!px-3 !py-1 !text-2xs !uppercase !tracking-widest !font-bold' },
-    icon: { class: '!text-2xs !mr-1.5' }
-};
-
-const selectPt = {
-    root: { class: 'transition-colors !text-sm w-full' },
-    label: { class: '!text-sm !py-2' },
-    dropdown: { class: '!text-sm' },
-    panel: { class: '!p-2' },
-    item: { class: '!text-sm' }
-};
-
-const drawerPt = {
-    header: { class: 'px-6 py-5' },
-    title: { class: 'text-lg font-medium tracking-tight m-0' },
-    content: { class: 'p-0 custom-scrollbar' },
-    closeButton: { class: 'transition-colors w-8 h-8 flex items-center justify-center' },
-    closeButtonIcon: { class: '!text-sm' },
-    mask: { class: 'backdrop-blur-sm' }
-};
+const variantCount = (service) => (service.variants ? service.variants.length : 0);
 </script>
 
 <template>
-    <Head title="Catálogo de servicios" />
-    <AppLayout>
-        <div class="w-full px-3 sm:px-4 lg:px-6 py-4 md:py-6 space-y-4 md:space-y-6">
+    <AppLayout title="Catálogo de servicios">
+        <div class="w-full px-3 sm:px-4 lg:px-6 py-4 md:py-6 space-y-4">
+            <PageHeader title="Catálogo de servicios">
+                <template #actions>
+                    <Button
+                        v-if="hasPermission('services.catalog.create')"
+                        label="Nuevo servicio"
+                        icon="pi pi-plus"
+                        severity="warning"
+                        :disabled="serviceLimitReached"
+                        class="flex-grow md:flex-none"
+                        v-tooltip.bottom="serviceLimitReached ? 'Límite de servicios alcanzado' : 'Crear nuevo servicio'"
+                        @click="router.get(route('services.create'))"
+                    />
+                    <Button
+                        v-if="hasPermission('services.catalog.import_export')"
+                        icon="pi pi-chevron-down"
+                        severity="warning"
+                        v-tooltip.top="'Más opciones'"
+                        aria-haspopup="true"
+                        aria-controls="service-toolbar-menu"
+                        @click="toggleHeaderMenu"
+                    />
+                </template>
+            </PageHeader>
 
-            <!-- Banner de Alerta de Límite (Estilo Tesla UI) -->
-            <div v-if="serviceLimitReached" class="bg-orange-50 dark:bg-orange-900/10 border border-orange-200 dark:border-orange-800 rounded-2xl p-4 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+            <!-- Banner de alerta de límite del plan -->
+            <div v-if="serviceLimitReached" class="bg-accent-orange-soft border border-gray-200 dark:border-[#3a3a3a] rounded-border p-4 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
                 <div class="flex items-center gap-3">
-                    <i class="pi pi-exclamation-circle text-orange-500 !text-xl"></i>
+                    <i class="pi pi-exclamation-circle text-accent-orange-strong !text-xl"></i>
                     <div>
-                        <p class="font-bold text-sm text-orange-800 dark:text-orange-400 m-0">Límite de servicios alcanzado</p>
-                        <p class="text-xs text-orange-700 dark:text-orange-300/80 m-0 mt-0.5">Has alcanzado el límite de servicios o variantes de tu plan actual.</p>
+                        <p class="font-bold text-sm text-gray-900 dark:text-white m-0">Límite de servicios alcanzado</p>
+                        <p class="text-sm text-gray-600 dark:text-gray-400 m-0 mt-0.5">Has alcanzado el límite de servicios o variantes de tu plan actual.</p>
                     </div>
                 </div>
                 <Link :href="route('subscription.manage')">
-                    <Button label="Mejorar plan" size="small" severity="warning" class="!uppercase !tracking-widest !text-2xs !font-bold" />
+                    <Button label="Mejorar plan" size="small" severity="warning" />
                 </Link>
             </div>
 
-            <div class="md:bg-white md:dark:bg-[#232323] md:p-6 lg:p-8 md:rounded-3xl md:border md:border-gray-100 md:dark:border-[#3a3a3a]">
+            <TableToolbar
+                v-model:search="search"
+                placeholder="Buscar servicio..."
+                :filter-count="activeFilterCount"
+                :sort-options="sortOptions"
+                :sort-value="sortValue"
+                :selected-count="selectedServices.length"
+                @update:sort-value="sortValue = $event"
+                @open-filters="isFiltersOpen = true"
+                @clear-selection="selectedServices = []"
+            >
+                <template #bulk>
+                    <Button
+                        v-if="hasPermission('services.catalog.delete')"
+                        label="Eliminar"
+                        icon="pi pi-trash"
+                        size="small"
+                        severity="danger"
+                        outlined
+                        @click="deleteSelectedServices"
+                    />
+                </template>
+            </TableToolbar>
 
-                <!-- Header con Título -->
-                <div class="mb-4 md:mb-8">
-                    <h1 class="text-2xl md:text-4xl font-light tracking-tight text-gray-900 dark:text-white m-0">Catálogo de servicios</h1>
-                    <p class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0 mt-2 flex items-center gap-2">
-                        <span class="w-1.5 h-1.5 rounded-full bg-blue-500 shadow-[0_0_8px_rgba(59,130,246,0.8)] animate-pulse shrink-0"></span>
-                        {{ services.total }} servicios · Gestión de ofertas y mano de obra
-                    </p>
+            <FilterPanel
+                v-model:visible="isFiltersOpen"
+                title="Filtros de servicios"
+                :active-count="activeFilterCount"
+                @clear="clearFilters"
+                @apply="isFiltersOpen = false"
+            >
+                <div class="flex flex-col gap-1.5">
+                    <label class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Categoría</label>
+                    <Select
+                        :modelValue="filterValues.category_id"
+                        :options="categoryOptions"
+                        optionLabel="label"
+                        optionValue="value"
+                        placeholder="Todas las categorías"
+                        showClear
+                        :pt="selectPt"
+                        @update:modelValue="setFilter('category_id', $event)"
+                    />
                 </div>
-
-                <!-- Barra de Herramientas de Filtros (Estilo Panel de Control) -->
-                <div class="flex flex-col md:flex-row gap-3 md:gap-4 items-center justify-between bg-gray-50 dark:bg-[#1a1a1a] p-3 rounded-2xl border border-gray-100 dark:border-[#3a3a3a] mb-4 md:mb-6">
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 w-full md:flex md:items-center md:w-1/2 lg:w-2/3">
-                        <IconField iconPosition="left" class="w-full sm:col-span-2 md:flex-1">
-                            <InputIcon class="pi pi-search !text-sm"></InputIcon>
-                            <InputText v-model="searchTerm" placeholder="Buscar servicio..." :pt="inputPt" class="!pl-10" />
-                        </IconField>
-                        <Select v-model="mobileSort" :options="MOBILE_SORT_OPTIONS" optionLabel="label"
-                            optionValue="value" class="w-full md:hidden" :pt="selectPt"
-                            v-tooltip.top="'Ordenar servicios'" />
-                    </div>
-
-                    <div class="flex flex-wrap items-center gap-2 w-full md:w-auto">
-                        <span v-tooltip.bottom="serviceLimitReached ? 'Límite alcanzado' : ''" class="flex-grow md:flex-none">
-                            <Button v-if="hasPermission('services.catalog.create')" label="Nuevo servicio"
-                                icon="pi pi-plus" @click="router.get(route('services.create'))"
-                                severity="warning"
-                                :disabled="serviceLimitReached"
-                                class="!text-xs !uppercase !tracking-wider w-full md:w-auto" />
-                        </span>
-
-                        <Button v-if="hasPermission('services.catalog.import_export')" icon="pi pi-chevron-down"
-                            @click="toggleHeaderMenu" severity="warning" class="!size-9 !p-0 shrink-0" />
-
-                        <Menu ref="headerMenu" :model="splitButtonItems" :popup="true" :pt="menuPt" />
-                    </div>
-                </div>
-
-                <!-- Barra de Acciones Masivas Contextual -->
-                <div v-if="selectedServices.length > 0" class="bg-blue-50 dark:bg-blue-900/10 border border-blue-100 dark:border-blue-900/30 rounded-2xl p-3 mb-4 md:mb-6 flex flex-col md:flex-row justify-between items-center gap-4 transition-all duration-300">
-                    <span class="font-bold text-xs uppercase tracking-widest text-blue-700 dark:text-blue-300 m-0">
-                        <i class="pi pi-check-square mr-1"></i> {{ selectedServices.length }} seleccionados
-                    </span>
-                    <div class="flex items-center gap-2 w-full md:w-auto overflow-x-auto custom-scrollbar pb-1 md:pb-0">
-                        <Button v-if="hasPermission('services.catalog.delete')" @click="deleteSelectedServices" label="Eliminar"
-                            icon="pi pi-trash" size="small" severity="danger" outlined
-                            class="!text-xs !uppercase !tracking-wider shrink-0" />
-                    </div>
-                </div>
-
-                <!-- Tarjetas de servicios (móvil) -->
-                <div class="md:hidden space-y-3">
-                    <div v-for="service in services.data" :key="service.id"
-                        class="bg-white dark:bg-[#232323] rounded-3xl border border-gray-100 dark:border-[#3a3a3a] p-4 transition-colors active:bg-gray-50 dark:active:bg-[#1a1a1a]"
-                        @click="openService(service)">
-
-                        <div class="flex items-start justify-between gap-2">
-                            <div class="min-w-0 w-full">
-                                <div class="flex items-center gap-1.5 min-w-0">
-                                    <span class="w-1.5 h-1.5 rounded-full bg-blue-500 shadow-[0_0_8px_rgba(59,130,246,0.8)] animate-pulse shrink-0"></span>
-                                    <span class="text-sm font-medium text-gray-900 dark:text-white truncate">{{ service.name }}</span>
-                                </div>
-                                <div class="flex flex-wrap items-center gap-1.5 mt-2">
-                                    <Tag v-if="service.category" :value="service.category.name" severity="info" :pt="tagPt" />
-                                    <span v-else class="text-xs text-gray-400 italic">Sin categoría</span>
-                                    <Tag :value="`${service.variants ? service.variants.length : 0} variantes`"
-                                        :severity="service.variants && service.variants.length > 0 ? 'info' : 'secondary'"
-                                        :pt="tagPt"
-                                        v-tooltip.top="service.variants && service.variants.length > 0 ? 'Ver variantes en el detalle' : 'Servicio único sin variantes'" />
-                                </div>
-                            </div>
-                            <Checkbox v-model="selectedServices" :value="service" @click.stop class="shrink-0 mt-0.5" />
-                        </div>
-
-                        <div class="mt-3 flex items-end justify-between gap-3">
-                            <div class="flex flex-col shrink-0">
-                                <span class="text-2xs uppercase tracking-widest font-bold text-gray-500">Precio base</span>
-                                <span v-if="parseFloat(service.base_price) === 0" class="text-sm font-medium text-gray-500 italic">Variable</span>
-                                <span v-else class="text-2xl font-light tracking-tight text-gray-900 dark:text-white">
-                                    {{ formatCurrency(service.base_price) }}
-                                </span>
-                            </div>
-                            <span class="flex items-center gap-1 text-xs text-gray-500 dark:text-gray-400 min-w-0">
-                                <i class="pi pi-clock !text-2xs shrink-0"></i>
-                                <span class="truncate">{{ service.duration_estimate || 'Duración variable' }}</span>
-                            </span>
-                        </div>
-
-                        <div class="mt-3 flex flex-wrap items-center gap-1.5 min-h-[1.25rem]">
-                            <Tag v-for="branch in service.branches?.slice(0, 2)" :key="branch.id"
-                                :value="branch.name" severity="secondary" :pt="tagPt" />
-                            <Tag v-if="service.branches?.length > 2" :value="`+${service.branches.length - 2}`"
-                                severity="secondary" :pt="tagPt" class="cursor-help"
-                                v-tooltip.top="service.branches.slice(2).map(b => b.name).join(', ')" />
-                            <span v-if="!service.branches || service.branches.length === 0"
-                                class="text-xs text-gray-400 italic flex items-center gap-1">
-                                <i class="pi pi-map-marker !text-2xs"></i>Sin sucursales
-                            </span>
-                        </div>
-
-                        <div class="mt-3 pt-3 border-t border-gray-100 dark:border-[#2a2a2a] flex items-center justify-end gap-1">
-                            <Button v-if="hasPermission('services.catalog.see_details')" @click.stop="openService(service)"
-                                icon="pi pi-eye" text rounded size="small"
-                                class="!w-8 !h-8 !transition-colors"
-                                v-tooltip.top="'Ver detalle'" />
-                            <Button v-if="hasPermission('services.catalog.edit')" @click.stop="goToEdit(service.id)"
-                                icon="pi pi-pencil" text rounded size="small"
-                                class="!w-8 !h-8 !transition-colors"
-                                v-tooltip.top="'Editar servicio'" />
-                            <Button @click.stop="toggleMenu($event, service)" icon="pi pi-ellipsis-v" text rounded size="small"
-                                class="!w-8 !h-8 !transition-colors"
-                                v-tooltip.top="'Más acciones'" aria-haspopup="true" aria-controls="overlay_menu" />
-                        </div>
-                    </div>
-
-                    <div v-if="!services.data.length"
-                        class="flex flex-col items-center justify-center text-center py-12 bg-white dark:bg-[#232323] rounded-3xl border border-gray-100 dark:border-[#3a3a3a]">
-                        <i class="pi pi-wrench !text-3xl text-gray-400 mb-3"></i>
-                        <p class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Sin resultados</p>
-                        <p class="text-xs text-gray-400 mt-1">No hay servicios registrados o que coincidan con la búsqueda.</p>
-                    </div>
-
-                    <Paginator v-if="services.data.length" :rows="services.per_page" :totalRecords="services.total"
-                        :first="(services.current_page - 1) * services.per_page" @page="onPage"
-                        template="FirstPageLink PrevPageLink CurrentPageReport NextPageLink LastPageLink"
-                        currentPageReportTemplate="{first}-{last} de {totalRecords}"
-                        class="!p-0" />
-                </div>
-
-                <!-- Tabla de Servicios (escritorio) -->
-                <div class="hidden md:block">
-                <DataTable :value="services.data" v-model:selection="selectedServices" lazy paginator
-                    :totalRecords="services.total" :rows="services.per_page" :rowsPerPageOptions="[20, 50, 100, 200]"
-                    dataKey="id" @page="onPage" @sort="onSort" removableSort tableStyle="min-width: 60rem"
+            </FilterPanel>
+            <!-- Tabla de servicios (escritorio) -->
+            <div class="hidden md:block bg-panel dark:bg-[#232323] border border-gray-200 dark:border-[#3a3a3a] rounded-border overflow-hidden">
+                <DataTable
+                    :value="services.data"
+                    v-model:selection="selectedServices"
+                    lazy
+                    paginator
+                    :totalRecords="services.total"
+                    :rows="services.per_page"
+                    :rowsPerPageOptions="[20, 50, 100, 200]"
+                    :sortField="sortField"
+                    :sortOrder="sortOrderNumber"
+                    dataKey="id"
+                    removableSort
+                    rowHover
+                    class="cursor-pointer"
+                    tableStyle="min-width: 62rem"
                     paginatorTemplate="FirstPageLink PrevPageLink PageLinks NextPageLink LastPageLink CurrentPageReport RowsPerPageDropdown"
                     currentPageReportTemplate="Mostrando {first} a {last} de {totalRecords} servicios"
-                    class="cursor-pointer" rowHover @row-click="onRowClick" :pt="dataTablePt">
+                    :pt="dataTablePt"
+                    @page="onPage"
+                    @sort="onSort"
+                    @row-click="onRowClick"
+                >
+                    <Column selectionMode="multiple" headerStyle="width: 3rem" />
 
-                    <Column selectionMode="multiple" headerStyle="width: 3rem"></Column>
-
-                    <Column field="name" header="Nombre del Servicio" sortable>
+                    <Column field="name" header="Servicio" sortable style="min-width: 16rem">
                         <template #body="{ data }">
-                            <span class="font-medium text-gray-900 dark:text-gray-100">{{ data.name }}</span>
+                            <div class="flex items-center gap-2.5 min-w-0">
+                                <span class="w-1.5 h-1.5 rounded-full bg-sky-500 shadow-[0_0_8px_rgba(14,165,233,0.7)] animate-pulse shrink-0"></span>
+                                <span class="font-medium text-gray-900 dark:text-white truncate">{{ data.name }}</span>
+                            </div>
                         </template>
                     </Column>
 
-                    <Column field="category.name" header="Categoría" sortable>
+                    <Column field="category.name" sortable style="min-width: 12rem">
+                        <template #header>
+                            <div class="flex items-center gap-1">
+                                <!-- Reusa la clase del título de columna de PrimeVue para conservar
+                                     el mismo peso y tamaño que los encabezados del prop `header`. -->
+                                <span class="p-datatable-column-title">Categoría</span>
+                                <ColumnFilterMenu
+                                    :options="categoryOptions"
+                                    :model-value="filterValues.category_id"
+                                    tooltip="Filtrar por categoría"
+                                    @update:model-value="setFilter('category_id', $event)"
+                                />
+                            </div>
+                        </template>
                         <template #body="{ data }">
                             <Tag v-if="data.category" :value="data.category.name" severity="info" :pt="tagPt" />
-                            <span v-else class="text-xs text-gray-400 italic">Sin categoría</span>
+                            <span v-else class="text-sm text-gray-500">Sin categoría</span>
                         </template>
                     </Column>
 
-                    <Column field="base_price" header="Precio Base" sortable>
+                    <Column field="base_price" header="Precio base" sortable style="min-width: 9rem">
                         <template #body="{ data }">
-                            <span v-if="parseFloat(data.base_price) === 0" class="text-xs font-medium text-gray-500 italic">Variable</span>
-                            <span v-else class="font-light tracking-tight text-lg dark:text-white">{{ formatCurrency(data.base_price) }}</span>
+                            <span v-if="parseFloat(data.base_price) === 0" class="text-sm text-gray-500 italic">Variable</span>
+                            <span v-else class="font-light tracking-tight text-lg text-gray-900 dark:text-white">
+                                {{ formatCurrency(data.base_price) }}
+                            </span>
                         </template>
                     </Column>
 
-                    <Column field="duration_estimate" header="Duración Estimada" sortable>
+                    <Column field="duration_estimate" header="Duración" sortable style="min-width: 10rem">
                         <template #body="{ data }">
-                            <span class="text-xs text-gray-600 dark:text-gray-400">{{ data.duration_estimate || 'Variable' }}</span>
+                            <span class="text-sm text-gray-600 dark:text-gray-400 truncate">{{ data.duration_estimate || 'Variable' }}</span>
                         </template>
                     </Column>
-
-                    <Column header="Variantes" style="min-width: 6rem; text-align: center;">
+                    <Column header="Variantes" style="min-width: 8rem">
                         <template #body="{ data }">
                             <Tag
-                                :value="data.variants ? data.variants.length : 0"
-                                :severity="data.variants && data.variants.length > 0 ? 'info' : 'secondary'"
+                                :value="String(variantCount(data))"
+                                :severity="variantCount(data) > 0 ? 'info' : 'secondary'"
                                 :pt="tagPt"
-                                v-tooltip.top="data.variants && data.variants.length > 0 ? 'Ver variantes en el detalle' : 'Servicio único sin variantes'"
+                                v-tooltip.top="variantCount(data) > 0 ? 'Ver variantes en el detalle' : 'Servicio único sin variantes'"
                             />
                         </template>
                     </Column>
 
                     <Column header="Sucursales" style="min-width: 12rem">
                         <template #body="{ data }">
-                            <div class="flex flex-wrap gap-1.5">
+                            <div class="flex flex-wrap items-center gap-1.5">
                                 <Tag
                                     v-for="branch in data.branches?.slice(0, 2)"
                                     :key="branch.id"
@@ -421,39 +363,124 @@ const drawerPt = {
                                 />
                                 <Tag v-if="data.branches?.length > 2" :value="`+${data.branches.length - 2}`"
                                     severity="secondary" :pt="tagPt" class="cursor-help"
-                                    v-tooltip.top="data.branches.slice(2).map(b => b.name).join(', ')" />
-                                <span v-if="!data.branches || data.branches.length === 0" class="text-xs text-gray-400 italic">Ninguna</span>
+                                    v-tooltip.top="data.branches.slice(2).map((branch) => branch.name).join(', ')" />
+                                <span v-if="!data.branches || data.branches.length === 0" class="text-sm text-gray-500 italic">
+                                    Ninguna
+                                </span>
                             </div>
                         </template>
                     </Column>
 
                     <Column headerStyle="width: 5rem; text-align: center">
                         <template #body="{ data }">
-                            <Button @click.stop="toggleMenu($event, data)" icon="pi pi-ellipsis-v" text rounded
-                                class="!w-8 !h-8 !transition-colors" aria-haspopup="true" aria-controls="overlay_menu" />
+                            <Button
+                                icon="pi pi-ellipsis-v"
+                                text
+                                rounded
+                                class="!w-8 !h-8"
+                                aria-haspopup="true"
+                                aria-controls="service-overlay-menu"
+                                v-tooltip.top="'Más acciones'"
+                                @click.stop="toggleMenu($event, data)"
+                            />
                         </template>
                     </Column>
 
                     <template #empty>
-                        <div class="flex flex-col items-center justify-center text-center py-10">
-                            <i class="pi pi-wrench !text-3xl text-gray-400 mb-3"></i>
-                            <p class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Sin resultados</p>
-                            <p class="text-xs text-gray-400 mt-1">No hay servicios registrados o que coincidan con la búsqueda.</p>
-                        </div>
+                        <EmptyState icon="pi pi-wrench" message="No hay servicios registrados o que coincidan con la búsqueda.">
+                            <template #actions>
+                                <Button label="Limpiar filtros" severity="secondary" outlined size="small"
+                                    icon="pi pi-filter-slash" @click="resetAll" />
+                            </template>
+                        </EmptyState>
                     </template>
                 </DataTable>
-                </div>
-
-                <Menu ref="menu" id="overlay_menu" :model="menuItems" :popup="true" :pt="menuPt" />
             </div>
+            <!-- Tarjetas de servicios (móvil) -->
+            <TableCardList
+                :items="services.data"
+                :paginator="services"
+                empty-icon="pi pi-wrench"
+                empty-message="No hay servicios registrados o que coincidan con la búsqueda."
+                @page="onPage"
+            >
+                <template #item="{ item: service }">
+                    <div @click="openService(service)">
+                        <div class="flex items-start justify-between gap-2">
+                            <div class="min-w-0 w-full">
+                                <div class="flex items-center gap-1.5 min-w-0">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-sky-500 shadow-[0_0_8px_rgba(14,165,233,0.7)] animate-pulse shrink-0"></span>
+                                    <span class="text-sm font-medium text-gray-900 dark:text-white truncate">{{ service.name }}</span>
+                                </div>
+                                <div class="flex flex-wrap items-center gap-1.5 mt-2">
+                                    <Tag v-if="service.category" :value="service.category.name" severity="info" :pt="tagPt" />
+                                    <span v-else class="text-sm text-gray-500 italic">Sin categoría</span>
+                                    <Tag :value="`${variantCount(service)} variantes`"
+                                        :severity="variantCount(service) > 0 ? 'info' : 'secondary'"
+                                        :pt="tagPt"
+                                        v-tooltip.top="variantCount(service) > 0 ? 'Ver variantes en el detalle' : 'Servicio único sin variantes'" />
+                                </div>
+                            </div>
+                            <Checkbox v-model="selectedServices" :value="service" @click.stop class="shrink-0 mt-0.5" />
+                        </div>
+
+                        <div class="mt-3 flex items-end justify-between gap-3">
+                            <div class="flex flex-col shrink-0">
+                                <span class="text-2xs uppercase tracking-widest font-bold text-gray-500">Precio base</span>
+                                <span v-if="parseFloat(service.base_price) === 0" class="text-sm text-gray-500 italic">Variable</span>
+                                <span v-else class="text-2xl font-light tracking-tight text-gray-900 dark:text-white">
+                                    {{ formatCurrency(service.base_price) }}
+                                </span>
+                            </div>
+                            <span class="flex items-center gap-1 text-xs text-gray-500 dark:text-gray-400 min-w-0">
+                                <i class="pi pi-clock !text-2xs shrink-0"></i>
+                                <span class="truncate">{{ service.duration_estimate || 'Duración variable' }}</span>
+                            </span>
+                        </div>
+                        <div class="mt-3 flex flex-wrap items-center gap-1.5 min-h-5">
+                            <Tag v-for="branch in service.branches?.slice(0, 2)" :key="branch.id"
+                                :value="branch.name" severity="secondary" :pt="tagPt" />
+                            <Tag v-if="service.branches?.length > 2" :value="`+${service.branches.length - 2}`"
+                                severity="secondary" :pt="tagPt" class="cursor-help"
+                                v-tooltip.top="service.branches.slice(2).map((branch) => branch.name).join(', ')" />
+                            <span v-if="!service.branches || service.branches.length === 0"
+                                class="text-xs text-gray-500 italic flex items-center gap-1">
+                                <i class="pi pi-map-marker !text-2xs"></i>Sin sucursales
+                            </span>
+                        </div>
+
+                        <div class="mt-3 pt-3 border-t border-gray-200 dark:border-[#3a3a3a] flex items-center justify-end gap-1" @click.stop>
+                            <Button v-if="hasPermission('services.catalog.see_details')" icon="pi pi-eye" text rounded
+                                class="!w-9 !h-9" v-tooltip.top="'Ver detalle'" @click="openService(service)" />
+                            <Button v-if="hasPermission('services.catalog.edit')" icon="pi pi-pencil" text rounded
+                                class="!w-9 !h-9" v-tooltip.top="'Editar servicio'" @click="goToEdit(service.id)" />
+                            <Button icon="pi pi-ellipsis-v" text rounded class="!w-9 !h-9"
+                                aria-haspopup="true" aria-controls="service-overlay-menu"
+                                v-tooltip.top="'Más acciones'" @click="toggleMenu($event, service)" />
+                        </div>
+                    </div>
+                </template>
+
+                <template #empty>
+                    <EmptyState icon="pi pi-wrench" message="No hay servicios registrados o que coincidan con la búsqueda.">
+                        <template #actions>
+                            <Button label="Limpiar filtros" severity="secondary" outlined size="small"
+                                icon="pi pi-filter-slash" @click="resetAll" />
+                        </template>
+                    </EmptyState>
+                </template>
+            </TableCardList>
+
+            <Menu ref="headerMenu" id="service-toolbar-menu" :model="toolbarMenuItems" :popup="true" :pt="menuPt" />
+            <Menu ref="menu" id="service-overlay-menu" :model="menuItems" :popup="true" :pt="menuPt" />
         </div>
 
-        <!-- Drawer de Detalles del Servicio Aislado -->
+        <!-- Detalles rápidos del servicio -->
         <Drawer v-model:visible="isDrawerVisible" position="right" class="w-full md:!w-[30rem]" :pt="drawerPt">
             <template #header>
                 <div class="flex items-center gap-2">
-                    <div class="w-8 h-8 rounded-full bg-blue-50 dark:bg-blue-900/20 flex items-center justify-center flex-shrink-0 border border-blue-100 dark:border-blue-900/30">
-                        <i class="pi pi-wrench text-blue-500 !text-sm"></i>
+                    <div class="w-8 h-8 shrink-0 flex items-center justify-center bg-accent-blue-soft rounded-full">
+                        <i class="pi pi-wrench !text-sm text-accent-blue-strong"></i>
                     </div>
                     <span class="text-lg font-medium text-gray-900 dark:text-white tracking-tight m-0">Detalles rápidos</span>
                 </div>
@@ -469,7 +496,7 @@ const drawerPt = {
             />
         </Drawer>
 
-        <!-- Modal de Importación -->
+        <!-- Importación masiva de servicios -->
         <ImportServicesModal :visible="showImportModal" @update:visible="showImportModal = false" />
     </AppLayout>
 </template>

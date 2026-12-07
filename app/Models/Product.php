@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Traits\HasSubscription;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -237,6 +238,105 @@ class Product extends Model implements HasMedia
     public function components(): HasMany
     {
         return $this->hasMany(ProductComponent::class, 'composite_product_id');
+    }
+
+    /* -----------------------------------------------------------------
+     | SCOPES DE LISTADO (filtros compartidos con la vista Index)
+     | ----------------------------------------------------------------- */
+
+    /**
+     * Available stock of a product in one branch, expressed as SQL so it can be
+     * compared inside WHERE clauses:
+     * - Products with variants: sum of (current - reserved) of their variants.
+     * - Plain products: (current - reserved) of the branch_product pivot.
+     *
+     * Expects the branch id as a binding for both sub-queries.
+     */
+    public static function availableStockSql(): string
+    {
+        return "CASE WHEN EXISTS (
+                    SELECT 1 FROM product_attributes pa2 WHERE pa2.product_id = products.id
+                )
+                THEN COALESCE((
+                    SELECT SUM(bpa.current_stock - bpa.reserved_stock)
+                    FROM product_attributes pa
+                    JOIN branch_product_attribute bpa
+                        ON bpa.product_attribute_id = pa.id AND bpa.branch_id = ?
+                    WHERE pa.product_id = products.id
+                ), 0)
+                ELSE COALESCE((
+                    SELECT bp.current_stock - bp.reserved_stock
+                    FROM branch_product bp
+                    WHERE bp.product_id = products.id AND bp.branch_id = ?
+                ), 0)
+                END";
+    }
+
+    /**
+     * Filters by stock level in the given branch: `low` (above zero but at or
+     * below the minimum) or `out` (zero or negative available stock).
+     */
+    public function scopeStockLevel(Builder $query, int $branchId, string $level): Builder
+    {
+        $available = self::availableStockSql();
+
+        if ($level === 'out') {
+            return $query->whereRaw("{$available} <= 0", [$branchId, $branchId]);
+        }
+
+        if ($level === 'low') {
+            $minStock = "(SELECT bp3.min_stock FROM branch_product bp3
+                WHERE bp3.product_id = products.id AND bp3.branch_id = ?)";
+
+            return $query->whereRaw(
+                "{$available} > 0 AND {$available} <= COALESCE({$minStock}, 0)",
+                [$branchId, $branchId, $branchId, $branchId, $branchId]
+            );
+        }
+
+        return $query;
+    }
+
+    /** Products that currently have reserved stock in the branch. */
+    public function scopeWithReservedStock(Builder $query, int $branchId): Builder
+    {
+        return $query->where(function ($q) use ($branchId) {
+            $q->whereExists(function ($sub) use ($branchId) {
+                $sub->selectRaw('1')
+                    ->from('branch_product')
+                    ->whereColumn('branch_product.product_id', 'products.id')
+                    ->where('branch_product.branch_id', $branchId)
+                    ->where('branch_product.reserved_stock', '>', 0);
+            })->orWhereExists(function ($sub) use ($branchId) {
+                $sub->selectRaw('1')
+                    ->from('product_attributes')
+                    ->join('branch_product_attribute', 'branch_product_attribute.product_attribute_id', '=', 'product_attributes.id')
+                    ->whereColumn('product_attributes.product_id', 'products.id')
+                    ->where('branch_product_attribute.branch_id', $branchId)
+                    ->where('branch_product_attribute.reserved_stock', '>', 0);
+            });
+        });
+    }
+
+    /** Products without reserved stock in the branch. */
+    public function scopeWithoutReservedStock(Builder $query, int $branchId): Builder
+    {
+        return $query->where(function ($q) use ($branchId) {
+            $q->whereNotExists(function ($sub) use ($branchId) {
+                $sub->selectRaw('1')
+                    ->from('branch_product')
+                    ->whereColumn('branch_product.product_id', 'products.id')
+                    ->where('branch_product.branch_id', $branchId)
+                    ->where('branch_product.reserved_stock', '>', 0);
+            })->whereNotExists(function ($sub) use ($branchId) {
+                $sub->selectRaw('1')
+                    ->from('product_attributes')
+                    ->join('branch_product_attribute', 'branch_product_attribute.product_attribute_id', '=', 'product_attributes.id')
+                    ->whereColumn('product_attributes.product_id', 'products.id')
+                    ->where('branch_product_attribute.branch_id', $branchId)
+                    ->where('branch_product_attribute.reserved_stock', '>', 0);
+            });
+        });
     }
 
     /* -----------------------------------------------------------------

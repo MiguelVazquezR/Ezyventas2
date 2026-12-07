@@ -15,7 +15,7 @@ class StoreSuggestionRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'category'    => ['required', 'string', 'in:feature,bug'],
+            'category'    => ['required', 'string', 'in:feature,improvement,bug,other'],
             'description' => ['required', 'string', 'min:10', 'max:2000'],
         ];
     }

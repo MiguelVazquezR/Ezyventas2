@@ -43,13 +43,13 @@ const AppleIcon = ref(`
 <!-- 
   Inyectamos tus colores primarios en las variables CSS de PrimeVue.
   Esto hará que los botones (sin 'severity') y los enlaces 
-  usen tu color #f68c0f automáticamente.
+  usen tu color #FE6A12 automáticamente.
 -->
 <style>
 :root {
-    --p-primary-color: #f68c0f;
+    --p-primary-color: #FE6A12;
     --p-primary-color-text: #1A1A1A;
-    --p-primary-500: #f68c0f;
+    --p-primary-500: #FE6A12;
     --p-primary-600: #e07e0e; /* Un tono más oscuro para hover */
     --p-primary-700: #c9700d; /* Un tono más oscuro para active */
 }
@@ -135,7 +135,7 @@ const AppleIcon = ref(`
                     </div>
 
                     <div>
-                        <!-- Este botón usará tu color primario #f68c0f gracias al <style> -->
+                        <!-- Este botón usará tu color primario #FE6A12 gracias al <style> -->
                         <Button type="submit" label="Iniciar sesión" class="w-full font-bold"
                             :loading="form.processing" />
                     </div>

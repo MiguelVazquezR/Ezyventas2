@@ -194,25 +194,25 @@ const closeBusinessModal = () => { isModalOpen.value = false; setTimeout(() => {
 .hero-wrapper { position: relative; overflow: hidden; background: radial-gradient(circle at 50% 50%, #ffffff 0%, #fff8f0 40%, #fff0e0 100%); display: flex; flex-direction: column; }
 .big-title-bg { font-size: clamp(3.5rem, 11vw, 11rem); font-weight: 900; line-height: 0.9; text-align: center; color: rgba(0, 0, 0, 0.04); pointer-events: none; white-space: nowrap; z-index: 10; letter-spacing: 4px; }
 .text-gradient-elegant { background: linear-gradient(to bottom right, #000000 30%, #555555 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
-.premium-widget { background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(20px); border-radius: 16px; box-shadow: 0 20px 40px -5px rgba(0, 0, 0, 0.08), 0 8px 10px -3px rgba(0, 0, 0, 0.03), inset 0 0 0 1px rgba(255, 255, 255, 1); border-left: 4px solid #F68C0F; transition: transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275); z-index: 30; }
-.premium-widget:hover { transform: scale(1.05) translateY(-5px) !important; box-shadow: 0 25px 50px -12px rgba(246, 140, 15, 0.2); }
+.premium-widget { background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(20px); border-radius: 16px; box-shadow: 0 20px 40px -5px rgba(0, 0, 0, 0.08), 0 8px 10px -3px rgba(0, 0, 0, 0.03), inset 0 0 0 1px rgba(255, 255, 255, 1); border-left: 4px solid #FE6A12; transition: transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275); z-index: 30; }
+.premium-widget:hover { transform: scale(1.05) translateY(-5px) !important; box-shadow: 0 25px 50px -12px rgba(254, 106, 18, 0.2); }
 .bottom-glass-bar { width: 100%; background: rgba(255, 255, 255, 0.75); backdrop-filter: blur(2px); -webkit-backdrop-filter: blur(80px); border-top: 1px solid rgba(255, 255, 255, 0.8); box-shadow: 0 -10px 40px rgba(0,0,0,0.05); z-index: 40; }
 .btn-apple-primary { background: #1a1a1a; color: white; padding: 14px 32px; border-radius: 99px; font-weight: 600; font-size: 1rem; transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1); box-shadow: 0 10px 20px rgba(0,0,0,0.1); display: inline-flex; align-items: center; justify-content: center; }
 .btn-apple-primary:hover { transform: translateY(-2px); background: #000; box-shadow: 0 15px 30px rgba(0,0,0,0.2); }
 .btn-apple-secondary { background: white; color: #333; padding: 14px 32px; border-radius: 99px; font-weight: 600; border: 1px solid #ddd; transition: all 0.3s ease; display: inline-flex; align-items: center; justify-content: center; }
-.btn-apple-secondary:hover { border-color: #F68C0F; color: #F68C0F; transform: translateY(-2px); box-shadow: 0 10px 20px rgba(246, 140, 15, 0.08); }
+.btn-apple-secondary:hover { border-color: #FE6A12; color: #FE6A12; transform: translateY(-2px); box-shadow: 0 10px 20px rgba(254, 106, 18, 0.08); }
 .navbar-container { width: 100%; z-index: 50; transition: all 0.3s ease-in-out; position: fixed; top: 0; left: 0; }
 .navbar-scrolled { background-color: rgba(255, 255, 255, 0.9); backdrop-filter: blur(20px); border-bottom: 1px solid rgba(0,0,0,0.05); padding-top: 0.8rem; padding-bottom: 0.8rem; }
 .navbar-hidden { transform: translateY(-100%); opacity: 0; pointer-events: none; }
-.btn-login-nav { background: #F68C0F; color: white; padding: 8px 24px; border-radius: 50px; font-weight: 600; font-size: 0.95rem; border: none; cursor: pointer; transition: all 0.2s ease; box-shadow: 0 4px 12px rgba(246, 140, 15, 0.3); }
-.btn-login-nav:hover { background: #e57f00; transform: translateY(-1px); box-shadow: 0 6px 16px rgba(246, 140, 15, 0.5); }
+.btn-login-nav { background: #FE6A12; color: white; padding: 8px 24px; border-radius: 50px; font-weight: 600; font-size: 0.95rem; border: none; cursor: pointer; transition: all 0.2s ease; box-shadow: 0 4px 12px rgba(254, 106, 18, 0.3); }
+.btn-login-nav:hover { background: #e57f00; transform: translateY(-1px); box-shadow: 0 6px 16px rgba(254, 106, 18, 0.5); }
 .biz-card-bento { background: #ffffff; border-radius: 20px; padding: 16px; position: relative; overflow: hidden; transition: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1); box-shadow: 0 1px 3px rgba(0,0,0,0.05), 0 0 0 1px rgba(0,0,0,0.02); display: flex; flex-direction: column; height: 100%; cursor: pointer; border: 1px solid rgba(0,0,0,0.03); }
-.biz-card-bento:hover { transform: translateY(-4px); box-shadow: 0 12px 24px rgba(0,0,0,0.06); border-color: rgba(246, 140, 15, 0.1); }
+.biz-card-bento:hover { transform: translateY(-4px); box-shadow: 0 12px 24px rgba(0,0,0,0.06); border-color: rgba(254, 106, 18, 0.1); }
 .biz-card-bento:hover .biz-img { transform: scale(1.05) rotate(2deg); }
 .biz-card-bento:hover .action-arrow { opacity: 1; transform: translateX(0); }
 .biz-img-container { height: 140px; display: flex; align-items: center; justify-content: center; margin-bottom: 1rem; }
 .biz-img { height: 100%; width: auto; object-fit: contain; transition: transform 0.5s ease; filter: drop-shadow(0 10px 15px rgba(0,0,0,0.1)); }
-.action-arrow { opacity: 0; transform: translateX(-10px); transition: all 0.3s ease; color: #F68C0F; }
+.action-arrow { opacity: 0; transform: translateX(-10px); transition: all 0.3s ease; color: #FE6A12; }
 .feature-card-modern { background: #FAFAFA; border-radius: 32px; padding: 40px; height: 100%; position: relative; overflow: hidden; transition: all 0.5s cubic-bezier(0.25, 0.8, 0.25, 1); border: 1px solid rgba(0,0,0,0.03); }
 .feature-card-modern:hover { background: white; box-shadow: 0 20px 50px rgba(0,0,0,0.08); transform: translateY(-5px); }
 
@@ -242,15 +242,15 @@ const closeBusinessModal = () => { isModalOpen.value = false; setTimeout(() => {
 .hover\:shadow-red-200:hover { box-shadow: 0 10px 30px rgba(248, 113, 113, 0.15); border-color: rgba(248, 113, 113, 0.4); }
 
 .coming-soon-wrapper { position: relative; overflow: hidden; background: #050505; border-radius: 40px; color: white; box-shadow: 0 30px 60px -12px rgba(0, 0, 0, 0.5); border: 1px solid rgba(255, 255, 255, 0.1); }
-.coming-soon-glow { position: absolute; bottom: -50%; left: 50%; transform: translateX(-50%); width: 80%; height: 100%; background: radial-gradient(circle, rgba(246, 140, 15, 0.25) 0%, rgba(0,0,0,0) 70%); filter: blur(80px); pointer-events: none; z-index: 0; }
+.coming-soon-glow { position: absolute; bottom: -50%; left: 50%; transform: translateX(-50%); width: 80%; height: 100%; background: radial-gradient(circle, rgba(254, 106, 18, 0.25) 0%, rgba(0,0,0,0) 70%); filter: blur(80px); pointer-events: none; z-index: 0; }
 .glass-input-container { background: rgba(255, 255, 255, 0.1); backdrop-filter: blur(10px); border: 1px solid rgba(255, 255, 255, 0.15); border-radius: 99px; padding: 4px; display: flex; transition: all 0.3s ease; }
-.glass-input-container:focus-within { background: rgba(255, 255, 255, 0.15); border-color: rgba(246, 140, 15, 0.5); box-shadow: 0 0 20px rgba(246, 140, 15, 0.15); }
+.glass-input-container:focus-within { background: rgba(255, 255, 255, 0.15); border-color: rgba(254, 106, 18, 0.5); box-shadow: 0 0 20px rgba(254, 106, 18, 0.15); }
 .glass-input { background: transparent; border: none; color: white; padding: 12px 24px; outline: none; width: 100%; font-size: 1rem; }
 .glass-input::placeholder { color: rgba(255, 255, 255, 0.4); }
 .glass-input:focus, 
 .glass-input:active {outline: none !important; box-shadow: none !important; border: none !important;}
-.btn-glow { background: #F68C0F; color: white; border-radius: 99px; padding: 12px 32px; font-weight: 600; transition: all 0.3s ease; white-space: nowrap; }
-.btn-glow:hover { background: #ff9e3d; box-shadow: 0 0 20px rgba(246, 140, 15, 0.4); transform: scale(1.02); }
+.btn-glow { background: #FE6A12; color: white; border-radius: 99px; padding: 12px 32px; font-weight: 600; transition: all 0.3s ease; white-space: nowrap; }
+.btn-glow:hover { background: #ff9e3d; box-shadow: 0 0 20px rgba(254, 106, 18, 0.4); transform: scale(1.02); }
 .btn-glow:disabled { opacity: 0.7; cursor: not-allowed; transform: none; box-shadow: none; }
 .modal-enter-active, .modal-leave-active { transition: opacity 0.3s ease; }
 .modal-enter-from, .modal-leave-to { opacity: 0; }
@@ -258,14 +258,14 @@ const closeBusinessModal = () => { isModalOpen.value = false; setTimeout(() => {
 .modal-content-leave-active { transition: all 0.2s ease-in; }
 .modal-content-enter-from, .modal-content-leave-to { opacity: 0; transform: scale(0.95) translateY(20px); }
 .faq-card { background: #ffffff; border: 1px solid #E5E7EB; border-radius: 20px; padding: 0 24px; transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); cursor: pointer; }
-.faq-card:hover { border-color: rgba(246, 140, 15, 0.4); background: #fffcf8; transform: translateY(-2px); box-shadow: 0 10px 30px rgba(0,0,0,0.03); }
-.faq-card.active { background: #ffffff; box-shadow: 0 15px 40px rgba(246, 140, 15, 0.08); border-color: rgba(246, 140, 15, 0.3); }
+.faq-card:hover { border-color: rgba(254, 106, 18, 0.4); background: #fffcf8; transform: translateY(-2px); box-shadow: 0 10px 30px rgba(0,0,0,0.03); }
+.faq-card.active { background: #ffffff; box-shadow: 0 15px 40px rgba(254, 106, 18, 0.08); border-color: rgba(254, 106, 18, 0.3); }
 .faq-header { display: flex; justify-content: space-between; align-items: center; padding: 24px 0; gap: 16px; }
 .faq-grid-wrapper { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 0.4s ease-out, opacity 0.4s ease-out; opacity: 0; }
 .faq-grid-wrapper.grid-open { grid-template-rows: 1fr; opacity: 1; }
 .faq-inner-content { overflow: hidden; }
 .icon-wrapper { width: 36px; height: 36px; border-radius: 50%; background: #F9FAFB; display: flex; align-items: center; justify-content: center; color: #9CA3AF; transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1); flex-shrink: 0; }
-.faq-card.active .icon-wrapper { background: #F68C0F; color: white; transform: rotate(180deg); }
+.faq-card.active .icon-wrapper { background: #FE6A12; color: white; transform: rotate(180deg); }
 .rotate-180 { transform: rotate(180deg); }
 .counter-control { display: flex; align-items: center; gap: 8px; background: white; padding: 2px 8px; border-radius: 8px; }
 .counter-btn { width: 20px; height: 20px; display: flex; align-items: center; justify-content: center; background: #f0f0f0; cursor: pointer; font-size: 14px; color: #555; border-radius: 50%; }
@@ -326,9 +326,9 @@ const closeBusinessModal = () => { isModalOpen.value = false; setTimeout(() => {
     transition: all 0.2s ease;
 }
 .module-row.active {
-    border-color: #F68C0F;
+    border-color: #FE6A12;
     background: #fffbf5;
-    box-shadow: 0 4px 12px rgba(246, 140, 15, 0.08);
+    box-shadow: 0 4px 12px rgba(254, 106, 18, 0.08);
 }
 .checkbox-circle {
     width: 24px;
@@ -342,8 +342,8 @@ const closeBusinessModal = () => { isModalOpen.value = false; setTimeout(() => {
     flex-shrink: 0;
 }
 .module-row.active .checkbox-circle {
-    background-color: #F68C0F;
-    border-color: #F68C0F;
+    background-color: #FE6A12;
+    border-color: #FE6A12;
     color: white;
 }
 
@@ -381,11 +381,11 @@ const closeBusinessModal = () => { isModalOpen.value = false; setTimeout(() => {
                     <img src="/images/black_logo.png" alt="Ezy Ventas Logo" class="h-14 w-auto" />
                 </div>
                 <div class="hidden lg:flex items-center space-x-10 text-gray-500 font-medium text-[0.95rem] tracking-wide">
-                    <button @click="scrollToElement('features')" class="hover:text-[#F68C0F] transition duration-200">Funcionalidades</button>
-                    <button @click="scrollToElement('prices')" class="hover:text-[#F68C0F] transition duration-200">Precios</button>
-                    <button @click="scrollToElement('app-movil')" class="hover:text-[#F68C0F] transition duration-200">App móvil</button>
-                    <button @click="scrollToElement('faq')" class="hover:text-[#F68C0F] transition duration-200">Preguntas frecuentes</button>
-                    <a href="https://api.whatsapp.com/send?phone=523321705650" target="_blank" class="hover:text-[#F68C0F] transition duration-200">Contacto</a>
+                    <button @click="scrollToElement('features')" class="hover:text-[#FE6A12] transition duration-200">Funcionalidades</button>
+                    <button @click="scrollToElement('prices')" class="hover:text-[#FE6A12] transition duration-200">Precios</button>
+                    <button @click="scrollToElement('app-movil')" class="hover:text-[#FE6A12] transition duration-200">App móvil</button>
+                    <button @click="scrollToElement('faq')" class="hover:text-[#FE6A12] transition duration-200">Preguntas frecuentes</button>
+                    <a href="https://api.whatsapp.com/send?phone=523321705650" target="_blank" class="hover:text-[#FE6A12] transition duration-200">Contacto</a>
                 </div>
                 
                 <div class="flex items-center gap-4">
@@ -398,7 +398,7 @@ const closeBusinessModal = () => { isModalOpen.value = false; setTimeout(() => {
                         <Link 
                             v-if="canRegister" 
                             :href="route('register')" 
-                            class="hidden md:block font-bold text-gray-500 hover:text-[#F68C0F] transition duration-200 text-sm"
+                            class="hidden md:block font-bold text-gray-500 hover:text-[#FE6A12] transition duration-200 text-sm"
                         >
                             Registrarse
                         </Link>
@@ -419,7 +419,7 @@ const closeBusinessModal = () => { isModalOpen.value = false; setTimeout(() => {
             <div class="relative z-30 text-center px-4 my-0" data-aos="fade-down">
                 <h1 class="text-[34px] md:text-5xl lg:text-6xl font-bold leading-tight">
                     <span class="text-gradient-elegant">El punto de venta que</span> <br class="hidden md:block"/>
-                    <span class="text-[#F68C0F]">se adapta a tu negocio</span>
+                    <span class="text-[#FE6A12]">se adapta a tu negocio</span>
                 </h1>
             </div>
 
@@ -461,7 +461,7 @@ const closeBusinessModal = () => { isModalOpen.value = false; setTimeout(() => {
                             </div>
                             <div class="flex -space-x-2 items-center">
                                 <div class="w-10 h-10 rounded-full border border-white bg-gray-200 flex items-center justify-center text-2xs font-bold">JD</div>
-                                <div class="w-10 h-10 rounded-full border border-white bg-[#F68C0F] text-white flex items-center justify-center text-2xs font-bold">MR</div>
+                                <div class="w-10 h-10 rounded-full border border-white bg-[#FE6A12] text-white flex items-center justify-center text-2xs font-bold">MR</div>
                                 <div class="w-10 h-10 rounded-full border border-white bg-white text-gray-500 flex items-center justify-center text-2xs font-bold">+3</div>
                             </div>
                         </div>
@@ -519,8 +519,8 @@ const closeBusinessModal = () => { isModalOpen.value = false; setTimeout(() => {
                         class="absolute inset-0 z-20 flex items-center justify-center cursor-pointer transition-colors duration-300 group-hover:bg-black/10"
                     >
                         <span class="relative flex items-center justify-center w-16 h-16 md:w-24 md:h-24 rounded-full bg-white/95 shadow-2xl transition-transform duration-300 group-hover:scale-110">
-                            <span class="absolute inset-0 rounded-full bg-[#F68C0F]/20 animate-ping-pause"></span>
-                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="#F68C0F" class="w-7 h-7 md:w-10 md:h-10 ml-1" aria-hidden="true">
+                            <span class="absolute inset-0 rounded-full bg-[#FE6A12]/20 animate-ping-pause"></span>
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="#FE6A12" class="w-7 h-7 md:w-10 md:h-10 ml-1" aria-hidden="true">
                                 <path d="M8 5v14l11-7z" />
                             </svg>
                         </span>
@@ -566,7 +566,7 @@ const closeBusinessModal = () => { isModalOpen.value = false; setTimeout(() => {
                         </div>
 
                         <!-- Flecha: Inferior Derecha -->
-                        <button type="button" :aria-label="'Ver beneficios de ' + biz.title" class="absolute bottom-6 right-6 w-10 h-10 rounded-full bg-black text-white flex items-center justify-center shadow-lg group-hover:bg-[#F68C0F] transition-colors duration-300">
+                        <button type="button" :aria-label="'Ver beneficios de ' + biz.title" class="absolute bottom-6 right-6 w-10 h-10 rounded-full bg-black text-white flex items-center justify-center shadow-lg group-hover:bg-[#FE6A12] transition-colors duration-300">
                             <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" class="w-5 h-5"><path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" /></svg>
                         </button>
                     </div>
@@ -577,7 +577,7 @@ const closeBusinessModal = () => { isModalOpen.value = false; setTimeout(() => {
             <section class="py-32 px-6 md:px-12 max-w-[1400px] mx-auto overflow-hidden">
                 <div class="text-center mb-24" data-aos="fade-up">
                     <h2 class="text-4xl md:text-6xl font-bold tracking-tight text-gray-900 mb-6">
-                        Poderoso. Simple. <span class="text-transparent bg-clip-text bg-gradient-to-r from-[#F68C0F] to-orange-400">Tuyo.</span>
+                        Poderoso. Simple. <span class="text-transparent bg-clip-text bg-gradient-to-r from-[#FE6A12] to-orange-400">Tuyo.</span>
                     </h2>
                     <p class="text-xl text-gray-500 max-w-2xl mx-auto font-light leading-relaxed">
                         Tecnología que ayuda. Diseñamos una interfaz intuitiva para que tú y tu equipo sepan usarla desde el primer día, sin capacitaciones eternas.
@@ -587,7 +587,7 @@ const closeBusinessModal = () => { isModalOpen.value = false; setTimeout(() => {
                 <div class="space-y-12">
                     <div class="feature-card-modern group relative flex flex-col md:flex-row items-center gap-12 md:gap-20 p-8 md:p-20" data-aos="fade-up">
                         <div class="w-full md:w-1/2 space-y-6 z-10">
-                            <div class="inline-block bg-orange-100 text-[#F68C0F] px-4 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider mb-2">Automatización</div>
+                            <div class="inline-block bg-orange-100 text-[#FE6A12] px-4 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider mb-2">Automatización</div>
                             <h3 class="text-4xl md:text-5xl font-bold text-gray-900 leading-tight">Tu inventario,<br/>siempre exacto.</h3>
                             <p class="text-lg text-gray-600 leading-relaxed">Deja de contar manualmente. El sistema detecta movimientos y te alerta sobre stock bajo automáticamente. Dile adiós al robo hormiga y hola a la tranquilidad.</p>
                             <ul class="space-y-3 pt-4">
@@ -687,14 +687,14 @@ const closeBusinessModal = () => { isModalOpen.value = false; setTimeout(() => {
                     <!-- 1. PLAN BASE (Tarjeta Apple Card Style) -->
                     <div class="w-full lg:w-1/3" data-aos="fade-up">
                         <div class="bg-white rounded-[28px] p-6 md:p-8 shadow-xl border border-gray-100 relative overflow-hidden">
-                            <div class="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-[#F68C0F] to-amber-300"></div>
+                            <div class="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-[#FE6A12] to-amber-300"></div>
                             
                             <div class="flex justify-between items-start mb-4">
                                 <div>
                                     <h3 class="text-xl font-bold text-gray-900">Plan Esencial</h3>
                                     <p class="text-md text-gray-500 mt-1">Todo lo que necesitas para operar.</p>
                                 </div>
-                                <div class="w-10 h-10 rounded-full bg-orange-50 flex items-center justify-center text-[#F68C0F]">
+                                <div class="w-10 h-10 rounded-full bg-orange-50 flex items-center justify-center text-[#FE6A12]">
                                     <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-6 h-6"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 10.5V6.75a4.5 4.5 0 1 1 9 0v3.75M3.75 21.75h10.5a2.25 2.25 0 0 0 2.25-2.25v-6.75a2.25 2.25 0 0 0-2.25-2.25H3.75a2.25 2.25 0 0 0-2.25 2.25v6.75a2.25 2.25 0 0 0 2.25 2.25Z" /></svg>
                                 </div>
                             </div>
@@ -743,21 +743,21 @@ const closeBusinessModal = () => { isModalOpen.value = false; setTimeout(() => {
                         <!-- Módulos (Estilo Settings List) -->
                         <div class="bg-gray-50 rounded-[28px] p-5 md:p-8 border border-gray-100">
                             <h3 class="text-lg font-bold text-gray-900 mb-4 flex items-center gap-2">
-                                <span class="w-1.5 h-1.5 bg-[#F68C0F] rounded-full"></span>
+                                <span class="w-1.5 h-1.5 bg-[#FE6A12] rounded-full"></span>
                                 Agrega Poder (Módulos)
                             </h3>
                             
                             <div class="space-y-3">
                                 <div v-for="module in modules" :key="module.id" 
                                     class="group bg-white rounded-2xl p-4 border border-gray-100 shadow-sm transition-all duration-200 cursor-pointer active:scale-[0.98]"
-                                    :class="{ 'ring-2 ring-[#F68C0F] border-transparent': module.active }"
+                                    :class="{ 'ring-2 ring-[#FE6A12] border-transparent': module.active }"
                                     @click="toggleModule(module.id)">
                                     
                                     <div class="flex items-center justify-between">
                                         <div class="flex-1 pr-4">
                                             <div class="flex items-center gap-2 mb-1">
                                                 <span class="font-bold text-gray-900 text-base">{{ module.name }}</span>
-                                                <span v-if="module.active" class="hidden md:inline-block bg-orange-100 text-[#F68C0F] text-2xs font-bold px-2 py-0.5 rounded-full">ACTIVADO</span>
+                                                <span v-if="module.active" class="hidden md:inline-block bg-orange-100 text-[#FE6A12] text-2xs font-bold px-2 py-0.5 rounded-full">ACTIVADO</span>
                                             </div>
                                             <p class="text-md text-gray-500 leading-snug">{{ module.description }}</p>
                                         </div>
@@ -766,7 +766,7 @@ const closeBusinessModal = () => { isModalOpen.value = false; setTimeout(() => {
                                             <span class="text-sm font-bold text-gray-900">+${{ module.price }}</span>
                                             <!-- Custom Check Circle -->
                                             <div class="w-6 h-6 rounded-full border-2 flex items-center justify-center transition-colors duration-200"
-                                                :class="module.active ? 'bg-[#F68C0F] border-[#F68C0F]' : 'border-gray-200 bg-gray-50'">
+                                                :class="module.active ? 'bg-[#FE6A12] border-[#FE6A12]' : 'border-gray-200 bg-gray-50'">
                                                 <svg v-if="module.active" class="w-3.5 h-3.5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" /></svg>
                                             </div>
                                         </div>
@@ -808,7 +808,7 @@ const closeBusinessModal = () => { isModalOpen.value = false; setTimeout(() => {
                 <!-- 3. BARRA TOTAL (Sticky Look / High Contrast) -->
                 <div class="mt-8 md:mt-12 bg-[#1a1a1a] rounded-[28px] p-6 md:p-8 shadow-2xl relative overflow-hidden group">
                     <!-- Glow Effect -->
-                    <div class="absolute -top-24 -right-24 w-64 h-64 bg-[#F68C0F] opacity-10 blur-[80px] rounded-full pointer-events-none group-hover:opacity-20 transition-opacity duration-500"></div>
+                    <div class="absolute -top-24 -right-24 w-64 h-64 bg-[#FE6A12] opacity-10 blur-[80px] rounded-full pointer-events-none group-hover:opacity-20 transition-opacity duration-500"></div>
                     
                     <div class="relative z-10 flex flex-col md:flex-row items-center justify-between gap-6">
                         <div class="text-center md:text-left">
@@ -839,7 +839,7 @@ const closeBusinessModal = () => { isModalOpen.value = false; setTimeout(() => {
             <!-- SECCIÓN: APP MÓVIL ANDROID -->
             <section id="app-movil" class="py-16 px-4 md:px-8 max-w-3xl mx-auto">
                 <div class="relative rounded-[28px] bg-[#1a1a1a] overflow-hidden" data-aos="fade-up">
-                    <div class="absolute -top-32 -right-20 w-80 h-80 bg-[#F68C0F] opacity-20 blur-[120px] rounded-full pointer-events-none"></div>
+                    <div class="absolute -top-32 -right-20 w-80 h-80 bg-[#FE6A12] opacity-20 blur-[120px] rounded-full pointer-events-none"></div>
 
                     <div class="relative z-10 px-5 py-10 md:px-10 md:py-14 space-y-6 text-center">
                         <!-- Mockup del teléfono -->
@@ -847,7 +847,7 @@ const closeBusinessModal = () => { isModalOpen.value = false; setTimeout(() => {
                             <img src="/imagesLanding/hero-phone.webp" alt="Ezy Ventas en tu celular" loading="lazy" decoding="async" class="w-full max-w-[220px] object-contain drop-shadow-2xl">
                         </div>
                         <span class="inline-flex items-center gap-2 bg-white/5 border border-white/10 text-white px-4 py-2 rounded-full text-xs font-bold uppercase tracking-widest">
-                            <i class="pi pi-android !text-xs text-[#F68C0F]"></i>
+                            <i class="pi pi-android !text-xs text-[#FE6A12]"></i>
                             App móvil Android
                         </span>
 
@@ -857,19 +857,19 @@ const closeBusinessModal = () => { isModalOpen.value = false; setTimeout(() => {
 
                         <ul class="space-y-3 text-left list-none">
                             <li class="flex items-center gap-3 text-gray-300">
-                                <span class="w-6 h-6 rounded-full bg-[#F68C0F]/15 text-[#F68C0F] flex items-center justify-center shrink-0">
+                                <span class="w-6 h-6 rounded-full bg-[#FE6A12]/15 text-[#FE6A12] flex items-center justify-center shrink-0">
                                     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="w-3 h-3"><path fill-rule="evenodd" d="M16.704 4.153a.75.75 0 0 1 .143 1.052l-8 10.5a.75.75 0 0 1-1.127.075l-4.5-4.5a.75.75 0 0 1 1.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 0 1 1.05-.143Z" clip-rule="evenodd" /></svg>
                                 </span>
                                 Cobra desde el celular con lector de código de barras
                             </li>
                             <li class="flex items-center gap-3 text-gray-300">
-                                <span class="w-6 h-6 rounded-full bg-[#F68C0F]/15 text-[#F68C0F] flex items-center justify-center shrink-0">
+                                <span class="w-6 h-6 rounded-full bg-[#FE6A12]/15 text-[#FE6A12] flex items-center justify-center shrink-0">
                                     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="w-3 h-3"><path fill-rule="evenodd" d="M16.704 4.153a.75.75 0 0 1 .143 1.052l-8 10.5a.75.75 0 0 1-1.127.075l-4.5-4.5a.75.75 0 0 1 1.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 0 1 1.05-.143Z" clip-rule="evenodd" /></svg>
                                 </span>
                                 Consulta productos, precios y existencias al instante
                             </li>
                             <li class="flex items-center gap-3 text-gray-300">
-                                <span class="w-6 h-6 rounded-full bg-[#F68C0F]/15 text-[#F68C0F] flex items-center justify-center shrink-0">
+                                <span class="w-6 h-6 rounded-full bg-[#FE6A12]/15 text-[#FE6A12] flex items-center justify-center shrink-0">
                                     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="w-3 h-3"><path fill-rule="evenodd" d="M16.704 4.153a.75.75 0 0 1 .143 1.052l-8 10.5a.75.75 0 0 1-1.127.075l-4.5-4.5a.75.75 0 0 1 1.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 0 1 1.05-.143Z" clip-rule="evenodd" /></svg>
                                 </span>
                                 Revisa tus ventas y cortes de caja del día en tiempo real
@@ -877,7 +877,7 @@ const closeBusinessModal = () => { isModalOpen.value = false; setTimeout(() => {
                         </ul>
 
                         <div class="flex flex-col gap-3 pt-1">
-                            <Link :href="route('app.download')" class="w-full px-8 py-4 rounded-full bg-[#F68C0F] text-white font-bold shadow-[0_15px_35px_-10px_rgba(246,140,15,0.6)] hover:bg-[#ff9e3d] transition-all duration-300 flex items-center justify-center gap-2">
+                            <Link :href="route('app.download')" class="w-full px-8 py-4 rounded-full bg-[#FE6A12] text-white font-bold shadow-[0_15px_35px_-10px_rgba(254, 106, 18,0.6)] hover:bg-[#ff9e3d] transition-all duration-300 flex items-center justify-center gap-2">
                                 Descargar app para Android
                                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="size-4"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v13.5m0 0 5.25-5.25M12 16.5 6.75 11.25M4.5 20.25h15" /></svg>
                             </Link>
@@ -899,7 +899,7 @@ const closeBusinessModal = () => { isModalOpen.value = false; setTimeout(() => {
                         <div class="faq-card group" :class="{ 'active': faq.open }" @click="toggleFaq(index)">
                             
                             <div class="faq-header">
-                                <span class="text-base md:text-lg font-bold text-gray-900 group-hover:text-[#F68C0F] transition-colors leading-snug">{{ faq.question }}</span>
+                                <span class="text-base md:text-lg font-bold text-gray-900 group-hover:text-[#FE6A12] transition-colors leading-snug">{{ faq.question }}</span>
                                 <div class="icon-wrapper shadow-sm">
                                     <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" 
                                          class="w-5 h-5 transition-transform duration-300" 
@@ -923,7 +923,7 @@ const closeBusinessModal = () => { isModalOpen.value = false; setTimeout(() => {
                 <!-- Help Box Redesigned (Tarjeta de Ayuda Moderna) -->
                 <div class="mt-16 relative overflow-hidden rounded-[32px] bg-gradient-to-br from-gray-900 to-black p-8 md:p-12 text-center shadow-2xl" data-aos="zoom-in">
                     <!-- Background Decoration -->
-                    <div class="absolute top-0 right-0 w-64 h-64 bg-[#F68C0F] opacity-10 blur-[100px] rounded-full pointer-events-none"></div>
+                    <div class="absolute top-0 right-0 w-64 h-64 bg-[#FE6A12] opacity-10 blur-[100px] rounded-full pointer-events-none"></div>
                     <div class="absolute bottom-0 left-0 w-48 h-48 bg-purple-500 opacity-10 blur-[80px] rounded-full pointer-events-none"></div>
 
                     <div class="relative z-10">
