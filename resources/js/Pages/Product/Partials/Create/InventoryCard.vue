@@ -1,8 +1,8 @@
 <script setup>
 import { computed, ref, watch } from 'vue';
 import axios from 'axios';
-import FormSectionCard from './FormSectionCard.vue';
-import DisclosurePills from './DisclosurePills.vue';
+import FormSectionCard from '@/Components/Forms/FormSectionCard.vue';
+import DisclosurePills from '@/Components/Forms/DisclosurePills.vue';
 
 const props = defineProps({
     form: { type: Object, required: true },
@@ -139,7 +139,8 @@ const removeCompositeItem = (index) => props.form.composite_items.splice(index, 
                     Cuenta cuántas piezas tienes y avísame cuando el stock baje del mínimo.
                 </p>
             </div>
-            <ToggleSwitch v-model="trackInventory" :disabled="isKit" aria-label="Manejar existencias" />
+            <ToggleSwitch v-model="trackInventory" :disabled="isKit" class="shrink-0"
+                aria-label="Manejar existencias" />
         </div>
 
         <p v-if="!trackInventory" class="text-xs text-gray-500 dark:text-gray-400 m-0 mt-2 px-1">
@@ -199,7 +200,7 @@ const removeCompositeItem = (index) => props.form.composite_items.splice(index, 
                         Permite capturar cantidades con decimales, por ejemplo 1.5 kg o 0.250 l.
                     </p>
                 </div>
-                <ToggleSwitch v-model="isBulk" :disabled="hasVariants || isKit"
+                <ToggleSwitch v-model="isBulk" :disabled="hasVariants || isKit" class="shrink-0"
                     aria-label="Se vende por peso o fracción" />
             </div>
 
@@ -210,7 +211,8 @@ const removeCompositeItem = (index) => props.form.composite_items.splice(index, 
                         Agrupa varios productos: al venderlo se descuenta el stock de cada componente.
                     </p>
                 </div>
-                <ToggleSwitch v-model="isKit" :disabled="hasVariants" aria-label="Es un kit o combo" />
+                <ToggleSwitch v-model="isKit" :disabled="hasVariants" class="shrink-0"
+                    aria-label="Es un kit o combo" />
             </div>
 
             <p v-if="hasVariants" class="text-xs text-gray-500 dark:text-gray-400 m-0">
@@ -253,10 +255,13 @@ const removeCompositeItem = (index) => props.form.composite_items.splice(index, 
                     <p class="text-xs text-gray-500 dark:text-gray-400 m-0">SKU: {{ item.sku || 'Sin SKU' }}</p>
                 </div>
 
-                <InputNumber v-model="item.quantity" :min="0.01" :maxFractionDigits="2" showButtons class="w-28" />
+                <div class="w-24 shrink-0">
+                    <InputNumber v-model="item.quantity" :min="0.01" :maxFractionDigits="2" size="small" showButtons
+                        fluid :aria-label="`Cantidad de ${item.name}`" />
+                </div>
 
-                <Button type="button" icon="pi pi-trash" text rounded severity="danger" aria-label="Quitar del kit"
-                    @click="removeCompositeItem(index)" />
+                <Button type="button" icon="pi pi-trash" text rounded severity="danger" class="shrink-0"
+                    aria-label="Quitar del kit" @click="removeCompositeItem(index)" />
             </div>
 
             <Message v-if="form.errors.composite_items" severity="error" variant="simple" size="small">

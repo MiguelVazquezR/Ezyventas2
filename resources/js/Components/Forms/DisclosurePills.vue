@@ -2,7 +2,8 @@
 /**
  * Progressive disclosure footer: optional fields stay hidden behind labelled
  * pills, so the happy path of the form keeps only the fields a merchant needs
- * to sell. Each pill expands its own block; the chevron expands them all.
+ * to get the job done. Each pill expands its own block; the chevron expands
+ * them all.
  */
 const props = defineProps({
     modelValue: { type: Array, default: () => [] },

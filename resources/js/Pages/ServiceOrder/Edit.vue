@@ -1,14 +1,11 @@
 <script setup>
-import { ref } from 'vue';
-import { useForm } from '@inertiajs/vue3';
+import { computed, ref } from 'vue';
+import { Head, router, useForm } from '@inertiajs/vue3';
 import AppLayout from '@/Layouts/AppLayout.vue';
-import InputError from '@/Components/InputError.vue';
-
-// Lógica de navegación
+import FormActionBar from '@/Components/Forms/FormActionBar.vue';
+import FormSectionCard from '@/Components/Forms/FormSectionCard.vue';
 import FormNavigationSidebar from '@/Components/FormNavigationSidebar.vue';
 import { useScrollspy } from '@/Composables/useScrollspy';
-
-// Partials refactorizados
 import MainInformation from './Partials/Form/MainInformation.vue';
 import OrderItems from './Partials/Form/OrderItems.vue';
 import AdditionalDetails from './Partials/Form/AdditionalDetails.vue';
@@ -19,14 +16,9 @@ const props = defineProps({
     customers: Array,
     products: Array,
     services: Array,
-    errors: Object,
 });
 
-const home = ref({ icon: 'pi pi-home', url: route('dashboard') });
-const breadcrumbItems = ref([
-    { label: 'Órdenes de Servicio', url: route('service-orders.index') },
-    { label: `Editar Orden #${props.serviceOrder.folio || props.serviceOrder.id}` }
-]);
+const orderLabel = computed(() => props.serviceOrder.folio || props.serviceOrder.id);
 
 const form = useForm({
     _method: 'PUT',
@@ -48,100 +40,111 @@ const form = useForm({
     custom_fields: props.serviceOrder.custom_fields || {},
     initial_evidence_images: [],
     deleted_media_ids: [],
-    assign_technician: !!props.serviceOrder.technician_name,
+    assign_technician: Boolean(props.serviceOrder.technician_name),
     technician_name: props.serviceOrder.technician_name,
     technician_commission_type: props.serviceOrder.technician_commission_type || 'percentage',
     technician_commission_value: props.serviceOrder.technician_commission_value,
 });
 
-// --- Lógica del menú lateral ---
 const formSections = [
-    { id: 'general', label: 'Información principal' },
+    { id: 'general', label: 'Cliente y equipo' },
     { id: 'items', label: 'Refacciones y mano de obra' },
-    { id: 'additional', label: 'Técnico y detalles adicionales' },
-    { id: 'evidence', label: 'Evidencia inicial' }
+    { id: 'additional', label: 'Técnico y detalles' },
+    { id: 'evidence', label: 'Evidencia inicial' },
 ];
-const { activeSection, scrollTo } = useScrollspy(formSections.map(s => s.id));
 
-// Evidencias (ahora sí cargarán tras corregir el controlador)
-const existingMedia = ref((props.serviceOrder.media || []).filter(m => m.collection_name === 'initial-service-order-evidence'));
+const { activeSection, scrollTo } = useScrollspy(formSections.map(section => section.id));
+
+const existingMedia = ref(
+    (props.serviceOrder.media || []).filter(media => media.collection_name === 'initial-service-order-evidence')
+);
 
 const removeExistingImage = (mediaId) => {
     form.deleted_media_ids.push(mediaId);
-    existingMedia.value = existingMedia.value.filter(m => m.id !== mediaId);
+    existingMedia.value = existingMedia.value.filter(media => media.id !== mediaId);
 };
-const onSelectImages = (event) => form.initial_evidence_images = event.files;
-const onRemoveImage = (event) => form.initial_evidence_images = form.initial_evidence_images.filter(img => img.objectURL !== event.file.objectURL);
 
-const submit = () => {
-    form.post(route('service-orders.update', props.serviceOrder.id));
+const onSelectImages = (event) => { form.initial_evidence_images = event.files; };
+
+const onRemoveImage = (event) => {
+    form.initial_evidence_images = form.initial_evidence_images
+        .filter(image => image.objectURL !== event.file.objectURL);
 };
+
+const submit = () => form.post(route('service-orders.update', props.serviceOrder.id));
+
+const cancel = () => router.visit(route('service-orders.index'));
 </script>
-
 <template>
-    <AppLayout :title="`Editar orden de servicio #${serviceOrder.folio || serviceOrder.id}`">
-        <Breadcrumb :home="home" :model="breadcrumbItems" class="!p-0" />
-        <div class="mt-4">
-            <h1 class="text-2xl font-bold">Editar orden de servicio #{{ serviceOrder.folio || serviceOrder.id }}</h1>
-        </div>
+    <Head :title="`Editar orden de servicio #${orderLabel}`" />
 
-        <div class="mt-6 flex flex-col md:flex-row gap-6 items-start relative">
+    <AppLayout>
+        <FormActionBar :title="`Editar orden de servicio #${orderLabel}`" :dirty="form.isDirty"
+            :processing="form.processing" submit-label="Guardar cambios" submit-label-compact="Guardar"
+            @submit="submit" @cancel="cancel" />
 
-            <FormNavigationSidebar :sections="formSections" :activeSection="activeSection" @scrollTo="scrollTo" />
+        <div class="mx-auto flex w-full max-w-5xl flex-col gap-4 md:flex-row md:items-start">
+            <FormNavigationSidebar :sections="formSections" :active-section="activeSection" @scroll-to="scrollTo" />
 
-            <!-- Contenedor del Formulario -->
-            <div class="w-full md:w-3/4">
-                <form @submit.prevent="submit" class="space-y-6">
+            <form class="flex min-w-0 flex-1 flex-col gap-4 pb-12" @submit.prevent="submit">
+                <div id="general">
+                    <MainInformation :form="form" :customers="customers" />
+                </div>
 
-                    <div id="general">
-                        <MainInformation :form="form" :customers="props.customers" />
-                    </div>
+                <div id="items">
+                    <OrderItems :form="form" :products="products" :services="services" />
+                </div>
 
-                    <div id="items">
-                        <OrderItems :form="form" :products="props.products" :services="props.services" />
-                    </div>
+                <div id="additional">
+                    <AdditionalDetails :form="form" :custom-field-definitions="customFieldDefinitions" />
+                </div>
 
-                    <div id="additional">
-                        <AdditionalDetails :form="form" :customFieldDefinitions="props.customFieldDefinitions" />
-                    </div>
-
-                    <!-- Evidencia Fotográfica Inicial -->
-                    <div id="evidence" class="bg-white dark:bg-gray-800 p-6 rounded-lg shadow-md">
-                        <div class="flex items-center justify-between border-b pb-3 mb-4">
-                            <h2 class="text-lg font-semibold">Evidencia fotográfica inicial</h2>
-                        </div>
-
-                        <div v-if="existingMedia.length > 0" class="mb-6">
-                            <p class="text-sm text-gray-500 mb-3">Imágenes guardadas actualmente:</p>
-                            <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
-                                <div v-for="media in existingMedia" :key="media.id" class="relative group rounded-lg overflow-hidden border border-gray-200 dark:border-gray-700 shadow-sm">
-                                    <img :src="media.original_url" alt="Evidencia existente" class="object-cover w-full h-32 transition-transform duration-300 group-hover:scale-105">
-                                    <div class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
-                                        <Button @click="removeExistingImage(media.id)" icon="pi pi-trash" rounded severity="danger" size="small" v-tooltip.top="'Eliminar imagen'" />
+                <div id="evidence">
+                    <FormSectionCard title="Evidencia fotográfica inicial"
+                        description="Máximo 5 imágenes entre las guardadas y las nuevas.">
+                        <div v-if="existingMedia.length" class="flex flex-col gap-3">
+                            <p class="m-0 text-2xs uppercase tracking-widest font-bold text-gray-500">
+                                Imágenes guardadas
+                            </p>
+                            <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4">
+                                <div v-for="media in existingMedia" :key="media.id"
+                                    class="group relative overflow-hidden rounded-2xl border border-gray-200 dark:border-[#3a3a3a]">
+                                    <img :src="media.original_url" alt="Evidencia de la orden"
+                                        class="h-28 w-full object-cover transition-transform duration-300 group-hover:scale-105">
+                                    <div
+                                        class="absolute inset-0 flex items-center justify-center bg-black/40 opacity-0 transition-opacity duration-300 group-hover:opacity-100">
+                                        <Button icon="pi pi-trash" rounded severity="danger" size="small"
+                                            v-tooltip.top="'Eliminar imagen'" @click="removeExistingImage(media.id)" />
                                     </div>
                                 </div>
                             </div>
                         </div>
 
-                        <div class="mt-4">
-                            <p class="text-sm text-gray-500 mb-3">Añadir nuevas imágenes (Máx. total 5):</p>
+                        <div class="mt-4 flex flex-col gap-1.5">
+                            <p class="m-0 text-2xs uppercase tracking-widest font-bold text-gray-500">
+                                Añadir imágenes nuevas
+                            </p>
                             <FileUpload name="initial_evidence_images[]" @select="onSelectImages" @remove="onRemoveImage"
                                 :multiple="true" :show-upload-button="false" accept="image/*" :maxFileSize="2000000">
                                 <template #empty>
-                                    <p>Arrastra y suelta imágenes aquí para añadirlas a la evidencia.</p>
+                                    <p class="m-0 text-sm text-gray-500 dark:text-gray-400">
+                                        Arrastra y suelta imágenes para añadirlas a la evidencia.
+                                    </p>
                                 </template>
                             </FileUpload>
                         </div>
 
-                        <InputError :message="form.errors.initial_evidence_images" class="mt-2" />
-                        <InputError :message="form.errors.deleted_media_ids" class="mt-2" />
-                    </div>
-
-                    <div class="flex justify-start sticky bottom-4 z-20">
-                        <Button type="submit" label="Guardar cambios" icon="pi pi-check" :loading="form.processing" severity="warning" size="large" />
-                    </div>
-                </form>
-            </div>
+                        <Message v-if="form.errors.initial_evidence_images" severity="error" variant="simple"
+                            size="small" class="mt-2">
+                            {{ form.errors.initial_evidence_images }}
+                        </Message>
+                        <Message v-if="form.errors.deleted_media_ids" severity="error" variant="simple" size="small"
+                            class="mt-2">
+                            {{ form.errors.deleted_media_ids }}
+                        </Message>
+                    </FormSectionCard>
+                </div>
+            </form>
         </div>
     </AppLayout>
 </template>

@@ -262,6 +262,22 @@ const Ezyventas = definePreset(Aura, {
                     }
                 }
             }
+        },
+        /**
+         * Switches are the smallest control of the app shell, so the Aura track
+         * leaves the knob cramped at the 14px root. The track and the knob grow
+         * together to keep the same air around the knob in both states
+         * (gap = (height - knob) / 2), which is what prevents the overlap seen
+         * when the switch is squeezed.
+         */
+        toggleswitch: {
+            root: {
+                width: '2.75rem',
+                height: '1.75rem'
+            },
+            handle: {
+                size: '1.25rem'
+            }
         }
     }
 });

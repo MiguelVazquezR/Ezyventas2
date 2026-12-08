@@ -1,9 +1,9 @@
 <script setup>
 import { ref, computed, watch } from 'vue';
-import { useForm } from '@inertiajs/vue3';
+import { router, useForm } from '@inertiajs/vue3';
 import AppLayout from '@/Layouts/AppLayout.vue';
-import InputLabel from '@/Components/InputLabel.vue';
-import InputError from '@/Components/InputError.vue';
+import FormActionBar from '@/Components/Forms/FormActionBar.vue';
+import FormSectionCard from '@/Components/Forms/FormSectionCard.vue';
 import CreateCustomerModal from '@/Components/CreateCustomerModal.vue';
 import SelectVariantModal from '@/Components/SelectVariantModal.vue';
 import ManageCustomFields from '@/Components/ManageCustomFields.vue';
@@ -33,7 +33,7 @@ const openCustomFieldManager = () => {
 const home = ref({ icon: 'pi pi-home', url: route('dashboard') });
 const breadcrumbItems = ref([
     { label: 'Cotizaciones', url: route('quotes.index') },
-    { label: 'Crear Cotización' }
+    { label: 'Nueva cotización' }
 ]);
 
 const form = useForm({
@@ -361,72 +361,114 @@ const submit = () => {
     form.post(route('quotes.store'));
 };
 
+const cancel = () => router.visit(route('quotes.index'));
+
 const formatCurrency = (value) => new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN' }).format(value);
 </script>
 
 <template>
-    <AppLayout title="Crear cotización">
-        <Breadcrumb :home="home" :model="breadcrumbItems" class="!p-0" />
-        <div class="mt-4">
-            <h1 class="text-2xl font-bold">Crear nueva cotización</h1>
-        </div>
-        <form @submit.prevent="submit" class="mt-6 max-w-4xl mx-auto space-y-6">
+    <AppLayout>
+        <FormActionBar title="Nueva cotización" :dirty="form.isDirty" :processing="form.processing"
+            submit-label="Crear cotización" submit-label-compact="Crear" @submit="submit" @cancel="cancel" />
 
-            <!-- Información general -->
-            <div class="bg-white dark:bg-gray-800 p-6 rounded-lg shadow-md">
-                <h2 class="text-lg font-semibold border-b pb-3 mb-4">Información general</h2>
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <div>
-                        <div class="flex justify-between items-center mb-1">
-                            <InputLabel for="customer" value="Cliente (Opcional)" />
-                            <Button @click="showCustomerModal = true" label="Nuevo" icon="pi pi-plus" text
-                                size="small" />
-                        </div>
-                        <Select size="large" id="customer" v-model="form.customer_id" :options="localCustomers" filter
-                            optionLabel="name" optionValue="id" placeholder="Selecciona un cliente" class="w-full"
-                            showClear />
-                        <InputError :message="form.errors.customer_id" />
-                    </div>
-                    <div class="mt-3">
-                        <InputLabel for="expiry_date" value="Fecha de expiración" />
-                        <DatePicker id="expiry_date" v-model="form.expiry_date" class="w-full mt-1"
-                            dateFormat="dd/mm/yy" />
-                    </div>
+        <div class="mx-auto w-full max-w-4xl pb-8">
+            <Breadcrumb :home="home" :model="breadcrumbItems" class="!p-0 mb-4" />
 
-                    <div>
-                        <InputLabel for="recipient_name" value="Nombre de quien recibe *" />
-                        <InputText id="recipient_name" v-model="form.recipient_name" class="mt-1 w-full" />
-                        <InputError :message="form.errors.recipient_name" class="mt-2" />
-                    </div>
-                    <div>
-                        <InputLabel for="recipient_phone" value="Teléfono de quien recibe" />
-                        <InputText id="recipient_phone" v-model="form.recipient_phone" class="mt-1 w-full" />
-                        <InputError :message="form.errors.recipient_phone" class="mt-2" />
-                    </div>
-                    <div class="md:col-span-2">
-                        <InputLabel for="recipient_email" value="Email de quien recibe" />
-                        <InputText id="recipient_email" v-model="form.recipient_email" type="email"
-                            class="mt-1 w-full" />
-                        <InputError :message="form.errors.recipient_email" class="mt-2" />
-                    </div>
-                </div>
-            </div>
+            <form class="flex flex-col gap-4" @submit.prevent="submit">
 
-            <!-- Items de la Cotización -->
-            <div class="bg-white dark:bg-gray-800 p-6 rounded-lg shadow-md">
-                <h2 class="text-lg font-semibold border-b pb-3 mb-4">Conceptos</h2>
-                <div class="flex gap-2 mb-4">
-                    <AutoComplete v-model="selectedItem" :suggestions="filteredItems" @complete="searchItems"
-                        field="name" optionLabel="name" placeholder="Busca o escribe un concepto..." class="w-full"
-                        dropdown>
-                        <template #option="slotProps">
-                            <div>{{ slotProps.option.name }}
-                                <Tag :value="slotProps.option.type" :severity="slotProps.option.type === 'Servicio' ? 'success' : 'info'" />
+                <FormSectionCard title="Cliente y vigencia"
+                    description="A quién se le cotiza y hasta cuándo es válida la cotización.">
+                    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                        <div class="flex min-w-0 flex-col gap-1.5">
+                            <div class="flex items-center justify-between gap-2">
+                                <label for="quote-customer"
+                                    class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">
+                                    Cliente (opcional)
+                                </label>
+                                <Button type="button" label="Nuevo" icon="pi pi-plus" text size="small"
+                                    class="!rounded-full" @click="showCustomerModal = true" />
                             </div>
-                        </template>
-                    </AutoComplete>
-                    <Button @click="addItem" icon="pi pi-plus" label="Agregar" :disabled="!selectedItem" />
-                </div>
+                            <Select id="quote-customer" v-model="form.customer_id" :options="localCustomers" filter
+                                optionLabel="name" optionValue="id" placeholder="Selecciona un cliente" showClear
+                                fluid />
+                            <Message v-if="form.errors.customer_id" severity="error" variant="simple" size="small">
+                                {{ form.errors.customer_id }}
+                            </Message>
+                        </div>
+
+                        <div class="flex min-w-0 flex-col gap-1.5">
+                            <label for="quote-expiry-date"
+                                class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">
+                                Fecha de expiración
+                            </label>
+                            <DatePicker id="quote-expiry-date" v-model="form.expiry_date" dateFormat="dd/mm/yy"
+                                fluid />
+                            <Message v-if="form.errors.expiry_date" severity="error" variant="simple" size="small">
+                                {{ form.errors.expiry_date }}
+                            </Message>
+                        </div>
+                    </div>
+                </FormSectionCard>
+
+                <FormSectionCard title="Datos de quien recibe"
+                    description="Se imprimen en la cotización. Se llenan solos al elegir un cliente.">
+                    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                        <div class="flex min-w-0 flex-col gap-1.5">
+                            <label for="quote-recipient-name"
+                                class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">
+                                Nombre de quien recibe *
+                            </label>
+                            <InputText id="quote-recipient-name" v-model="form.recipient_name" fluid />
+                            <Message v-if="form.errors.recipient_name" severity="error" variant="simple"
+                                size="small">
+                                {{ form.errors.recipient_name }}
+                            </Message>
+                        </div>
+
+                        <div class="flex min-w-0 flex-col gap-1.5">
+                            <label for="quote-recipient-phone"
+                                class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">
+                                Teléfono de quien recibe
+                            </label>
+                            <InputText id="quote-recipient-phone" v-model="form.recipient_phone" fluid />
+                            <Message v-if="form.errors.recipient_phone" severity="error" variant="simple"
+                                size="small">
+                                {{ form.errors.recipient_phone }}
+                            </Message>
+                        </div>
+
+                        <div class="flex min-w-0 flex-col gap-1.5 sm:col-span-2">
+                            <label for="quote-recipient-email"
+                                class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">
+                                Email de quien recibe
+                            </label>
+                            <InputText id="quote-recipient-email" v-model="form.recipient_email" type="email"
+                                fluid />
+                            <Message v-if="form.errors.recipient_email" severity="error" variant="simple"
+                                size="small">
+                                {{ form.errors.recipient_email }}
+                            </Message>
+                        </div>
+                    </div>
+                </FormSectionCard>
+
+                <FormSectionCard title="Conceptos"
+                    description="Agrega productos o servicios; puedes escribir un concepto libre.">
+                    <div class="mb-4 flex flex-col gap-2 sm:flex-row">
+                        <AutoComplete v-model="selectedItem" :suggestions="filteredItems" @complete="searchItems"
+                            field="name" optionLabel="name" placeholder="Busca o escribe un concepto..."
+                            class="min-w-0 flex-1" dropdown>
+                            <template #option="slotProps">
+                                <div class="flex items-center gap-2">
+                                    <span class="text-sm">{{ slotProps.option.name }}</span>
+                                    <Tag :value="slotProps.option.type"
+                                        :severity="slotProps.option.type === 'Servicio' ? 'success' : 'info'" />
+                                </div>
+                            </template>
+                        </AutoComplete>
+                        <Button type="button" icon="pi pi-plus" label="Agregar" :disabled="!selectedItem"
+                            class="!rounded-full" @click="addItem" />
+                    </div>
 
                 <DataTable :value="form.items" class="p-datatable-sm">
                 <template #empty>
@@ -482,112 +524,167 @@ const formatCurrency = (value) => new Intl.NumberFormat('es-MX', { style: 'curre
                         </template>
                     </Column>
                 </DataTable>
-                <InputError :message="form.errors.items" class="mt-2" />
+                    <Message v-if="form.errors.items" severity="error" variant="simple" size="small" class="mt-2">
+                        {{ form.errors.items }}
+                    </Message>
 
-                <!-- Totales y Impuestos -->
-                <div class="mt-4 space-y-4">
-                    <div class="flex items-center gap-4">
-                        <ToggleSwitch v-model="includeTax" inputId="include_tax" />
-                        <InputLabel for="include_tax" value="Desglosar impuestos (IVA 16%)" />
-                    </div>
-                    <div v-if="includeTax" class="p-3 bg-gray-50 dark:bg-gray-900 rounded-md">
-                        <SelectButton v-model="taxType" :options="taxOptions" optionLabel="label" optionValue="value" />
-                    </div>
-                    <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
-                        <div class="md:col-start-3">
-                            <InputLabel for="subtotal" value="Subtotal" />
-                            <InputNumber placeholder="$0.00" id="subtotal" :modelValue="form.subtotal" mode="currency" currency="MXN"
-                                locale="es-MX" class="w-full mt-1" readonly />
+                    <div class="mt-4 flex flex-col gap-3 rounded-2xl bg-gray-50 p-4 dark:bg-[#1a1a1a]">
+                        <div class="flex items-center justify-between gap-4">
+                            <div class="min-w-0">
+                                <p class="text-sm font-medium text-gray-900 dark:text-white m-0">
+                                    Desglosar impuestos (IVA 16%)
+                                </p>
+                                <p class="text-xs text-gray-500 dark:text-gray-400 m-0 mt-0.5">
+                                    Suma el IVA al total o indícalo como incluido en tus precios.
+                                </p>
+                            </div>
+                            <ToggleSwitch v-model="includeTax" inputId="include_tax" class="shrink-0" />
                         </div>
-                        <div>
-                            <InputLabel for="total_discount" value="Descuento" />
-                            <InputNumber placeholder="$0.00" id="total_discount" v-model="form.total_discount" mode="currency"
-                                currency="MXN" locale="es-MX" class="w-full mt-1" />
-                        </div>
-                        <div class="md:col-start-3">
-                            <InputLabel for="total_tax" value="Impuestos" />
-                            <InputNumber placeholder="$0.00" id="total_tax" :modelValue="form.total_tax" mode="currency" currency="MXN"
-                                locale="es-MX" class="w-full mt-1" readonly />
-                        </div>
-                        <div>
-                            <InputLabel for="shipping_cost" value="Costo de envío / visita" />
-                            <InputNumber placeholder="$0.00" id="shipping_cost" v-model="form.shipping_cost" mode="currency" currency="MXN"
-                                locale="es-MX" class="w-full mt-1" />
-                        </div>
-                        <div class="md:col-start-3 col-span-2 border-t pt-2 mt-2">
-                            <InputLabel for="total_amount" value="Total" class="font-bold text-lg" />
-                            <InputNumber placeholder="$0.00" id="total_amount" :modelValue="form.total_amount" mode="currency"
-                                currency="MXN" locale="es-MX" class="w-full mt-1 font-bold text-lg"
-                                inputClass="!font-bold !text-lg" readonly />
-                        </div>
-                    </div>
-                </div>
-            </div>
 
-            <!-- Información de Envío y Notas -->
-            <div class="bg-white dark:bg-gray-800 p-6 rounded-lg shadow-md">
-                <h2 class="text-lg font-semibold border-b pb-3 mb-4">Información de envío y notas</h2>
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <div class="md:col-span-2">
-                        <InputLabel for="shipping_address" value="Dirección de envío" />
-                        <Textarea id="shipping_address" v-model="form.shipping_address" rows="3" class="mt-1 w-full" />
-                    </div>
-                    <div class="md:col-span-2">
-                        <InputLabel for="notes" value="Notas adicionales" />
-                        <Textarea id="notes" v-model="form.notes" rows="3" class="mt-1 w-full" />
-                    </div>
-                </div>
-            </div>
+                        <SelectButton v-if="includeTax" v-model="taxType" :options="taxOptions" optionLabel="label"
+                            optionValue="value" :allowEmpty="false" class="w-full sm:w-auto" />
 
-            <!-- Bloque de Campos Personalizados -->
-            <div class="bg-white dark:bg-gray-800 p-6 rounded-lg shadow-md">
-                <div class="flex items-center justify-between border-b pb-3 mb-4">
-                    <h2 class="text-lg font-semibold">Detalles adicionales</h2>
-                    <Button v-if="hasPermission('quotes.manage_custom_fields')" @click="openCustomFieldManager"
-                        icon="pi pi-cog" text label="Gestionar" v-tooltip.left="'Gestionar campos personalizados'" />
-                </div>
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <div v-for="field in customFieldDefinitions" :key="field.id">
-                        <InputLabel :for="field.key" :value="field.name" />
-                        <InputText v-if="field.type === 'text'" :id="field.key" v-model="form.custom_fields[field.key]"
-                            class="mt-1 w-full" />
-                        <InputNumber v-if="field.type === 'number'" :id="field.key"
-                            v-model="form.custom_fields[field.key]" class="w-full mt-1" />
-                        <Textarea v-if="field.type === 'textarea'" :id="field.key"
-                            v-model="form.custom_fields[field.key]" rows="2" class="mt-1 w-full" />
-                        <ToggleSwitch v-if="field.type === 'boolean'" :id="field.key"
-                            v-model="form.custom_fields[field.key]" class="mt-1" />
-                        <PatternLock v-if="field.type === 'pattern'" :id="field.key"
-                            v-model="form.custom_fields[field.key]" class="mt-1" />
-                        <Select v-if="field.type === 'select'" :id="field.key" v-model="form.custom_fields[field.key]"
-                            :options="field.options" class="mt-1 w-full" placeholder="Selecciona una opción" />
-                        <div v-if="field.type === 'checkbox'" class="flex flex-col gap-2 mt-2">
-                            <div v-for="option in field.options" :key="option" class="flex items-center">
-                                <Checkbox :inputId="`${field.key}-${option}`" v-model="form.custom_fields[field.key]"
-                                    :value="option" />
-                                <label :for="`${field.key}-${option}`" class="ml-2"> {{ option }} </label>
+                        <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                            <div class="flex min-w-0 flex-col gap-1.5">
+                                <label for="quote-subtotal"
+                                    class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">
+                                    Subtotal
+                                </label>
+                                <InputNumber id="quote-subtotal" :modelValue="form.subtotal" mode="currency"
+                                    currency="MXN" locale="es-MX" placeholder="$0.00" readonly fluid />
+                            </div>
+
+                            <div class="flex min-w-0 flex-col gap-1.5">
+                                <label for="quote-discount"
+                                    class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">
+                                    Descuento
+                                </label>
+                                <InputNumber id="quote-discount" v-model="form.total_discount" mode="currency"
+                                    currency="MXN" locale="es-MX" placeholder="$0.00" fluid />
+                                <Message v-if="form.errors.total_discount" severity="error" variant="simple"
+                                    size="small">
+                                    {{ form.errors.total_discount }}
+                                </Message>
+                            </div>
+
+                            <div class="flex min-w-0 flex-col gap-1.5">
+                                <label for="quote-tax"
+                                    class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">
+                                    Impuestos
+                                </label>
+                                <InputNumber id="quote-tax" :modelValue="form.total_tax" mode="currency"
+                                    currency="MXN" locale="es-MX" placeholder="$0.00" readonly fluid />
+                            </div>
+
+                            <div class="flex min-w-0 flex-col gap-1.5">
+                                <label for="quote-shipping"
+                                    class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">
+                                    Costo de envío o visita
+                                </label>
+                                <InputNumber id="quote-shipping" v-model="form.shipping_cost" mode="currency"
+                                    currency="MXN" locale="es-MX" placeholder="$0.00" fluid />
+                                <Message v-if="form.errors.shipping_cost" severity="error" variant="simple"
+                                    size="small">
+                                    {{ form.errors.shipping_cost }}
+                                </Message>
                             </div>
                         </div>
-                        <InputError :message="form.errors[`custom_fields.${field.key}`]" class="mt-2" />
-                    </div>
-                    <p v-if="!customFieldDefinitions.length && hasPermission('quotes.manage_custom_fields')"
-                        class="col-span-full text-center text-gray-500">
-                        Actualmente no tienes ningún campo adicional, pero puedes agregar los que requieras
-                        haciendo clic en el ícono de engranaje (<i class="pi pi-cog"></i> Gestionar) en la parte
-                        superior derecha.
-                    </p>
-                    <p v-if="!hasPermission('quotes.manage_custom_fields')"
-                        class="col-span-full text-center text-gray-500">
-                        Actualmente no tienes ningún campo adicional, pero puedes solicitar a un administrador que agregue
-                        los que requieras.
-                    </p>
-                </div>
-            </div>
 
-            <div class="flex justify-end sticky bottom-4">
-                <Button type="submit" label="Crear cotización" :loading="form.processing" severity="warning" />
-            </div>
-        </form>
+                        <div class="flex flex-col gap-1 border-t border-gray-200 pt-3 dark:border-[#3a3a3a]">
+                            <span class="text-2xs uppercase tracking-widest font-bold text-gray-500">Total</span>
+                            <span class="text-3xl font-light tracking-tight text-gray-900 dark:text-white">
+                                {{ formatCurrency(form.total_amount) }}
+                            </span>
+                        </div>
+                    </div>
+                </FormSectionCard>
+
+                <FormSectionCard title="Envío y notas"
+                    description="Dirección de entrega e indicaciones que verá tu cliente en la cotización.">
+                    <div class="grid grid-cols-1 gap-4">
+                        <div class="flex min-w-0 flex-col gap-1.5">
+                            <label for="quote-shipping-address"
+                                class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">
+                                Dirección de envío
+                            </label>
+                            <Textarea id="quote-shipping-address" v-model="form.shipping_address" rows="3" fluid />
+                            <Message v-if="form.errors.shipping_address" severity="error" variant="simple"
+                                size="small">
+                                {{ form.errors.shipping_address }}
+                            </Message>
+                        </div>
+
+                        <div class="flex min-w-0 flex-col gap-1.5">
+                            <label for="quote-notes"
+                                class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">
+                                Notas adicionales
+                            </label>
+                            <Textarea id="quote-notes" v-model="form.notes" rows="3" fluid />
+                            <Message v-if="form.errors.notes" severity="error" variant="simple" size="small">
+                                {{ form.errors.notes }}
+                            </Message>
+                        </div>
+                    </div>
+                </FormSectionCard>
+
+                <FormSectionCard title="Detalles adicionales"
+                    description="Campos que definiste para tus cotizaciones.">
+                    <template #action>
+                        <Button v-if="hasPermission('quotes.manage_custom_fields')" type="button" icon="pi pi-cog"
+                            text rounded severity="secondary" aria-label="Gestionar campos personalizados"
+                            v-tooltip.left="'Gestionar campos personalizados'" @click="openCustomFieldManager" />
+                    </template>
+
+                    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                        <div v-for="field in customFieldDefinitions" :key="field.id"
+                            class="flex min-w-0 flex-col gap-1.5">
+                            <label :for="field.key"
+                                class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">
+                                {{ field.name }}
+                            </label>
+                            <InputText v-if="field.type === 'text'" :id="field.key"
+                                v-model="form.custom_fields[field.key]" fluid />
+                            <InputNumber v-if="field.type === 'number'" :id="field.key"
+                                v-model="form.custom_fields[field.key]" fluid />
+                            <Textarea v-if="field.type === 'textarea'" :id="field.key"
+                                v-model="form.custom_fields[field.key]" rows="2" fluid />
+                            <ToggleSwitch v-if="field.type === 'boolean'" :id="field.key"
+                                v-model="form.custom_fields[field.key]" />
+                            <PatternLock v-if="field.type === 'pattern'" :id="field.key"
+                                v-model="form.custom_fields[field.key]" />
+                            <Select v-if="field.type === 'select'" :id="field.key"
+                                v-model="form.custom_fields[field.key]" :options="field.options"
+                                placeholder="Selecciona una opción" fluid />
+                            <div v-if="field.type === 'checkbox'" class="flex flex-col gap-2">
+                                <div v-for="option in field.options" :key="option" class="flex items-center gap-2">
+                                    <Checkbox :inputId="`${field.key}-${option}`"
+                                        v-model="form.custom_fields[field.key]" :value="option" />
+                                    <label :for="`${field.key}-${option}`"
+                                        class="text-sm text-gray-700 dark:text-gray-300">
+                                        {{ option }}
+                                    </label>
+                                </div>
+                            </div>
+                            <Message v-if="form.errors[`custom_fields.${field.key}`]" severity="error"
+                                variant="simple" size="small">
+                                {{ form.errors[`custom_fields.${field.key}`] }}
+                            </Message>
+                        </div>
+
+                        <p v-if="!customFieldDefinitions.length"
+                            class="col-span-full m-0 text-center text-sm text-gray-500 dark:text-gray-400">
+                            Todavía no tienes campos adicionales.
+                            <template v-if="hasPermission('quotes.manage_custom_fields')">
+                                Agrégalos con el botón de configuración de esta tarjeta.
+                            </template>
+                            <template v-else>
+                                Pide a un administrador que agregue los que necesites.
+                            </template>
+                        </p>
+                    </div>
+                </FormSectionCard>
+            </form>
+        </div>
 
         <CreateCustomerModal v-model:visible="showCustomerModal" @created="handleNewCustomer" />
 

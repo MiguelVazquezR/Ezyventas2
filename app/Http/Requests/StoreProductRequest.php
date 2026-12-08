@@ -81,6 +81,8 @@ class StoreProductRequest extends FormRequest
             'general_images.*' => 'image|mimes:jpeg,png,jpg,gif,webp,avif',
             'variant_images' => 'nullable|array',
             'variant_images.*' => 'image|mimes:jpeg,png,jpg,gif,webp,avif',
+            'variant_image_keys' => 'nullable|array',
+            'variant_image_keys.*' => 'string|max:255',
 
             'show_online' => 'boolean',
             'online_price' => 'nullable|numeric|min:0',

@@ -1,19 +1,12 @@
 <script setup>
-import { ref } from 'vue';
-import { Head, useForm } from '@inertiajs/vue3';
+import { Head, router, useForm } from '@inertiajs/vue3';
 import AppLayout from '@/Layouts/AppLayout.vue';
-import InputLabel from '@/Components/InputLabel.vue';
-import InputError from '@/Components/InputError.vue';
+import FormActionBar from '@/Components/Forms/FormActionBar.vue';
+import CashRegisterForm from './Partials/CashRegisterForm.vue';
 
 const props = defineProps({
     cashRegister: Object,
 });
-
-const home = ref({ icon: 'pi pi-home', url: route('dashboard') });
-const breadcrumbItems = ref([
-    { label: 'Cajas', url: route('cash-registers.index') },
-    { label: `Editar: ${props.cashRegister.name}` }
-]);
 
 const form = useForm({
     _method: 'PUT',
@@ -21,32 +14,19 @@ const form = useForm({
     is_active: props.cashRegister.is_active,
 });
 
-const submit = () => {
-    form.put(route('cash-registers.update', props.cashRegister.id));
-};
+const submit = () => form.put(route('cash-registers.update', props.cashRegister.id));
+
+const cancel = () => router.visit(route('cash-registers.index'));
 </script>
 
 <template>
-    <Head :title="`Editar Caja: ${cashRegister.name}`" />
+    <Head :title="`Editar caja: ${cashRegister.name}`" />
     <AppLayout>
-         <Breadcrumb :home="home" :model="breadcrumbItems" class="!p-0" />
-        <div class="mt-4"><h1 class="text-2xl font-bold">Editar Caja Registradora</h1></div>
+        <FormActionBar :title="`Editar caja: ${cashRegister.name}`" :dirty="form.isDirty"
+            :processing="form.processing" submit-label="Guardar cambios" @submit="submit" @cancel="cancel" />
 
-        <form @submit.prevent="submit" class="mt-6 max-w-lg mx-auto bg-white p-6 rounded-lg shadow-md">
-            <div class="space-y-6">
-                 <div>
-                    <InputLabel for="name" value="Nombre de la Caja *" />
-                    <InputText id="name" v-model="form.name" class="mt-1 w-full" />
-                    <InputError :message="form.errors.name" class="mt-2" />
-                </div>
-                <div class="flex items-center gap-4">
-                     <ToggleSwitch v-model="form.is_active" inputId="is_active" />
-                     <InputLabel for="is_active" value="Caja Activa" />
-                </div>
-            </div>
-             <div class="flex justify-end mt-6">
-                <Button type="submit" label="Actualizar Caja" :loading="form.processing" severity="warning" />
-            </div>
+        <form class="mx-auto flex max-w-3xl flex-col gap-4 pb-12" @submit.prevent="submit">
+            <CashRegisterForm :form="form" />
         </form>
     </AppLayout>
 </template>

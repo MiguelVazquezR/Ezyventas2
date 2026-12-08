@@ -1,6 +1,6 @@
 <script setup>
 import { ref, computed, watch } from 'vue';
-import InputError from '@/Components/InputError.vue';
+import FormSectionCard from '@/Components/Forms/FormSectionCard.vue';
 import SelectVariantModal from '@/Components/SelectVariantModal.vue';
 import { useConfirm } from "primevue/useconfirm";
 
@@ -18,7 +18,7 @@ const itemTypeOptions = ref([
     { label: 'Servicio', value: 'App\\Models\\Service' },
 ]);
 const discountTypeOptions = ref([
-    { label: 'Fijo ($)', value: 'fixed' }, 
+    { label: 'Fijo ($)', value: 'fixed' },
     { label: 'Porcentaje (%)', value: 'percentage' }
 ]);
 
@@ -97,7 +97,7 @@ const handleVariantSelected = (variant) => {
     if (itemIndexForVariantSelection.value === null || !props.form.items[itemIndexForVariantSelection.value]) return;
     const item = props.form.items[itemIndexForVariantSelection.value];
     const product = productForVariantSelection.value;
-    
+
     item.itemable_id = variant.id;
     item.itemable_type = 'App\\Models\\ProductAttribute';
     item.variant_details = variant.attributes;
@@ -111,7 +111,7 @@ const handleServiceVariantSelected = (variant) => {
     if (itemIndexForVariantSelection.value === null || !props.form.items[itemIndexForVariantSelection.value]) return;
     const item = props.form.items[itemIndexForVariantSelection.value];
     const service = serviceForVariantSelection.value;
-    
+
     item.itemable_id = variant.id;
     item.itemable_type = 'App\\Models\\ServiceVariant';
     item.description = `${service.name} - ${variant.name}`;
@@ -183,7 +183,7 @@ const addItem = () => {
     } else { return; }
 
     props.form.items.push(itemToAdd);
-    
+
     if (triggerProductModal) {
         productForVariantSelection.value = productForModal;
         itemIndexForVariantSelection.value = props.form.items.length - 1;
@@ -220,21 +220,20 @@ const checkUnitPrice = (index) => {
 </script>
 
 <template>
-    <div class="bg-white dark:bg-gray-800 p-6 rounded-lg shadow-md">
-        <h2 class="text-lg font-semibold border-b pb-3 mb-4">Refacciones y mano de obra</h2>
-        
-        <div class="flex gap-2 mb-4">
+    <FormSectionCard title="Refacciones y mano de obra"
+        description="Busca en tu catálogo o escribe un concepto manual para esta orden.">
+        <div class="flex flex-col gap-2 sm:flex-row">
             <AutoComplete v-model="selectedItem" :suggestions="filteredItems" @complete="searchItems"
-                field="name" optionLabel="name" placeholder="Busca o escribe un concepto..." class="w-full"
-                dropdown>
+                field="name" optionLabel="name" placeholder="Busca o escribe un concepto..." fluid dropdown>
                 <template #option="slotProps">
-                    <div>
-                        {{ slotProps.option.name }}
-                        <Tag :value="slotProps.option.type" :severity="slotProps.option.type === 'Servicio' ? 'success' : 'info'" />
+                    <div class="flex items-center justify-between gap-3">
+                        <span class="truncate text-sm text-gray-900 dark:text-white">{{ slotProps.option.name }}</span>
+                        <Tag :value="slotProps.option.type"
+                            :severity="slotProps.option.type === 'Servicio' ? 'success' : 'info'" />
                     </div>
                 </template>
             </AutoComplete>
-            <Button @click="addItem" icon="pi pi-plus" label="Agregar" :disabled="!selectedItem" />
+            <Button @click="addItem" icon="pi pi-plus" label="Agregar" class="!rounded-full" :disabled="!selectedItem" />
         </div>
 
         <DataTable :value="form.items" class="p-datatable-sm">
@@ -243,15 +242,15 @@ const checkUnitPrice = (index) => {
             </template>
             <Column header="Tipo" style="width: 15rem">
                 <template #body="{ data, index }">
-                    <SelectButton 
+                    <SelectButton
                         :model-value="['App\\Models\\Product', 'App\\Models\\ProductAttribute'].includes(form.items[index].itemable_type) ? 'App\\Models\\Product' : (['App\\Models\\Service', 'App\\Models\\ServiceVariant'].includes(form.items[index].itemable_type) ? 'App\\Models\\Service' : form.items[index].itemable_type)"
                         @update:model-value="(val) => form.items[index].itemable_type = val"
                         :options="itemTypeOptions"
                         optionLabel="label" optionValue="value" :allowEmpty="false"
                         :disabled="data.itemable_id !== 0 && data.itemable_id !== null" class="w-full" />
                     <div v-if="['App\\Models\\Product', 'App\\Models\\ProductAttribute'].includes(form.items[index].itemable_type) && form.items[index].itemable_id && form.items[index].itemable_id !== 0"
-                        class="text-xs text-gray-500 dark:text-gray-400 italic mt-1 pl-1">
-                        (Se descontarán {{ form.items[index].quantity || 0 }} unidad(es) del stock)
+                        class="mt-1 text-xs text-gray-500 dark:text-gray-400">
+                        Se descontarán {{ form.items[index].quantity || 0 }} unidad(es) del stock
                     </div>
                 </template>
             </Column>
@@ -259,10 +258,10 @@ const checkUnitPrice = (index) => {
                 <template #body="{ data, index }">
                     <InputText v-model="form.items[index].description" fluid class="w-full" />
                     <div v-if="canSelectVariant(data)" class="text-xs text-gray-500 mt-1">
-                        <Button 
-                            @click="openVariantSelector(index)" 
-                            :label="['App\\Models\\ProductAttribute', 'App\\Models\\ServiceVariant'].includes(data.itemable_type) ? 'Cambiar variante' : 'Seleccionar variante'" 
-                            text size="small" class="!p-0" 
+                        <Button
+                            @click="openVariantSelector(index)"
+                            :label="['App\\Models\\ProductAttribute', 'App\\Models\\ServiceVariant'].includes(data.itemable_type) ? 'Cambiar variante' : 'Seleccionar variante'"
+                            text size="small" class="!p-0"
                         />
                     </div>
                 </template>
@@ -288,24 +287,25 @@ const checkUnitPrice = (index) => {
                 </template>
             </Column>
         </DataTable>
-        <InputError :message="form.errors.items" class="mt-2" />
+        <Message v-if="form.errors.items" severity="error" variant="simple" size="small" class="mt-2">
+            {{ form.errors.items }}
+        </Message>
 
-        <!-- Totales -->
-        <div class="flex justify-end mt-6">
-            <div class="w-full max-w-xl bg-gray-50 dark:bg-gray-700/20 p-4 rounded-lg space-y-3">
-                <div class="flex justify-between items-center">
+        <div class="mt-2 flex justify-end">
+            <div class="flex w-full max-w-md flex-col gap-3 rounded-2xl bg-gray-50 p-4 dark:bg-[#1a1a1a]">
+                <div class="flex items-center justify-between gap-3">
                     <div class="flex items-center gap-2">
                         <Button :icon="manualSubtotalMode ? 'pi pi-lock' : 'pi pi-lock-open'"
                             @click="toggleSubtotalMode" :severity="manualSubtotalMode ? 'secondary' : 'success'"
                             text rounded size="small"
                             v-tooltip.left="manualSubtotalMode ? 'Cambiar a cálculo automático' : 'Cambiar a subtotal manual'" />
-                        <label class="font-semibold text-gray-700 dark:text-gray-300">Subtotal</label>
+                        <span class="text-sm font-semibold text-gray-700 dark:text-gray-400">Subtotal</span>
                     </div>
                     <InputNumber placeholder="$0.00" v-model="form.subtotal" mode="currency" currency="MXN" locale="es-MX"
-                        :disabled="!manualSubtotalMode" inputClass="font-semibold text-right !w-[120px]" />
+                        :disabled="!manualSubtotalMode" inputClass="text-right !w-[120px]" />
                 </div>
-                <div class="flex justify-between items-center">
-                    <label class="font-semibold text-gray-700 dark:text-gray-300 pl-10">Descuento</label>
+                <div class="flex items-center justify-between gap-3">
+                    <span class="pl-10 text-sm font-semibold text-gray-700 dark:text-gray-400">Descuento</span>
                     <div class="flex items-center gap-2">
                         <SelectButton v-model="form.discount_type" :options="discountTypeOptions"
                             optionLabel="label" optionValue="value" />
@@ -316,29 +316,31 @@ const checkUnitPrice = (index) => {
                     </div>
                 </div>
                 <div v-if="form.discount_amount > 0"
-                    class="flex justify-end items-center text-sm text-red-600 dark:text-red-400 pr-1">
+                    class="flex items-center justify-end pr-1 text-xs text-red-600 dark:text-red-400">
                     <span>- {{ new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN' }).format(form.discount_amount) }}</span>
                 </div>
                 <Divider class="!my-2" />
-                <div class="flex justify-between items-center text-xl font-bold">
-                    <span class="text-gray-800 dark:text-gray-200">TOTAL:</span>
-                    <span>{{ new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN' }).format(form.final_total) }}</span>
+                <div class="flex items-baseline justify-between gap-3">
+                    <span class="text-2xs uppercase tracking-widest font-bold text-gray-500">Total</span>
+                    <span class="text-3xl font-light tracking-tight text-gray-900 dark:text-white">
+                        {{ new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN' }).format(form.final_total) }}
+                    </span>
                 </div>
             </div>
         </div>
+    </FormSectionCard>
 
-        <SelectVariantModal 
-            v-model:visible="showVariantModal" 
-            :item="productForVariantSelection"
-            type="product"
-            @variant-selected="handleVariantSelected" 
-        />
-        <SelectVariantModal 
-            v-model:visible="showServiceVariantModal" 
-            :item="serviceForVariantSelection"
-            type="service"
-            @variant-selected="handleServiceVariantSelected" 
-        />
-        <ConfirmPopup group="concept-delete" />
-    </div>
+    <SelectVariantModal
+        v-model:visible="showVariantModal"
+        :item="productForVariantSelection"
+        type="product"
+        @variant-selected="handleVariantSelected"
+    />
+    <SelectVariantModal
+        v-model:visible="showServiceVariantModal"
+        :item="serviceForVariantSelection"
+        type="service"
+        @variant-selected="handleServiceVariantSelected"
+    />
+    <ConfirmPopup group="concept-delete" />
 </template>

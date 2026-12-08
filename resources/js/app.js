@@ -72,6 +72,9 @@ createInertiaApp({
                     emptyMessage: 'No se encontraron resultados',
                     pending: 'Pendiente',
                     emptySearchMessage: 'No se encontraron resultados',
+                    // FileUpload (modo básico) lee estas dos claves del locale.
+                    fileChosenMessage: '{0} archivos',
+                    noFileChosenMessage: 'Ningún archivo seleccionado',
                 },
                 theme: {
                     preset: Ezyventas,

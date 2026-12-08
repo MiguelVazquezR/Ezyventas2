@@ -91,6 +91,8 @@ class UpdateProductRequest extends FormRequest
             'general_images.*' => 'image|mimes:jpeg,png,jpg,gif,webp,avif',
             'variant_images' => 'nullable|array',
             'variant_images.*' => 'image|mimes:jpeg,png,jpg,gif,webp,avif',
+            'variant_image_keys' => 'nullable|array',
+            'variant_image_keys.*' => 'string|max:255',
             'deleted_media_ids' => 'nullable|array', 
             'deleted_media_ids.*' => 'integer|exists:media,id',
             

@@ -14,9 +14,9 @@ class UpdateProduct
     /**
      * Ejecuta la lógica para actualizar un producto y todas sus dependencias.
      */
-    public function execute(Product $product, array $productData, array $compositeItems, array $branchesToSync, $user, array $files = [], array $deletedMediaIds = []): Product
+    public function execute(Product $product, array $productData, array $compositeItems, array $branchesToSync, $user, array $files = [], array $deletedMediaIds = [], array $variantImageKeys = []): Product
     {
-        return DB::transaction(function () use ($product, $productData, $compositeItems, $branchesToSync, $user, $files, $deletedMediaIds) {
+        return DB::transaction(function () use ($product, $productData, $compositeItems, $branchesToSync, $user, $files, $deletedMediaIds, $variantImageKeys) {
             
             // 1. Actualizar datos base
             if ($product->name !== $productData['name']) {
@@ -37,7 +37,13 @@ class UpdateProduct
             $this->handleProductTypeSpecifics($product, $productData, $compositeItems, $branchesToSync, $user);
 
             // 4. Manejo de media
-            $this->handleMedia($product, $files, $deletedMediaIds);
+            $this->handleMedia(
+                $product,
+                $files,
+                $deletedMediaIds,
+                $variantImageKeys,
+                $productData['product_type'] === 'variant'
+            );
 
             return $product;
         });
@@ -138,10 +144,21 @@ class UpdateProduct
         $product->productAttributes()->whereNotIn('id', $existingVariantIds)->delete();
     }
 
-    private function handleMedia(Product $product, array $files, array $deletedMediaIds): void
+    private function handleMedia(Product $product, array $files, array $deletedMediaIds, array $variantImageKeys, bool $keepsVariantImages): void
     {
         if (!empty($deletedMediaIds)) {
-            $product->media()->whereIn('id', $deletedMediaIds)->delete();
+            $product->media()->whereIn('id', $deletedMediaIds)->get()->each->delete();
+        }
+
+        // Una foto de variante solo vive mientras exista su combinación: si la
+        // clave no viaja en el formulario, se elimina el archivo. Sin claves no
+        // hay forma de distinguir "se quitaron todas" de un envío incompleto,
+        // así que se respetan; al desactivar las variantes manda el tipo de
+        // producto y el archivo sí se elimina.
+        if ($keepsVariantImages && !empty($variantImageKeys)) {
+            $product->getMedia('product-variant-images')
+                ->reject(fn($media) => in_array((string) $media->getCustomProperty('variant_key'), $variantImageKeys, true))
+                ->each->delete();
         }
 
         if (!empty($files['general_images'])) {

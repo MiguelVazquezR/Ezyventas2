@@ -1,26 +1,19 @@
 <script setup>
 import { ref, watch } from 'vue';
-import { useForm } from '@inertiajs/vue3';
+import { Head, router, useForm } from '@inertiajs/vue3';
 import AppLayout from '@/Layouts/AppLayout.vue';
-import InputLabel from '@/Components/InputLabel.vue';
-import InputError from '@/Components/InputError.vue';
+import FormActionBar from '@/Components/Forms/FormActionBar.vue';
 import ManageExpenseCategoriesModal from '@/Components/ManageExpenseCategoriesModal.vue';
 import { usePermissions } from '@/Composables';
+import ExpenseForm from './Partials/ExpenseForm.vue';
 
 const props = defineProps({
     expense: Object,
     categories: Array,
     bankAccounts: Array,
-    availableCashRegisters: Array,
 });
 
 const { hasPermission } = usePermissions();
-
-const home = ref({ icon: 'pi pi-home', url: route('dashboard') });
-const breadcrumbItems = ref([
-    { label: 'Gastos', url: route('expenses.index') },
-    { label: `Editar gasto: ${props.expense.folio || props.expense.id}` }
-]);
 
 const form = useForm({
     _method: 'PUT',
@@ -36,17 +29,6 @@ const form = useForm({
     is_external: !!props.expense.is_external,
 });
 
-// Opciones para el origen del dinero según el método de pago
-const cashOriginOptions = ref([
-    { label: 'De la caja activa del día', value: 'register', icon: 'pi pi-inbox' },
-    { label: 'De mi propio dinero / Efectivo externo', value: 'external', icon: 'pi pi-wallet' },
-]);
-
-const bankOriginOptions = ref([
-    { label: 'Cuenta / Tarjeta del negocio', value: 'business', icon: 'pi pi-building' },
-    { label: 'Mi propia cuenta / Tarjeta externa', value: 'external', icon: 'pi pi-credit-card' },
-]);
-
 // Origen inicial según los datos del gasto
 const selectedOrigin = ref(
     props.expense.payment_method === 'efectivo'
@@ -54,200 +36,87 @@ const selectedOrigin = ref(
         : (props.expense.is_external ? 'external' : 'business')
 );
 
-const statusOptions = ref([
-    { label: 'Pagado', value: 'pagado' },
-    { label: 'Pendiente', value: 'pendiente' },
-]);
-
-const paymentMethodOptions = ref([
-    { label: 'Efectivo', value: 'efectivo', icon: 'pi pi-money-bill' },
-    { label: 'Tarjeta', value: 'tarjeta', icon: 'pi pi-credit-card' },
-    { label: 'Transferencia', value: 'transferencia', icon: 'pi pi-arrows-h' },
-]);
-
 watch(() => form.payment_method, (newMethod, oldMethod) => {
     if (newMethod === 'efectivo') {
         form.bank_account_id = null;
         form.is_external = false;
         form.take_from_cash_register = true;
         selectedOrigin.value = 'register';
-    } else {
-        form.take_from_cash_register = false;
-        form.is_external = false;
-        selectedOrigin.value = 'business';
+        return;
+    }
 
-        // Solo auto-seleccionar si el usuario está cambiando a este método
-        if (newMethod !== oldMethod && oldMethod !== undefined) {
-            const favoriteAccount = props.bankAccounts.find(account =>
-                account.branches?.[0]?.pivot?.is_favorite
-            );
-            form.bank_account_id = favoriteAccount ? favoriteAccount.id : null;
-        }
+    form.take_from_cash_register = false;
+    form.is_external = false;
+    selectedOrigin.value = 'business';
+
+    // Solo auto-seleccionar si el usuario está cambiando a este método
+    if (newMethod !== oldMethod && oldMethod !== undefined) {
+        const favoriteAccount = props.bankAccounts.find(account =>
+            account.branches?.[0]?.pivot?.is_favorite
+        );
+        form.bank_account_id = favoriteAccount ? favoriteAccount.id : null;
     }
 });
 
 watch(selectedOrigin, (origin) => {
     if (form.payment_method === 'efectivo') {
-        if (origin === 'register') {
-            form.take_from_cash_register = true;
-            form.is_external = false;
-        } else {
-            form.take_from_cash_register = false;
-            form.is_external = true;
-        }
+        form.take_from_cash_register = origin === 'register';
+        form.is_external = origin !== 'register';
+        return;
+    }
+
+    if (origin === 'business') {
+        form.is_external = false;
+        const favoriteAccount = props.bankAccounts.find(account =>
+            account.branches?.[0]?.pivot?.is_favorite
+        );
+        form.bank_account_id = favoriteAccount ? favoriteAccount.id : null;
     } else {
-        if (origin === 'business') {
-            form.is_external = false;
-            const favoriteAccount = props.bankAccounts.find(account =>
-                account.branches?.[0]?.pivot?.is_favorite
-            );
-            form.bank_account_id = favoriteAccount ? favoriteAccount.id : null;
-        } else {
-            form.is_external = true;
-            form.bank_account_id = null;
-        }
+        form.is_external = true;
+        form.bank_account_id = null;
     }
 });
 
+// ──────────────────────────────────────
+// Expense categories (inline management)
+// ──────────────────────────────────────
 const localCategories = ref([...props.categories]);
 const showCategoryModal = ref(false);
+
 const handleNewCategory = (newCategory) => {
     localCategories.value.push(newCategory);
     form.expense_category_id = newCategory.id;
 };
 
 const handleCategoryUpdate = (updatedCategory) => {
-    const index = localCategories.value.findIndex(c => c.id === updatedCategory.id);
+    const index = localCategories.value.findIndex(category => category.id === updatedCategory.id);
     if (index !== -1) {
         localCategories.value[index] = updatedCategory;
     }
 };
 
 const handleCategoryDelete = (deletedCategoryId) => {
-    localCategories.value = localCategories.value.filter(c => c.id !== deletedCategoryId);
+    localCategories.value = localCategories.value.filter(category => category.id !== deletedCategoryId);
     if (form.expense_category_id === deletedCategoryId) {
         form.expense_category_id = null;
     }
 };
 
-const submit = () => {
-    form.put(route('expenses.update', props.expense.id));
-};
+const submit = () => form.put(route('expenses.update', props.expense.id));
+
+const cancel = () => router.visit(route('expenses.index'));
 </script>
 
 <template>
-    <!-- El template se mantiene igual, no necesita cambios -->
-    <AppLayout :title="`Editar gasto: ${expense.folio || expense.id}`">
-        <Breadcrumb :home="home" :model="breadcrumbItems" class="!p-0" />
-        <div class="mt-4">
-            <h1 class="text-2xl font-bold text-gray-800 dark:text-gray-200">Editar gasto</h1>
-        </div>
+    <Head :title="`Editar gasto: ${expense.folio || expense.id}`" />
+    <AppLayout>
+        <FormActionBar :title="`Editar gasto: ${expense.folio || expense.id}`" :dirty="form.isDirty"
+            :processing="form.processing" submit-label="Guardar cambios" @submit="submit" @cancel="cancel" />
 
-        <form @submit.prevent="submit"
-            class="mt-6 max-w-2xl mx-auto bg-white dark:bg-gray-800 p-6 rounded-lg shadow-md space-y-6">
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div>
-                    <InputLabel for="folio" value="Concepto" />
-                    <InputText id="folio" v-model="form.folio" class="mt-1 w-full" placeholder="Ej. Pago de renta, insumos de limpieza" />
-                    <InputError :message="form.errors.folio" class="mt-2" />
-                </div>
-                <div>
-                    <InputLabel for="expense_date" value="Fecha del gasto *" />
-                    <DatePicker id="expense_date" v-model="form.expense_date" class="w-full mt-1"
-                        dateFormat="dd/mm/yy" />
-                    <InputError :message="form.errors.expense_date" class="mt-2" />
-                </div>
-                <div class="mt-0 lg:mt-3">
-                    <InputLabel for="amount" value="Monto *" />
-                    <InputNumber placeholder="$0.00" id="amount" v-model="form.amount" mode="currency" currency="MXN" locale="es-MX"
-                        class="w-full mt-1" />
-                    <InputError :message="form.errors.amount" class="mt-2" />
-                </div>
-                <div>
-                    <div class="flex justify-between items-center mb-1">
-                        <InputLabel for="category" value="Categoría *" />
-                        <Button v-if="hasPermission('expenses.manage_categories')" @click="showCategoryModal = true"
-                            label="Gestionar" icon="pi pi-cog" text size="small" />
-                    </div>
-                    <Select size="large" id="category" v-model="form.expense_category_id" :options="localCategories"
-                        optionLabel="name" optionValue="id" placeholder="Selecciona una categoría" filter
-                        class="w-full" />
-                    <InputError :message="form.errors.expense_category_id" class="mt-2" />
-                </div>
-
-                <div class="md:col-span-2 space-y-4 p-4 border rounded-lg bg-gray-50 dark:bg-gray-900/50">
-                    <h5 class="font-semibold text-gray-700 dark:text-gray-300">Detalles del pago</h5>
-                    <p class="text-2xs text-gray-400 dark:text-gray-500">Indica de dónde proviene el dinero para separar correctamente las finanzas del negocio de los gastos personales.</p>
-                    <div>
-                        <InputLabel for="payment_method" value="Método de pago *" />
-                        <SelectButton id="payment_method" v-model="form.payment_method" :options="paymentMethodOptions"
-                            optionLabel="label" optionValue="value" class="mt-1 w-full">
-                            <template #option="slotProps">
-                                <i :class="[slotProps.option.icon, 'mr-2']"></i>
-                                <span>{{ slotProps.option.label }}</span>
-                            </template>
-                        </SelectButton>
-                        <InputError :message="form.errors.payment_method" class="mt-2" />
-                    </div>
-
-                    <!-- Origen del dinero: Efectivo -->
-                    <div v-if="form.payment_method === 'efectivo'">
-                        <InputLabel for="cash_origin" value="Origen del dinero *" />
-                        <SelectButton id="cash_origin" v-model="selectedOrigin" :options="cashOriginOptions"
-                            optionLabel="label" optionValue="value" class="mt-1 w-full">
-                            <template #option="slotProps">
-                                <i :class="[slotProps.option.icon, 'mr-2']"></i>
-                                <span>{{ slotProps.option.label }}</span>
-                            </template>
-                        </SelectButton>
-                        <small class="text-2xs text-gray-400 dark:text-gray-500 mt-1 block">Los gastos con dinero del negocio afectan las métricas de caja. Los gastos externos se registran como personales y no descuentan de la caja.</small>
-                        <InputError :message="form.errors.take_from_cash_register" class="mt-2" />
-                    </div>
-
-                    <!-- Origen del dinero: Tarjeta / Transferencia -->
-                    <div v-if="form.payment_method === 'tarjeta' || form.payment_method === 'transferencia'">
-                        <InputLabel for="bank_origin" value="Origen del dinero *" />
-                        <SelectButton id="bank_origin" v-model="selectedOrigin" :options="bankOriginOptions"
-                            optionLabel="label" optionValue="value" class="mt-1 w-full">
-                            <template #option="slotProps">
-                                <i :class="[slotProps.option.icon, 'mr-2']"></i>
-                                <span>{{ slotProps.option.label }}</span>
-                            </template>
-                        </SelectButton>
-                        <small class="text-2xs text-gray-400 dark:text-gray-500 mt-1 block">Las cuentas de negocio afectan las métricas bancarias de la empresa. Las cuentas externas registran gastos personales sin afectar los saldos del negocio.</small>
-
-                        <div v-if="selectedOrigin === 'business'" class="mt-4">
-                            <InputLabel for="bank_account_id" value="Cuenta de origen *" />
-                            <Select size="large" id="bank_account_id" v-model="form.bank_account_id" :options="bankAccounts"
-                                optionLabel="account_name" optionValue="id" placeholder="Selecciona una cuenta"
-                                class="w-full mt-1">
-                                <template #option="slotProps">
-                                    <div class="flex flex-col">
-                                        <span>{{ slotProps.option.account_name }} ({{ slotProps.option.bank_name }})</span>
-                                        <span class="text-xs text-gray-500">{{ slotProps.option.account_number }}</span>
-                                    </div>
-                                </template>
-                            </Select>
-                            <InputError :message="form.errors.bank_account_id" class="mt-2" />
-                        </div>
-                    </div>
-                </div>
-
-                <div class="md:col-span-2">
-                    <InputLabel for="status" value="Estatus" />
-                    <Select size="large" id="status" v-model="form.status" :disabled="true" :options="statusOptions"
-                        optionLabel="label" optionValue="value" class="w-full mt-1" />
-                    <InputError :message="form.errors.status" class="mt-2" />
-                </div>
-                <div class="md:col-span-2">
-                    <InputLabel for="description" value="Descripción" />
-                    <Textarea id="description" v-model="form.description" rows="3" class="mt-1 w-full" placeholder="Describe el motivo de este gasto" />
-                    <InputError :message="form.errors.description" class="mt-2" />
-                </div>
-            </div>
-            <div class="flex justify-end mt-6">
-                <Button type="submit" label="Actualizar gasto" :loading="form.processing" severity="warning" />
-            </div>
+        <form class="mx-auto flex max-w-3xl flex-col gap-4 pb-12" @submit.prevent="submit">
+            <ExpenseForm :form="form" :categories="localCategories" :bank-accounts="bankAccounts"
+                :can-manage-categories="hasPermission('expenses.manage_categories')"
+                v-model:selected-origin="selectedOrigin" @open-categories="showCategoryModal = true" />
         </form>
 
         <ManageExpenseCategoriesModal v-model:visible="showCategoryModal" @created="handleNewCategory"

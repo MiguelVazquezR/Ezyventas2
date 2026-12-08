@@ -1,11 +1,11 @@
 <script setup>
 import { ref } from 'vue';
-import { Head, useForm, Link } from '@inertiajs/vue3';
+import { Head, useForm, Link, router } from '@inertiajs/vue3';
 import AppLayout from '@/Layouts/AppLayout.vue';
 import ManageCategoriesModal from '@/Components/ManageCategoriesModal.vue';
 import ManageBrandsModal from '@/Components/ManageBrandsModal.vue';
 import ManageProvidersModal from '@/Components/ManageProvidersModal.vue';
-import ManageAttributesModal from './Partials/ManageAttributesModal.vue';
+import FormActionBar from '@/Components/Forms/FormActionBar.vue';
 
 import IdentityCard from './Partials/Create/IdentityCard.vue';
 import PricingCard from './Partials/Create/PricingCard.vue';
@@ -16,7 +16,6 @@ const props = defineProps({
     categories: Array,
     brands: Array,
     providers: Array,
-    attributeDefinitions: Array,
     branches: Array,
     current_branch_id: Number,
     productLimitReached: Boolean,
@@ -50,20 +49,17 @@ const form = useForm({
     composite_items: [],
     general_images: [],
     variant_images: {},
+    variant_image_keys: [],
 });
 
 // Modales de gestión de catálogos
 const showCategoryModal = ref(false);
 const showBrandModal = ref(false);
 const showProviderModal = ref(false);
-const showAttributesModal = ref(false);
 
 const localCategories = ref([...props.categories]);
 const localBrands = ref([...props.brands]);
 const localProviders = ref([...props.providers]);
-// Copia reactiva de los atributos: el modal notifica sus cambios y el generador de
-// variantes se actualiza al instante sin recargar la página.
-const localAttributeDefinitions = ref(props.attributeDefinitions.map((attribute) => ({ ...attribute })));
 
 const handleNewCategory = (category) => {
     localCategories.value.push(category);
@@ -128,16 +124,6 @@ const handleProviderDelete = (id) => {
     }
 };
 
-// Reemplaza únicamente los atributos de la categoría editada
-const handleAttributesUpdated = ({ categoryId, attributes }) => {
-    const otherCategories = localAttributeDefinitions.value.filter(
-        (attribute) => Number(attribute.category_id) !== Number(categoryId),
-    );
-
-    localAttributeDefinitions.value = [...otherCategories, ...attributes]
-        .sort((first, second) => first.name.localeCompare(second.name));
-};
-
 const submit = () => {
     // Se descartan los identificadores temporales que solo usa la interfaz
     form.transform((data) => ({
@@ -145,6 +131,8 @@ const submit = () => {
         variants_matrix: data.variants_matrix.map(({ _localId, ...rest }) => rest),
     })).post(route('products.store'));
 };
+
+const cancel = () => router.visit(route('products.index'));
 </script>
 
 <template>
@@ -174,27 +162,10 @@ const submit = () => {
         </div>
 
         <template v-else>
-            <div
-                class="sticky top-16 z-10 -mx-3 px-3 py-3 mb-4 bg-page/95 backdrop-blur border-b border-gray-200 dark:border-[#3a3a3a]">
-                <div class="max-w-2xl mx-auto flex items-center justify-between gap-3">
-                    <div class="flex items-center gap-2 min-w-0">
-                        <span class="w-2 h-2 rounded-full bg-accent-orange animate-pulse shrink-0"></span>
-                        <h1 class="text-lg font-semibold text-gray-900 dark:text-white m-0 truncate">Nuevo producto
-                        </h1>
-                        <Tag v-if="form.isDirty" value="Sin guardar" severity="warn" />
-                    </div>
+            <FormActionBar title="Nuevo producto" :dirty="form.isDirty" :processing="form.processing"
+                submit-label="Crear producto" @submit="submit" @cancel="cancel" />
 
-                    <div class="flex items-center gap-2 shrink-0">
-                        <Link :href="route('products.index')">
-                            <Button type="button" label="Cancelar" text severity="secondary" />
-                        </Link>
-                        <Button type="button" label="Crear producto" icon="pi pi-check" :loading="form.processing"
-                            @click="submit" />
-                    </div>
-                </div>
-            </div>
-
-            <form class="max-w-2xl mx-auto flex flex-col gap-4 pb-12" @submit.prevent="submit">
+            <form class="mx-auto flex max-w-3xl flex-col gap-4 pb-12" @submit.prevent="submit">
                 <IdentityCard :form="form" :categories="localCategories" :brands="localBrands"
                     :providers="localProviders" @open-category="showCategoryModal = true"
                     @open-brand="showBrandModal = true" @open-provider="showProviderModal = true" />
@@ -203,8 +174,7 @@ const submit = () => {
 
                 <InventoryCard :form="form" :branches="branches" />
 
-                <VariantsCard :form="form" :attribute-definitions="localAttributeDefinitions"
-                    @open-attributes="showAttributesModal = true" />
+                <VariantsCard :form="form" />
             </form>
         </template>
 
@@ -215,8 +185,6 @@ const submit = () => {
             @deleted="handleBrandDelete" />
         <ManageProvidersModal v-model:visible="showProviderModal" @created="handleNewProvider"
             @updated="handleProviderUpdate" @deleted="handleProviderDelete" />
-        <ManageAttributesModal v-if="form.category_id" v-model:visible="showAttributesModal"
-            :category-id="form.category_id" @updated="handleAttributesUpdated" />
 
     </AppLayout>
 </template>

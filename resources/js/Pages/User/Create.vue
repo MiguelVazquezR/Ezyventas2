@@ -1,11 +1,11 @@
 <script setup>
-import { ref, markRaw, nextTick, computed } from 'vue';
-import { Link, useForm } from '@inertiajs/vue3';
+import { computed, markRaw, nextTick, ref } from 'vue';
+import { Head, Link, router, useForm } from '@inertiajs/vue3';
 import AppLayout from '@/Layouts/AppLayout.vue';
-import InputError from '@/Components/InputError.vue';
-import InputLabel from '@/Components/InputLabel.vue';
+import FormActionBar from '@/Components/Forms/FormActionBar.vue';
 import RolePermissionsModal from '@/Components/RolePermissionsModal.vue';
 import CreateRoleModal from '@/Components/CreateRoleModal.vue';
+import UserForm from './Partials/UserForm.vue';
 
 const props = defineProps({
     roles: Array,
@@ -15,11 +15,8 @@ const props = defineProps({
     bankAccounts: Array,
 });
 
-// --- AÑADIDO: Lógica para verificar si se alcanzó el límite ---
-const limitReached = computed(() => {
-    if (props.userLimit === -1) return false; // Si es ilimitado, nunca se alcanza
-    return props.userUsage >= props.userLimit;
-});
+// -1 significa usuarios ilimitados en el plan actual.
+const limitReached = computed(() => props.userLimit !== -1 && props.userUsage >= props.userLimit);
 
 const form = useForm({
     name: '',
@@ -30,9 +27,13 @@ const form = useForm({
     bank_account_ids: [],
 });
 
-// --- Lógica para el modal de roles ---
+// ──────────────────────────────────────
+// Roles (inline management)
+// ──────────────────────────────────────
 const localRoles = ref([...props.roles]);
 const isCreateRoleModalVisible = ref(false);
+const isPermissionsModalVisible = ref(false);
+const selectedRoleForPermissions = ref(null);
 
 const handleRoleCreated = (newRole) => {
     localRoles.value.push(markRaw(newRole));
@@ -41,123 +42,56 @@ const handleRoleCreated = (newRole) => {
     });
 };
 
+const showRolePermissions = (roleId) => {
+    if (!roleId) return;
+
+    const role = localRoles.value.find(item => item.id === roleId);
+    if (!role) return;
+
+    selectedRoleForPermissions.value = role;
+    isPermissionsModalVisible.value = true;
+};
+
 const submit = () => {
     form.post(route('users.store'), {
         onFinish: () => form.reset('password', 'password_confirmation'),
     });
 };
 
-// --- Lógica para el modal de permisos ---
-const isPermissionsModalVisible = ref(false);
-const selectedRoleForPermissions = ref(null);
-
-const showRolePermissions = (roleId) => {
-    if (!roleId) return;
-    const role = localRoles.value.find(r => r.id === roleId);
-    if (role) {
-        selectedRoleForPermissions.value = role;
-        isPermissionsModalVisible.value = true;
-    }
-};
+const cancel = () => router.visit(route('users.index'));
 </script>
 
 <template>
-    <AppLayout title="Crear usuario">
-        <div class="p-4 md:p-6 lg:p-8">
-            <!-- AÑADIDO: Mensaje cuando se alcanza el límite -->
-            <div v-if="limitReached"
-                class="bg-white dark:bg-gray-800 rounded-lg shadow-md p-6 max-w-2xl mx-auto text-center">
-                <i class="pi pi-exclamation-triangle !text-6xl text-amber-500 mb-4"></i>
-                <h1 class="text-2xl font-bold text-gray-800 dark:text-gray-200 mb-2">Límite de Usuarios Alcanzado</h1>
-                <p class="text-gray-600 dark:text-gray-300 mb-6">
-                    Has alcanzado el límite de <strong>{{ userLimit }} usuarios</strong> permitido por tu plan actual.
-                    Para agregar más usuarios, por favor mejora tu plan.
+    <Head title="Nuevo usuario" />
+    <AppLayout>
+        <template v-if="limitReached">
+            <div class="mx-auto flex max-w-3xl flex-col items-center gap-3 rounded-3xl border border-gray-200 bg-white p-8 text-center dark:border-[#3a3a3a] dark:bg-[#232323]">
+                <i class="pi pi-exclamation-triangle !text-5xl text-accent-orange" aria-hidden="true"></i>
+                <h1 class="m-0 text-xl font-semibold text-gray-900 dark:text-white">Límite de usuarios alcanzado</h1>
+                <p class="m-0 text-sm text-gray-500 dark:text-gray-400">
+                    Tu plan permite <strong>{{ userLimit }} usuarios</strong> y ya usas {{ userUsage }}.
+                    Mejora tu plan para agregar más miembros del equipo.
                 </p>
-                <div class="flex justify-center items-center gap-4">
+                <div class="mt-2 flex flex-wrap items-center justify-center gap-2">
                     <Link :href="route('users.index')">
-                    <Button label="Volver a Usuarios" severity="secondary" outlined />
+                        <Button label="Volver a usuarios" severity="secondary" outlined class="!rounded-full" />
                     </Link>
                     <a :href="route('subscription.manage')" target="_blank" rel="noopener noreferrer">
-                        <Button label="Mejorar Mi Plan" icon="pi pi-arrow-up" />
+                        <Button label="Mejorar mi plan" icon="pi pi-arrow-up" class="!rounded-full" />
                     </a>
                 </div>
             </div>
+        </template>
 
-            <!-- Formulario de creación original -->
-            <div v-else class="max-w-2xl mx-auto bg-white dark:bg-gray-800 rounded-lg shadow-md">
-                <div class="p-6 border-b dark:border-gray-700">
-                    <h1 class="text-2xl font-bold text-gray-800 dark:text-gray-200">Crear nuevo usuario</h1>
-                    <p class="text-gray-500 dark:text-gray-400 mt-1">Completa los siguientes datos para registrar un
-                        nuevo miembro del equipo.</p>
-                </div>
+        <template v-else>
+            <FormActionBar title="Nuevo usuario" :dirty="form.isDirty" :processing="form.processing"
+                submit-label="Crear usuario" submit-label-compact="Crear" @submit="submit" @cancel="cancel" />
 
-                <form @submit.prevent="submit">
-                    <div class="p-6 space-y-6">
-                        <div>
-                            <InputLabel for="name" value="Nombre completo *" />
-                            <InputText id="name" v-model="form.name" type="text" class="mt-1 block w-full" required
-                                autofocus autocomplete="name" />
-                            <InputError :message="form.errors.name" />
-                        </div>
-
-                        <div>
-                            <InputLabel for="email" value="Correo electrónico *" />
-                            <InputText id="email" v-model="form.email" type="email" class="mt-1 block w-full" required
-                                autocomplete="off" readonly @focus="$event.target.removeAttribute('readonly')" />
-                            <InputError :message="form.errors.email" />
-                        </div>
-
-                        <div>
-                            <InputLabel for="role" value="Rol del usuario *" />
-                            <div class="flex items-end gap-2">
-                                <div class="flex-grow">
-                                    <Select v-model="form.role_id" :options="localRoles" optionLabel="name"
-                                        optionValue="id" placeholder="Selecciona un rol" class="w-full mt-1" />
-                                </div>
-                                <Button @click="isCreateRoleModalVisible = true" type="button" icon="pi pi-plus"
-                                    severity="secondary" v-tooltip.bottom="'Crear nuevo rol'" />
-                                <Button @click="showRolePermissions(form.role_id)" type="button" icon="pi pi-book"
-                                    severity="secondary" outlined :disabled="!form.role_id"
-                                    v-tooltip.bottom="'Ver permisos del rol'" />
-                            </div>
-                            <InputError :message="form.errors.role_id" />
-                        </div>
-                        <div>
-                            <div class="flex items-center gap-2">
-                                <InputLabel for="bank_accounts" value="Cuentas Bancarias Permitidas" />
-                                <i class="pi pi-info-circle text-gray-400" v-tooltip.right="'Son las cuentas que el usuario puede administrar (Ver y editar saldo, registrar gastos y pagos).'" />
-                            </div>
-                            <MultiSelect v-model="form.bank_account_ids" :options="bankAccounts"
-                                optionLabel="account_name" optionValue="id" placeholder="Selecciona las cuentas"
-                                class="w-full mt-1">
-                                <template #option="slotProps">
-                                    <div class="flex flex-col">
-                                        <span>{{ slotProps.option.account_name }}</span>
-                                        <small class="text-gray-500">{{ slotProps.option.bank_name }}</small>
-                                    </div>
-                                </template>
-                            </MultiSelect>
-                            <InputError :message="form.errors.bank_account_ids" />
-                        </div>
-                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                            <div>
-                                <InputLabel for="password" value="Contraseña *" />
-                                <Password id="password" fluid v-model="form.password" class="mt-1 block w-full" required
-                                    autocomplete="new-password" :feedback="false" toggleMask />
-                                <InputError :message="form.errors.password" />
-                            </div>
-                        </div>
-                    </div>
-                    <div class="flex items-center justify-end gap-4 p-4 bg-gray-50 dark:bg-gray-900/50 rounded-b-lg">
-                        <Link :href="route('users.index')">
-                        <Button label="Cancelar" severity="secondary" text />
-                        </Link>
-                        <Button type="submit" label="Crear Usuario" :class="{ 'opacity-25': form.processing }"
-                            :loading="form.processing" />
-                    </div>
-                </form>
-            </div>
-        </div>
+            <form class="mx-auto flex max-w-3xl flex-col gap-4 pb-12" @submit.prevent="submit">
+                <UserForm :form="form" :roles="localRoles" :bank-accounts="bankAccounts"
+                    @create-role="isCreateRoleModalVisible = true" @show-permissions="showRolePermissions" />
+            </form>
+        </template>
 
         <RolePermissionsModal v-model:visible="isPermissionsModalVisible" :role="selectedRoleForPermissions" />
         <CreateRoleModal v-model:visible="isCreateRoleModalVisible" :permissions="permissions"

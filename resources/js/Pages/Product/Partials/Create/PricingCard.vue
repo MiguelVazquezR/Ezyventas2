@@ -2,8 +2,8 @@
 import { computed, ref, watch } from 'vue';
 import { usePage } from '@inertiajs/vue3';
 import { useConfirm } from 'primevue/useconfirm';
-import FormSectionCard from './FormSectionCard.vue';
-import DisclosurePills from './DisclosurePills.vue';
+import FormSectionCard from '@/Components/Forms/FormSectionCard.vue';
+import DisclosurePills from '@/Components/Forms/DisclosurePills.vue';
 
 const props = defineProps({
     form: { type: Object, required: true },
@@ -15,7 +15,6 @@ const hasBilling = computed(() => usePage().props.auth.active_modules?.includes(
 const hasOnlineStore = computed(() => usePage().props.auth.active_modules?.includes('module_online_store'));
 
 const openPills = ref([]);
-const volumePricesVisible = ref(false);
 
 const pills = computed(() => [
     { key: 'cost', label: 'Costo' },
@@ -39,7 +38,9 @@ const satUnitOptions = [
 
 const isBulk = computed(() => props.form.product_type === 'bulk');
 
-const volumeMinQuantity = computed(() => (isBulk.value ? 0.01 : 2));
+// StoreProductRequest exige al menos 2 piezas por nivel; a granel la cantidad
+// admite decimales (2.5 kg), por eso solo cambia la precisión.
+const VOLUME_MIN_QUANTITY = 2;
 
 const volumeDecimals = computed(() => (isBulk.value ? 3 : 0));
 
@@ -59,13 +60,25 @@ const profit = computed(() => {
 
 const formatCurrency = (value) => new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN' }).format(value);
 
+// Ahorro que recibe el cliente frente al precio al público: ayuda a detectar
+// niveles mal capturados antes de guardar.
+const tierSaving = (tier) => {
+    const basePrice = Number(props.form.selling_price);
+    const tierPrice = Number(tier.price);
+
+    if (!basePrice || basePrice <= 0 || !tierPrice || tierPrice <= 0 || tierPrice >= basePrice) {
+        return null;
+    }
+
+    return (((basePrice - tierPrice) / basePrice) * 100).toFixed(1);
+};
+
 const addVolumePrice = () => {
     if (!props.form.price_tiers) {
         props.form.price_tiers = [];
     }
 
-    props.form.price_tiers.push({ min_quantity: isBulk.value ? 1 : 2, price: null });
-    volumePricesVisible.value = true;
+    props.form.price_tiers.push({ min_quantity: VOLUME_MIN_QUANTITY, price: null });
 };
 
 const removeVolumePrice = (index) => {
@@ -105,12 +118,13 @@ watch(() => props.form.errors, () => {
 <template>
     <FormSectionCard title="Precios" description="Un solo precio basta para vender en caja.">
         <div
-            class="flex items-center justify-between gap-2 px-1 text-2xs uppercase tracking-widest font-bold text-gray-500">
+            class="hidden items-center justify-between gap-2 px-1 text-2xs uppercase tracking-widest font-bold text-gray-500 sm:flex">
             <span>Lista</span>
             <span>Precio con IVA</span>
         </div>
 
-        <div class="mt-2 pt-3 border-t border-gray-200 dark:border-[#3a3a3a] flex items-start justify-between gap-4">
+        <div
+            class="mt-2 flex flex-col gap-2 border-t border-gray-200 pt-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4 dark:border-[#3a3a3a]">
             <div class="min-w-0">
                 <p class="text-sm font-medium text-gray-900 dark:text-white m-0">Precio al público</p>
                 <p class="text-xs text-gray-500 dark:text-gray-400 m-0 mt-0.5">
@@ -118,8 +132,10 @@ watch(() => props.form.errors, () => {
                 </p>
             </div>
 
-            <InputNumber v-model="form.selling_price" mode="currency" currency="MXN" locale="es-MX" :min="0"
-                size="large" class="w-40 shrink-0" placeholder="$0.00" />
+            <div class="w-full shrink-0 sm:w-40">
+                <InputNumber v-model="form.selling_price" mode="currency" currency="MXN" locale="es-MX" :min="0"
+                    size="large" fluid placeholder="$0.00" />
+            </div>
         </div>
 
         <Message v-if="form.errors.selling_price" severity="error" variant="simple" size="small">
@@ -132,52 +148,70 @@ watch(() => props.form.errors, () => {
             ({{ profit.percentage.toFixed(1) }}% sobre el costo).
         </p>
 
-        <!-- Precios por volumen: solo se abren si el comerciante los necesita -->
+        <!-- Lista de precios: cada nivel se guarda en products.price_tiers -->
         <div class="mt-4 pt-3 border-t border-gray-200 dark:border-[#3a3a3a]">
-            <div class="flex items-center justify-between gap-2">
+            <div class="flex items-start justify-between gap-3">
                 <div class="min-w-0">
-                    <p class="text-sm font-medium text-gray-900 dark:text-white m-0">Precios por volumen</p>
+                    <p class="text-sm font-medium text-gray-900 dark:text-white m-0">Lista de precios por volumen</p>
                     <p class="text-xs text-gray-500 dark:text-gray-400 m-0 mt-0.5">
-                        Si te compran cierta cantidad, cobra un precio distinto.
+                        Cobra otro precio cuando te compran cierta cantidad. Se guarda junto con el producto.
                     </p>
                 </div>
 
-                <Button type="button" text size="small" icon="pi pi-plus" label="Agregar" @click="addVolumePrice" />
+                <Button type="button" text size="small" icon="pi pi-plus" label="Agregar nivel" class="shrink-0"
+                    @click="addVolumePrice" />
             </div>
 
-            <div v-if="volumePricesVisible" class="mt-3 flex flex-col gap-3">
-                <p v-if="!form.price_tiers?.length" class="text-sm text-gray-500 dark:text-gray-400 m-0">
-                    Aún no hay niveles de precio.
-                </p>
+            <p v-if="!form.price_tiers?.length"
+                class="mt-3 mb-0 rounded-2xl border border-dashed border-gray-200 p-4 text-center text-sm text-gray-500 dark:border-[#3a3a3a] dark:text-gray-400">
+                Sin niveles de precio: todos pagan el precio al público.
+            </p>
 
-                <div v-for="(tier, index) in form.price_tiers" :key="index" class="flex items-end gap-2">
-                    <div class="flex-1 min-w-0 flex flex-col gap-1">
-                        <label class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">
-                            Desde (cantidad)
-                        </label>
-                        <InputNumber v-model="tier.min_quantity" :min="volumeMinQuantity"
-                            :maxFractionDigits="volumeDecimals" showButtons fluid />
-                        <Message v-if="form.errors[`price_tiers.${index}.min_quantity`]" severity="error"
-                            variant="simple" size="small">
-                            {{ form.errors[`price_tiers.${index}.min_quantity`] }}
-                        </Message>
+            <div v-else class="mt-3 flex flex-col gap-3">
+                <div v-for="(tier, index) in form.price_tiers" :key="index"
+                    class="rounded-2xl border border-gray-200 p-3 dark:border-[#3a3a3a]">
+                    <div class="flex items-end gap-2">
+                        <div class="flex w-24 shrink-0 flex-col gap-1">
+                            <label :for="`product-tier-quantity-${index}`"
+                                class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">
+                                Desde
+                            </label>
+                            <InputNumber :inputId="`product-tier-quantity-${index}`" v-model="tier.min_quantity"
+                                :min="VOLUME_MIN_QUANTITY" :minFractionDigits="0" :maxFractionDigits="volumeDecimals"
+                                size="small" fluid />
+                        </div>
+
+                        <div class="flex min-w-0 flex-1 flex-col gap-1">
+                            <label :for="`product-tier-price-${index}`"
+                                class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">
+                                Precio unitario
+                            </label>
+                            <InputNumber :inputId="`product-tier-price-${index}`" v-model="tier.price" mode="currency"
+                                currency="MXN" locale="es-MX" :min="0" size="small" fluid placeholder="$0.00" />
+                        </div>
+
+                        <Button type="button" icon="pi pi-trash" text rounded severity="danger"
+                            aria-label="Eliminar nivel de precio" @click="removeVolumePrice(index)" />
                     </div>
 
-                    <div class="flex-1 min-w-0 flex flex-col gap-1">
-                        <label class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">
-                            Precio unitario
-                        </label>
-                        <InputNumber v-model="tier.price" mode="currency" currency="MXN" locale="es-MX" fluid />
-                        <Message v-if="form.errors[`price_tiers.${index}.price`]" severity="error" variant="simple"
-                            size="small">
-                            {{ form.errors[`price_tiers.${index}.price`] }}
-                        </Message>
-                    </div>
+                    <p v-if="tierSaving(tier)" class="text-xs text-accent-green-strong m-0 mt-2">
+                        {{ tierSaving(tier) }}% menos que el precio al público.
+                    </p>
 
-                    <Button type="button" icon="pi pi-trash" text rounded severity="danger"
-                        aria-label="Eliminar nivel de precio" @click="removeVolumePrice(index)" />
+                    <Message v-if="form.errors[`price_tiers.${index}.min_quantity`]" severity="error"
+                        variant="simple" size="small">
+                        {{ form.errors[`price_tiers.${index}.min_quantity`] }}
+                    </Message>
+                    <Message v-if="form.errors[`price_tiers.${index}.price`]" severity="error" variant="simple"
+                        size="small">
+                        {{ form.errors[`price_tiers.${index}.price`] }}
+                    </Message>
                 </div>
             </div>
+
+            <Message v-if="form.errors.price_tiers" severity="error" variant="simple" size="small">
+                {{ form.errors.price_tiers }}
+            </Message>
         </div>
         <template #footer>
             <DisclosurePills v-model="openPills" :pills="pills" v-slot="{ isOpen }">
@@ -242,7 +276,8 @@ watch(() => props.form.errors, () => {
                                 caja.
                             </p>
                         </div>
-                        <ToggleSwitch v-model="form.show_in_pos" aria-label="Mostrar en punto de venta" />
+                        <ToggleSwitch v-model="form.show_in_pos" class="shrink-0"
+                            aria-label="Mostrar en punto de venta" />
                     </div>
 
                     <template v-if="hasOnlineStore">
@@ -256,7 +291,8 @@ watch(() => props.form.errors, () => {
                                     Aparece en tu tienda pública y puede tener un precio distinto al de caja.
                                 </p>
                             </div>
-                            <ToggleSwitch v-model="form.show_online" aria-label="Mostrar en tienda en línea" />
+                            <ToggleSwitch v-model="form.show_online" class="shrink-0"
+                                aria-label="Mostrar en tienda en línea" />
                         </div>
 
                         <div v-if="form.show_online" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -281,7 +317,8 @@ watch(() => props.form.errors, () => {
                                     Destacar en tienda
                                 </span>
                                 <div class="flex items-center gap-3">
-                                    <ToggleSwitch v-model="form.is_featured" aria-label="Destacar en tienda" />
+                                    <ToggleSwitch v-model="form.is_featured" class="shrink-0"
+                                        aria-label="Destacar en tienda" />
                                     <span class="text-sm text-gray-600 dark:text-gray-400">
                                         Aparece en la sección de destacados.
                                     </span>

@@ -1,49 +1,52 @@
 <script setup>
-import { ref } from 'vue';
-import { Head, useForm } from '@inertiajs/vue3';
+import { computed, ref } from 'vue';
+import { Head, router, useForm } from '@inertiajs/vue3';
 import AppLayout from '@/Layouts/AppLayout.vue';
 import ManageCategoriesModal from '@/Components/ManageCategoriesModal.vue';
 import ManageBrandsModal from '@/Components/ManageBrandsModal.vue';
 import ManageProvidersModal from '@/Components/ManageProvidersModal.vue';
-import ManageAttributesModal from './Partials/ManageAttributesModal.vue';
+import FormActionBar from '@/Components/Forms/FormActionBar.vue';
 
-// Lógica de navegación
-import FormNavigationSidebar from '@/Components/FormNavigationSidebar.vue';
-import { useScrollspy } from '@/Composables/useScrollspy';
+// Las mismas tarjetas del alta: crear y editar comparten una sola interfaz.
+import IdentityCard from './Partials/Create/IdentityCard.vue';
+import PricingCard from './Partials/Create/PricingCard.vue';
+import InventoryCard from './Partials/Create/InventoryCard.vue';
+import VariantsCard from './Partials/Create/VariantsCard.vue';
 
-// Importación de Parciales Modulares Compartidos
-import GeneralInfo from './Partials/GeneralInfo.vue';
-import Pricing from './Partials/Pricing.vue';
-import Inventory from './Partials/Inventory.vue';
-import Images from './Partials/Images.vue';
+const pad = (value) => String(value).padStart(2, '0');
+
+// El formulario viaja como multipart (lleva archivos), así que la fecha se
+// serializa a mano en lugar de confiar en cómo la convierte FormData.
+const toDateTimeString = (date) =>
+    date
+        ? `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())} ${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`
+        : null;
 
 const props = defineProps({
     product: Object,
     categories: Array,
     brands: Array,
     providers: Array,
-    attributeDefinitions: Array,
     branches: Array,
 });
 
-const home = ref({ icon: 'pi pi-home', url: route('dashboard') });
-const items = ref([
-    { label: 'Productos', url: route('products.index') },
-    { label: `Editar: ${props.product.name}` }
-]);
+// Todas las fotos del producto: la tarjeta de identidad se queda con las
+// generales y la de variantes con las que llevan variant_key.
+const productMedia = computed(() => props.product.media ?? []);
 
 // Transformamos los product_attributes de la BD al formato del Frontend (variants_matrix)
-const initialVariantsMatrix = (props.product.product_attributes || []).map(pa => ({
-    id: pa.id,
-    _localId: `db_${pa.id}`,
-    attributes: pa.attributes,
-    sku: pa.sku_suffix || pa.sku || '',
-    location: pa.location || '',
-    selling_price_modifier: parseFloat(pa.selling_price_modifier || 0),
-    final_price: parseFloat(props.product.selling_price || 0) + parseFloat(pa.selling_price_modifier || 0),
-    current_stock: pa.current_stock || 0,
-    min_stock: pa.min_stock !== undefined ? pa.min_stock : null,
-    max_stock: pa.max_stock !== undefined ? pa.max_stock : null,
+const initialVariantsMatrix = (props.product.product_attributes || []).map((attribute) => ({
+    id: attribute.id,
+    _localId: `db_${attribute.id}`,
+    attributes: attribute.attributes ?? {},
+    sku: attribute.sku_suffix || '',
+    location: attribute.location || '',
+    selling_price_modifier: parseFloat(attribute.selling_price_modifier || 0),
+    final_price:
+        parseFloat(props.product.selling_price || 0) + parseFloat(attribute.selling_price_modifier || 0),
+    current_stock: attribute.current_stock || 0,
+    min_stock: attribute.min_stock !== undefined ? attribute.min_stock : null,
+    max_stock: attribute.max_stock !== undefined ? attribute.max_stock : null,
 }));
 
 // Inyección de la data de la Base de datos al formulario reactivo
@@ -55,7 +58,7 @@ const form = useForm({
     sat_product_code: props.product.sat_product_code || '',
     sat_unit_code: props.product.sat_unit_code || '',
     location: props.product.location,
-    branch_ids: props.product.branches ? props.product.branches.map(b => b.id) : [],
+    branch_ids: props.product.branches ? props.product.branches.map((branch) => branch.id) : [],
     category_id: props.product.category_id,
     brand_id: props.product.brand_id,
     provider_id: props.product.provider_id,
@@ -66,14 +69,16 @@ const form = useForm({
     is_featured: props.product.is_featured ?? false,
     selling_price: props.product.selling_price ? parseFloat(props.product.selling_price) : null,
     price_tiers: props.product.price_tiers || [],
-    created_at: props.product.created_at || null,
+    created_at: props.product.created_at ? new Date(props.product.created_at) : null,
 
     // Evaluación dinámica del tipo de producto incluyendo 'bulk' (Granel)
     product_type: props.product.is_bulk
         ? 'bulk'
-        : (props.product.composite_items && props.product.composite_items.length > 0
+        : props.product.composite_items && props.product.composite_items.length > 0
             ? 'composite'
-            : (props.product.product_attributes?.length > 0 ? 'variant' : 'simple')),
+            : props.product.product_attributes?.length > 0
+                ? 'variant'
+                : 'simple',
 
     current_stock: props.product.current_stock,
     min_stock: props.product.min_stock,
@@ -86,134 +91,124 @@ const form = useForm({
 
     general_images: [],
     variant_images: {},
+    variant_image_keys: [],
     deleted_media_ids: [], // Arreglo vital para borrar fotos existentes
 });
 
-// Modales de Gestión
+// Modales de gestión de catálogos
 const showCategoryModal = ref(false);
 const showBrandModal = ref(false);
 const showProviderModal = ref(false);
-const showAttributesModal = ref(false);
 
 const localCategories = ref([...props.categories]);
 const localBrands = ref([...props.brands]);
 const localProviders = ref([...props.providers]);
-// Copia reactiva de los atributos: el modal de atributos notifica los cambios y así el
-// generador de variantes y las imágenes obligatorias se reflejan al instante sin recargar.
-const localAttributeDefinitions = ref(props.attributeDefinitions.map(attribute => ({ ...attribute })));
 
-// Callbacks Modales
-const handleNewCategory = (c) => { localCategories.value.push(c); form.category_id = c.id; };
-const handleCategoryUpdate = (c) => { const idx = localCategories.value.findIndex(x => x.id === c.id); if (idx !== -1) localCategories.value[idx] = c; };
-const handleCategoryDelete = (id) => { localCategories.value = localCategories.value.filter(c => c.id !== id); if (form.category_id === id) form.category_id = null; };
-
-const handleNewBrand = (b) => { localBrands.value.push(b); form.brand_id = b.id; };
-const handleBrandUpdate = (b) => { const idx = localBrands.value.findIndex(x => x.id === b.id); if (idx !== -1) localBrands.value[idx] = b; };
-const handleBrandDelete = (id) => { localBrands.value = localBrands.value.filter(b => b.id !== id); if (form.brand_id === id) form.brand_id = null; };
-
-const handleNewProvider = (p) => { localProviders.value.push(p); form.provider_id = p.id; };
-const handleProviderUpdate = (p) => { const idx = localProviders.value.findIndex(x => x.id === p.id); if (idx !== -1) localProviders.value[idx] = p; };
-const handleProviderDelete = (id) => { localProviders.value = localProviders.value.filter(p => p.id !== id); if (form.provider_id === id) form.provider_id = null; };
-
-// Reemplaza únicamente los atributos de la categoría editada, conservando los de las demás
-const handleAttributesUpdated = ({ categoryId, attributes }) => {
-    const otherCategories = localAttributeDefinitions.value.filter(
-        attribute => Number(attribute.category_id) !== Number(categoryId)
-    );
-    localAttributeDefinitions.value = [...otherCategories, ...attributes]
-        .sort((a, b) => a.name.localeCompare(b.name));
+// Callbacks de los modales: lo recién creado queda seleccionado al instante.
+const handleNewCategory = (category) => {
+    localCategories.value.push(category);
+    form.category_id = category.id;
 };
 
-// --- LÓGICA DE NAVEGACIÓN ---
-const formSections = [
-    { id: 'general', label: 'Información general' },
-    { id: 'inventory', label: 'Inventario y variantes' }, // Movido antes de Precios
-    { id: 'pricing', label: 'Precios' },
-    { id: 'images', label: 'Imágenes' }
-];
-const { activeSection, scrollTo } = useScrollspy(formSections.map(s => s.id));
+const handleCategoryUpdate = (category) => {
+    const index = localCategories.value.findIndex((item) => item.id === category.id);
 
-// --- ENVÍO DEL FORMULARIO ---
+    if (index !== -1) {
+        localCategories.value[index] = category;
+    }
+};
+
+const handleCategoryDelete = (id) => {
+    localCategories.value = localCategories.value.filter((item) => item.id !== id);
+
+    if (form.category_id === id) {
+        form.category_id = null;
+    }
+};
+
+const handleNewBrand = (brand) => {
+    localBrands.value.push(brand);
+    form.brand_id = brand.id;
+};
+
+const handleBrandUpdate = (brand) => {
+    const index = localBrands.value.findIndex((item) => item.id === brand.id);
+
+    if (index !== -1) {
+        localBrands.value[index] = brand;
+    }
+};
+
+const handleBrandDelete = (id) => {
+    localBrands.value = localBrands.value.filter((item) => item.id !== id);
+
+    if (form.brand_id === id) {
+        form.brand_id = null;
+    }
+};
+
+const handleNewProvider = (provider) => {
+    localProviders.value.push(provider);
+    form.provider_id = provider.id;
+};
+
+const handleProviderUpdate = (provider) => {
+    const index = localProviders.value.findIndex((item) => item.id === provider.id);
+
+    if (index !== -1) {
+        localProviders.value[index] = provider;
+    }
+};
+
+const handleProviderDelete = (id) => {
+    localProviders.value = localProviders.value.filter((item) => item.id !== id);
+
+    if (form.provider_id === id) {
+        form.provider_id = null;
+    }
+};
+
 const submit = () => {
-    form.transform((data) => {
-        // Limpiar propiedades temporales y ordenar niveles de precio antes de enviar
-        const transformedMatrix = data.variants_matrix.map(({ _localId, final_price, ...rest }) => rest);
-        const cleanedPriceTiers = (data.price_tiers || [])
-            .filter(tier => tier.min_quantity > 1 && tier.price > 0)
-            .sort((a, b) => a.min_quantity - b.min_quantity);
-
-        return {
-            ...data,
-            variants_matrix: transformedMatrix,
-            price_tiers: cleanedPriceTiers
-            // composite_items se enviará automáticamente sin necesidad de limpieza extra
-        };
-    }).post(route('products.update', props.product.id), {
-        preserveScroll: true
-    });
+    form.transform((data) => ({
+        ...data,
+        // Los identificadores temporales solo existen para que Vue pueda pintar
+        // las filas; el precio final se recalcula en el servidor.
+        variants_matrix: data.variants_matrix.map(({ _localId, final_price, ...rest }) => rest),
+        created_at: toDateTimeString(data.created_at),
+        price_tiers: (data.price_tiers || [])
+            .filter((tier) => tier.min_quantity > 1 && tier.price > 0)
+            .sort((a, b) => a.min_quantity - b.min_quantity),
+    })).post(route('products.update', props.product.id), { preserveScroll: true });
 };
+
+const cancel = () => router.visit(route('products.show', props.product.id));
 </script>
 
 <template>
     <Head :title="`Editar: ${form.name}`" />
     <AppLayout>
-        <Breadcrumb :home="home" :model="items" class="!p-0" />
-        <div class="mt-4">
-            <h1 class="text-2xl font-bold text-gray-800 dark:text-gray-200">Editar producto</h1>
-        </div>
+        <FormActionBar :title="`Editar: ${form.name}`" :dirty="form.isDirty" :processing="form.processing"
+            submit-label="Guardar cambios" @submit="submit" @cancel="cancel" />
 
-        <div class="mt-6 flex flex-col md:flex-row gap-6 items-start relative">
+        <form class="mx-auto flex max-w-3xl flex-col gap-4 pb-12" @submit.prevent="submit">
+            <IdentityCard :form="form" :categories="localCategories" :brands="localBrands"
+                :providers="localProviders" :media="productMedia" show-created-at
+                @open-category="showCategoryModal = true" @open-brand="showBrandModal = true"
+                @open-provider="showProviderModal = true" />
 
-            <!-- Sidebar de Navegación Refactorizado -->
-            <FormNavigationSidebar :sections="formSections" :activeSection="activeSection" @scrollTo="scrollTo" />
+            <PricingCard :form="form" />
 
-            <!-- Contenedor Principal -->
-            <div class="w-full md:w-3/4">
-                <form @submit.prevent="submit" class="space-y-6">
+            <InventoryCard :form="form" :branches="branches" />
 
-                    <div id="general">
-                        <GeneralInfo
-                            :form="form" :categories="localCategories" :brands="localBrands"
-                            :providers="localProviders" :branches="branches"
-                            :showCreatedAt="true"
-                            @open-category="showCategoryModal = true" @open-brand="showBrandModal = true" @open-provider="showProviderModal = true"
-                        />
-                    </div>
+            <VariantsCard :form="form" :product-media="productMedia" />
+        </form>
 
-                    <!-- INVENTARIO AHORA VA ANTES DE PRECIOS -->
-                    <div id="inventory">
-                        <Inventory
-                            :form="form" :attributeDefinitions="localAttributeDefinitions"
-                            @open-attributes="showAttributesModal = true"
-                        />
-                    </div>
-
-                    <div id="pricing">
-                        <Pricing :form="form" />
-                    </div>
-
-                    <div id="images">
-                        <!-- IMPORTANTE: Aquí mandamos el 'product' completo para que el parcial extraiga las imágenes -->
-                        <Images
-                            :form="form"
-                            :attributeDefinitions="localAttributeDefinitions"
-                            :product="product"
-                        />
-                    </div>
-
-                    <div class="flex justify-start sticky bottom-4 z-20">
-                        <Button type="submit" label="Guardar cambios" icon="pi pi-save" severity="warning" size="large" :loading="form.processing" />
-                    </div>
-                </form>
-            </div>
-        </div>
-
-        <!-- Modales Independientes -->
-        <ManageCategoriesModal v-model:visible="showCategoryModal" categoryType="product" @created="handleNewCategory" @updated="handleCategoryUpdate" @deleted="handleCategoryDelete" />
-        <ManageBrandsModal v-model:visible="showBrandModal" @created="handleNewBrand" @updated="handleBrandUpdate" @deleted="handleBrandDelete" />
-        <ManageProvidersModal v-model:visible="showProviderModal" @created="handleNewProvider" @updated="handleProviderUpdate" @deleted="handleProviderDelete" />
-        <ManageAttributesModal v-if="form.category_id" v-model:visible="showAttributesModal" :category-id="form.category_id" @updated="handleAttributesUpdated" />
-
-        <ConfirmPopup group="price-tiers-delete" />
+        <!-- Modales independientes -->
+        <ManageCategoriesModal v-model:visible="showCategoryModal" categoryType="product" @created="handleNewCategory"
+            @updated="handleCategoryUpdate" @deleted="handleCategoryDelete" />
+        <ManageBrandsModal v-model:visible="showBrandModal" @created="handleNewBrand" @updated="handleBrandUpdate"
+            @deleted="handleBrandDelete" />
+        <ManageProvidersModal v-model:visible="showProviderModal" @created="handleNewProvider"
+            @updated="handleProviderUpdate" @deleted="handleProviderDelete" />
     </AppLayout>
 </template>

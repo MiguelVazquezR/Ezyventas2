@@ -1,54 +1,54 @@
 <script setup>
-import { ref, computed, watch } from 'vue';
-import InputLabel from '@/Components/InputLabel.vue';
-import InputError from '@/Components/InputError.vue';
+import { computed, ref, watch } from 'vue';
+import FormSectionCard from '@/Components/Forms/FormSectionCard.vue';
 
+/**
+ * Customer and equipment block of the service order form. It keeps the
+ * "is this a new customer?" detection local so both create and edit share it.
+ */
 const props = defineProps({
-    form: {
-        type: Object,
-        required: true,
-    },
-    customers: {
-        type: Array,
-        required: true,
-    }
+    form: { type: Object, required: true },
+    customers: { type: Array, required: true },
 });
 
 const filteredCustomers = ref();
 
 const searchCustomer = (event) => {
     setTimeout(() => {
-        if (!event.query.trim().length) { 
-            filteredCustomers.value = [...props.customers]; 
-        } else { 
-            filteredCustomers.value = props.customers.filter((customer) => 
+        if (!event.query.trim().length) {
+            filteredCustomers.value = [...props.customers];
+        } else {
+            filteredCustomers.value = props.customers.filter((customer) =>
                 customer.name.toLowerCase().startsWith(event.query.toLowerCase())
-            ); 
+            );
         }
     }, 250);
 };
 
 const onCustomerSelect = (event) => {
     const customer = event.value;
+
     props.form.customer_id = customer.id;
     props.form.customer_name = customer.name;
     props.form.customer_phone = customer.phone;
     props.form.customer_email = customer.email;
-    if (customer.address) { 
-        props.form.customer_address = customer.address; 
+
+    if (customer.address) {
+        props.form.customer_address = customer.address;
     }
 };
 
 const isNewCustomer = computed(() => props.form.customer_name && !props.form.customer_id);
 
 watch(() => props.form.customer_name, (newValue) => {
-    if (props.form.customer_id) {
-        const selectedCustomer = props.customers.find(c => c.id === props.form.customer_id);
-        if (!selectedCustomer || selectedCustomer.name !== newValue) {
-            props.form.customer_id = '';
-            props.form.create_customer = true;
-            props.form.credit_limit = 0;
-        }
+    if (!props.form.customer_id) return;
+
+    const selectedCustomer = props.customers.find(customer => customer.id === props.form.customer_id);
+
+    if (!selectedCustomer || selectedCustomer.name !== newValue) {
+        props.form.customer_id = '';
+        props.form.create_customer = true;
+        props.form.credit_limit = 0;
     }
 });
 
@@ -60,65 +60,103 @@ watch(() => props.form.create_customer, (newValue) => {
 </script>
 
 <template>
-    <div class="bg-white dark:bg-gray-800 p-6 rounded-lg shadow-md">
-        <h2 class="text-lg font-semibold border-b pb-3 mb-4">Información principal</h2>
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div>
-                <InputLabel for="customer_name" value="Nombre del cliente *" />
-                <AutoComplete v-model="form.customer_name" :suggestions="filteredCustomers"
-                    @complete="searchCustomer" field="name" @option-select="onCustomerSelect" inputClass="w-full"
-                    class="w-full mt-1" inputId="customer_name">
+    <FormSectionCard title="Cliente y equipo"
+        description="Quién deja el equipo y con qué datos lo vamos a contactar.">
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div class="flex min-w-0 flex-col gap-1.5 sm:col-span-2">
+                <label for="customer_name" class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">
+                    Nombre del cliente *
+                </label>
+                <AutoComplete v-model="form.customer_name" :suggestions="filteredCustomers" @complete="searchCustomer"
+                    field="name" @option-select="onCustomerSelect" inputId="customer_name" fluid>
                     <template #option="slotProps">
-                        <div>{{ slotProps.option.name }}</div>
-                        <div class="text-xs text-gray-500 ml-2">{{ slotProps.option.phone }}</div>
+                        <div class="flex min-w-0 items-center justify-between gap-3">
+                            <span class="truncate text-sm text-gray-900 dark:text-white">{{ slotProps.option.name }}</span>
+                            <span class="shrink-0 text-2xs text-gray-500">{{ slotProps.option.phone }}</span>
+                        </div>
                     </template>
                 </AutoComplete>
-                <InputError :message="form.errors.customer_name" class="mt-2" />
-            </div>
-            <div>
-                <InputLabel for="customer_phone" value="Teléfono del cliente" />
-                <InputText id="customer_phone" v-model="form.customer_phone" class="mt-1 w-full" />
+                <Message v-if="form.errors.customer_name" severity="error" variant="simple" size="small">
+                    {{ form.errors.customer_name }}
+                </Message>
             </div>
 
+            <div class="flex min-w-0 flex-col gap-1.5">
+                <label for="customer_phone" class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">
+                    Teléfono
+                </label>
+                <InputText id="customer_phone" v-model="form.customer_phone" fluid placeholder="Ej: 477 123 4567" />
+                <Message v-if="form.errors.customer_phone" severity="error" variant="simple" size="small">
+                    {{ form.errors.customer_phone }}
+                </Message>
+            </div>
+
+            <div class="flex min-w-0 flex-col gap-1.5">
+                <label for="customer_email" class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">
+                    Correo electrónico
+                </label>
+                <InputText id="customer_email" v-model="form.customer_email" fluid placeholder="cliente@correo.com" />
+                <Message v-if="form.errors.customer_email" severity="error" variant="simple" size="small">
+                    {{ form.errors.customer_email }}
+                </Message>
+            </div>
             <div v-if="isNewCustomer"
-                class="md:col-span-2 bg-blue-50 dark:bg-blue-900/20 p-4 rounded-lg space-y-4">
-                <div class="flex items-center justify-between">
-                    <span class="font-medium text-sm text-blue-800 dark:text-blue-200">
-                        Este parece ser un cliente nuevo. ¿Deseas agregarlo a tus registros?
-                    </span>
+                class="flex flex-col gap-3 rounded-2xl bg-accent-blue-soft p-3 sm:col-span-2 dark:bg-[#1a1a1a]">
+                <div class="flex items-start justify-between gap-3">
+                    <div class="min-w-0">
+                        <p class="m-0 text-sm font-semibold text-accent-blue-strong dark:text-white">
+                            Este cliente no está en tus registros
+                        </p>
+                        <p class="m-0 mt-0.5 text-xs text-gray-600 dark:text-gray-400">
+                            Actívalo para guardarlo junto con la orden y no capturarlo otra vez.
+                        </p>
+                    </div>
                     <ToggleSwitch v-model="form.create_customer" inputId="create_customer" />
                 </div>
-                <div v-if="form.create_customer" class="transition-all">
-                    <InputLabel for="credit_limit" value="Asignar límite de crédito" />
-                    <InputNumber placeholder="$0.00" id="credit_limit" v-model="form.credit_limit" mode="currency" currency="MXN"
-                        locale="es-MX" class="w-full mt-1" />
-                    <InputError :message="form.errors.credit_limit" class="mt-2" />
+
+                <div v-if="form.create_customer" class="flex min-w-0 flex-col gap-1.5 sm:max-w-xs">
+                    <label for="credit_limit" class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">
+                        Límite de crédito
+                    </label>
+                    <InputNumber id="credit_limit" v-model="form.credit_limit" mode="currency" currency="MXN"
+                        locale="es-MX" placeholder="$0.00" fluid />
+                    <Message v-if="form.errors.credit_limit" severity="error" variant="simple" size="small">
+                        {{ form.errors.credit_limit }}
+                    </Message>
                 </div>
             </div>
 
-            <div>
-                <InputLabel for="customer_email" value="Correo electrónico" />
-                <InputText id="customer_email" v-model="form.customer_email" class="mt-1 w-full" />
-                <InputError :message="form.errors.customer_email" class="mt-2" />
+            <div class="flex min-w-0 flex-col gap-1.5">
+                <label for="promised_at" class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">
+                    Fecha promesa de entrega
+                </label>
+                <DatePicker id="promised_at" v-model="form.promised_at" dateFormat="dd/mm/yy" showIcon fluid />
+                <Message v-if="form.errors.promised_at" severity="error" variant="simple" size="small">
+                    {{ form.errors.promised_at }}
+                </Message>
             </div>
-            <div>
-                <InputLabel for="promised_at" value="Fecha promesa de entrega" />
-                <DatePicker id="promised_at" v-model="form.promised_at" class="w-full mt-1"
-                    dateFormat="dd/mm/yy" />
-                <InputError :message="form.errors.promised_at" class="mt-2" />
+
+            <div class="flex min-w-0 flex-col gap-1.5 sm:col-span-2">
+                <label for="item_description" class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">
+                    Descripción del equipo *
+                </label>
+                <InputText id="item_description" v-model="form.item_description" fluid
+                    placeholder="Ej: iPhone 13 Pro, 256 GB, azul sierra" />
+                <Message v-if="form.errors.item_description" severity="error" variant="simple" size="small">
+                    {{ form.errors.item_description }}
+                </Message>
             </div>
-            <div class="md:col-span-2">
-                <InputLabel for="item_description" value="Descripción del equipo *" />
-                <InputText id="item_description" v-model="form.item_description" class="mt-1 w-full"
-                    placeholder="Ej: iPhone 13 Pro, 256GB, Azul Sierra" />
-                <InputError :message="form.errors.item_description" class="mt-2" />
-            </div>
-            <div class="md:col-span-2">
-                <InputLabel for="reported_problems" value="Falla o problema reportado por el cliente *" />
-                <Textarea id="reported_problems" v-model="form.reported_problems" rows="3"
-                    class="mt-1 w-full" />
-                <InputError :message="form.errors.reported_problems" class="mt-2" />
+
+            <div class="flex min-w-0 flex-col gap-1.5 sm:col-span-2">
+                <label for="reported_problems" class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">
+                    Falla reportada por el cliente *
+                </label>
+                <Textarea id="reported_problems" v-model="form.reported_problems" rows="3" autoResize fluid
+                    placeholder="Ej: No enciende después de una caída" />
+                <Message v-if="form.errors.reported_problems" severity="error" variant="simple" size="small">
+                    {{ form.errors.reported_problems }}
+                </Message>
             </div>
         </div>
-    </div>
+    </FormSectionCard>
 </template>

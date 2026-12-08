@@ -1,34 +1,41 @@
 <script setup>
-import { ref, watch } from 'vue';
-import { Head, useForm } from '@inertiajs/vue3';
+import { computed, ref, watch } from 'vue';
+import { Head, router, useForm } from '@inertiajs/vue3';
 import AppLayout from '@/Layouts/AppLayout.vue';
-import InputLabel from '@/Components/InputLabel.vue';
-import InputError from '@/Components/InputError.vue';
+import FormActionBar from '@/Components/Forms/FormActionBar.vue';
+import FormSectionCard from '@/Components/Forms/FormSectionCard.vue';
 
+/**
+ * Promotion builder for a single product. The page owns the payload because the
+ * shape changes with the selected promotion type: every branch keeps its own
+ * fields so switching types never sends stale data to the backend.
+ */
 const props = defineProps({
-    product: Object,
-    otherProducts: Array,
+    product: { type: Object, required: true },
+    otherProducts: { type: Array, default: () => [] },
 });
 
 const home = ref({ icon: 'pi pi-home', url: route('dashboard') });
-const breadcrumbItems = ref([
+
+const breadcrumbItems = computed(() => [
     { label: 'Productos', url: route('products.index') },
     { label: props.product.name, url: route('products.show', props.product.id) },
-    { label: 'Crear Promoción' }
+    { label: 'Nueva promoción' },
 ]);
 
-const promotionType = ref('ITEM_DISCOUNT');
-const promotionTypes = ref([
+const promotionTypes = [
     { label: 'Descuento en este producto', value: 'ITEM_DISCOUNT' },
     { label: 'Compra X, llévate Y', value: 'BOGO' },
-    { label: 'Paquete / Combo', value: 'BUNDLE_PRICE' },
-]);
-const discountTypes = ref([
-    { label: 'Porcentaje (%)', value: 'PERCENTAGE_DISCOUNT' },
-    { label: 'Monto Fijo ($)', value: 'FIXED_DISCOUNT' }
-]);
+    { label: 'Paquete o combo', value: 'BUNDLE_PRICE' },
+];
 
-// --- Formulario principal con la nueva estructura para BUNDLE_PRICE ---
+const discountTypes = [
+    { label: 'Porcentaje (%)', value: 'PERCENTAGE_DISCOUNT' },
+    { label: 'Monto fijo ($)', value: 'FIXED_DISCOUNT' },
+];
+
+const initialBundle = () => [{ id: props.product.id, name: props.product.name, quantity: 1 }];
+
 const form = useForm({
     name: '',
     description: '',
@@ -36,73 +43,68 @@ const form = useForm({
     end_date: null,
     is_active: true,
     type: 'ITEM_DISCOUNT',
-    // Campos para Descuento
+    // Discount fields
     effect_type: 'PERCENTAGE_DISCOUNT',
     effect_value: null,
-    // Campos para BOGO
+    // Buy X, get Y fields
     required_product_id: props.product.id,
     required_quantity: 1,
     free_product_id: props.product.id,
     free_quantity: 1,
-    // Ahora es un array de objetos para soportar cantidades
-    bundle_products: [{
-        id: props.product.id,
-        name: props.product.name,
-        quantity: 1,
-    }],
+    // Bundle fields
+    bundle_products: initialBundle(),
     bundle_price: null,
 });
 
-// --- Lógica para la sección de Paquetes ---
-const allAvailableProducts = ref([props.product, ...props.otherProducts]);
-const productToAdd = ref(null); // Producto seleccionado para añadir al paquete
+const allAvailableProducts = computed(() => [props.product, ...props.otherProducts]);
+
+const productToAdd = ref(null);
 
 const addProductToBundle = () => {
-    if (productToAdd.value && !form.bundle_products.some(p => p.id === productToAdd.value.id)) {
+    if (productToAdd.value && !form.bundle_products.some(item => item.id === productToAdd.value.id)) {
         form.bundle_products.push({
             id: productToAdd.value.id,
             name: productToAdd.value.name,
             quantity: 1,
         });
     }
-    productToAdd.value = null; // Resetear el selector
+
+    productToAdd.value = null;
 };
 
 const removeProductFromBundle = (index) => {
     form.bundle_products.splice(index, 1);
 };
 
-// --- Limpiar campos al cambiar de tipo de promoción ---
-watch(promotionType, (newType) => {
+// Switching the type resets every rule so the previous branch cannot leak data.
+watch(() => form.type, () => {
     form.clearErrors();
-    // Resetear campos
     form.effect_type = 'PERCENTAGE_DISCOUNT';
     form.effect_value = null;
     form.required_product_id = props.product.id;
     form.required_quantity = 1;
     form.free_product_id = props.product.id;
     form.free_quantity = 1;
-    form.bundle_products = [{ id: props.product.id, name: props.product.name, quantity: 1 }];
+    form.bundle_products = initialBundle();
     form.bundle_price = null;
 });
 
-// --- UTILIDAD: Formatear fecha a hora local sin conversión a UTC ---
+// Formats a Date as local "Y-m-d H:i:s" so the backend never shifts the timezone.
 const formatToLocalString = (date) => {
     if (!date) return null;
-    const d = date instanceof Date ? date : new Date(date);
-    const year = d.getFullYear();
-    const month = String(d.getMonth() + 1).padStart(2, '0');
-    const day = String(d.getDate()).padStart(2, '0');
-    const hours = String(d.getHours()).padStart(2, '0');
-    const minutes = String(d.getMinutes()).padStart(2, '0');
-    const seconds = String(d.getSeconds()).padStart(2, '0');
+
+    const value = date instanceof Date ? date : new Date(date);
+    const year = value.getFullYear();
+    const month = String(value.getMonth() + 1).padStart(2, '0');
+    const day = String(value.getDate()).padStart(2, '0');
+    const hours = String(value.getHours()).padStart(2, '0');
+    const minutes = String(value.getMinutes()).padStart(2, '0');
+    const seconds = String(value.getSeconds()).padStart(2, '0');
+
     return `${year}-${month}-${day} ${hours}:${minutes}:${seconds}`;
 };
 
 const submit = () => {
-    form.type = promotionType.value;
-
-    // transform() de Inertia nos permite mutar los datos justo antes de enviarlos.
     form.transform((data) => ({
         ...data,
         start_date: formatToLocalString(data.start_date),
@@ -110,122 +112,245 @@ const submit = () => {
     })).post(route('products.promotions.store', props.product.id));
 };
 
+const cancel = () => router.visit(route('products.show', props.product.id));
 </script>
-
 <template>
-
-    <Head title="Crear Promoción" />
+    <Head title="Nueva promoción" />
     <AppLayout>
-        <Breadcrumb :home="home" :model="breadcrumbItems" class="!p-0 mb-4" />
-        <h1 class="text-2xl font-bold text-gray-800 dark:text-gray-200 mb-6">Crear Promoción para: {{ product.name }}
-        </h1>
+        <FormActionBar :title="`Nueva promoción · ${product.name}`" :dirty="form.isDirty" :processing="form.processing"
+            submit-label="Crear promoción" submit-label-compact="Crear" @submit="submit" @cancel="cancel" />
 
-        <form @submit.prevent="submit" class="max-w-2xl mx-auto">
-            <!-- Información General -->
-            <div class="bg-white dark:bg-gray-800 rounded-lg shadow-md p-6 mb-6">
-                <h2 class="text-lg font-semibold border-b pb-3 mb-4">Información General</h2>
-                <div class="space-y-4">
-                    <div>
-                        <InputLabel for="name" value="Nombre de la promoción *" />
-                        <InputText id="name" v-model="form.name" class="mt-1 w-full" placeholder="Ej. Descuento de verano" />
-                        <InputError :message="form.errors.name" />
-                    </div>
-                    <div>
-                        <InputLabel for="description" value="Descripción" />
-                        <Textarea id="description" v-model="form.description" rows="3" class="mt-1 w-full" placeholder="Describe brevemente en qué consiste esta promoción" />
-                    </div>
-                    <div class="grid grid-cols-2 gap-4">
-                        <div>
-                            <InputLabel for="start_date" value="Inicio programado" />
-                            <DatePicker id="start_date" v-model="form.start_date" showTime hourFormat="12"
-                                class="w-full mt-1" />
-                            <small class="text-2xs text-gray-400 dark:text-gray-500 mt-1 block">Programa la activación automática. Déjalo vacío si no quieres programarla.</small>
+        <div class="mx-auto w-full max-w-3xl pb-8">
+            <Breadcrumb :home="home" :model="breadcrumbItems" class="!p-0 mb-4" />
+
+            <form class="flex flex-col gap-4" @submit.prevent="submit">
+                <FormSectionCard title="Información general"
+                    description="Cómo se llama la promoción y si debe mostrarse a los clientes.">
+                    <div class="flex flex-col gap-4">
+                        <div class="flex min-w-0 flex-col gap-1.5">
+                            <label for="promotion-name"
+                                class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">
+                                Nombre de la promoción *
+                            </label>
+                            <InputText id="promotion-name" v-model="form.name" fluid
+                                placeholder="Ej. Descuento de temporada" />
+                            <Message v-if="form.errors.name" severity="error" variant="simple" size="small">
+                                {{ form.errors.name }}
+                            </Message>
                         </div>
-                        <div>
-                            <InputLabel for="end_date" value="Fin programado" />
-                            <DatePicker id="end_date" v-model="form.end_date" showTime hourFormat="12"
-                                class="w-full mt-1" />
-                            <small class="text-2xs text-gray-400 dark:text-gray-500 mt-1 block">Programa la desactivación automática. Déjalo vacío si no quieres programarla.</small>
+
+                        <div class="flex min-w-0 flex-col gap-1.5">
+                            <label for="promotion-description"
+                                class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">
+                                Descripción
+                            </label>
+                            <Textarea id="promotion-description" v-model="form.description" rows="3" fluid
+                                placeholder="Describe brevemente en qué consiste esta promoción" />
+                            <Message v-if="form.errors.description" severity="error" variant="simple" size="small">
+                                {{ form.errors.description }}
+                            </Message>
                         </div>
-                    </div>
-                </div>
-            </div>
 
-            <!-- Tipo y Configuración de Promoción -->
-            <div class="bg-white dark:bg-gray-800 rounded-lg shadow-md p-6 mb-6">
-                <h2 class="text-lg font-semibold border-b pb-3 mb-4">Tipo de Promoción</h2>
-                <Select v-model="promotionType" :options="promotionTypes" optionLabel="label" optionValue="value"
-                    class="w-full" size="large" />
-                <small class="text-2xs text-gray-400 dark:text-gray-500 mt-1 block">Selecciona el tipo de descuento o beneficio que aplicarás.</small>
-
-                <!-- Configuración para Descuento -->
-                <div v-if="promotionType === 'ITEM_DISCOUNT'" class="mt-6 space-y-4">
-                    <div class="grid grid-cols-2 gap-4">
-                        <Select v-model="form.effect_type" :options="discountTypes" optionLabel="label" optionValue="value" class="w-full" size="large" />
-                        <InputNumber fluid v-model="form.effect_value"
-                            :placeholder="form.effect_type === 'PERCENTAGE_DISCOUNT' ? '% Descuento' : '$ Descuento'"
-                            class="w-full" />
-                    </div>
-                    <InputError :message="form.errors.effect_type" />
-                    <InputError :message="form.errors.effect_value" />
-                </div>
-
-                <!-- Configuración para BOGO -->
-                <div v-if="promotionType === 'BOGO'" class="mt-6 space-y-4">
-                    <h3 class="font-semibold">Regla: "Compra..."</h3>
-                    <div class="flex items-center gap-4">
-                        <span>Compra</span>
-                        <InputNumber v-model="form.required_quantity" :min="1" fluid class="!w-20" />
-                        <span>de</span>
-                        <Select v-model="form.required_product_id" :options="allAvailableProducts"
-                            optionLabel="name" optionValue="id" class="flex-grow" filter placeholder="Seleccionar producto" />
-                    </div>
-                    <h3 class="font-semibold">Efecto: "... y llévate"</h3>
-                    <div class="flex items-center gap-4">
-                        <span>Llévate</span>
-                        <InputNumber v-model="form.free_quantity" :min="1" fluid class="!w-20" />
-                        <span>de</span>
-                        <Select v-model="form.free_product_id" :options="allAvailableProducts" optionLabel="name"
-                            optionValue="id" class="flex-grow" filter placeholder="Seleccionar producto" />
-                        <span>gratis.</span>
-                    </div>
-                </div>
-
-                <!-- SECCIÓN PARA PAQUETE -->
-                <div v-if="promotionType === 'BUNDLE_PRICE'" class="mt-6 space-y-6">
-                    <div>
-                        <h3 class="font-semibold mb-2">Regla: "Productos en el paquete"</h3>
-                        <div class="flex gap-2">
-                             <Select v-model="productToAdd" :options="allAvailableProducts" optionLabel="name" placeholder="Selecciona un producto para agregar" filter class="w-full" />
-                             <Button @click="addProductToBundle" icon="pi pi-plus" label="Agregar" :disabled="!productToAdd" />
+                        <div
+                            class="flex items-start justify-between gap-4 rounded-2xl border border-gray-200 p-3 dark:border-[#3a3a3a]">
+                            <div class="min-w-0">
+                                <p class="text-sm font-medium text-gray-900 dark:text-white m-0">Promoción activa</p>
+                                <p class="text-xs text-gray-500 dark:text-gray-400 m-0 mt-0.5">
+                                    Si la desactivas se guarda, pero no se aplica en caja ni en la tienda en línea.
+                                </p>
+                            </div>
+                            <ToggleSwitch v-model="form.is_active" class="shrink-0" aria-label="Promoción activa" />
                         </div>
                     </div>
+                </FormSectionCard>
 
-                    <div class="space-y-3" v-if="form.bundle_products.length > 0">
-                        <p class="text-sm text-gray-500">Ajusta la cantidad de cada producto en el paquete:</p>
-                        <div v-for="(item, index) in form.bundle_products" :key="item.id" class="flex items-center gap-4 p-2 bg-gray-50 dark:bg-gray-700 rounded-md">
-                            <span class="font-medium flex-grow">{{ item.name }}</span>
-                            <InputNumber fluid v-model="item.quantity" :min="1" showButtons buttonLayout="horizontal" class="!w-32" />
-                            <Button @click="removeProductFromBundle(index)" icon="pi pi-trash" text rounded severity="danger" />
+                <FormSectionCard title="Vigencia"
+                    description="Programa cuándo empieza y cuándo termina. Si lo dejas vacío aplica de inmediato.">
+                    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                        <div class="flex min-w-0 flex-col gap-1.5">
+                            <label for="promotion-start"
+                                class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">
+                                Inicio programado
+                            </label>
+                            <DatePicker id="promotion-start" v-model="form.start_date" showTime hourFormat="12" fluid />
+                            <Message v-if="form.errors.start_date" severity="error" variant="simple" size="small">
+                                {{ form.errors.start_date }}
+                            </Message>
+                        </div>
+
+                        <div class="flex min-w-0 flex-col gap-1.5">
+                            <label for="promotion-end"
+                                class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">
+                                Fin programado
+                            </label>
+                            <DatePicker id="promotion-end" v-model="form.end_date" showTime hourFormat="12" fluid />
+                            <Message v-if="form.errors.end_date" severity="error" variant="simple" size="small">
+                                {{ form.errors.end_date }}
+                            </Message>
                         </div>
                     </div>
-                     <InputError :message="form.errors.bundle_products" />
+                </FormSectionCard>
 
-                    <Divider />
+                <FormSectionCard title="Tipo de promoción" description="Elige el beneficio y define su regla.">
+                    <div class="flex flex-col gap-4">
+                        <div class="flex min-w-0 flex-col gap-1.5">
+                            <label for="promotion-type"
+                                class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">
+                                Tipo de promoción *
+                            </label>
+                            <Select id="promotion-type" v-model="form.type" :options="promotionTypes" optionLabel="label"
+                                optionValue="value" fluid />
+                            <Message v-if="form.errors.type" severity="error" variant="simple" size="small">
+                                {{ form.errors.type }}
+                            </Message>
+                        </div>
 
-                    <div>
-                        <h3 class="font-semibold">Efecto: "Precio final del paquete"</h3>
-                        <InputNumber fluid v-model="form.bundle_price" mode="currency" currency="MXN" locale="es-MX"
-                            placeholder="Precio del paquete" class="mt-2" />
-                        <InputError :message="form.errors.bundle_price" />
+                        <div v-if="form.type === 'ITEM_DISCOUNT'"
+                            class="grid grid-cols-1 gap-4 rounded-2xl border border-gray-200 p-4 sm:grid-cols-2 dark:border-[#3a3a3a]">
+                            <div class="flex min-w-0 flex-col gap-1.5">
+                                <label for="promotion-effect-type"
+                                    class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">
+                                    Forma del descuento
+                                </label>
+                                <Select id="promotion-effect-type" v-model="form.effect_type" :options="discountTypes"
+                                    optionLabel="label" optionValue="value" fluid />
+                                <Message v-if="form.errors.effect_type" severity="error" variant="simple" size="small">
+                                    {{ form.errors.effect_type }}
+                                </Message>
+                            </div>
+
+                            <div class="flex min-w-0 flex-col gap-1.5">
+                                <label for="promotion-effect-value"
+                                    class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">
+                                    Valor del descuento
+                                </label>
+                                <InputNumber id="promotion-effect-value" v-model="form.effect_value" fluid
+                                    :mode="form.effect_type === 'PERCENTAGE_DISCOUNT' ? 'decimal' : 'currency'"
+                                    :currency="form.effect_type === 'PERCENTAGE_DISCOUNT' ? undefined : 'MXN'"
+                                    :locale="form.effect_type === 'PERCENTAGE_DISCOUNT' ? undefined : 'es-MX'"
+                                    :suffix="form.effect_type === 'PERCENTAGE_DISCOUNT' ? ' %' : undefined" :min="0"
+                                    :maxFractionDigits="2" class="w-full" />
+                                <Message v-if="form.errors.effect_value" severity="error" variant="simple" size="small">
+                                    {{ form.errors.effect_value }}
+                                </Message>
+                            </div>
+                        </div>
+
+                        <div v-if="form.type === 'BOGO'" class="flex flex-col gap-4">
+                            <div class="rounded-2xl border border-gray-200 p-4 dark:border-[#3a3a3a]">
+                                <p class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Regla: compra</p>
+                                <div class="mt-3 flex flex-col gap-3 sm:flex-row sm:items-end">
+                                    <div class="flex min-w-0 flex-col gap-1.5 sm:w-28">
+                                        <label for="promotion-required-quantity"
+                                            class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">
+                                            Cantidad
+                                        </label>
+                                        <InputNumber id="promotion-required-quantity" v-model="form.required_quantity"
+                                            :min="1" fluid />
+                                    </div>
+                                    <div class="flex min-w-0 flex-1 flex-col gap-1.5">
+                                        <label for="promotion-required-product"
+                                            class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">
+                                            Producto
+                                        </label>
+                                        <Select id="promotion-required-product" v-model="form.required_product_id"
+                                            :options="allAvailableProducts" optionLabel="name" optionValue="id" filter
+                                            fluid placeholder="Selecciona un producto" />
+                                    </div>
+                                </div>
+                                <Message v-if="form.errors.required_quantity" severity="error" variant="simple"
+                                    size="small" class="mt-3">
+                                    {{ form.errors.required_quantity }}
+                                </Message>
+                                <Message v-if="form.errors.required_product_id" severity="error" variant="simple"
+                                    size="small" class="mt-3">
+                                    {{ form.errors.required_product_id }}
+                                </Message>
+                            </div>
+
+                            <div class="rounded-2xl border border-gray-200 p-4 dark:border-[#3a3a3a]">
+                                <p class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">
+                                    Efecto: se lleva
+                                </p>
+                                <div class="mt-3 flex flex-col gap-3 sm:flex-row sm:items-end">
+                                    <div class="flex min-w-0 flex-col gap-1.5 sm:w-28">
+                                        <label for="promotion-free-quantity"
+                                            class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">
+                                            Cantidad gratis
+                                        </label>
+                                        <InputNumber id="promotion-free-quantity" v-model="form.free_quantity"
+                                            :min="1" fluid />
+                                    </div>
+                                    <div class="flex min-w-0 flex-1 flex-col gap-1.5">
+                                        <label for="promotion-free-product"
+                                            class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">
+                                            Producto de regalo
+                                        </label>
+                                        <Select id="promotion-free-product" v-model="form.free_product_id"
+                                            :options="allAvailableProducts" optionLabel="name" optionValue="id" filter
+                                            fluid placeholder="Selecciona un producto" />
+                                    </div>
+                                </div>
+                                <Message v-if="form.errors.free_quantity" severity="error" variant="simple" size="small"
+                                    class="mt-3">
+                                    {{ form.errors.free_quantity }}
+                                </Message>
+                                <Message v-if="form.errors.free_product_id" severity="error" variant="simple"
+                                    size="small" class="mt-3">
+                                    {{ form.errors.free_product_id }}
+                                </Message>
+                            </div>
+                        </div>
+
+                        <div v-if="form.type === 'BUNDLE_PRICE'" class="flex flex-col gap-4">
+                            <div class="rounded-2xl border border-gray-200 p-4 dark:border-[#3a3a3a]">
+                                <p class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">
+                                    Productos del paquete
+                                </p>
+                                <div class="mt-3 flex flex-col gap-2 sm:flex-row">
+                                    <Select v-model="productToAdd" :options="allAvailableProducts" optionLabel="name"
+                                        placeholder="Selecciona un producto para agregar" filter fluid class="flex-1" />
+                                    <Button type="button" icon="pi pi-plus" label="Agregar" :disabled="!productToAdd"
+                                        class="!rounded-full" @click="addProductToBundle" />
+                                </div>
+
+                                <div v-if="form.bundle_products.length > 0" class="mt-4 flex flex-col gap-2">
+                                    <p class="text-xs text-gray-500 dark:text-gray-400 m-0">
+                                        Ajusta la cantidad de cada producto en el paquete.
+                                    </p>
+                                    <div v-for="(item, index) in form.bundle_products" :key="item.id"
+                                        class="flex items-center gap-3 rounded-2xl bg-gray-50 px-3 py-2 dark:bg-[#1a1a1a]">
+                                        <span class="min-w-0 flex-1 truncate text-sm text-gray-900 dark:text-white">
+                                            {{ item.name }}
+                                        </span>
+                                        <InputNumber v-model="item.quantity" :min="1" showButtons
+                                            buttonLayout="horizontal" class="!w-32" />
+                                        <Button type="button" icon="pi pi-trash" severity="danger" text rounded
+                                            aria-label="Quitar producto" v-tooltip.top="'Quitar del paquete'"
+                                            @click="removeProductFromBundle(index)" />
+                                    </div>
+                                </div>
+                                <Message v-if="form.errors.bundle_products" severity="error" variant="simple"
+                                    size="small" class="mt-3">
+                                    {{ form.errors.bundle_products }}
+                                </Message>
+                            </div>
+
+                            <div class="flex min-w-0 flex-col gap-1.5">
+                                <label for="promotion-bundle-price"
+                                    class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">
+                                    Precio final del paquete
+                                </label>
+                                <InputNumber id="promotion-bundle-price" v-model="form.bundle_price" mode="currency"
+                                    currency="MXN" locale="es-MX" :min="0" fluid placeholder="Precio del paquete" />
+                                <Message v-if="form.errors.bundle_price" severity="error" variant="simple" size="small">
+                                    {{ form.errors.bundle_price }}
+                                </Message>
+                            </div>
+                        </div>
                     </div>
-                </div>
-                <!-- TERMINA SECCIÓN PARA PAQUETE -->
-            </div>
-
-            <div class="flex justify-end">
-                <Button type="submit" label="Crear Promoción" :loading="form.processing" severity="warning" />
-            </div>
-        </form>
+                </FormSectionCard>
+            </form>
+        </div>
     </AppLayout>
 </template>

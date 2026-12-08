@@ -9,7 +9,6 @@ use App\Enums\TemplateType;
 use App\Http\Requests\Product\AdjustLayawayStockRequest;
 use App\Http\Requests\StoreProductRequest;
 use App\Http\Requests\UpdateProductRequest;
-use App\Models\AttributeDefinition;
 use App\Models\Brand;
 use App\Models\Branch;
 use App\Models\Category;
@@ -220,7 +219,6 @@ class ProductController extends Controller implements HasMiddleware
             'categories' => Category::where('subscription_id', $subscriptionId)->where('type', 'product')->get(),
             'brands' => Brand::where('subscription_id', $subscriptionId)->get(),
             'providers' => Provider::where('subscription_id', $subscriptionId)->get(),
-            'attributeDefinitions' => AttributeDefinition::with('options')->where('subscription_id', $subscriptionId)->get(),
             'branches' => Branch::where('subscription_id', $subscriptionId)->get(['id', 'name']),
         ];
     }
@@ -254,7 +252,7 @@ class ProductController extends Controller implements HasMiddleware
         }
 
         $productData = collect($validated)->except([
-            'composite_items', 'general_images', 'variant_images', 'branch_ids'
+            'composite_items', 'general_images', 'variant_images', 'variant_image_keys', 'branch_ids'
         ])->toArray();
 
         $files = [
@@ -359,7 +357,7 @@ class ProductController extends Controller implements HasMiddleware
         }
 
         $productData = collect($validated)->except([
-            'composite_items', 'deleted_media_ids', 'general_images', 'variant_images', 'branch_ids'
+            'composite_items', 'deleted_media_ids', 'general_images', 'variant_images', 'variant_image_keys', 'branch_ids'
         ])->toArray();
 
         $files = [
@@ -374,7 +372,8 @@ class ProductController extends Controller implements HasMiddleware
             $request->input('branch_ids', [$user->branch_id]),
             $user,
             $files,
-            $validated['deleted_media_ids'] ?? []
+            $validated['deleted_media_ids'] ?? [],
+            $validated['variant_image_keys'] ?? []
         );
 
         return redirect()->route('products.index')->with('success', 'Producto actualizado con éxito.');
