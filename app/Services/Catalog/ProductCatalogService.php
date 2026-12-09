@@ -6,6 +6,7 @@ use App\Enums\PromotionEffectType;
 use App\Enums\PromotionType;
 use App\Models\Product;
 use App\Models\Promotion;
+use App\Support\ProductVariants\VariantImageKey;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
@@ -269,25 +270,18 @@ class ProductCatalogService
      */
     private function variantCombinations(Product $product, int $branchId): array
     {
-        $variantImages = $product->getMedia('product-variant-images');
+        // Each combination owns its photo, stored under its `variant_key`. The
+        // map is built once because the lookup happens for every combination.
+        $imagesByKey = $product->getMedia('product-variant-images')
+            ->filter(fn ($media) => (string) $media->getCustomProperty('variant_key') !== '')
+            ->keyBy(fn ($media) => (string) $media->getCustomProperty('variant_key'));
+
         $basePrice = (float) $product->selling_price;
 
-        return $product->productAttributes->map(function ($variant) use ($variantImages, $branchId, $basePrice) {
-            $imageUrl = null;
-
-            if ($variantImages->isNotEmpty()) {
-                foreach ($variant->attributes ?? [] as $attribute => $optionValue) {
-                    $foundImage = $variantImages->first(
-                        fn ($media) => $media->getCustomProperty('variant_key') === "{$attribute}_{$optionValue}"
-                            || $media->getCustomProperty('variant_option') === $optionValue
-                    );
-
-                    if ($foundImage) {
-                        $imageUrl = $foundImage->getUrl();
-                        break;
-                    }
-                }
-            }
+        return $product->productAttributes->map(function ($variant) use ($imagesByKey, $branchId, $basePrice) {
+            $imageUrl = $imagesByKey
+                ->get(VariantImageKey::make((array) $variant->attributes))
+                ?->getUrl();
 
             $pivot = $variant->branches->where('id', $branchId)->first()?->pivot;
             $stock = $pivot ? (float) $pivot->current_stock : 0.0;

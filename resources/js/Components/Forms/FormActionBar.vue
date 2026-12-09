@@ -12,6 +12,8 @@ defineProps({
     submitLabel: { type: String, required: true },
     submitLabelCompact: { type: String, default: 'Guardar' },
     cancelLabel: { type: String, default: 'Cancelar' },
+    // The bar is centred on the form below it, so both share the same width.
+    maxWidthClass: { type: String, default: 'max-w-3xl' },
 });
 
 const emit = defineEmits(['submit', 'cancel']);
@@ -20,7 +22,7 @@ const emit = defineEmits(['submit', 'cancel']);
 <template>
     <div
         class="sticky top-16 z-30 -mx-3 -mt-4 mb-4 w-[calc(100%+1.5rem)] border-b border-gray-200 bg-page px-3 dark:border-[#3a3a3a]">
-        <div class="mx-auto flex h-14 max-w-3xl items-center justify-between gap-2">
+        <div class="mx-auto flex h-14 items-center justify-between gap-2" :class="maxWidthClass">
             <div class="flex min-w-0 items-center gap-2">
                 <span class="h-2 w-2 shrink-0 rounded-full"
                     :class="dirty ? 'bg-accent-orange animate-pulse' : 'bg-accent-green'" aria-hidden="true"></span>

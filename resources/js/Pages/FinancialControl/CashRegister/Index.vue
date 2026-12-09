@@ -1,12 +1,21 @@
 <script setup>
-import { ref, computed } from 'vue';
-import { Head, router, Link } from '@inertiajs/vue3';
+import { computed, ref } from 'vue';
+import { Link, router } from '@inertiajs/vue3';
 import AppLayout from '@/Layouts/AppLayout.vue';
-import { useConfirm } from "primevue/useconfirm";
+import { useConfirm } from 'primevue/useconfirm';
+import PageHeader from '@/Components/Tables/PageHeader.vue';
+import TableToolbar from '@/Components/Tables/TableToolbar.vue';
+import FilterPanel from '@/Components/Tables/FilterPanel.vue';
+import TableCardList from '@/Components/Tables/TableCardList.vue';
+import EmptyState from '@/Components/Tables/EmptyState.vue';
+import { dataTablePt, menuPt, selectPt, tagPt } from '@/Components/Tables/pt';
 import { usePermissions } from '@/Composables';
+import { useTableQuery } from '@/Composables/useTableQuery';
 
 const props = defineProps({
-    cashRegisters: Array,
+    cashRegisters: Object,
+    filters: Object,
+    registerCounts: { type: Object, default: () => ({ all: 0, open: 0, closed: 0 }) },
     cashRegisterLimit: Number,
     cashRegisterUsage: Number,
 });
@@ -14,12 +23,55 @@ const props = defineProps({
 const confirm = useConfirm();
 const { hasPermission } = usePermissions();
 
-// --- Lógica de Límites ---
+// --- LISTADO: búsqueda, orden, paginación y filtros (todo vive en la URL) ---
+const {
+    search,
+    filterValues,
+    sortField,
+    sortOrderNumber,
+    sortValue,
+    activeFilterCount,
+    onSort,
+    onPage,
+    setFilter,
+    clearFilters,
+    resetAll,
+} = useTableQuery({
+    routeName: 'cash-registers.index',
+    filters: props.filters,
+    defaults: { session: 'all', status: 'all' },
+    defaultSortField: 'name',
+    defaultSortOrder: 'asc',
+    rows: 20,
+});
+
+const isFiltersOpen = ref(false);
+
 const limitReached = computed(() => {
     if (props.cashRegisterLimit === -1) return false;
     return props.cashRegisterUsage >= props.cashRegisterLimit;
 });
 
+const sessionTabs = computed(() => [
+    { label: `Todas (${props.registerCounts.all ?? 0})`, value: 'all' },
+    { label: `Con sesión abierta (${props.registerCounts.open ?? 0})`, value: 'open' },
+    { label: `Cerradas (${props.registerCounts.closed ?? 0})`, value: 'closed' },
+]);
+
+const sortOptions = [
+    { label: 'Nombre (A-Z)', value: 'name:asc' },
+    { label: 'Nombre (Z-A)', value: 'name:desc' },
+    { label: 'Con sesión abierta primero', value: 'in_use:desc' },
+    { label: 'Activas primero', value: 'is_active:desc' },
+];
+
+const statusOptions = [
+    { label: 'Todos los estatus', value: 'all' },
+    { label: 'Activas', value: 'active' },
+    { label: 'Inactivas', value: 'inactive' },
+];
+
+// --- ACCIONES ---
 const menu = ref();
 const selectedRegisterForMenu = ref(null);
 
@@ -41,23 +93,25 @@ const confirmDelete = (register) => {
     });
 };
 
-const menuItems = ref([
+const menuItems = computed(() => [
     {
         label: 'Ver detalles',
         icon: 'pi pi-eye',
-        command: () => router.get(route('cash-registers.show', selectedRegisterForMenu.value.id)),
+        command: () => { if (selectedRegisterForMenu.value) router.get(route('cash-registers.show', selectedRegisterForMenu.value.id)); },
     },
     {
         label: 'Editar caja',
         icon: 'pi pi-pencil',
-        command: () => router.get(route('cash-registers.edit', selectedRegisterForMenu.value.id))
+        command: () => { if (selectedRegisterForMenu.value) router.get(route('cash-registers.edit', selectedRegisterForMenu.value.id)); },
+        visible: hasPermission('cash_registers.manage'),
     },
     { separator: true },
     {
         label: 'Eliminar',
         icon: 'pi pi-trash',
         class: 'text-red-500',
-        command: () => confirmDelete(selectedRegisterForMenu.value)
+        command: () => confirmDelete(selectedRegisterForMenu.value),
+        visible: hasPermission('cash_registers.manage'),
     },
 ]);
 
@@ -66,250 +120,194 @@ const toggleMenu = (event, data) => {
     menu.value.toggle(event);
 };
 
+const openRegister = (register) => router.get(route('cash-registers.show', register.id));
+
 const onRowClick = (event) => {
     const target = event.originalEvent.target;
     if (target.closest('button') || target.closest('.p-button')) {
         return;
     }
-    router.get(route('cash-registers.show', event.data.id));
+
+    openRegister(event.data);
 };
 
-// --- Búsqueda y orden local (el listado por sucursal es corto) ---
-const searchTerm = ref('');
-const sortValue = ref('name:asc');
-
-const MOBILE_SORT_OPTIONS = [
-    { label: 'Nombre (A-Z)', value: 'name:asc' },
-    { label: 'Nombre (Z-A)', value: 'name:desc' },
-    { label: 'Sucursal', value: 'branch:asc' },
-    { label: 'Sesión abierta primero', value: 'in_use:desc' },
-];
-
-const filteredRegisters = computed(() => {
-    const term = searchTerm.value.trim().toLowerCase();
-    const [field, direction] = sortValue.value.split(':');
-
-    const rows = (props.cashRegisters ?? []).filter((register) => {
-        if (term === '') return true;
-
-        return [register.name, register.branch?.name, register.is_active ? 'activa' : 'inactiva']
-            .filter(Boolean)
-            .some((value) => String(value).toLowerCase().includes(term));
-    });
-
-    return [...rows].sort((first, second) => {
-        if (field === 'in_use') {
-            const difference = Number(second.in_use) - Number(first.in_use);
-
-            return direction === 'asc' ? -difference : difference;
-        }
-
-        const left = field === 'branch' ? first.branch?.name ?? '' : first.name ?? '';
-        const right = field === 'branch' ? second.branch?.name ?? '' : second.name ?? '';
-        const difference = String(left).localeCompare(String(right), 'es', { sensitivity: 'base' });
-
-        return direction === 'desc' ? -difference : difference;
-    });
-});
-
-const openSessionsCount = computed(() => (props.cashRegisters ?? []).filter((register) => register.in_use).length);
-
-const openRegister = (register) => router.get(route('cash-registers.show', register.id));
-
-// --- TESLA UI PASS-THROUGH (PT) CONFIGURATIONS ---
-const menuPt = {
-    root: { class: '!p-2' },
-    content: { class: '!transition-colors' },
-    label: { class: 'text-sm font-medium' },
-    icon: { class: '!text-sm mr-3' }
-};
-
-const dataTablePt = {
-    root: { class: 'overflow-hidden' },
-    headerCell: { class: 'text-2xs uppercase tracking-widest font-bold py-4 px-4' },
-    bodyRow: { class: 'transition-colors text-sm group' },
-    bodyCell: { class: 'py-4 px-4' },
-};
-
-const inputPt = {
-    root: { class: 'transition-colors !py-2 !text-sm w-full' }
-};
-
-const selectPt = {
-    root: { class: 'transition-colors !text-sm w-full' },
-    label: { class: '!text-sm !py-2' },
-    dropdown: { class: '!text-sm' },
-    panel: { class: '!p-2' },
-    option: { class: '!text-sm' }
-};
-
-const tagPt = {
-    root: { class: '!px-3 !py-1 !text-2xs !uppercase !tracking-widest !font-bold' }
-};
+const statusDotClass = (isInUse) => (isInUse
+    ? 'bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.7)] animate-pulse'
+    : 'bg-gray-400');
 </script>
 
 <template>
-    <Head title="Gestión de cajas" />
-    <AppLayout>
-        <div class="w-full px-3 sm:px-4 lg:px-6 py-4 md:py-6 space-y-4 md:space-y-6">
+    <AppLayout title="Cajas registradoras">
+        <div class="w-full px-3 sm:px-4 lg:px-6 py-4 md:py-6 space-y-4">
+            <PageHeader title="Cajas registradoras">
+                <template #actions>
+                    <span v-tooltip.bottom="limitReached ? `Límite de ${cashRegisterLimit} cajas alcanzado` : 'Crear nueva caja'"
+                        class="flex-grow md:flex-none">
+                        <Link :href="route('cash-registers.create')" :class="{ 'pointer-events-none': limitReached }" class="block">
+                            <Button v-if="hasPermission('cash_registers.manage')" label="Nueva caja" icon="pi pi-plus"
+                                severity="warning" :disabled="limitReached" class="w-full md:w-auto" />
+                        </Link>
+                    </span>
+                </template>
+            </PageHeader>
 
             <!-- Aviso de límite del plan -->
-            <div v-if="limitReached"
-                class="bg-orange-50 dark:bg-orange-900/10 border border-orange-200 dark:border-orange-800 rounded-2xl p-4 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+            <div v-if="limitReached" class="bg-accent-orange-soft border border-gray-200 dark:border-[#3a3a3a] rounded-border p-4 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
                 <div class="flex items-center gap-3">
-                    <i class="pi pi-exclamation-circle text-orange-500 !text-xl"></i>
+                    <i class="pi pi-exclamation-circle text-accent-orange-strong !text-xl"></i>
                     <div>
-                        <p class="font-bold text-sm text-orange-800 dark:text-orange-400 m-0">Límite de cajas alcanzado</p>
-                        <p class="text-xs text-orange-700 dark:text-orange-300/80 m-0 mt-0.5">Has alcanzado el límite de cajas registradoras de tu plan actual.</p>
+                        <p class="font-bold text-sm text-gray-900 dark:text-white m-0">Límite de cajas alcanzado</p>
+                        <p class="text-sm text-gray-600 dark:text-gray-400 m-0 mt-0.5">Has alcanzado el límite de cajas registradoras de tu plan actual.</p>
                     </div>
                 </div>
                 <Link :href="route('subscription.manage')" class="w-full sm:w-auto">
-                    <Button label="Mejorar plan" size="small" severity="warning"
-                        class="w-full sm:w-auto !uppercase !tracking-widest !text-2xs !font-bold" />
+                    <Button label="Mejorar plan" size="small" severity="warning" class="w-full sm:w-auto" />
                 </Link>
             </div>
 
-            <div class="md:bg-white md:dark:bg-[#232323] md:p-6 lg:p-8 md:rounded-3xl md:border md:border-gray-100 md:dark:border-[#3a3a3a]">
+            <TableToolbar v-model:search="search" placeholder="Buscar caja o sucursal..."
+                :tabs="sessionTabs" :active-tab="filterValues.session" :filter-count="activeFilterCount"
+                :sort-options="sortOptions" :sort-value="sortValue"
+                @update:active-tab="setFilter('session', $event)" @update:sort-value="sortValue = $event"
+                @open-filters="isFiltersOpen = true" />
 
-                <!-- Encabezado -->
-                <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-                    <div>
-                        <h1 class="text-2xl md:text-4xl font-light tracking-tight text-gray-900 dark:text-white m-0">Cajas registradoras</h1>
-                        <p class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0 mt-2 flex items-center gap-2">
-                            <span class="w-1.5 h-1.5 rounded-full bg-blue-500 shadow-[0_0_8px_rgba(59,130,246,0.8)] animate-pulse shrink-0"></span>
-                            {{ cashRegisters.length }} terminales · {{ openSessionsCount }} con sesión abierta
-                        </p>
-                    </div>
-
-                    <div class="w-full sm:w-auto" v-tooltip.bottom="limitReached ? `Límite de ${cashRegisterLimit} cajas alcanzado` : 'Crear nueva caja'">
-                        <Button v-if="hasPermission('cash_registers.manage')" label="Nueva caja" icon="pi pi-plus"
-                            @click="router.get(route('cash-registers.create'))" severity="warning"
-                            :disabled="limitReached" class="w-full sm:w-auto !text-xs !uppercase !tracking-wider" />
-                    </div>
+            <FilterPanel v-model:visible="isFiltersOpen" title="Filtros de cajas"
+                :active-count="activeFilterCount" @clear="clearFilters" @apply="isFiltersOpen = false">
+                <div class="flex flex-col gap-1.5">
+                    <label class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Estatus del servicio</label>
+                    <Select :model-value="filterValues.status" :options="statusOptions" optionLabel="label"
+                        optionValue="value" :pt="selectPt" @update:model-value="setFilter('status', $event)" />
                 </div>
+            </FilterPanel>
 
-                <!-- Búsqueda y orden -->
-                <div class="mt-4 md:mt-6 flex flex-col md:flex-row gap-3 items-center justify-between bg-gray-50 dark:bg-[#1a1a1a] p-3 rounded-2xl border border-gray-100 dark:border-[#3a3a3a]">
-                    <div class="w-full md:w-1/2 lg:w-1/3">
-                        <IconField iconPosition="left" class="w-full">
-                            <InputIcon class="pi pi-search !text-sm"></InputIcon>
-                            <InputText v-model="searchTerm" placeholder="Buscar caja o sucursal..." :pt="inputPt" class="!pl-10" />
-                        </IconField>
-                    </div>
-                    <Select v-model="sortValue" :options="MOBILE_SORT_OPTIONS" optionLabel="label" optionValue="value"
-                        class="w-full md:hidden" :pt="selectPt" v-tooltip.top="'Ordenar cajas'" />
-                </div>
 
-                <!-- Tarjetas (móvil) -->
-                <div class="md:hidden mt-4 space-y-3">
-                    <article v-for="register in filteredRegisters" :key="register.id"
-                        class="rounded-2xl border border-gray-100 dark:border-[#2a2a2a] bg-white dark:bg-[#1a1a1a] p-4 cursor-pointer transition active:scale-[0.995]"
-                        @click="openRegister(register)">
-
-                        <div class="flex items-start justify-between gap-3">
+            <!-- Tabla de cajas (escritorio) -->
+            <div class="hidden md:block bg-panel dark:bg-[#232323] border border-gray-200 dark:border-[#3a3a3a] rounded-border overflow-hidden">
+                <DataTable :value="cashRegisters.data" lazy paginator :totalRecords="cashRegisters.total"
+                    :rows="cashRegisters.per_page" :rowsPerPageOptions="[20, 50, 100]"
+                    :sortField="sortField" :sortOrder="sortOrderNumber" dataKey="id" removableSort rowHover
+                    class="cursor-pointer" tableStyle="min-width: 54rem"
+                    paginatorTemplate="FirstPageLink PrevPageLink PageLinks NextPageLink LastPageLink CurrentPageReport RowsPerPageDropdown"
+                    currentPageReportTemplate="Mostrando {first} a {last} de {totalRecords} cajas"
+                    :pt="dataTablePt" @page="onPage" @sort="onSort" @row-click="onRowClick">
+                    <Column field="name" header="Nombre / identificador" sortable style="min-width: 16rem">
+                        <template #body="{ data }">
                             <div class="flex items-center gap-3 min-w-0">
-                                <div class="w-8 h-8 rounded-full bg-blue-50 dark:bg-blue-900/20 flex items-center justify-center shrink-0 border border-blue-100 dark:border-blue-900/30">
-                                    <i class="pi pi-desktop text-blue-500 !text-xs"></i>
+                                <div class="w-8 h-8 shrink-0 rounded-full bg-accent-blue-soft text-accent-blue-strong flex items-center justify-center">
+                                    <i class="pi pi-desktop !text-sm"></i>
                                 </div>
-                                <div class="min-w-0">
-                                    <p class="text-2xs uppercase tracking-widest font-bold text-gray-400 m-0 mb-0.5">Caja</p>
-                                    <p class="text-sm font-medium text-gray-900 dark:text-white m-0 truncate">{{ register.name }}</p>
-                                </div>
-                            </div>
-                            <Tag :value="register.is_active ? 'Activa' : 'Inactiva'"
-                                :severity="register.is_active ? 'success' : 'secondary'" :pt="tagPt" />
-                        </div>
-
-                        <div class="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2">
-                            <span class="flex items-center gap-1.5 text-xs text-gray-500 dark:text-gray-400">
-                                <i class="pi pi-building !text-2xs"></i>{{ register.branch?.name || 'Sin sucursal' }}
-                            </span>
-                            <span class="flex items-center gap-1.5"
-                                :class="register.in_use ? 'text-green-600 dark:text-green-400' : 'text-gray-400 dark:text-gray-500'">
-                                <span class="w-2 h-2 rounded-full"
-                                    :class="register.in_use ? 'bg-green-500 animate-pulse' : 'bg-gray-300 dark:bg-gray-600'"></span>
-                                <span class="text-2xs font-bold uppercase tracking-widest">{{ register.in_use ? 'Sesión abierta' : 'Cerrada' }}</span>
-                            </span>
-                        </div>
-
-                        <div class="mt-3 pt-3 border-t border-gray-100 dark:border-[#2a2a2a] flex items-center justify-end gap-1">
-                            <Button icon="pi pi-eye" text rounded size="small"
-                                class="!w-8 !h-8"
-                                v-tooltip.top="'Ver detalles'" @click.stop="openRegister(register)" />
-                            <template v-if="hasPermission('cash_registers.manage')">
-                                <Button icon="pi pi-pencil" text rounded size="small"
-                                    class="!w-8 !h-8"
-                                    v-tooltip.top="'Editar caja'"
-                                    @click.stop="router.get(route('cash-registers.edit', register.id))" />
-                                <Button icon="pi pi-trash" text rounded size="small"
-                                    severity="danger" class="!w-8 !h-8"
-                                    v-tooltip.top="'Eliminar caja'" @click.stop="confirmDelete(register)" />
-                            </template>
-                        </div>
-                    </article>
-
-                    <div v-if="filteredRegisters.length === 0"
-                        class="rounded-2xl border border-dashed border-gray-200 dark:border-[#2a2a2a] bg-white dark:bg-[#1a1a1a] py-12 text-center">
-                        <i class="pi pi-desktop !text-2xl text-gray-300 dark:text-gray-600"></i>
-                        <p class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0 mt-3">Sin registros</p>
-                        <p class="text-xs text-gray-400 mt-1 px-6">{{ searchTerm ? 'Ninguna caja coincide con la búsqueda.' : 'No hay cajas registradoras creadas en esta sucursal.' }}</p>
-                    </div>
-                </div>
-
-                <!-- Tabla (escritorio) -->
-                <div class="hidden md:block mt-4 md:mt-6">
-                    <DataTable :value="filteredRegisters" dataKey="id" @row-click="onRowClick" rowHover class="cursor-pointer" :pt="dataTablePt">
-                        <Column field="name" header="Nombre / identificador" sortable>
-                            <template #body="{ data }">
-                                <div class="flex items-center gap-3">
-                                    <div class="w-8 h-8 rounded-full bg-blue-50 dark:bg-blue-900/20 flex items-center justify-center shrink-0 border border-blue-100 dark:border-blue-900/30">
-                                        <i class="pi pi-desktop text-blue-500 !text-xs"></i>
-                                    </div>
-                                    <span class="font-medium text-gray-900 dark:text-gray-100 m-0">{{ data.name }}</span>
-                                </div>
-                            </template>
-                        </Column>
-                        <Column field="branch.name" header="Sucursal asignada" sortable>
-                            <template #body="{ data }">
-                                <span class="text-gray-600 dark:text-gray-400 flex items-center gap-1.5">
-                                    <i class="pi pi-building !text-2xs"></i> {{ data.branch?.name || '--' }}
-                                </span>
-                            </template>
-                        </Column>
-                        <Column field="is_active" header="Estatus de servicio" sortable>
-                            <template #body="{ data }">
-                                <Tag :value="data.is_active ? 'Activa' : 'Inactiva'"
-                                    :severity="data.is_active ? 'success' : 'secondary'" :pt="tagPt" />
-                            </template>
-                        </Column>
-                        <Column field="in_use" header="Estado de sesión" sortable>
-                            <template #body="{ data }">
-                                <div class="flex items-center gap-2" :class="data.in_use ? 'text-green-600 dark:text-green-400' : 'text-gray-500'">
-                                    <span class="w-2 h-2 rounded-full shadow-sm"
-                                        :class="data.in_use ? 'bg-green-500 shadow-green-500/50 animate-pulse' : 'bg-gray-300 dark:bg-gray-600'"></span>
-                                    <span class="text-2xs font-bold uppercase tracking-widest">{{ data.in_use ? 'Sesión abierta' : 'Cerrada' }}</span>
-                                </div>
-                            </template>
-                        </Column>
-                        <Column v-if="hasPermission('cash_registers.manage')" headerStyle="width: 5rem; text-align: center">
-                            <template #body="{ data }">
-                                <Button @click.stop="toggleMenu($event, data)" icon="pi pi-ellipsis-v"
-                                    text rounded class="!w-8 !h-8 !transition-colors" />
-                            </template>
-                        </Column>
-
-                        <template #empty>
-                            <div class="flex flex-col items-center justify-center text-center py-10">
-                                <i class="pi pi-desktop !text-3xl text-gray-400 mb-3"></i>
-                                <p class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Sin registros</p>
-                                <p class="text-xs text-gray-400 mt-1">No hay cajas registradoras creadas en esta sucursal.</p>
+                                <span class="font-medium text-gray-900 dark:text-white truncate">{{ data.name }}</span>
                             </div>
                         </template>
-                    </DataTable>
-                </div>
+                    </Column>
 
-                <Menu ref="menu" :model="menuItems" :popup="true" :pt="menuPt" />
+                    <Column header="Sucursal asignada" style="min-width: 12rem">
+                        <template #body="{ data }">
+                            <span class="text-sm text-gray-600 dark:text-gray-400 flex items-center gap-1.5">
+                                <i class="pi pi-building !text-2xs"></i> {{ data.branch?.name || '--' }}
+                            </span>
+                        </template>
+                    </Column>
+
+                    <Column field="is_active" header="Estatus de servicio" sortable style="min-width: 10rem">
+                        <template #body="{ data }">
+                            <Tag :value="data.is_active ? 'Activa' : 'Inactiva'"
+                                :severity="data.is_active ? 'success' : 'secondary'" :pt="tagPt" />
+                        </template>
+                    </Column>
+
+                    <Column field="in_use" header="Estado de sesión" sortable style="min-width: 11rem">
+                        <template #body="{ data }">
+                            <div class="flex items-center gap-2">
+                                <span class="w-1.5 h-1.5 rounded-full shrink-0" :class="statusDotClass(data.in_use)"></span>
+                                <span class="text-2xs uppercase tracking-widest font-bold"
+                                    :class="data.in_use ? 'text-accent-green-strong' : 'text-gray-500'">
+                                    {{ data.in_use ? 'Sesión abierta' : 'Cerrada' }}
+                                </span>
+                            </div>
+                        </template>
+                    </Column>
+
+                    <Column headerStyle="width: 5rem; text-align: center">
+                        <template #body="{ data }">
+                            <Button @click.stop="toggleMenu($event, data)" icon="pi pi-ellipsis-v" text rounded
+                                class="!w-8 !h-8" aria-haspopup="true" aria-controls="cash-register-overlay-menu"
+                                v-tooltip.top="'Más acciones'" />
+                        </template>
+                    </Column>
+
+                    <template #empty>
+                        <EmptyState icon="pi pi-desktop" message="No hay cajas registradoras que coincidan con la búsqueda actual.">
+                            <template #actions>
+                                <Button label="Limpiar filtros" severity="secondary" outlined size="small"
+                                    icon="pi pi-filter-slash" @click="resetAll" />
+                            </template>
+                        </EmptyState>
+                    </template>
+                </DataTable>
             </div>
+
+
+            <!-- Tarjetas de cajas (móvil) -->
+            <TableCardList :items="cashRegisters.data" :paginator="cashRegisters"
+                :rowsPerPageOptions="[20, 50, 100]"
+                empty-icon="pi pi-desktop"
+                empty-message="No hay cajas registradoras que coincidan con la búsqueda actual."
+                @page="onPage">
+                <template #item="{ item }">
+                    <div class="cursor-pointer" @click="openRegister(item)">
+                        <div class="flex items-start justify-between gap-3">
+                            <div class="flex items-center gap-3 min-w-0">
+                                <div class="w-9 h-9 shrink-0 rounded-full bg-accent-blue-soft text-accent-blue-strong flex items-center justify-center">
+                                    <i class="pi pi-desktop !text-sm"></i>
+                                </div>
+                                <div class="min-w-0">
+                                    <p class="text-sm font-medium text-gray-900 dark:text-white m-0 truncate">{{ item.name }}</p>
+                                    <p class="text-xs text-gray-500 dark:text-gray-400 m-0 truncate flex items-center gap-1.5">
+                                        <i class="pi pi-building !text-2xs"></i>{{ item.branch?.name || 'Sin sucursal' }}
+                                    </p>
+                                </div>
+                            </div>
+                            <Tag :value="item.is_active ? 'Activa' : 'Inactiva'"
+                                :severity="item.is_active ? 'success' : 'secondary'" :pt="tagPt" class="shrink-0" />
+                        </div>
+
+                        <div class="mt-3 flex items-center gap-2">
+                            <span class="w-1.5 h-1.5 rounded-full shrink-0" :class="statusDotClass(item.in_use)"></span>
+                            <span class="text-2xs uppercase tracking-widest font-bold"
+                                :class="item.in_use ? 'text-accent-green-strong' : 'text-gray-500'">
+                                {{ item.in_use ? 'Sesión abierta' : 'Cerrada' }}
+                            </span>
+                        </div>
+
+                        <div class="mt-3 pt-3 border-t border-gray-200 dark:border-[#3a3a3a] flex items-center justify-end gap-1"
+                            @click.stop>
+                            <Button icon="pi pi-eye" text rounded class="!w-9 !h-9"
+                                v-tooltip.top="'Ver detalles'" @click="openRegister(item)" />
+                            <template v-if="hasPermission('cash_registers.manage')">
+                                <Button icon="pi pi-pencil" text rounded class="!w-9 !h-9"
+                                    v-tooltip.top="'Editar caja'"
+                                    @click="router.get(route('cash-registers.edit', item.id))" />
+                                <Button icon="pi pi-trash" text rounded severity="danger" class="!w-9 !h-9"
+                                    v-tooltip.top="'Eliminar caja'" @click="confirmDelete(item)" />
+                            </template>
+                        </div>
+                    </div>
+                </template>
+
+                <template #empty>
+                    <EmptyState icon="pi pi-desktop"
+                        message="No hay cajas registradoras que coincidan con la búsqueda actual.">
+                        <template #actions>
+                            <Button label="Limpiar filtros" severity="secondary" outlined size="small"
+                                icon="pi pi-filter-slash" @click="resetAll" />
+                        </template>
+                    </EmptyState>
+                </template>
+            </TableCardList>
+
+            <Menu ref="menu" id="cash-register-overlay-menu" :model="menuItems" :popup="true" :pt="menuPt" />
         </div>
     </AppLayout>
 </template>
+

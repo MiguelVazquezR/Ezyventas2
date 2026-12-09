@@ -1,393 +1,328 @@
 <script setup>
-import { ref, watch } from 'vue';
-import { Head, useForm } from '@inertiajs/vue3';
-import { useConfirm } from "primevue/useconfirm";
-import { useToast } from 'primevue/usetoast';
+import { computed, ref, watch } from 'vue';
+import { Head, router, useForm, usePage } from '@inertiajs/vue3';
+import { useConfirm } from 'primevue/useconfirm';
 import AppLayout from '@/Layouts/AppLayout.vue';
+import FormActionBar from '@/Components/Forms/FormActionBar.vue';
+import FormSectionCard from '@/Components/Forms/FormSectionCard.vue';
 import { usePermissions } from '@/Composables';
+import RoleFormDialog from './Partials/RoleFormDialog.vue';
+import PermissionFormDialog from './Partials/PermissionFormDialog.vue';
 
 const props = defineProps({
-    roles: Array,
-    permissions: Object,
+    roles: { type: Array, default: () => [] },
+    permissions: { type: Object, default: () => ({}) },
 });
 
-const toast = useToast();
+const page = usePage();
 const confirm = useConfirm();
 const { hasPermission } = usePermissions();
 
-const selectedRole = ref(props.roles.length > 0 ? props.roles[0] : null);
+const canManage = computed(() => hasPermission('settings.roles_permissions.manage'));
+const canDelete = computed(() => hasPermission('settings.roles_permissions.delete'));
+
+// El catálogo de permisos solo lo edita el super admin de la plataforma.
+const isSuperAdmin = computed(() => page.props.auth.user.id === 1);
+
+// ──────────────────────────────────────
+// Rol seleccionado y sus permisos
+// ──────────────────────────────────────
+const selectedRoleId = ref(props.roles[0]?.id ?? null);
+
+const selectedRole = computed(
+    () => props.roles.find((role) => role.id === selectedRoleId.value) ?? null,
+);
 
 const permissionsForm = useForm({ permissions: [] });
 
-watch(selectedRole, (newRole) => {
-    if (newRole) {
-        permissionsForm.permissions = newRole.permissions.map(p => p.id);
-    } else {
-        permissionsForm.reset();
-    }
-}, { immediate: true });
+// La fuente de verdad es el servidor: al cambiar de rol se recargan sus ids.
+const syncFromRole = () => {
+    const ids = selectedRole.value ? selectedRole.value.permissions.map((permission) => permission.id) : [];
 
+    permissionsForm.permissions = [...ids];
+    permissionsForm.defaults({ permissions: [...ids] });
+    permissionsForm.clearErrors();
+};
+
+watch(selectedRole, syncFromRole, { immediate: true });
+
+// Al crear un rol nuevo queda seleccionado; si el activo se elimina, se cae al primero.
+watch(() => props.roles, (roles, previousRoles = []) => {
+    const previousIds = previousRoles.map((role) => role.id);
+    const createdRole = roles.find((role) => !previousIds.includes(role.id));
+
+    if (createdRole) {
+        selectedRoleId.value = createdRole.id;
+
+        return;
+    }
+
+    if (!roles.some((role) => role.id === selectedRoleId.value)) {
+        selectedRoleId.value = roles[0]?.id ?? null;
+    }
+});
+
+// ──────────────────────────────────────
+// Grupos de permisos
+// ──────────────────────────────────────
+const groups = computed(() => Object.entries(props.permissions));
+
+const totalPermissions = computed(
+    () => groups.value.reduce((total, [, group]) => total + group.length, 0),
+);
+
+const openGroups = ref(Object.keys(props.permissions));
+
+// Al crear un permiso con un módulo nuevo, ese grupo se abre solo.
+watch(() => Object.keys(props.permissions), (keys, previousKeys = []) => {
+    const added = keys.filter((key) => !previousKeys.includes(key));
+
+    if (added.length) {
+        openGroups.value = [...new Set([...openGroups.value, ...added])];
+    }
+});
+
+const groupIds = (group) => group.map((permission) => permission.id);
+
+const selectedInGroup = (group) => groupIds(group).filter((id) => permissionsForm.permissions.includes(id)).length;
+
+const isGroupSelected = (group) => {
+    const ids = groupIds(group);
+
+    return ids.length > 0 && ids.every((id) => permissionsForm.permissions.includes(id));
+};
+
+const isGroupPartial = (group) => {
+    const selected = selectedInGroup(group);
+
+    return selected > 0 && selected < group.length;
+};
+
+const toggleGroup = (group) => {
+    const ids = groupIds(group);
+
+    permissionsForm.permissions = isGroupSelected(group)
+        ? permissionsForm.permissions.filter((id) => !ids.includes(id))
+        : [...new Set([...permissionsForm.permissions, ...ids])];
+};
+
+// ──────────────────────────────────────
+// Guardar / descartar
+// ──────────────────────────────────────
 const submitPermissions = () => {
-    if (selectedRole.value) {
-        permissionsForm.put(route('roles.update', selectedRole.value.id), {
-            preserveScroll: true,
-        });
+    if (!selectedRole.value) {
+        return;
     }
+
+    permissionsForm.put(route('roles.update', selectedRole.value.id), { preserveScroll: true });
 };
 
-const isCreateRoleModalVisible = ref(false);
-const createRoleForm = useForm({ name: '' });
-const submitCreateRole = () => {
-    createRoleForm.post(route('roles.store'), {
-        onSuccess: () => {
-            isCreateRoleModalVisible.value = false;
-            createRoleForm.reset();
-        }
-    });
+const discardChanges = () => syncFromRole();
+
+// ──────────────────────────────────────
+// Diálogos
+// ──────────────────────────────────────
+const isRoleDialogVisible = ref(false);
+const isPermissionDialogVisible = ref(false);
+const permissionForEdit = ref(null);
+
+const openCreatePermission = () => {
+    permissionForEdit.value = null;
+    isPermissionDialogVisible.value = true;
 };
 
+const openEditPermission = (permission) => {
+    permissionForEdit.value = permission;
+    isPermissionDialogVisible.value = true;
+};
+
+// ──────────────────────────────────────
+// Eliminar
+// ──────────────────────────────────────
 const confirmDeleteRole = (role) => {
     confirm.require({
-        message: `¿Estás seguro de que quieres eliminar el rol "${role.name}"?`,
-        header: 'Confirmar eliminación',
+        header: 'Eliminar rol',
+        message: `¿Eliminar el rol "${role.name}"? Los usuarios que lo tengan asignado perderán sus accesos.`,
         icon: 'pi pi-exclamation-triangle',
-        acceptClass: 'p-button-danger',
         acceptLabel: 'Sí, eliminar',
         rejectLabel: 'Cancelar',
-        accept: () => useForm({}).delete(route('roles.destroy', role.id))
+        acceptClass: 'p-button-danger',
+        accept: () => router.delete(route('roles.destroy', role.id)),
     });
-};
-
-// --- LÓGICA PARA GESTIONAR PERMISOS ---
-const isCreatePermissionModalVisible = ref(false);
-const isEditPermissionModalVisible = ref(false);
-const selectedPermissionForEdit = ref(null);
-
-const createPermissionForm = useForm({ name: '', description: '', module: '' });
-const editPermissionForm = useForm({ name: '', description: '', module: '' });
-
-const openEditPermissionModal = (permission) => {
-    selectedPermissionForEdit.value = permission;
-    editPermissionForm.name = permission.name;
-    editPermissionForm.description = permission.description;
-    editPermissionForm.module = permission.module;
-    isEditPermissionModalVisible.value = true;
-};
-
-const submitCreatePermission = () => {
-    createPermissionForm.post(route('permissions.store'), {
-        onSuccess: () => {
-            isCreatePermissionModalVisible.value = false;
-            createPermissionForm.reset();
-        }
-    });
-};
-
-const submitEditPermission = () => {
-    if (selectedPermissionForEdit.value) {
-        editPermissionForm.put(route('permissions.update', selectedPermissionForEdit.value.id), {
-            onSuccess: () => isEditPermissionModalVisible.value = false
-        });
-    }
 };
 
 const confirmDeletePermission = (permission) => {
     confirm.require({
-        message: `¿Estás seguro de que quieres eliminar el permiso "${permission.description}"?`,
-        header: 'Confirmar eliminación',
+        header: 'Eliminar permiso',
+        message: `¿Eliminar el permiso "${permission.description}"? Se quitará de todos los roles.`,
         icon: 'pi pi-exclamation-triangle',
-        acceptClass: 'p-button-danger',
         acceptLabel: 'Sí, eliminar',
         rejectLabel: 'Cancelar',
-        accept: () => useForm({}).delete(route('permissions.destroy', permission.id))
+        acceptClass: 'p-button-danger',
+        accept: () => router.delete(route('permissions.destroy', permission.id), { preserveScroll: true }),
     });
 };
 
-// --- LÓGICA DE SELECCIÓN EN GRUPO ---
-const groupPermissionIds = (group) => group.map(p => p.id);
-
-const isGroupFullySelected = (group) => {
-    const ids = groupPermissionIds(group);
-    return ids.length > 0 && ids.every(id => permissionsForm.permissions.includes(id));
-};
-
-const isGroupPartiallySelected = (group) => {
-    const ids = groupPermissionIds(group);
-    const selectedCount = ids.filter(id => permissionsForm.permissions.includes(id)).length;
-    return selectedCount > 0 && selectedCount < ids.length;
-};
-
-const toggleGroupSelection = (group) => {
-    const ids = groupPermissionIds(group);
-    if (isGroupFullySelected(group)) {
-        permissionsForm.permissions = permissionsForm.permissions.filter(id => !ids.includes(id));
-    } else {
-        const newPermissions = [...new Set([...permissionsForm.permissions, ...ids])];
-        permissionsForm.permissions = newPermissions;
-    }
-};
-
-// --- TESLA UI PASS-THROUGH (PT) ---
-const dialogPt = {
-    root: { class: 'overflow-hidden' },
-    header: { class: 'px-6 py-5' },
-    title: { class: 'text-lg font-medium tracking-tight m-0' },
-    content: { class: 'p-6 lg:p-8' },
-    closeButton: { class: 'transition-colors w-8 h-8 flex items-center justify-center' },
-    closeButtonIcon: { class: '!text-sm' }
-};
-
-const inputPt = {
-    root: { class: 'transition-colors !py-2.5 !text-sm w-full' }
-};
-
+// ──────────────────────────────────────
+// Tesla UI pass-through
+// ──────────────────────────────────────
 const accordionPt = {
-    root: { class: 'space-y-4' },
-    panel: { class: 'overflow-hidden' },
-    headerAction: { class: 'p-4 lg:p-5 transition-colors flex items-center justify-between text-sm font-medium' },
-    content: { class: 'p-4 lg:p-5 pt-0' }
+    headerAction: { class: 'px-1 py-3 transition-colors' },
+    content: { class: 'px-1 pb-3 pt-0' },
 };
 </script>
 
+
 <template>
-    <Head title="Roles y Permisos" />
+    <Head title="Roles y permisos" />
     <AppLayout>
-        <div class="p-4 md:p-6 lg:p-8 max-w-[1600px] mx-auto space-y-6">
+        <FormActionBar title="Roles y permisos" :dirty="permissionsForm.isDirty"
+            :processing="permissionsForm.processing" submit-label="Guardar permisos"
+            submit-label-compact="Guardar" cancel-label="Descartar" @submit="submitPermissions"
+            @cancel="discardChanges" />
 
-            <div class="bg-white dark:bg-[#232323] p-6 lg:p-8 rounded-3xl border border-gray-100 dark:border-[#3a3a3a]">
+        <form class="mx-auto flex max-w-3xl flex-col gap-4 pb-12" @submit.prevent="submitPermissions">
+            <FormSectionCard title="Rol"
+                description="Elige el rol que quieres configurar y revisa cuántos permisos tiene activos.">
+                <template #action>
+                    <div class="flex items-center gap-1">
+                        <Button v-if="canManage" type="button" icon="pi pi-plus" severity="secondary" text size="small"
+                            aria-label="Crear rol" v-tooltip.bottom="'Crear rol'" @click="isRoleDialogVisible = true" />
+                        <Button v-if="canDelete" type="button" icon="pi pi-trash" severity="secondary" text size="small"
+                            aria-label="Eliminar rol" v-tooltip.bottom="'Eliminar rol'" :disabled="!selectedRole"
+                            @click="confirmDeleteRole(selectedRole)" />
+                    </div>
+                </template>
 
-                <!-- Header General -->
-                <div class="mb-8 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+                <div v-if="roles.length" class="flex flex-col gap-3">
+                    <div class="flex flex-col gap-1.5">
+                        <label for="role-select"
+                            class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">
+                            Rol *
+                        </label>
+                        <Select id="role-select" v-model="selectedRoleId" :options="roles" optionLabel="name"
+                            optionValue="id" placeholder="Selecciona un rol" filter fluid />
+                    </div>
+
+                    <p class="text-sm text-gray-500 dark:text-gray-400 m-0">
+                        <span class="font-medium text-gray-900 dark:text-white">
+                            {{ permissionsForm.permissions.length }} de {{ totalPermissions }}
+                        </span>
+                        permisos activos en este rol.
+                    </p>
+                </div>
+
+                <div v-else
+                    class="flex flex-col items-center gap-3 rounded-2xl border border-dashed border-gray-200 p-6 text-center dark:border-[#3a3a3a]">
+                    <i class="pi pi-id-card !text-3xl text-gray-400" aria-hidden="true"></i>
                     <div>
-                        <h1 class="text-3xl md:text-4xl font-light tracking-tight text-gray-900 dark:text-white m-0">Roles y permisos</h1>
-                        <p class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0 mt-2 flex items-center gap-2">
-                            <span class="w-1.5 h-1.5 rounded-full bg-blue-500 shadow-[0_0_8px_rgba(59,130,246,0.8)] animate-pulse"></span>
-                            Gestión de niveles de acceso y seguridad
+                        <p class="text-sm font-medium text-gray-900 dark:text-white m-0">Aún no hay roles</p>
+                        <p class="text-sm text-gray-500 dark:text-gray-400 m-0 mt-1">
+                            Crea el primer rol para asignarle permisos.
                         </p>
                     </div>
-
-                    <div class="flex gap-2 w-full md:w-auto">
-                        <Button v-if="$page.props.auth.user.id == 1" @click="isCreatePermissionModalVisible = true"
-                            label="Nuevo permiso" icon="pi pi-shield" severity="secondary"
-                            class="!text-xs !uppercase !tracking-wider w-full md:w-auto" />
-                    </div>
+                    <Button v-if="canManage" type="button" label="Crear rol" icon="pi pi-plus"
+                        @click="isRoleDialogVisible = true" />
                 </div>
+            </FormSectionCard>
 
-                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8">
+            <FormSectionCard title="Permisos del rol"
+                description="Marca los módulos y acciones a los que tendrá acceso. El cambio se guarda al final.">
+                <template #action>
+                    <Button v-if="isSuperAdmin" type="button" label="Nuevo permiso" icon="pi pi-shield"
+                        severity="secondary" text size="small" @click="openCreatePermission" />
+                </template>
 
-                    <!-- Columna de Roles (Listado Customizado) -->
-                    <div class="lg:col-span-4 flex flex-col">
-                        <div class="flex justify-between items-center mb-4">
-                            <h2 class="text-2xs font-bold text-gray-400 dark:text-gray-500 uppercase tracking-widest m-0">Roles disponibles</h2>
-                            <Button v-if="hasPermission('settings.roles_permissions.manage')"
-                                @click="isCreateRoleModalVisible = true" icon="pi pi-plus" size="small" rounded text
-                                class="!w-8 !h-8" v-tooltip.top="'Crear rol'" />
-                        </div>
-
-                        <div class="flex flex-col gap-2 max-h-[60vh] overflow-y-auto custom-scrollbar pr-2">
-                            <div v-for="role in roles" :key="role.id"
-                                @click="selectedRole = role"
-                                class="p-4 rounded-2xl border transition-all cursor-pointer flex items-center justify-between group"
-                                :class="selectedRole?.id === role.id ? 'bg-blue-50 dark:bg-blue-900/10 border-blue-200 dark:border-blue-900/40' : 'bg-gray-50 dark:bg-[#1a1a1a] border-transparent hover:border-gray-200 dark:hover:border-[#3a3a3a]'">
-
-                                <div class="flex items-center gap-3">
-                                    <div class="w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 transition-colors"
-                                        :class="selectedRole?.id === role.id ? 'bg-blue-100 dark:bg-blue-900/40 text-blue-600 dark:text-blue-400' : 'bg-gray-200 dark:bg-[#2a2a2a] text-gray-500 dark:text-gray-400'">
-                                        <i class="pi pi-key !text-xs"></i>
-                                    </div>
-                                    <span class="font-medium text-sm m-0 transition-colors"
-                                        :class="selectedRole?.id === role.id ? 'text-blue-900 dark:text-blue-300 font-bold' : 'text-gray-900 dark:text-gray-100'">
-                                        {{ role.name }}
+                <Accordion v-if="selectedRole && groups.length" v-model:value="openGroups" :multiple="true"
+                    :pt="accordionPt">
+                    <AccordionPanel v-for="(group, groupIndex) in groups" :key="group[0]" :value="String(group[0])">
+                        <AccordionHeader>
+                            <div class="flex w-full items-center gap-3 text-left">
+                                <span class="flex h-4 w-4 shrink-0 items-center justify-center rounded-md border transition-colors"
+                                    :class="isGroupSelected(group[1])
+                                        ? 'border-accent-orange bg-accent-orange text-white'
+                                        : isGroupPartial(group[1])
+                                            ? 'border-accent-orange bg-accent-orange-soft text-accent-orange-strong'
+                                            : 'border-gray-300 dark:border-[#3a3a3a]'"
+                                    aria-hidden="true">
+                                    <i v-if="isGroupSelected(group[1])" class="pi pi-check !text-3xs"></i>
+                                    <i v-else-if="isGroupPartial(group[1])" class="pi pi-minus !text-3xs"></i>
+                                </span>
+                                <div class="flex min-w-0 flex-col">
+                                    <span class="text-sm font-medium capitalize text-gray-900 dark:text-white">
+                                        {{ group[0] }}
+                                    </span>
+                                    <span class="text-2xs uppercase tracking-widest font-bold text-gray-500">
+                                        {{ selectedInGroup(group[1]) }} de {{ group[1].length }} activos
                                     </span>
                                 </div>
+                            </div>
+                        </AccordionHeader>
 
-                                <Button v-if="hasPermission('settings.roles_permissions.delete')"
-                                    @click.stop="confirmDeleteRole(role)" icon="pi pi-trash"
-                                    text rounded class="!w-8 !h-8 !p-0 opacity-0 group-hover:opacity-100 transition-opacity" />
+                        <AccordionContent>
+                            <div
+                                class="mb-1.5 flex items-center gap-2.5 rounded-2xl bg-gray-50 p-2.5 dark:bg-[#1a1a1a]">
+                                <Checkbox :inputId="`group-${groupIndex}`" :modelValue="isGroupSelected(group[1])"
+                                    :indeterminate="isGroupPartial(group[1])" :binary="true" :disabled="!canManage"
+                                    @update:modelValue="toggleGroup(group[1])" />
+                                <label :for="`group-${groupIndex}`"
+                                    class="cursor-pointer text-sm font-medium text-gray-900 dark:text-white">
+                                    Seleccionar todos los permisos del módulo
+                                </label>
                             </div>
 
-                            <div v-if="roles.length === 0" class="text-center py-8 text-gray-500 dark:text-gray-400 text-sm border border-dashed border-gray-200 dark:border-gray-700 rounded-2xl">
-                                No hay roles registrados.
-                            </div>
-                        </div>
-                    </div>
+                            <div class="grid grid-cols-1 gap-1 sm:grid-cols-2">
+                                <div v-for="permission in group[1]" :key="permission.id"
+                                    class="group/item flex items-start gap-2.5 rounded-2xl border border-transparent p-2.5 transition-colors hover:border-gray-200 hover:bg-gray-50 dark:hover:border-[#3a3a3a] dark:hover:bg-[#1a1a1a]">
+                                    <Checkbox :inputId="`permission-${permission.id}`"
+                                        v-model="permissionsForm.permissions" :value="permission.id"
+                                        :disabled="!canManage" class="mt-0.5" />
 
-                    <!-- Columna de Permisos (Acordeón) -->
-                    <div class="lg:col-span-8 flex flex-col">
+                                    <label :for="`permission-${permission.id}`" class="min-w-0 flex-1 cursor-pointer">
+                                        <span class="block text-sm text-gray-900 dark:text-white">
+                                            {{ permission.description }}
+                                        </span>
+                                        <span class="block font-mono text-xs text-gray-500 dark:text-gray-400">
+                                            {{ permission.name }}
+                                        </span>
+                                    </label>
 
-                        <div v-if="selectedRole" class="bg-gray-50 dark:bg-[#1a1a1a] rounded-3xl border border-gray-100 dark:border-[#3a3a3a] flex flex-col h-full overflow-hidden">
-
-                            <!-- Cabecera de la sección de permisos -->
-                            <div class="p-6 lg:p-8 border-b border-gray-200 dark:border-[#2a2a2a] flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-white dark:bg-[#232323]">
-                                <div>
-                                    <h2 class="text-xl font-medium text-gray-900 dark:text-white m-0 tracking-tight flex items-center gap-2">
-                                        Permisos asignados
-                                    </h2>
-                                    <p class="text-2xs uppercase tracking-widest text-gray-500 m-0 mt-1">
-                                        Modificando rol: <span class="font-bold text-primary-500">{{ selectedRole.name }}</span>
-                                    </p>
+                                    <div v-if="isSuperAdmin" class="flex shrink-0 items-center gap-0.5">
+                                        <Button type="button" icon="pi pi-pencil" severity="secondary" text rounded
+                                            size="small" aria-label="Editar permiso" v-tooltip.top="'Editar permiso'"
+                                            class="opacity-100 sm:opacity-0 sm:group-hover/item:opacity-100"
+                                            @click.stop="openEditPermission(permission)" />
+                                        <Button type="button" icon="pi pi-trash" severity="danger" text rounded
+                                            size="small" aria-label="Eliminar permiso"
+                                            v-tooltip.top="'Eliminar permiso'"
+                                            class="opacity-100 sm:opacity-0 sm:group-hover/item:opacity-100"
+                                            @click.stop="confirmDeletePermission(permission)" />
+                                    </div>
                                 </div>
-
-                                <Button v-if="hasPermission('settings.roles_permissions.manage')"
-                                    @click="submitPermissions"
-                                    label="Guardar cambios" icon="pi pi-save" :loading="permissionsForm.processing"
-                                    :disabled="!permissionsForm.isDirty"
-                                    class="!text-xs !uppercase !tracking-widest !font-bold w-full sm:w-auto" />
                             </div>
+                        </AccordionContent>
+                    </AccordionPanel>
+                </Accordion>
 
-                            <!-- Acordeón de Grupos -->
-                            <div class="p-6 lg:p-8 overflow-y-auto max-h-[43vh] custom-scrollbar">
-                                <Accordion :multiple="true" :value="Object.keys(permissions)" :pt="accordionPt">
-                                    <AccordionPanel v-for="(group, groupName) in permissions" :key="groupName" :value="String(groupName)">
-                                        <AccordionHeader>
-                                            <div class="flex items-center gap-3 w-full" @click.stop>
-                                                <Checkbox
-                                                    :modelValue="isGroupFullySelected(group)"
-                                                    :indeterminate="isGroupPartiallySelected(group)"
-                                                    @change="toggleGroupSelection(group)"
-                                                    :binary="true"
-                                                    :disabled="!hasPermission('settings.roles_permissions.manage')"
-                                                />
-                                                <div class="flex flex-col">
-                                                    <span class="font-bold text-sm tracking-tight capitalize text-gray-900 dark:text-gray-100">{{ groupName }}</span>
-                                                    <span class="text-3xs uppercase tracking-widest text-gray-400 font-normal mt-0.5">{{ group.length }} Permisos</span>
-                                                </div>
-                                            </div>
-                                        </AccordionHeader>
-                                        <AccordionContent>
-                                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-2">
-                                                <div v-for="permission in group" :key="permission.id"
-                                                    class="flex items-start gap-3 p-3 rounded-xl hover:bg-gray-100 dark:hover:bg-[#232323] border border-transparent hover:border-gray-200 dark:hover:border-[#3a3a3a] transition-colors group/item">
+                <div v-else
+                    class="flex flex-col items-center gap-3 rounded-2xl border border-dashed border-gray-200 p-6 text-center dark:border-[#3a3a3a]">
+                    <i class="pi pi-lock !text-3xl text-gray-400" aria-hidden="true"></i>
+                    <p class="text-sm text-gray-500 dark:text-gray-400 m-0">
+                        {{ selectedRole
+                            ? 'Tu plan no tiene permisos disponibles para configurar.'
+                            : 'Selecciona un rol para ver y editar sus permisos.' }}
+                    </p>
+                </div>
 
-                                                    <Checkbox v-model="permissionsForm.permissions" :inputId="`perm-${permission.id}`" :value="permission.id" :disabled="!hasPermission('settings.roles_permissions.manage')" class="mt-0.5" />
+                <Message v-if="permissionsForm.errors.permissions" severity="error" variant="simple" size="small"
+                    class="mt-2">
+                    {{ permissionsForm.errors.permissions }}
+                </Message>
+            </FormSectionCard>
+        </form>
 
-                                                    <div class="flex flex-col flex-grow cursor-pointer" @click="hasPermission('settings.roles_permissions.manage') ? (permissionsForm.permissions.includes(permission.id) ? permissionsForm.permissions = permissionsForm.permissions.filter(id => id !== permission.id) : permissionsForm.permissions.push(permission.id)) : null">
-                                                        <label :for="`perm-${permission.id}`" class="text-sm font-medium text-gray-800 dark:text-gray-200 leading-tight m-0 cursor-pointer">{{ permission.description }}</label>
-                                                        <span class="text-2xs font-mono text-gray-400 dark:text-gray-500 mt-1 block">{{ permission.name }}</span>
-                                                    </div>
-
-                                                    <div v-if="$page.props.auth.user.id == 1" class="flex flex-col gap-1 opacity-0 group-hover/item:opacity-100 transition-opacity shrink-0">
-                                                        <Button @click.stop="openEditPermissionModal(permission)" icon="pi pi-pencil" text rounded class="!w-6 !h-6 !p-0" v-tooltip.top="'Editar'" />
-                                                        <Button @click.stop="confirmDeletePermission(permission)" icon="pi pi-trash" text rounded class="!w-6 !h-6 !p-0" v-tooltip.top="'Eliminar'" />
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </AccordionContent>
-                                    </AccordionPanel>
-                                </Accordion>
-                            </div>
-                        </div>
-
-                        <div v-else class="flex flex-col items-center justify-center h-full bg-gray-50 dark:bg-[#1a1a1a] rounded-3xl border border-gray-100 dark:border-[#3a3a3a] p-8 text-center opacity-60">
-                            <i class="pi pi-key !text-5xl text-gray-300 dark:text-gray-600 mb-4"></i>
-                            <h3 class="text-xl font-medium tracking-tight text-gray-900 dark:text-white m-0">Selecciona un rol</h3>
-                            <p class="text-sm text-gray-500 dark:text-gray-400 mt-2 max-w-sm mx-auto">Selecciona un rol de la lista lateral para visualizar y gestionar sus permisos de acceso.</p>
-                        </div>
-
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- Modales de Roles y Permisos (Estilo Tesla UI) -->
-
-        <!-- Crear Rol -->
-        <Dialog v-model:visible="isCreateRoleModalVisible" modal class="w-full max-w-md mx-4" :pt="dialogPt">
-            <template #header>
-                <div class="flex items-center gap-4">
-                    <div class="w-10 h-10 rounded-full bg-blue-50 dark:bg-blue-900/20 text-blue-500 flex items-center justify-center flex-shrink-0 border border-blue-100 dark:border-blue-900/30">
-                        <i class="pi pi-key !text-sm"></i>
-                    </div>
-                    <div>
-                        <h2 class="text-xl font-light tracking-tight text-gray-900 dark:text-white m-0 leading-tight">Nuevo rol</h2>
-                        <p class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0 mt-1">Crear perfil de acceso</p>
-                    </div>
-                </div>
-            </template>
-            <form @submit.prevent="submitCreateRole" class="space-y-5">
-                <div>
-                    <span class="text-2xs uppercase tracking-widest font-bold text-gray-400 dark:text-gray-500 block mb-2">Nombre del rol *</span>
-                    <InputText id="role-name" v-model="createRoleForm.name" placeholder="Ej: Gerente de Ventas" :pt="inputPt" />
-                    <InputError :message="createRoleForm.errors.name" class="mt-2" />
-                </div>
-                <div class="flex justify-end gap-3 mt-8 pt-6 border-t border-gray-100 dark:border-[#3a3a3a]">
-                    <Button type="button" label="Cancelar" text @click="isCreateRoleModalVisible = false" class="!uppercase !tracking-widest !text-xs !font-bold" />
-                    <Button type="submit" label="Crear rol" :loading="createRoleForm.processing" severity="primary" class="!uppercase !tracking-widest !text-xs !font-bold px-6" />
-                </div>
-            </form>
-        </Dialog>
-
-        <!-- Crear Permiso (Maestro) -->
-        <Dialog v-model:visible="isCreatePermissionModalVisible" modal class="w-full max-w-md mx-4" :pt="dialogPt">
-            <template #header>
-                <div class="flex items-center gap-4">
-                    <div class="w-10 h-10 rounded-full bg-purple-50 dark:bg-purple-900/20 text-purple-500 flex items-center justify-center flex-shrink-0 border border-purple-100 dark:border-purple-900/30">
-                        <i class="pi pi-shield !text-sm"></i>
-                    </div>
-                    <div>
-                        <h2 class="text-xl font-light tracking-tight text-gray-900 dark:text-white m-0 leading-tight">Nuevo permiso</h2>
-                        <p class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0 mt-1">Operación de sistema (Super Admin)</p>
-                    </div>
-                </div>
-            </template>
-            <form @submit.prevent="submitCreatePermission" class="space-y-5">
-                <div>
-                    <span class="text-2xs uppercase tracking-widest font-bold text-gray-400 dark:text-gray-500 block mb-2">Grupo o Módulo</span>
-                    <InputText v-model="createPermissionForm.module" placeholder="Ej: Productos" :pt="inputPt" />
-                    <InputError :message="createPermissionForm.errors.module" class="mt-2" />
-                </div>
-                <div>
-                    <span class="text-2xs uppercase tracking-widest font-bold text-gray-400 dark:text-gray-500 block mb-2">Descripción (Visible)</span>
-                    <InputText v-model="createPermissionForm.description" placeholder="Ej: Crear nuevos productos" :pt="inputPt" />
-                    <InputError :message="createPermissionForm.errors.description" class="mt-2" />
-                </div>
-                <div>
-                    <span class="text-2xs uppercase tracking-widest font-bold text-gray-400 dark:text-gray-500 block mb-2">Nombre Clave (System Name)</span>
-                    <InputText v-model="createPermissionForm.name" placeholder="Ej: products.create" class="font-mono text-sm" :pt="inputPt" />
-                    <InputError :message="createPermissionForm.errors.name" class="mt-2" />
-                </div>
-                <div class="flex justify-end gap-3 mt-8 pt-6 border-t border-gray-100 dark:border-[#3a3a3a]">
-                    <Button type="button" label="Cancelar" text @click="isCreatePermissionModalVisible = false" class="!uppercase !tracking-widest !text-xs !font-bold" />
-                    <Button type="submit" label="Crear permiso" :loading="createPermissionForm.processing" severity="primary" class="!uppercase !tracking-widest !text-xs !font-bold px-6" />
-                </div>
-            </form>
-        </Dialog>
-
-        <!-- Editar Permiso (Maestro) -->
-        <Dialog v-model:visible="isEditPermissionModalVisible" modal class="w-full max-w-md mx-4" :pt="dialogPt">
-             <template #header>
-                <div class="flex items-center gap-4">
-                    <div class="w-10 h-10 rounded-full bg-orange-50 dark:bg-orange-900/20 text-orange-500 flex items-center justify-center flex-shrink-0 border border-orange-100 dark:border-orange-900/30">
-                        <i class="pi pi-pencil !text-sm"></i>
-                    </div>
-                    <div>
-                        <h2 class="text-xl font-light tracking-tight text-gray-900 dark:text-white m-0 leading-tight">Editar permiso</h2>
-                        <p class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0 mt-1">Ajuste de registro</p>
-                    </div>
-                </div>
-            </template>
-            <form @submit.prevent="submitEditPermission" class="space-y-5">
-                <div>
-                    <span class="text-2xs uppercase tracking-widest font-bold text-gray-400 dark:text-gray-500 block mb-2">Módulo</span>
-                    <InputText v-model="editPermissionForm.module" :pt="inputPt" />
-                    <InputError :message="editPermissionForm.errors.module" class="mt-2" />
-                </div>
-                <div>
-                    <span class="text-2xs uppercase tracking-widest font-bold text-gray-400 dark:text-gray-500 block mb-2">Descripción</span>
-                    <InputText v-model="editPermissionForm.description" :pt="inputPt" />
-                    <InputError :message="editPermissionForm.errors.description" class="mt-2" />
-                </div>
-                <div>
-                    <span class="text-2xs uppercase tracking-widest font-bold text-gray-400 dark:text-gray-500 block mb-2">Nombre Clave (name)</span>
-                    <InputText v-model="editPermissionForm.name" class="font-mono text-sm" :pt="inputPt" />
-                    <InputError :message="editPermissionForm.errors.name" class="mt-2" />
-                </div>
-                <div class="flex justify-end gap-3 mt-8 pt-6 border-t border-gray-100 dark:border-[#3a3a3a]">
-                    <Button type="button" label="Cancelar" text @click="isEditPermissionModalVisible = false" class="!uppercase !tracking-widest !text-xs !font-bold" />
-                    <Button type="submit" label="Guardar cambios" :loading="editPermissionForm.processing" severity="primary" class="!uppercase !tracking-widest !text-xs !font-bold px-6" />
-                </div>
-            </form>
-        </Dialog>
-
+        <RoleFormDialog v-model:visible="isRoleDialogVisible" />
+        <PermissionFormDialog v-model:visible="isPermissionDialogVisible" :permission="permissionForEdit" />
     </AppLayout>
 </template>
+

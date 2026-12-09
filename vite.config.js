@@ -146,8 +146,9 @@ export default defineConfig({
             'aos',
             'laravel-echo',
             'pusher-js',
-            // Barcode reading (scanner pages)
+            // Barcode reading (scanner pages) and writing (template preview)
             'zxing-wasm/reader',
+            'zxing-wasm/writer',
         ],
     },
     // Comment out this block when the project is not served through Herd/Valet;

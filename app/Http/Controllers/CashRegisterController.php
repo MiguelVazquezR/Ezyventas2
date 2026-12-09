@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\CashRegisters\IndexCashRegisterRequest;
 use App\Http\Requests\StoreCashRegisterRequest;
 use App\Http\Requests\UpdateCashRegisterRequest;
 use App\Models\CashRegister;
@@ -43,20 +44,49 @@ class CashRegisterController extends Controller implements HasMiddleware
         return ['limit' => $limit, 'usage' => $usage];
     }
 
-    public function index(): Response
+    public function index(IndexCashRegisterRequest $request): Response
     {
         $user = Auth::user();
         $branchId = $user->branch_id;
+        $validated = $request->validated();
 
-        $cashRegisters = CashRegister::where('branch_id', $branchId)
+        $sortField = $validated['sortField'] ?? 'name';
+        $sortOrder = $validated['sortOrder'] ?? 'asc';
+        $status = $validated['status'] ?? 'all';
+        $sessionState = $validated['session'] ?? 'all';
+
+        // Base query shared by the counters so the quick filter tabs always match the list.
+        $baseQuery = CashRegister::query()
+            ->where('branch_id', $branchId)
+            ->search($validated['search'] ?? null);
+
+        $counts = [
+            'all' => (clone $baseQuery)->count(),
+            'open' => (clone $baseQuery)->withSessionState('open')->count(),
+            'closed' => (clone $baseQuery)->withSessionState('closed')->count(),
+        ];
+
+        $cashRegisters = (clone $baseQuery)
             ->with('branch:id,name')
-            ->get();
+            ->withStatus($status)
+            ->withSessionState($sessionState)
+            ->sorted($sortField, $sortOrder)
+            ->paginate($validated['rows'] ?? 20)
+            ->withQueryString();
 
         // --- AÑADIDO: Se pasan los datos del límite a la vista ---
         $limitData = $this->getCashRegisterLimitData();
 
         return Inertia::render('FinancialControl/CashRegister/Index', [
             'cashRegisters' => $cashRegisters,
+            'filters' => [
+                'search' => $validated['search'] ?? '',
+                'status' => $status,
+                'session' => $sessionState,
+                'sortField' => $sortField,
+                'sortOrder' => $sortOrder,
+            ],
+            'registerCounts' => $counts,
             'cashRegisterLimit' => $limitData['limit'],
             'cashRegisterUsage' => $limitData['usage'],
         ]);

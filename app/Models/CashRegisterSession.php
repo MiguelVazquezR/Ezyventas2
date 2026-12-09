@@ -8,6 +8,7 @@ use App\Enums\ExpenseStatus;
 use App\Enums\PaymentMethod;
 use App\Enums\PaymentStatus;
 use App\Enums\SessionCashMovementType;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -348,5 +349,18 @@ class CashRegisterSession extends Model
     {
         return $this->cashMovements()
             ->where('type', SessionCashMovementType::OUTFLOW);
+    }
+
+    /**
+     * Quick filter used by the session history tabs: shortage, surplus or balanced.
+     */
+    public function scopeWithDifference(Builder $query, ?string $state): Builder
+    {
+        return match ($state) {
+            'shortage' => $query->where('cash_register_sessions.cash_difference', '<', 0),
+            'surplus' => $query->where('cash_register_sessions.cash_difference', '>', 0),
+            'balanced' => $query->where('cash_register_sessions.cash_difference', 0),
+            default => $query,
+        };
     }
 }

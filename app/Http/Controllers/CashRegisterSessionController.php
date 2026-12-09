@@ -56,6 +56,17 @@ class CashRegisterSessionController extends Controller implements HasMiddleware
             });
         }
 
+        // Counters for the quick filter tabs: they reuse the same base query.
+        $counts = [
+            'all' => (clone $query)->count(),
+            'shortage' => (clone $query)->withDifference('shortage')->count(),
+            'surplus' => (clone $query)->withDifference('surplus')->count(),
+            'balanced' => (clone $query)->withDifference('balanced')->count(),
+        ];
+
+        $difference = $validated['difference'] ?? 'all';
+        $query->withDifference($difference);
+
         $sortField = $validated['sortField'] ?? 'closed_at';
         $sortOrder = $validated['sortOrder'] ?? 'desc';
 
@@ -72,9 +83,11 @@ class CashRegisterSessionController extends Controller implements HasMiddleware
             'sessions' => $sessions,
             'filters' => [
                 'search' => $validated['search'] ?? null,
+                'difference' => $difference,
                 'sortField' => $sortField,
                 'sortOrder' => $sortOrder,
             ],
+            'sessionCounts' => $counts,
         ]);
     }
 

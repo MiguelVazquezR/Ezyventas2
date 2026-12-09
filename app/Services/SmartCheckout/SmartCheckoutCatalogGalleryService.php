@@ -6,6 +6,7 @@ use App\Models\Product;
 use App\Models\ProductAttribute;
 use App\Models\SmartPosProductSample;
 use App\Models\User;
+use App\Support\ProductVariants\VariantImageKey;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -35,7 +36,8 @@ use Spatie\MediaLibrary\MediaCollections\Models\Media;
  * - **Una imagen por producto sin variantes** (la principal) y **una por foto de
  *   variante emparejada** cuando el producto tiene variantes y fotos de variante.
  *   El emparejamiento es el mismo de `ProductCatalogService::variantCombinations()`:
- *   `variant_key === "{atributo}_{valor}"` o `variant_option === valor`. Un
+ *   la foto pertenece a la combinación cuya `variant_key` coincide con la que
+ *   deriva `VariantImageKey::make()` de sus atributos (`color-rojo--talla-m`). Un
  *   producto con variantes pero sin fotos de variante cae a la principal, así
  *   ningún producto seleccionable se queda sin imagen.
  * - **`samples` se cuenta por `model_version`** (el de los ajustes del negocio si
@@ -44,12 +46,12 @@ use Spatie\MediaLibrary\MediaCollections\Models\Media;
  * - **`total_pending` se resuelve con una sola consulta agregada** (muestras con
  *   `GROUP BY product_id` en un `LEFT JOIN` y la regla de imágenes como expresión
  *   SQL), nunca en bucle por producto. La expresión cuenta las fotos de variante
- *   cuando el producto tiene variantes y esas fotos llevan `variant_key` /
- *   `variant_option` (el caso normal, el que escribe `CreateProduct`); para el
- *   producto con variantes cuyas fotos de variante no emparejan con ninguna
- *   variante la UI cuenta 1 (la principal) y esta consulta puede contar N. Es una
- *   divergencia sólo posible con datos dañados o renombrados a mano; el `pending`
- *   de cada elemento del listado siempre es el exacto.
+ *   cuando el producto tiene variantes y esas fotos llevan `variant_key` (el caso
+ *   normal, el que escribe `CreateProduct`); para el producto con variantes cuyas
+ *   fotos de variante no emparejan con ninguna variante la UI cuenta 1 (la
+ *   principal) y esta consulta puede contar N. Es una divergencia sólo posible con
+ *   datos dañados o renombrados a mano; el `pending` de cada elemento del listado
+ *   siempre es el exacto.
  * - **La paginación es keyset por `id`** (`after_id`, orden ascendente): el
  *   catálogo cambia mientras la UI siembra y un `offset` se saltaría o repetiría
  *   productos.
@@ -389,28 +391,24 @@ class SmartCheckoutCatalogGalleryService
 
     /**
      * Variante a la que pertenece una foto, con el mismo criterio que
-     * `ProductCatalogService::variantCombinations()`.
+     * `ProductCatalogService::variantCombinations()`: la clave que la foto
+     * guardó en `variant_key` tiene que ser la que deriva `VariantImageKey`
+     * de los atributos de la variante. Una foto sin `variant_key` no se puede
+     * emparejar con seguridad y no cuenta.
      *
      * @param  Collection<int, ProductAttribute>  $variants
      */
     private function matchVariant(Collection $variants, Media $media): ?ProductAttribute
     {
-        $key = $media->getCustomProperty('variant_key');
-        $option = $media->getCustomProperty('variant_option');
+        $key = (string) $media->getCustomProperty('variant_key');
 
-        if ($key === null && $option === null) {
+        if ($key === '') {
             return null;
         }
 
         foreach ($variants as $variant) {
-            foreach ((array) $variant->attributes as $attribute => $value) {
-                if ($key !== null && $key === $attribute.'_'.$value) {
-                    return $variant;
-                }
-
-                if ($option !== null && $option === $value) {
-                    return $variant;
-                }
+            if (VariantImageKey::make((array) $variant->attributes) === $key) {
+                return $variant;
             }
         }
 
@@ -505,9 +503,9 @@ class SmartCheckoutCatalogGalleryService
      * - en cualquier otro caso → 1 (la principal).
      *
      * "Emparejable" se aproxima exigiendo que la foto de variante lleve
-     * `variant_key` o `variant_option` en sus propiedades (lo que escribe
-     * `CreateProduct`); las fotos de variante sin esas propiedades no cuentan.
-     * `CAST(... AS CHAR)` funciona igual en SQLite (pruebas) y en MySQL.
+     * `variant_key` en sus propiedades (lo que escribe `CreateProduct`); las
+     * fotos de variante sin esa propiedad no cuentan. `CAST(... AS CHAR)`
+     * funciona igual en SQLite (pruebas) y en MySQL.
      */
     private function imagesCountExpression(): string
     {
@@ -515,7 +513,7 @@ class SmartCheckoutCatalogGalleryService
             .' WHERE vm.model_id = products.id'
             .' AND vm.model_type = ?'
             .' AND vm.collection_name = ?'
-            .' AND (CAST(vm.custom_properties AS CHAR) LIKE ? OR CAST(vm.custom_properties AS CHAR) LIKE ?))';
+            .' AND CAST(vm.custom_properties AS CHAR) LIKE ?)';
 
         $hasVariants = '(SELECT 1 FROM product_attributes pa WHERE pa.product_id = products.id)';
 
@@ -539,7 +537,6 @@ class SmartCheckoutCatalogGalleryService
             Product::class,
             self::VARIANT_COLLECTION,
             '%variant_key%',
-            '%variant_option%',
         ];
     }
 

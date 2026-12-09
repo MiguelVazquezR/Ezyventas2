@@ -165,13 +165,13 @@ class SmartCheckoutGalleryCandidatesTest extends SmartCheckoutTestCase
             $product,
             SmartCheckoutCatalogGalleryService::VARIANT_COLLECTION,
             'rojo.jpg',
-            ['variant_key' => 'Color_Rojo', 'variant_option' => 'Rojo'],
+            ['variant_key' => 'color-rojo'],
         );
         $this->addImage(
             $product,
             SmartCheckoutCatalogGalleryService::VARIANT_COLLECTION,
             'azul.jpg',
-            ['variant_key' => 'Color_Azul', 'variant_option' => 'Azul'],
+            ['variant_key' => 'color-azul'],
         );
 
         $images = $this->getJson(route('pos.smart-checkout.gallery.candidates', [
@@ -278,13 +278,13 @@ class SmartCheckoutGalleryCandidatesTest extends SmartCheckoutTestCase
             $withVariants,
             SmartCheckoutCatalogGalleryService::VARIANT_COLLECTION,
             'rojo.jpg',
-            ['variant_key' => 'Color_Rojo'],
+            ['variant_key' => 'color-rojo'],
         );
         $this->addImage(
             $withVariants,
             SmartCheckoutCatalogGalleryService::VARIANT_COLLECTION,
             'azul.jpg',
-            ['variant_key' => 'Color_Azul'],
+            ['variant_key' => 'color-azul'],
         );
 
         $response = $this->getJson(route('pos.smart-checkout.gallery.candidates', [

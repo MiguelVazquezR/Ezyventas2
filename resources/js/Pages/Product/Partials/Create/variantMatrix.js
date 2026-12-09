@@ -52,25 +52,11 @@ export const variantPrice = (variant) => {
     return Number.isFinite(price) && price > 0 ? price : null;
 };
 
-// Multipart field names cannot carry accents, spaces or dots: PHP rewrites them
-// and two different combinations could end up sharing the same input name.
-const slug = (value) =>
-    String(value ?? '')
-        .normalize('NFD')
-        .replace(/[\u0300-\u036f]/g, '')
-        .toLowerCase()
-        .replace(/[^a-z0-9]+/g, '-')
-        .replace(/^-+|-+$/g, '');
-
-// Each combination owns its own photo. The key is derived from the attribute
-// values (never from the row position), so the same image is found again when
-// the product is reopened in the edit screen. It is also the field name used to
-// upload the file ("color-negro--talla-m"), hence the ASCII slug.
-export const variantImageKey = (variant) =>
-    Object.keys(variant?.attributes ?? {})
-        .sort()
-        .map((key) => `${slug(key)}-${slug(variant.attributes[key])}`)
-        .join('--');
+// Each combination owns its own photo. The key lives outside this folder
+// because the photo readers (product detail card, catalog, ticket, smart
+// checkout gallery) need exactly the same one; it is re-exported here so every
+// component of the product form keeps importing it from the matrix helpers.
+export { variantImageKey } from '../../../../Support/variantImageKey.js';
 
 // Rebuilds the attribute groups (name + values) from an existing matrix, so the
 // edit screen keeps showing the same groups the merchant captured before.

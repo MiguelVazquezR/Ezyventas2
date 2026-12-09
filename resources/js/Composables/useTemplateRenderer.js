@@ -1,4 +1,5 @@
 import { computed } from 'vue';
+import { variantImageKey } from '@/Support/variantImageKey';
 
 export function useTemplateRenderer() {
     
@@ -33,19 +34,19 @@ export function useTemplateRenderer() {
         if (item.itemable_type && item.itemable_type.includes('ProductAttribute') && item.itemable?.product?.media) {
             const parentMedia = item.itemable.product.media;
             
-            // Estrategia: Buscar imagen específica de la variante basada en las opciones seleccionadas
+            // Estrategia: buscar la foto de la combinación vendida. La clave la
+            // deriva el mismo helper que usó el formulario del producto al subir
+            // la imagen ("color-rojo--talla-m").
             if (item.variant_details && typeof item.variant_details === 'object') {
-                // Obtenemos los valores de las opciones (ej. ["Rojo", "XL"])
-                // Convertimos a string para comparación segura por si acaso llegan números
-                const selectedOptions = Object.values(item.variant_details).map(v => String(v));
+                const key = variantImageKey({ attributes: item.variant_details });
 
-                // Buscamos en la colección de variantes una imagen que tenga el 'variant_option' coincidente
-                const variantImg = parentMedia.find(m => {
-                    return m.collection_name === 'product-variant-images' && 
-                           m.custom_properties && 
-                           m.custom_properties.variant_option &&
-                           selectedOptions.includes(String(m.custom_properties.variant_option));
-                });
+                const variantImg = key
+                    ? parentMedia.find(
+                          (m) =>
+                              m.collection_name === 'product-variant-images' &&
+                              m.custom_properties?.variant_key === key,
+                      )
+                    : null;
 
                 if (variantImg) return variantImg.original_url;
             }

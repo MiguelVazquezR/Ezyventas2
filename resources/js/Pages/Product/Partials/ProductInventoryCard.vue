@@ -1,6 +1,7 @@
 <script setup>
 import { computed } from 'vue';
 import { Link } from '@inertiajs/vue3';
+import { variantImageKey } from '@/Support/variantImageKey';
 
 const props = defineProps({
     product: Object,
@@ -93,44 +94,37 @@ const getComponentProductId = (component) => {
 };
 
 // --- Imágenes de las Variantes ---
+// Cada combinación guarda su foto bajo su `variant_key`; el mapa se indexa por
+// esa clave y el helper la vuelve a derivar de los atributos de la variante.
 const variantImages = computed(() => {
     const media = props.product.media || [];
-    const images = media.filter(m => m.collection_name === 'product-variant-images');
     const imageMap = {};
-    images.forEach(img => {
-        const properties = img.custom_properties || {};
-        const option = properties.variant_key || properties.variant_option;
-        if (option) {
-            imageMap[String(option)] = img.original_url;
-        }
-    });
+
+    media
+        .filter(m => m.collection_name === 'product-variant-images')
+        .forEach(img => {
+            const key = img.custom_properties?.variant_key;
+
+            if (key) {
+                imageMap[String(key)] = img.original_url;
+            }
+        });
+
     return imageMap;
 });
 
 const getVariantImage = (variant) => {
     if (!variant) return null;
 
-    if (variant.id && variantImages.value[String(variant.id)]) {
-        return variantImages.value[String(variant.id)];
-    }
-
     let attrs = variant.attributes;
+
     if (typeof attrs === 'string') {
         try { attrs = JSON.parse(attrs); } catch (e) { return null; }
     }
+
     if (!attrs || typeof attrs !== 'object') return null;
 
-    for (const [key, value] of Object.entries(attrs)) {
-        const formattedKey = `${key}_${value}`;
-        if (variantImages.value[formattedKey]) {
-            return variantImages.value[formattedKey];
-        }
-        const valStr = String(value);
-        if (variantImages.value[valStr]) {
-            return variantImages.value[valStr];
-        }
-    }
-    return null;
+    return variantImages.value[variantImageKey({ attributes: attrs })] ?? null;
 };
 </script>
 
