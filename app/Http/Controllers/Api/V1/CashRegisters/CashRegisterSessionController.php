@@ -211,7 +211,7 @@ class CashRegisterSessionController extends Controller
         }
 
         return PrintTemplate::where('subscription_id', $subscriptionId)
-            ->where('context_type', TemplateContextType::CASH_REGISTER->value)
+            ->forContexts(TemplateContextType::CASH_REGISTER)
             ->orderByDesc('is_default')
             ->latest('id')
             ->first()

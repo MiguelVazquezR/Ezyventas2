@@ -21,10 +21,19 @@ const props = defineProps({
     /** Whether the template can be preselected when printing. */
     allowAuto: { type: Boolean, default: true },
     namePlaceholder: { type: String, default: 'Ej: Ticket de venta mostrador' },
-    description: { type: String, default: 'Con un nombre y el contexto de uso ya puedes guardarla.' },
+    description: {
+        type: String,
+        default: 'Con un nombre y los módulos en los que se usará ya puedes guardarla.',
+    },
 });
 
 const openPills = ref([]);
+
+// The explanation of the modules lives in a popover: it is a one-time doubt, so
+// the card stays as short as the form it belongs to.
+const contextHelpPopover = ref(null);
+
+const toggleContextHelp = (event) => contextHelpPopover.value?.toggle(event);
 
 const pills = [{ key: 'auto', label: 'Selección automática' }];
 
@@ -57,14 +66,42 @@ watch(
 
             <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
                 <div v-if="showContext" class="flex min-w-0 flex-col gap-1.5">
-                    <label for="template-context" class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">
-                        Contexto de uso *
-                    </label>
-                    <Select id="template-context" v-model="form.context_type" :options="contextTypes"
-                        option-label="label" option-value="value" placeholder="Selecciona un contexto" fluid />
-                    <Message v-if="form.errors.context_type" severity="error" variant="simple" size="small">
-                        {{ form.errors.context_type }}
+                    <div class="flex items-center justify-between gap-2">
+                        <label for="template-contexts"
+                            class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">
+                            módulo de uso *
+                        </label>
+                        <Button type="button" icon="pi pi-question-circle" text rounded size="small"
+                            severity="secondary" aria-label="Cómo funcionan los módulos"
+                            v-tooltip.top="'Ver explicación'" class="!h-6 !w-6" @click="toggleContextHelp" />
+                    </div>
+                    <MultiSelect id="template-contexts" v-model="form.context_types" :options="contextTypes"
+                        option-label="label" option-value="value" display="chip" :max-selected-labels="2"
+                        placeholder="Selecciona los módulos" fluid />
+                    <Message v-if="form.errors.context_types || form.errors.context_type" severity="error"
+                        variant="simple" size="small">
+                        {{ form.errors.context_types || form.errors.context_type }}
                     </Message>
+
+                    <Popover ref="contextHelpPopover">
+                        <div class="flex w-72 flex-col gap-2.5">
+                            <p class="text-sm font-medium text-gray-900 dark:text-white m-0">
+                                ¿Dónde aparecerá esta plantilla?
+                            </p>
+                            <p class="text-xs text-gray-600 dark:text-gray-400 m-0">
+                                Cada módulo muestra en su botón de imprimir las plantillas que tiene asignadas. Si
+                                eliges varios módulos, la misma plantilla aparecerá en todos ellos.
+                            </p>
+                            <p class="text-xs text-gray-600 dark:text-gray-400 m-0">
+                                Ejemplo: un ticket que quieres reimprimir en Historial de ventas puede llevar «Punto de
+                                venta» e «Historial de ventas» a la vez.
+                            </p>
+                            <p class="text-xs text-gray-500 dark:text-gray-400 m-0">
+                                La opción «General» aparece en punto de venta, historial de ventas, productos y
+                                clientes, sin tener que elegirlos uno por uno.
+                            </p>
+                        </div>
+                    </Popover>
                 </div>
 
                 <div class="flex min-w-0 flex-col gap-1.5">

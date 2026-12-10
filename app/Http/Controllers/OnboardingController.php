@@ -9,6 +9,7 @@ use App\Models\Branch;
 use App\Models\PlanItem;
 use App\Models\Subscription;
 use App\Models\User;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -187,7 +188,7 @@ class OnboardingController extends Controller
 
         return $this->completeOnboarding(
             Auth::user(),
-            '¡Configuración completada! Te damos la bienvenida.'
+            'Tu negocio quedó configurado y listo para vender.'
         );
     }
 
@@ -291,28 +292,38 @@ class OnboardingController extends Controller
 
         return $this->completeOnboarding(
             $user,
-            '¡Bienvenido! Tu negocio está listo para empezar a vender.'
+            'Tu negocio está listo para empezar a vender.'
         );
     }
 
     /**
-     * Marca el onboarding como completado y envía el email de bienvenida.
+     * Marks the onboarding as completed and sends the welcome email.
+     *
+     * Instead of a toast, the last onboarding screen hands a flash payload to
+     * the dashboard: there the welcome animation (confetti plus a thank-you
+     * message) plays once before the panel becomes visible.
      */
-    private function completeOnboarding(User $user, string $successMessage)
+    private function completeOnboarding(User $user, string $message): RedirectResponse
     {
-        $user->subscription->update([
+        $subscription = $user->subscription;
+
+        $subscription->update([
             'onboarding_completed_at' => now()
         ]);
 
-        // Enviar email de bienvenida
+        // Send the welcome email.
         try {
             Mail::to($user->email)->send(new WelcomeEmail($user));
         } catch (\Exception $e) {
-            // Si el email falla (ej. Mailgun no configurado), no revertir la transacción.
-            // Solo registrar el error.
+            // If the email fails (e.g. Mailgun not configured) the transaction is
+            // not reverted: the error is only logged.
             Log::error("Error al enviar email de bienvenida: " . $e->getMessage());
         }
 
-        return redirect()->route('dashboard')->with('success', $successMessage);
+        return redirect()->route('dashboard')->with('welcome_celebration', [
+            'user_name' => $user->name,
+            'business_name' => $subscription->commercial_name,
+            'message' => $message,
+        ]);
     }
 }

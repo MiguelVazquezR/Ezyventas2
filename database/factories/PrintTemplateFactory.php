@@ -23,6 +23,8 @@ class PrintTemplateFactory extends Factory
             'subscription_id' => Subscription::factory(),
             'name' => $this->faker->words(3, true),
             'type' => TemplateType::SALE_TICKET,
+            // Only the primary context: the model derives the list from it, so a
+            // test that overrides `context_types` keeps working unchanged.
             'context_type' => TemplateContextType::GENERAL,
             'content' => [
                 'config' => ['paperWidth' => '80mm'],

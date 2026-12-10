@@ -2,6 +2,7 @@
 import { Head } from '@inertiajs/vue3';
 import PatternLock from '@/Components/PatternLock.vue';
 import { useTemplateRenderer } from '@/Composables/useTemplateRenderer';
+import { columnItems } from '@/Pages/Template/Partials/documentElements';
 import { computed } from 'vue';
 
 const props = defineProps({
@@ -11,6 +12,12 @@ const props = defineProps({
 });
 
 const { replaceVariables, renderQuoteTable } = useTemplateRenderer();
+
+/**
+ * Columns of a columns block. Templates saved with the old two-column block are
+ * read with the same helper, so they keep printing their two texts.
+ */
+const elementColumns = (element) => columnItems(element);
 
 const print = () => {
     window.print();
@@ -120,10 +127,17 @@ const statusLabel = computed(() => {
                                 v-html="renderQuoteTable(element.data, serviceOrder, 'service_order')">
                             </div>
 
-                            <!-- 2 Columnas -->
-                            <div v-if="element.type === 'columns_2'" class="flex" :style="{ gap: element.data.gap }">
-                                <div class="flex-1 text-sm break-words" v-html="replaceVariables(element.data.col1, serviceOrder, 'service_order')"></div>
-                                <div class="flex-1 text-sm break-words" v-html="replaceVariables(element.data.col2, serviceOrder, 'service_order')"></div>
+                            <!-- Columnas: cada celda lleva un texto o una firma -->
+                            <div v-if="element.type === 'columns' || element.type === 'columns_2'" class="flex items-stretch"
+                                :style="{ gap: element.data.gap }">
+                                <div v-for="(column, index) in elementColumns(element)" :key="index" class="min-w-0 flex-1">
+                                    <div v-if="column.kind === 'signature'" class="flex flex-col mt-4"
+                                        :class="`items-${column.align || 'center'}`">
+                                        <div class="border-t border-black pt-1" :style="{ width: column.lineWidth || '100%' }"></div>
+                                        <span class="text-xs mt-1">{{ replaceVariables(column.label, serviceOrder, 'service_order') }}</span>
+                                    </div>
+                                    <div v-else class="text-sm break-words" v-html="replaceVariables(column.content, serviceOrder, 'service_order')"></div>
+                                </div>
                             </div>
 
                             <!-- Separador -->

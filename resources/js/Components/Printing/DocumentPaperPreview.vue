@@ -1,6 +1,13 @@
 <script setup>
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
-import { PX_PER_MM, pageProfile, parseLengthToPx } from '@/Support/printing/documentMetrics';
+import {
+    DOCUMENT_DRAG_SNAP_PX,
+    PX_PER_MM,
+    pageProfile,
+    parseLengthToPx,
+    printableArea,
+    snapDocumentPx,
+} from '@/Support/printing/documentMetrics';
 import { isAbsoluteElement } from '@/Pages/Template/Partials/documentElements';
 import DocumentElementView from './DocumentElementView.vue';
 
@@ -13,6 +20,9 @@ import DocumentElementView from './DocumentElementView.vue';
  * it. The sheet grows when the content is longer than the page, because that is
  * exactly what happens on paper: the quote continues on a second sheet instead
  * of being cut.
+ *
+ * Images and figures are the blocks with an x/y, so they are the only ones that
+ * can be dragged over the sheet: the rest of the document flows with the text.
  */
 const props = defineProps({
     elements: { type: Array, default: () => [] },
@@ -24,7 +34,7 @@ const props = defineProps({
     selectedId: { type: String, default: null },
 });
 
-const emit = defineEmits(['select']);
+const emit = defineEmits(['select', 'move']);
 
 const profile = computed(() => pageProfile(props.config ?? {}));
 
@@ -75,6 +85,157 @@ const positionStyle = (element) => ({
     left: `${Number(element.data?.x) || 0}px`,
     top: `${Number(element.data?.y) || 0}px`,
 });
+
+/** Printable area of the first sheet, in CSS pixels at 100 %. */
+const printable = computed(() => printableArea(profile.value, props.config?.margins));
+
+/** The printable box the layers are drawn from; the drag is measured against it. */
+const areaRef = ref(null);
+
+/** Element being dragged, so the pointer keeps its grabbing cursor. */
+const draggingId = ref(null);
+
+/** Pointer gesture in progress; `null` while nothing is being held. */
+let drag = null;
+
+/**
+ * Box a floating block is dragged inside: the width of the printable area and,
+ * once the content grows past the first sheet, the whole laid out page.
+ */
+const dragBounds = () => ({
+    width: areaRef.value?.offsetWidth || printable.value.widthPx,
+    height: Math.max((pageRef.value?.offsetHeight ?? 0) - marginPx.value * 2, printable.value.heightPx),
+});
+
+/** Screen pixels per CSS pixel of the sheet, so the zoom never distorts a drag. */
+const previewRatio = () => {
+    const area = areaRef.value;
+    const width = area?.offsetWidth ?? 0;
+
+    return width > 0 ? area.getBoundingClientRect().width / width : 0;
+};
+
+/**
+ * Grabs a floating block. The grab point is kept in sheet pixels, so the block
+ * stays under the pointer instead of jumping to it.
+ */
+const beginDrag = (event, element) => {
+    emit('select', element.id, { scroll: false });
+
+    if (event.pointerType === 'mouse' && event.button !== 0) {
+        return;
+    }
+
+    const area = areaRef.value;
+    const ratio = previewRatio();
+
+    if (!area || !ratio) {
+        return;
+    }
+
+    const rect = area.getBoundingClientRect();
+    const data = element.data ?? {};
+
+    drag = {
+        id: element.id,
+        pointerId: event.pointerId,
+        startX: event.clientX,
+        startY: event.clientY,
+        moved: false,
+        ratio,
+        grabX: (event.clientX - rect.left) / ratio - (Number(data.x) || 0),
+        grabY: (event.clientY - rect.top) / ratio - (Number(data.y) || 0),
+    };
+
+    draggingId.value = element.id;
+    event.currentTarget.setPointerCapture?.(event.pointerId);
+    event.preventDefault();
+};
+
+/** Position of the pointer inside the sheet, in CSS pixels. */
+const pointerPosition = (event, gesture) => {
+    const area = areaRef.value;
+
+    if (!area) {
+        return null;
+    }
+
+    const rect = area.getBoundingClientRect();
+    const ratio = rect.width / (area.offsetWidth || 1) || gesture.ratio;
+    const bounds = dragBounds();
+
+    return {
+        x: snapDocumentPx((event.clientX - rect.left) / ratio - gesture.grabX, bounds.width),
+        y: snapDocumentPx((event.clientY - rect.top) / ratio - gesture.grabY, bounds.height),
+    };
+};
+
+/** Follows the pointer with the grabbed block. */
+const onDrag = (event) => {
+    if (!drag || event.pointerId !== drag.pointerId) {
+        return;
+    }
+
+    if (Math.abs(event.clientX - drag.startX) > 2 || Math.abs(event.clientY - drag.startY) > 2) {
+        drag.moved = true;
+    }
+
+    const position = pointerPosition(event, drag);
+
+    if (position) {
+        emit('move', { id: drag.id, ...position });
+    }
+};
+
+/** Ends the gesture: the last position is committed and the block is selected. */
+const endDrag = (event) => {
+    if (!drag || event.pointerId !== drag.pointerId) {
+        return;
+    }
+
+    const gesture = drag;
+    drag = null;
+    draggingId.value = null;
+
+    const position = gesture.moved ? pointerPosition(event, gesture) : null;
+
+    if (position) {
+        emit('move', { id: gesture.id, ...position });
+
+        return;
+    }
+
+    // A plain click, not a drag, brings the settings of the block into view,
+    // which is where the merchant expects to land after selecting it.
+    emit('select', gesture.id);
+};
+
+/** Arrow keys move a floating block one pixel, ten with shift. */
+const nudge = (event, element) => {
+    const steps = {
+        ArrowLeft: [-1, 0],
+        ArrowRight: [1, 0],
+        ArrowUp: [0, -1],
+        ArrowDown: [0, 1],
+    };
+    const step = steps[event.key];
+
+    if (!step) {
+        return;
+    }
+
+    event.preventDefault();
+
+    const distance = event.shiftKey ? DOCUMENT_DRAG_SNAP_PX * 10 : DOCUMENT_DRAG_SNAP_PX;
+    const bounds = dragBounds();
+    const data = element.data ?? {};
+
+    emit('move', {
+        id: element.id,
+        x: snapDocumentPx((Number(data.x) || 0) + step[0] * distance, bounds.width),
+        y: snapDocumentPx((Number(data.y) || 0) + step[1] * distance, bounds.height),
+    });
+};
 </script>
 
 <template>
@@ -83,23 +244,34 @@ const positionStyle = (element) => ({
             :style="pageStyle">
             <!-- The layers start at the top left corner of the printable area, as in
                  the print view: the margins are already applied to the page. -->
-            <div class="relative w-full">
-                <!-- Layer 1: absolute blocks, behind the text like the print view -->
+            <div ref="areaRef" class="relative w-full">
+                <!-- Layer 1: images and figures, behind the text like the print view.
+                     They are the only blocks placed by x/y, so they are the only
+                     ones that can be dragged over the sheet. -->
                 <div class="absolute left-0 top-0 z-0 w-full">
-                    <div v-for="element in absoluteElements" :key="element.id" class="absolute cursor-pointer"
-                        :class="isSelected(element)
-                            ? 'outline outline-2 outline-accent-orange'
-                            : 'outline outline-1 outline-transparent hover:outline-dashed hover:outline-accent-orange/50'"
-                        :style="positionStyle(element)" @click.stop="emit('select', element.id)">
+                    <div v-for="element in absoluteElements" :key="element.id" tabindex="0"
+                        class="absolute min-h-2 min-w-2 touch-none select-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-orange"
+                        :class="[
+                            draggingId === element.id ? 'z-30 cursor-grabbing' : 'z-10 cursor-grab',
+                            isSelected(element)
+                                ? 'outline outline-2 outline-accent-orange'
+                                : 'outline outline-1 outline-transparent hover:outline-dashed hover:outline-accent-orange/50',
+                        ]"
+                        :style="positionStyle(element)" @pointerdown="beginDrag($event, element)"
+                        @pointermove="onDrag" @pointerup="endDrag" @pointercancel="endDrag"
+                        @keydown="nudge($event, element)" @click.stop>
                         <div class="pointer-events-none">
                             <DocumentElementView :element="element" />
                         </div>
                     </div>
                 </div>
 
-                <!-- Layer 2: flow blocks, on top of the paper -->
-                <div class="relative z-10">
-                    <div v-for="element in flowElements" :key="element.id" class="relative mb-2 cursor-pointer rounded-sm"
+                <!-- Layer 2: flow blocks, on top of the paper. The layer lets the
+                     pointer through where there is no block, so a logo placed
+                     behind the text can still be grabbed. -->
+                <div class="pointer-events-none relative z-10">
+                    <div v-for="element in flowElements" :key="element.id"
+                        class="pointer-events-auto relative mb-2 cursor-pointer rounded-sm"
                         :class="isSelected(element)
                             ? 'outline outline-2 outline-offset-2 outline-accent-orange'
                             : 'outline outline-1 outline-offset-2 outline-transparent hover:outline-dashed hover:outline-accent-orange/50'"

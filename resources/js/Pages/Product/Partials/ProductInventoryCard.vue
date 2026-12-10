@@ -230,9 +230,9 @@ const getVariantImage = (variant) => {
                             <Image v-if="getVariantImage(data)"
                                 :src="getVariantImage(data)"
                                 preview
-                                imageClass="w-10 h-10 object-cover cursor-pointer" />
+                                imageClass="w-10 h-10 object-cover cursor-pointer bg-product-image" />
                             <div v-else
-                                class="w-10 h-10 rounded-lg bg-gray-100 dark:bg-[#1a1a1a] flex items-center justify-center border border-gray-100 dark:border-[#3a3a3a]">
+                                class="w-10 h-10 rounded-lg bg-product-image dark:bg-[#1a1a1a] flex items-center justify-center border border-gray-100 dark:border-[#3a3a3a]">
                                 <i class="pi pi-image text-gray-400 text-sm"></i>
                             </div>
                         </template>

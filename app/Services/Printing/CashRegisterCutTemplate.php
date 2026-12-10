@@ -22,6 +22,7 @@ class CashRegisterCutTemplate
             'name' => 'Corte de caja',
             'type' => TemplateType::SALE_TICKET,
             'context_type' => TemplateContextType::CASH_REGISTER->value,
+            'context_types' => [TemplateContextType::CASH_REGISTER->value],
             'content' => [
                 'config' => ['paperWidth' => '80mm', 'feedLines' => 3],
                 'elements' => self::elements(),

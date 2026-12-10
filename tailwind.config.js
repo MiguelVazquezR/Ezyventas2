@@ -119,6 +119,8 @@ export default {
                     DEFAULT: tokenColor('surface-background'),
                     inner: tokenColor('surface-inner'),
                 },
+                /** Matte backdrop behind product photos (#EEEEEE, light theme). */
+                'product-image': tokenColor('product-image'),
 
                 /** Accent palette from the reference UI (soft = badge bg, strong = text). */
                 accent: {

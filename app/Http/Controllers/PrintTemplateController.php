@@ -6,6 +6,7 @@ use App\Enums\TemplateContextType;
 use App\Enums\TemplateType;
 use App\Models\CustomFieldDefinition;
 use App\Models\PrintTemplate;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controllers\HasMiddleware;
 use Illuminate\Routing\Controllers\Middleware;
@@ -40,26 +41,76 @@ class PrintTemplateController extends Controller implements HasMiddleware
                 $limit = $limitItem->quantity;
             }
         }
-        $usage = $subscription->printTemplates()->count();
+        // Seeded trial templates do not consume the plan limit: they are handed
+        // over to the merchant when the trial ends, so counting them would leave
+        // the account without room for its own templates from minute one.
+        $usage = $subscription->printTemplates()->where('is_demo', false)->count();
         return ['limit' => $limit, 'usage' => $usage];
     }
 
+    /**
+     * Modules a template can be assigned to. The label says where the merchant
+     * will find the template, not how it is stored.
+     */
     private function getContextOptions(): array
     {
         return collect(TemplateContextType::cases())->map(fn($case) => [
             'value' => $case->value,
             'label' => match($case) {
-                TemplateContextType::POS => 'Punto de Venta (Ticket)',
-                TemplateContextType::TRANSACTION => 'Transacción / Venta',
-                TemplateContextType::PRODUCT => 'Producto / Etiqueta',
-                TemplateContextType::SERVICE_ORDER => 'Orden de Servicio',
-                TemplateContextType::QUOTE => 'Cotización',
-                TemplateContextType::CUSTOMER => 'Cliente / Estado de Cuenta',
+                TemplateContextType::POS => 'Punto de venta',
+                TemplateContextType::TRANSACTION => 'Historial de ventas',
+                TemplateContextType::PRODUCT => 'Productos',
+                TemplateContextType::CUSTOMER => 'Clientes',
+                TemplateContextType::SERVICE_ORDER => 'Órdenes de servicio',
+                TemplateContextType::QUOTE => 'Cotizaciones',
                 TemplateContextType::CASH_REGISTER => 'Corte de caja',
-
-                TemplateContextType::GENERAL => 'General',
+                TemplateContextType::GENERAL => 'General (todos los módulos de venta)',
             }
         ])->values()->toArray();
+    }
+
+    /**
+     * Contexts of the payload as a list of values: the current editors send
+     * `context_types`, the quote editors and the tests still send one
+     * `context_type`.
+     *
+     * @param  array<string, mixed>  $validated
+     * @return array<int, string>
+     */
+    private function resolveContexts(array $validated): array
+    {
+        $contexts = $validated['context_types'] ?? [$validated['context_type'] ?? null];
+
+        return array_values(array_unique(array_filter(array_map(
+            fn ($context) => $context instanceof TemplateContextType ? $context->value : $context,
+            $contexts,
+        ), fn ($context) => is_string($context) && $context !== '')));
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function contextRules(): array
+    {
+        return [
+            'context_types' => ['required_without:context_type', 'array', 'min:1'],
+            'context_types.*' => [Rule::enum(TemplateContextType::class)],
+            'context_type' => ['required_without:context_types', Rule::enum(TemplateContextType::class)],
+        ];
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    private function contextMessages(): array
+    {
+        return [
+            'context_types.required_without' => 'Elige al menos un módulo donde usarás la plantilla.',
+            'context_types.min' => 'Elige al menos un módulo donde usarás la plantilla.',
+            'context_types.*.enum' => 'El módulo seleccionado no es válido.',
+            'context_type.required_without' => 'Elige al menos un módulo donde usarás la plantilla.',
+            'context_type.enum' => 'El módulo seleccionado no es válido.',
+        ];
     }
 
     public function index(): Response
@@ -131,20 +182,22 @@ class PrintTemplateController extends Controller implements HasMiddleware
         $validated = $request->validate([
             'name' => 'required|string|max:255',
             'type' => ['required', Rule::in(array_column(TemplateType::cases(), 'value'))],
-            'context_type' => ['required', Rule::enum(TemplateContextType::class)],
+            ...$this->contextRules(),
             'is_default' => 'boolean', 
             'content' => 'required|array',
             'content.config' => 'required|array',
             'content.elements' => 'required|array',
             'branch_ids' => 'required|array|min:1',
             'branch_ids.*' => ['required', Rule::in($subscription->branches->pluck('id'))],
-        ]);
+        ], $this->contextMessages());
 
-        DB::transaction(function () use ($validated, $subscription) {
+        $contexts = $this->resolveContexts($validated);
+
+        DB::transaction(function () use ($validated, $contexts, $subscription) {
             $template = $subscription->printTemplates()->create([
                 'name' => $validated['name'],
                 'type' => $validated['type'],
-                'context_type' => $validated['context_type'],
+                'context_types' => $contexts,
                 'is_default' => $validated['is_default'] ?? false, 
                 'content' => $validated['content'],
             ]);
@@ -163,20 +216,22 @@ class PrintTemplateController extends Controller implements HasMiddleware
         $validated = $request->validate([
             'name' => 'required|string|max:255',
             'type' => ['required', Rule::in(array_column(TemplateType::cases(), 'value'))],
-            'context_type' => ['required', Rule::enum(TemplateContextType::class)],
+            ...$this->contextRules(),
             'is_default' => 'boolean', 
             'content' => 'required|array',
             'content.config' => 'required|array',
             'content.elements' => 'required|array',
             'branch_ids' => 'required|array|min:1',
             'branch_ids.*' => ['required', Rule::in($printTemplate->subscription->branches->pluck('id'))],
-        ]);
+        ], $this->contextMessages());
 
-        DB::transaction(function () use ($validated, $printTemplate) {
+        $contexts = $this->resolveContexts($validated);
+
+        DB::transaction(function () use ($validated, $contexts, $printTemplate) {
             $printTemplate->update([
                 'name' => $validated['name'],
                 'type' => $validated['type'],
-                'context_type' => $validated['context_type'],
+                'context_types' => $contexts,
                 'is_default' => $validated['is_default'] ?? false, 
                 'content' => $validated['content'],
             ]);
@@ -260,5 +315,23 @@ class PrintTemplateController extends Controller implements HasMiddleware
         $subscription = Auth::user()->branch->subscription;
         $media = $subscription->addMediaFromRequest('image')->toMediaCollection('template-images');
         return response()->json(['id' => $media->id, 'url' => $media->getUrl(), 'name' => $media->name]);
+    }
+
+    /**
+     * Removes an image from the gallery of the subscription.
+     */
+    public function destroyMedia(int $media): JsonResponse
+    {
+        $subscription = Auth::user()->branch->subscription;
+
+        $image = $subscription->getMedia('template-images')->firstWhere('id', $media);
+
+        if (!$image) {
+            abort(404);
+        }
+
+        $image->delete();
+
+        return response()->json(['deleted' => $media]);
     }
 }

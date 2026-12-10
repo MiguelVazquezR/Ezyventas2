@@ -8,6 +8,7 @@ use App\Models\Billing\Invoice;
 use App\Models\Billing\StampMovement;
 use App\Models\Billing\StampPurchase;
 use App\Observers\Billing\StampMovementObserver;
+use App\Services\Demo\DemoModeState;
 use Ezyventas\AiAgent\Contracts\AiToolProvider;
 use Illuminate\Auth\Events\Login;
 use Illuminate\Cache\RateLimiting\Limit;
@@ -27,6 +28,10 @@ class AppServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->bind(AiToolProvider::class, EzyVentasToolProvider::class);
+
+        // One trial state per request (and per queued job): every model that
+        // carries the demo flag reads it from here instead of querying per row.
+        $this->app->scoped(DemoModeState::class);
     }
 
     /**

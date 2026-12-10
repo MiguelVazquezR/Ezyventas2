@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Traits\HasSubscription;
+use App\Traits\TracksDemoMode;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -20,7 +21,7 @@ use Spatie\MediaLibrary\MediaCollections\Models\Media;
 
 class Product extends Model implements HasMedia
 {
-    use HasFactory, InteractsWithMedia, LogsActivity, HasSubscription;
+    use HasFactory, InteractsWithMedia, LogsActivity, HasSubscription, TracksDemoMode;
 
     protected $fillable = [
         'name', 'description', 'sku', 'sat_product_code', 'sat_unit_code', 'selling_price', 'price_tiers', 'cost_price',
@@ -29,7 +30,7 @@ class Product extends Model implements HasMedia
         'slug', 'delivery_days', 'tags', 'is_featured', 'is_on_sale', 'sale_price',
         'sale_start_date', 'sale_end_date', 'weight', 'length', 'width', 'height',
         'requires_shipping', 'view_count', 'purchase_count', 'is_bulk',
-        'created_at'
+        'is_demo', 'created_at'
     ];
 
    protected function casts(): array
@@ -44,6 +45,7 @@ class Product extends Model implements HasMedia
             'show_online' => 'boolean',
             'is_featured' => 'boolean',
             'is_on_sale' => 'boolean',
+            'is_demo' => 'boolean',
             'requires_shipping' => 'boolean',
             'sale_start_date' => 'datetime',
             'sale_end_date' => 'datetime',

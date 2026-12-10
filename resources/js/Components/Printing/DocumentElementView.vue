@@ -1,14 +1,19 @@
 <script setup>
 import { computed } from 'vue';
 import { resolveSampleText } from '@/Support/printing/ticketSamples';
-import { sampleQuoteBreakdown, sampleQuoteRows } from '@/Pages/Template/Partials/documentElements';
+import {
+    columnItems,
+    sampleQuoteBreakdown,
+    sampleQuoteRows,
+} from '@/Pages/Template/Partials/documentElements';
 
 /**
  * Draws one block of a quote or a service receipt the way `Quote/Print.vue`
  * prints it: the rich text is the same HTML with its variables resolved, the
- * concept table repeats the columns of the print view and a signature is a line
- * with its label. The sample data makes the preview read like a real document
- * instead of a page full of placeholders.
+ * concept table repeats the columns of the print view, a signature is a line
+ * with its label and a columns block lays out its own text or signatures. The
+ * sample data makes the preview read like a real document instead of a page
+ * full of placeholders.
  */
 const props = defineProps({
     element: { type: Object, required: true },
@@ -27,7 +32,15 @@ const richText = computed(() => resolveSampleText(data.value.content));
 
 const sampleText = (html) => resolveSampleText(html);
 
-const signatureAlignment = computed(() => `items-${data.value.align ?? 'center'}`);
+/** Columns of the block, with the old two-column template already normalized. */
+const columns = computed(() => columnItems(props.element));
+
+/**
+ * Tailwind class of an alignment. Written as full literals so the classes exist
+ * in the bundle; a template literal such as `items-${align}` would be purged.
+ */
+const alignmentClass = (align) =>
+    ({ start: 'items-start', center: 'items-center', end: 'items-end' })[align] ?? 'items-center';
 </script>
 
 <template>
@@ -77,12 +90,17 @@ const signatureAlignment = computed(() => `items-${data.value.align ?? 'center'}
         </div>
     </div>
 
-    <!-- Two columns -->
-    <div v-else-if="element.type === 'columns_2'" class="flex" :style="{ gap: data.gap }">
-        <!-- eslint-disable-next-line vue/no-v-html -->
-        <div class="prose min-w-0 flex-1 break-words text-sm" v-html="sampleText(data.col1)"></div>
-        <!-- eslint-disable-next-line vue/no-v-html -->
-        <div class="prose min-w-0 flex-1 break-words text-sm" v-html="sampleText(data.col2)"></div>
+    <!-- Columns: each cell holds a text or a signature -->
+    <div v-else-if="element.type === 'columns' || element.type === 'columns_2'" class="flex items-stretch"
+        :style="{ gap: data.gap }">
+        <div v-for="(column, index) in columns" :key="index" class="min-w-0 flex-1">
+            <div v-if="column.kind === 'signature'" class="flex flex-col" :class="alignmentClass(column.align)">
+                <div class="mt-4 border-t border-black pt-1" :style="{ width: column.lineWidth || '100%' }"></div>
+                <span class="mt-1 text-xs">{{ sampleText(column.label) }}</span>
+            </div>
+            <!-- eslint-disable-next-line vue/no-v-html -->
+            <div v-else class="prose max-w-none break-words text-sm" v-html="sampleText(column.content)"></div>
+        </div>
     </div>
 
     <!-- Separator -->
@@ -93,7 +111,7 @@ const signatureAlignment = computed(() => `items-${data.value.align ?? 'center'}
     <div v-else-if="element.type === 'spacer'" :style="{ height: `${Number(data.height) || 0}px` }"></div>
 
     <!-- Signature -->
-    <div v-else-if="element.type === 'signature'" class="mt-8 flex flex-col" :class="signatureAlignment">
+    <div v-else-if="element.type === 'signature'" class="mt-8 flex flex-col" :class="alignmentClass(data.align)">
         <div class="border-t border-black pt-1" :style="{ width: data.lineWidth }"></div>
         <span class="mt-1 text-xs">{{ sampleText(data.label) }}</span>
     </div>

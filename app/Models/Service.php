@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Traits\HasSubscription;
+use App\Traits\TracksDemoMode;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -16,7 +17,7 @@ use Illuminate\Support\Str;
 
 class Service extends Model implements HasMedia
 {
-    use HasFactory, InteractsWithMedia, LogsActivity, HasSubscription;
+    use HasFactory, InteractsWithMedia, LogsActivity, HasSubscription, TracksDemoMode;
 
     protected $fillable = [
         'category_id',
@@ -29,11 +30,13 @@ class Service extends Model implements HasMedia
         'base_price',
         'duration_estimate',
         'show_online',
+        'is_demo',
     ];
 
     protected $casts = [
         'base_price' => 'decimal:2',
         'show_online' => 'boolean',
+        'is_demo' => 'boolean',
     ];
 
     /**
@@ -98,16 +101,20 @@ class Service extends Model implements HasMedia
     }
 
     /**
-     * Genera un slug único para el servicio respetando los límites de la suscripción.
+     * Generates a slug no other service is using.
+     *
+     * The column has a unique index over the whole table, so the search cannot
+     * be narrowed to the subscription: the second account seeding the same
+     * sample service would collide with the slug of the first one.
      */
-    public static function generateUniqueSlug(string $name, int $subscriptionId, ?int $ignoreId = null): string
+    public static function generateUniqueSlug(string $name, ?int $ignoreId = null): string
     {
-        $baseSlug = Str::slug($name);
+        $baseSlug = Str::slug($name) ?: 'servicio';
         $slug = $baseSlug;
         $counter = 1;
-        
-        $query = static::whereHas('branch', fn($q) => $q->where('subscription_id', $subscriptionId));
-        
+
+        $query = static::query();
+
         if ($ignoreId) {
             $query->where('id', '!=', $ignoreId);
         }
@@ -115,7 +122,7 @@ class Service extends Model implements HasMedia
         while ($query->clone()->where('slug', $slug)->exists()) {
             $slug = $baseSlug . '-' . $counter++;
         }
-        
+
         return $slug;
     }
 

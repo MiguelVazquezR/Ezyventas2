@@ -16,6 +16,7 @@ use App\Models\Subscription;
 use App\Models\Transaction;
 use App\Models\User;
 use App\Services\Printing\EscPosImageRasterizer;
+use App\Services\Printing\MonochromeImage;
 use App\Services\Printing\TsplImageRasterizer;
 use App\Services\CashRegisters\CashRegisterSessionQueryService;
 use Carbon\Carbon;
@@ -140,7 +141,12 @@ class PrintEncoderService
                 case 'image':
                 case 'local_image':
                     if (!empty($element['data']['url'])) {
-                        $rows[] = '<div style="text-align:center;"><img src="' . htmlspecialchars($element['data']['url']) . '" style="max-width:100%; height:auto;" /></div>';
+                        $imageWidth = self::imageWidthPercent($element);
+                        // The image goes as the server converted it: white paper
+                        // and black ink. Letting the client decide drops the
+                        // colour (an orange logo printed as nothing).
+                        $imageUrl = MonochromeImage::printUrl((string) $element['data']['url']);
+                        $rows[] = '<div style="text-align:center;"><img src="' . htmlspecialchars((string) $imageUrl) . '" style="max-width:' . $imageWidth . '%; height:auto;" /></div>';
                     }
                     break;
                 case 'qr':
@@ -284,7 +290,17 @@ class PrintEncoderService
 
         foreach ($elements as $element) {
             if (($element['type'] === 'image' || $element['type'] === 'local_image') && !empty($element['data']['url'])) {
-                $operations[] = ['nombre' => 'DescargarImagenDeInternetEImprimir', 'argumentos' => [$element['data']['url'], $element['data']['width'] ?? null]];
+                // The plugin downloads and prints the logo; the width caps it, so a
+                // logo the merchant made smaller does not fill the whole ticket.
+                // The link is the converted image, so the plugin prints exactly
+                // the dots the server already decided.
+                $operations[] = [
+                    'nombre' => 'DescargarImagenDeInternetEImprimir',
+                    'argumentos' => [
+                        (string) MonochromeImage::printUrl((string) $element['data']['url']),
+                        self::imageWidthDots($element, $config),
+                    ],
+                ];
             }
         }
 
@@ -346,9 +362,14 @@ class PrintEncoderService
                         break;
                     }
 
+                    $paperDots = EscPosImageRasterizer::dotsForPaperWidth($config['paperWidth'] ?? '80mm');
+
+                    // The logo is centered on a canvas as wide as the paper, so
+                    // the ticket stays aligned whatever size the merchant chose.
                     $raster = EscPosImageRasterizer::command(
                         (string) $element['data']['url'],
-                        EscPosImageRasterizer::dotsForPaperWidth($config['paperWidth'] ?? '80mm')
+                        self::imageWidthDots($element, $config),
+                        $paperDots,
                     );
 
                     if ($raster !== null) {
@@ -412,6 +433,28 @@ class PrintEncoderService
     }
 
     // --- MÉTODOS AUXILIARES ---
+
+    /**
+     * Maximum width of an image as a percentage of the paper (10–100).
+     *
+     * Templates saved before the size existed print the image at the full width.
+     */
+    private static function imageWidthPercent(array $element): int
+    {
+        $percent = (int) ($element['data']['widthPercent'] ?? 100);
+
+        return max(10, min(100, $percent));
+    }
+
+    /**
+     * Width in printer dots of an image of the template.
+     */
+    private static function imageWidthDots(array $element, array $config): int
+    {
+        $paperDots = EscPosImageRasterizer::dotsForPaperWidth($config['paperWidth'] ?? '80mm');
+
+        return (int) max(1, round($paperDots * self::imageWidthPercent($element) / 100));
+    }
 
     private static function getNegocioReplacements(Subscription $subscription): array
     {

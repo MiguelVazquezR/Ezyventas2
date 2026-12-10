@@ -37,9 +37,10 @@ class PrintController extends Controller
         $query = PrintTemplate::where('subscription_id', $request->user()->branch?->subscription_id);
 
         // One or several contexts: the caller may ask for the whole set the web
-        // uses (the POS needs `pos` + `general`).
+        // uses (the POS needs `pos` + `general`), and a template may now belong
+        // to several modules at once.
         if ($contexts = $request->contexts()) {
-            $query->whereIn('context_type', $contexts);
+            $query->forContexts(...$contexts);
         }
 
         if ($type = $request->validated('type')) {
@@ -53,6 +54,7 @@ class PrintController extends Controller
                     'name' => $template->name,
                     'type' => $template->type instanceof \BackedEnum ? $template->type->value : $template->type,
                     'context_type' => $template->context_type,
+                    'context_types' => $template->contexts(),
                     'paper_width' => $this->paperWidth($template),
                     'is_default' => (bool) $template->is_default,
                     'config' => $template->content['config'] ?? [],

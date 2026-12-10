@@ -144,7 +144,7 @@ const restockTimeLabel = computed(() => {
                     <div class="space-y-3">
                         <div :class="[
                             'h-72 md:h-96 flex items-center justify-center rounded-2xl relative overflow-hidden',
-                            isDarkTheme ? 'bg-[#1a1a1a]' : 'bg-[#f5f2ed]'
+                            isDarkTheme ? 'bg-[#1a1a1a]' : 'bg-product-image'
                         ]">
                             <img v-if="selectedImage" :src="selectedImage"
                                 class="max-h-full max-w-full object-contain p-4" />
@@ -161,7 +161,7 @@ const restockTimeLabel = computed(() => {
                                 @click="selectedImage = img"
                                 :class="[
                                     'w-16 h-16 shrink-0 rounded-xl border-2 overflow-hidden transition-all',
-                                    isDarkTheme ? 'bg-[#1a1a1a]' : 'bg-gray-50',
+                                    isDarkTheme ? 'bg-[#1a1a1a]' : 'bg-product-image',
                                     selectedImage === img
                                         ? (isDarkTheme ? 'border-white' : 'border-gray-800')
                                         : (isDarkTheme ? 'border-[#3a3a3a] opacity-70 hover:opacity-100' : 'border-gray-100 opacity-70 hover:opacity-100')

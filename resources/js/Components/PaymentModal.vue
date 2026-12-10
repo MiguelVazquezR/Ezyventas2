@@ -188,7 +188,7 @@ watch(() => props.visible, async (isVisible) => {
                 <div v-if="paymentMode === 'strict' && currentStep === 'selecType'">
                     <h3 class="text-xl font-semibold text-center mb-6 text-gray-800 dark:text-gray-200 max-lg:mb-2 max-lg:text-xs max-lg:uppercase max-lg:tracking-widest max-lg:font-bold max-lg:text-gray-500">
                         ¿Cómo deseas registrar esta venta?</h3>
-                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 max-lg:gap-2">
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 max-lg:gap-2" data-tour="payment-types">
                         <button v-for="(type, index) in transactionTypes" :key="type.id" @click="selectTransactionType(type.id)"
                             :disabled="type.disabled"
                             class="relative flex flex-col items-center justify-center p-4 border rounded-xl transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed hover:brightness-90 max-lg:flex-row max-lg:gap-2 max-lg:p-2"

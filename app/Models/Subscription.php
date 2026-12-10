@@ -15,6 +15,7 @@ use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Str;
 use Spatie\MediaLibrary\HasMedia;
 use Spatie\MediaLibrary\InteractsWithMedia;
 
@@ -35,6 +36,9 @@ class Subscription extends Model implements HasMedia
         'onboarding_completed_at',
         'inactivity_warned_at',
         'data_purged_at',
+        'demo_mode_enabled',
+        'demo_mode_started_at',
+        'demo_mode_disabled_at',
         'referrer_discount_active',
         // LEGACY: la facturación se deriva del módulo module_billing (billingEnabled()).
         // Columna conservada por compatibilidad; ya no se usa como gate.
@@ -46,10 +50,78 @@ class Subscription extends Model implements HasMedia
         'onboarding_completed_at' => 'datetime',
         'inactivity_warned_at' => 'datetime',
         'data_purged_at' => 'datetime',
+        'demo_mode_enabled' => 'boolean',
+        'demo_mode_started_at' => 'datetime',
+        'demo_mode_disabled_at' => 'datetime',
         'referrer_discount_active' => 'boolean',
         'facturacion_habilitada' => 'boolean', // LEGACY — ya no se usa como gate (ver billingEnabled())
         'status' => SubscriptionStatus::class,
     ];
+
+    /**
+     * Builds a slug no other account is using.
+     *
+     * The column is unique over the whole table and it is also the route key
+     * (getRouteKeyName), so two businesses with the same name cannot share it:
+     * the second signup would fail with an integrity error.
+     */
+    public static function generateUniqueSlug(string $businessName, ?int $ignoreId = null): string
+    {
+        $baseSlug = Str::slug($businessName) ?: 'negocio';
+        $slug = $baseSlug;
+        $counter = 1;
+
+        $query = static::query();
+
+        if ($ignoreId) {
+            $query->where('id', '!=', $ignoreId);
+        }
+
+        while ($query->clone()->where('slug', $slug)->exists()) {
+            $slug = $baseSlug . '-' . $counter++;
+        }
+
+        return $slug;
+    }
+
+    /**
+     * Whether the account is still showing the onboarding trial with demo
+     * records. Every row created meanwhile is flagged as demo.
+     */
+    public function demoModeEnabled(): bool
+    {
+        return (bool) $this->demo_mode_enabled;
+    }
+
+    /**
+     * Starts the trial. It can only happen once per account: after it has been
+     * disabled the timestamp keeps it closed for good.
+     */
+    public function enableDemoMode(): bool
+    {
+        if ($this->demo_mode_enabled || $this->demo_mode_disabled_at !== null) {
+            return false;
+        }
+
+        $this->update([
+            'demo_mode_enabled' => true,
+            'demo_mode_started_at' => now(),
+        ]);
+
+        return true;
+    }
+
+    /**
+     * Closes the trial. One way on purpose: the demo data is purged, so there is
+     * nothing left to show if it were turned on again.
+     */
+    public function markDemoModeDisabled(): void
+    {
+        $this->update([
+            'demo_mode_enabled' => false,
+            'demo_mode_disabled_at' => now(),
+        ]);
+    }
     
     protected $appends = [
         'computed_status',

@@ -104,7 +104,7 @@ class TransactionController extends Controller implements HasMiddleware
 
         $availableTemplates = $user->branch->printTemplates()
             ->whereIn('type', [TemplateType::SALE_TICKET, TemplateType::LABEL])
-            ->whereIn('context_type', [TemplateContextType::TRANSACTION, TemplateContextType::GENERAL])
+            ->forContexts(TemplateContextType::TRANSACTION, TemplateContextType::GENERAL)
             ->get();
 
         $isOwner = !$user->roles()->exists();
@@ -160,7 +160,7 @@ class TransactionController extends Controller implements HasMiddleware
 
         $availableTemplates = $user->branch->printTemplates()
             ->whereIn('type', [TemplateType::SALE_TICKET, TemplateType::LABEL])
-            ->whereIn('context_type', [TemplateContextType::TRANSACTION, TemplateContextType::GENERAL])
+            ->forContexts(TemplateContextType::TRANSACTION, TemplateContextType::GENERAL)
             ->get();
 
         $availableCashRegisters = CashRegister::where('branch_id', $branchId)

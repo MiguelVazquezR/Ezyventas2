@@ -26,11 +26,6 @@ const props = defineProps({
 
 // --- Estado Básico ---
 const confirm = useConfirm();
-const home = ref({ icon: 'pi pi-home', url: route('dashboard') });
-const breadcrumbItems = ref([
-    { label: 'Suscripción', url: route('subscription.show') },
-    { label: props.mode === 'upgrade' ? 'Mejorar suscripción' : 'Renovar suscripción' }
-]);
 
 // --- Estado del Formulario ---
 const billingPeriod = ref(props.currentBillingPeriod || 'anual');
@@ -358,8 +353,6 @@ const submit = () => {
 
 <template>
     <AppLayout :title="mode === 'upgrade' ? 'Mejorar suscripción' : 'Renovar suscripción'">
-        <Breadcrumb :home="home" :model="breadcrumbItems" class="!p-0 mb-6" />
-
         <div class="p-4 md:p-6 lg:p-8">
             <header class="mb-6 flex justify-between items-center">
                 <div>

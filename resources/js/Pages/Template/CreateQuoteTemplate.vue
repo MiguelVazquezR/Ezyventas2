@@ -14,6 +14,7 @@ import {
     printableArea,
 } from '@/Support/printing/documentMetrics';
 import TemplateIdentityCard from './Partials/TemplateIdentityCard.vue';
+import TemplateTypeSwitcher from './Partials/TemplateTypeSwitcher.vue';
 import DocumentPageCard from './Partials/DocumentPageCard.vue';
 import ElementsCard from './Partials/ElementsCard.vue';
 import DocumentElementSettings from './Partials/DocumentElementSettings.vue';
@@ -23,6 +24,7 @@ import {
     elementLabel,
     elementSummary,
     isAbsoluteElement,
+    normalizeDocumentElement,
 } from './Partials/documentElements';
 
 /**
@@ -70,7 +72,7 @@ const limitReached = computed(() => {
 const form = useForm({
     name: '',
     type: documentType.value,
-    context_type: isServiceReceipt.value ? 'service_order' : 'quote',
+    context_types: [isServiceReceipt.value ? 'service_order' : 'quote'],
     is_default: false,
     branch_ids: [],
     content: {
@@ -89,15 +91,17 @@ const form = useForm({
 if (props.printTemplate) {
     form.name = props.printTemplate.name;
     form.type = props.printTemplate.type ?? documentType.value;
-    form.context_type = props.printTemplate.context_type
-        ?? (isServiceReceipt.value ? 'service_order' : 'quote');
+    // Templates saved before the list existed keep their single context.
+    form.context_types = props.printTemplate.context_types?.length
+        ? [...props.printTemplate.context_types]
+        : [props.printTemplate.context_type ?? (isServiceReceipt.value ? 'service_order' : 'quote')];
     form.is_default = Boolean(props.printTemplate.is_default);
     form.branch_ids = (props.printTemplate.branches ?? []).map((branch) => branch.id);
     form.content.config = { ...form.content.config, ...(props.printTemplate.content?.config ?? {}) };
-    form.content.elements = (props.printTemplate.content?.elements ?? []).map((element) => ({
-        ...element,
-        id: element.id || uuidv4(),
-    }));
+    // Stored blocks are read with the current catalog, so a template saved with
+    // the old two-column block opens as a block of columns with its columns.
+    form.content.elements = (props.printTemplate.content?.elements ?? [])
+        .map((element) => normalizeDocumentElement({ ...element, id: element.id || uuidv4() }));
 
     form.defaults();
 }
@@ -173,10 +177,16 @@ const selectedElement = computed(
 
 /**
  * Selects a block and brings its settings into view only when they are off
- * screen, so clicking the sheet never moves the page under the pointer.
+ * screen, so clicking the sheet never moves the page under the pointer. Dragging
+ * a floating block passes `{ scroll: false }`: the panel must stay still while
+ * the pointer holds the block.
  */
-const selectElement = (id) => {
+const selectElement = (id, options = {}) => {
     selectedElementId.value = id;
+
+    if (options.scroll === false) {
+        return;
+    }
 
     nextTick(() => {
         const anchor = settingsAnchor.value;
@@ -191,6 +201,20 @@ const selectElement = (id) => {
             anchor.scrollIntoView({ behavior: 'smooth', block: 'start' });
         }
     });
+};
+
+/**
+ * Moves a floating block to the position the sheet reports while it is dragged.
+ * Only images and figures carry an x/y, so they are the only ones that move.
+ */
+const positionElement = ({ id, x, y }) => {
+    const element = form.content.elements.find((item) => item.id === id);
+
+    if (!element || !isAbsoluteElement(element)) {
+        return;
+    }
+
+    element.data = { ...element.data, x, y };
 };
 
 /** Floating blocks land slightly apart, one per logo already on the sheet. */
@@ -291,6 +315,8 @@ const cancel = () => router.visit(route('print-templates.index'));
                         {{ form.errors.limit }}
                     </Message>
 
+                    <TemplateTypeSwitcher v-if="!isEditing" :model-value="form.type" />
+
                     <TemplateIdentityCard :form="form" :branches="branches" :show-context="false" :allow-auto="false"
                         name-placeholder="Ej: Cotización de mostrador"
                         description="Con un nombre y las sucursales ya puedes guardarla." />
@@ -345,9 +371,16 @@ const cancel = () => router.visit(route('print-templates.index'));
                                 <div class="flex justify-center">
                                     <DocumentPaperPreview :elements="form.content.elements"
                                         :config="form.content.config" :scale="previewScale"
-                                        :selected-id="selectedElementId" @select="selectElement" />
+                                        :selected-id="selectedElementId" @select="selectElement"
+                                        @move="positionElement" />
                                 </div>
                             </div>
+
+                            <p class="m-0 flex items-start gap-1.5 text-xs text-gray-500 dark:text-gray-400">
+                                <i class="pi pi-arrows-alt mt-0.5 !text-2xs" aria-hidden="true"></i>
+                                Arrastra una imagen o una figura sobre la hoja para moverla; con las flechas del
+                                teclado avanza 1 px y con shift, 10 px.
+                            </p>
 
                             <p class="m-0 text-xs text-gray-500 dark:text-gray-400">
                                 Datos de ejemplo. El documento real usa el folio, el cliente y los importes de cada

@@ -33,21 +33,16 @@ const openCustomFieldManager = () => {
 };
 // --- FIN: Lógica añadida ---
 
-const home = ref({ icon: 'pi pi-home', url: route('dashboard') });
-const breadcrumbItems = ref([
-    { label: 'Cotizaciones', url: route('quotes.index') },
-    { label: `Editar cotización #${props.quote.folio}` }
-]);
-
 const form = useForm({
     _method: 'PUT',
     customer_id: props.quote.customer_id,
     expiry_date: props.quote.expiry_date ? new Date(props.quote.expiry_date) : null,
     notes: props.quote.notes,
     subtotal: parseFloat(props.quote.subtotal),
-    total_discount: parseFloat(props.quote.total_discount),
+    // Blank shows the "$0.00" placeholder; an empty value counts as zero.
+    total_discount: parseFloat(props.quote.total_discount) || null,
     total_tax: parseFloat(props.quote.total_tax),
-    shipping_cost: parseFloat(props.quote.shipping_cost),
+    shipping_cost: parseFloat(props.quote.shipping_cost) || null,
     total_amount: parseFloat(props.quote.total_amount),
     items: props.quote.items.map(item => ({
         itemable_id: item.itemable_id,
@@ -272,14 +267,6 @@ const confirmRemoveItem = (event, index) => {
     });
 };
 
-const checkUnitPrice = (index) => {
-    setTimeout(() => {
-        if (form.items[index].unit_price === null || form.items[index].unit_price === undefined) {
-            form.items[index].unit_price = 0;
-        }
-    }, 0);
-};
-
 // --- Lógica para Cliente ---
 const localCustomers = ref([...props.customers]);
 const showCustomerModal = ref(false);
@@ -318,25 +305,27 @@ const formatCurrency = (value) => new Intl.NumberFormat('es-MX', { style: 'curre
             @submit="submit" @cancel="cancel" />
 
         <div class="mx-auto w-full max-w-4xl pb-8">
-            <Breadcrumb :home="home" :model="breadcrumbItems" class="!p-0 mb-4" />
-
             <form class="flex flex-col gap-4" @submit.prevent="submit">
 
                 <FormSectionCard title="Cliente y vigencia"
                     description="A quién se le cotiza y hasta cuándo es válida la cotización.">
                     <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
                         <div class="flex min-w-0 flex-col gap-1.5">
-                            <div class="flex items-center justify-between gap-2">
-                                <label for="quote-customer"
-                                    class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">
-                                    Cliente (opcional)
-                                </label>
-                                <Button type="button" label="Nuevo" icon="pi pi-plus" text size="small"
-                                    class="!rounded-full" @click="showCustomerModal = true" />
-                            </div>
+                            <label for="quote-customer"
+                                class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">
+                                Cliente (opcional)
+                            </label>
                             <Select id="quote-customer" v-model="form.customer_id" :options="localCustomers" filter
                                 optionLabel="name" optionValue="id" placeholder="Selecciona un cliente" showClear
-                                fluid />
+                                fluid>
+                                <template #footer>
+                                    <div class="p-1 pt-2 border-t border-gray-200 dark:border-[#3a3a3a]">
+                                        <Button type="button" label="Agregar nuevo cliente" icon="pi pi-plus" text
+                                            size="small" severity="secondary" fluid
+                                            @click="showCustomerModal = true" />
+                                    </div>
+                                </template>
+                            </Select>
                             <Message v-if="form.errors.customer_id" severity="error" variant="simple" size="small">
                                 {{ form.errors.customer_id }}
                             </Message>
@@ -431,16 +420,16 @@ const formatCurrency = (value) => new Intl.NumberFormat('es-MX', { style: 'curre
                         </template>
                     </Column>
                     <Column field="description" header="Descripción">
-                        <template #body="{ data, index }">
+                        <template #body="{ index }">
                             <InputText v-model="form.items[index].description" fluid class="w-full" />
-                            <!-- Lógica corregida para mostrar botón de variante -->
-                            <div v-if="canSelectVariant(data)" class="text-xs text-gray-500 mt-1">
-                                <Button
-                                    @click="openVariantSelector(index)"
-                                    :label="data.variant_details ? 'Cambiar variante' : 'Seleccionar variante'"
-                                    text size="small" class="!p-0"
-                                />
-                            </div>
+                        </template>
+                    </Column>
+                    <Column header="Variante" style="width: 9rem">
+                        <template #body="{ data, index }">
+                            <!-- El botón vive en su propia columna para no estirar la fila de descripción. -->
+                            <Button v-if="canSelectVariant(data)" @click="openVariantSelector(index)"
+                                :label="data.variant_details ? 'Cambiar variante' : 'Seleccionar variante'"
+                                text size="small" severity="secondary" class="!p-0 !text-xs !whitespace-nowrap" />
                         </template>
                     </Column>
                     <Column field="quantity" header="Cantidad" style="width: 9.5rem">
@@ -451,7 +440,7 @@ const formatCurrency = (value) => new Intl.NumberFormat('es-MX', { style: 'curre
                     </Column>
                     <Column field="unit_price" header="Precio Unit." style="width: 9.5rem">
                         <template #body="{ index }">
-                            <InputNumber placeholder="$0.00" v-model="form.items[index].unit_price" @blur="checkUnitPrice(index)"
+                            <InputNumber placeholder="$0.00" v-model="form.items[index].unit_price"
                                 mode="currency" currency="MXN" locale="es-MX" fluid class="w-full" />
                         </template>
                     </Column>

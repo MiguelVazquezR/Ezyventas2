@@ -11,6 +11,26 @@ class StoreQuoteRequest extends FormRequest
         return true;
     }
 
+    /**
+     * Empty money inputs show a placeholder and mean zero.
+     */
+    protected function prepareForValidation(): void
+    {
+        $this->merge([
+            'subtotal' => $this->input('subtotal') ?? 0,
+            'total_discount' => $this->input('total_discount') ?? 0,
+            'total_tax' => $this->input('total_tax') ?? 0,
+            'shipping_cost' => $this->input('shipping_cost') ?? 0,
+            'total_amount' => $this->input('total_amount') ?? 0,
+            'items' => collect($this->input('items', []))->map(function ($item) {
+                $item['unit_price'] = $item['unit_price'] ?? 0;
+                $item['line_total'] = $item['line_total'] ?? 0;
+
+                return $item;
+            })->all(),
+        ]);
+    }
+
     public function rules(): array
     {
        return [

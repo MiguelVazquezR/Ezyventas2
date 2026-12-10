@@ -6,6 +6,7 @@ use App\Enums\CustomerBalanceMovementType;
 use App\Enums\TransactionStatus;
 use Carbon\Carbon;
 use App\Traits\HasSubscription;
+use App\Traits\TracksDemoMode;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -16,12 +17,12 @@ use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 
 class Customer extends Model
 {
-    use HasFactory, HasSubscription;
+    use HasFactory, HasSubscription, TracksDemoMode;
 
     protected $fillable = [
         'branch_id', 'company_name', 'name', 'email', 'phone',
         'address', 'fiscal_address', 'tax_id', 'tax_regime',
-        'balance', 'credit_limit', 'created_at', 'updated_at',
+        'balance', 'credit_limit', 'is_demo', 'created_at', 'updated_at',
     ];
 
     protected function casts(): array
@@ -31,6 +32,7 @@ class Customer extends Model
             'fiscal_address' => 'array',
             'balance' => 'decimal:2',
             'credit_limit' => 'decimal:2',
+            'is_demo' => 'boolean',
         ];
     }
 

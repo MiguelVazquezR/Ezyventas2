@@ -96,7 +96,7 @@ const priceTiers = computed(() => {
         <!-- Galería Limpia -->
         <div class="bg-white dark:bg-[#232323] rounded-3xl border border-gray-100 dark:border-[#3a3a3a] p-4">
             <div v-if="generalImages.length > 0">
-                <div class="flex justify-center mb-3 bg-gray-50 dark:bg-[#1a1a1a] rounded-2xl overflow-hidden">
+                <div class="flex justify-center mb-3 bg-product-image dark:bg-[#1a1a1a] rounded-2xl overflow-hidden">
                     <Image :src="currentGeneralImage?.original_url" :alt="product.name" preview 
                         imageClass="w-full h-56 object-contain p-2 transition-transform duration-300 hover:scale-105" />
                 </div>
@@ -107,12 +107,12 @@ const priceTiers = computed(() => {
                         @click="selectedImageIndex = index"
                         class="relative rounded-lg overflow-hidden border-2 transition-all flex-shrink-0 focus:outline-none h-14 w-14"
                         :class="selectedImageIndex === index ? 'border-primary-500' : 'border-transparent opacity-60 hover:opacity-100'">
-                        <img :src="img.original_url" :alt="img.name" class="w-full h-full object-cover bg-gray-100 dark:bg-gray-700" />
+                        <img :src="img.original_url" :alt="img.name" class="w-full h-full object-cover bg-product-image dark:bg-gray-700" />
                     </button>
                 </div>
             </div>
             
-            <div v-else class="text-center text-gray-400 dark:text-gray-500 py-12 flex flex-col items-center bg-gray-50 dark:bg-[#1a1a1a] rounded-2xl">
+            <div v-else class="text-center text-gray-400 dark:text-gray-500 py-12 flex flex-col items-center bg-product-image dark:bg-[#1a1a1a] rounded-2xl">
                 <i class="pi pi-image !text-4xl mb-3 opacity-50"></i>
                 <span class="text-sm font-medium">Sin imagen general</span>
             </div>

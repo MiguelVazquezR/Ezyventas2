@@ -13,6 +13,15 @@ class ServicesImport implements ToModel, WithHeadingRow
 {
     private $categories;
 
+    /**
+     * Slugs handed out to the rows of this file. The importer builds every model
+     * before saving the batch, so the database check alone would repeat a slug
+     * when the same service name appears twice in the sheet.
+     *
+     * @var array<int, string>
+     */
+    private array $usedSlugs = [];
+
     public function __construct()
     {
         $subscriptionId = Auth::user()->branch->subscription_id;
@@ -30,7 +39,7 @@ class ServicesImport implements ToModel, WithHeadingRow
 
         return new Service([
             'name' => $row['nombre'],
-            'slug' => Str::slug($row['nombre']),
+            'slug' => $this->uniqueSlug((string) $row['nombre']),
             'description' => $row['descripcion'],
             'category_id' => $categoryId,
             'base_price' => $row['precio_base'],
@@ -38,5 +47,23 @@ class ServicesImport implements ToModel, WithHeadingRow
             'show_online' => strtolower($row['visible_en_tienda']) === 'si',
             'branch_id' => Auth::user()->branch_id,
         ]);
+    }
+
+    /**
+     * Slug no other service is using, not even a row already built in this batch.
+     */
+    private function uniqueSlug(string $name): string
+    {
+        $baseSlug = Str::slug($name) ?: 'servicio';
+        $slug = $baseSlug;
+        $counter = 1;
+
+        while (in_array($slug, $this->usedSlugs, true) || Service::where('slug', $slug)->exists()) {
+            $slug = $baseSlug . '-' . $counter++;
+        }
+
+        $this->usedSlugs[] = $slug;
+
+        return $slug;
     }
 }

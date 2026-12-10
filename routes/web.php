@@ -117,6 +117,7 @@ require __DIR__ . '/web/online-store.php';
 require __DIR__ . '/web/referrals.php';
 require __DIR__ . '/web/billing.php';
 require __DIR__ . '/web/help-center.php';
+require __DIR__ . '/web/demo-mode.php';
 
 // AI Agent routes — loaded here so they inherit the web middleware group
 require base_path('packages/ai-agent/routes/ai-agent.php');

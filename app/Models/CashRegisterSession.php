@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Traits\HasSubscription;
+use App\Traits\TracksDemoMode;
 use App\Enums\CashRegisterSessionStatus;
 use App\Enums\ExpenseStatus;
 use App\Enums\PaymentMethod;
@@ -18,7 +19,7 @@ use Illuminate\Support\Facades\DB;
 
 class CashRegisterSession extends Model
 {
-    use HasFactory, HasSubscription;
+    use HasFactory, HasSubscription, TracksDemoMode;
 
     protected $table = 'cash_register_sessions';
 
@@ -48,6 +49,7 @@ class CashRegisterSession extends Model
         'calculated_cash_total',
         'cash_difference',
         'notes',
+        'is_demo',
     ];
 
     protected function casts(): array
@@ -62,6 +64,7 @@ class CashRegisterSession extends Model
             'closing_cash_balance' => 'decimal:2',
             'calculated_cash_total' => 'decimal:2',
             'cash_difference' => 'decimal:2',
+            'is_demo' => 'boolean',
         ];
     }
 
@@ -296,6 +299,23 @@ class CashRegisterSession extends Model
     public function cashRegister(): BelongsTo
     {
         return $this->belongsTo(CashRegister::class);
+    }
+
+    /**
+     * A session has no `branch_id` of its own: the branch comes from the cash
+     * register it was opened on, which is what tells the trial mode flag.
+     */
+    protected function demoModeBranchId(): ?int
+    {
+        $cashRegisterId = $this->getAttribute('cash_register_id');
+
+        if ($cashRegisterId === null) {
+            return null;
+        }
+
+        $branchId = CashRegister::query()->whereKey($cashRegisterId)->value('branch_id');
+
+        return $branchId === null ? null : (int) $branchId;
     }
 
     public function opener(): BelongsTo

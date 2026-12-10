@@ -237,7 +237,8 @@ class QuoteController extends Controller implements HasMiddleware
         $subscriptionId = $user->branch->subscription_id;
 
         return [
-            'customers' => Customer::whereHas('branch.subscription', fn($q) => $q->where('id', $subscriptionId))->get(['id', 'name']),
+            'customers' => Customer::whereHas('branch.subscription', fn($q) => $q->where('id', $subscriptionId))
+                ->get(['id', 'name', 'email', 'phone', 'address']),
             'products' => Product::whereHas('branches', fn($q) => $q->where('branches.id', $user->branch_id))
                 ->with(['productAttributes.branches', 'branches'])
                 ->get()

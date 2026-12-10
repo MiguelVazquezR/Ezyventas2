@@ -2,6 +2,7 @@ import test, { describe } from 'node:test';
 import assert from 'node:assert/strict';
 
 import {
+    DOCUMENT_DRAG_SNAP_PX,
     DOCUMENT_FONT_OPTIONS,
     MARGIN_PRESETS,
     MAX_DOCUMENT_SCALE,
@@ -15,6 +16,7 @@ import {
     pageProfile,
     parseLengthToPx,
     printableArea,
+    snapDocumentPx,
 } from '../../../resources/js/Support/printing/documentMetrics.js';
 
 describe('document metrics', () => {
@@ -91,5 +93,20 @@ describe('document metrics', () => {
         assert.deepEqual(ORIENTATION_OPTIONS.map((option) => option.value), ['portrait', 'landscape']);
         assert.ok(MARGIN_PRESETS.some((preset) => preset.value === '1.5cm'));
         assert.ok(DOCUMENT_FONT_OPTIONS.some((font) => font.value === 'sans-serif'));
+    });
+
+    test('a dragged block snaps to whole pixels and stays on the paper', () => {
+        assert.equal(DOCUMENT_DRAG_SNAP_PX, 1);
+        assert.equal(snapDocumentPx(10.4), 10);
+        assert.equal(snapDocumentPx(10.6), 11);
+        assert.equal(snapDocumentPx(-25), 0);
+        assert.equal(snapDocumentPx(900, 500), 500);
+        assert.equal(snapDocumentPx(900, -10), 0);
+    });
+
+    test('an unreadable drag position lands on the origin instead of NaN', () => {
+        assert.equal(snapDocumentPx(null), 0);
+        assert.equal(snapDocumentPx('basura'), 0);
+        assert.equal(snapDocumentPx(undefined, 500), 0);
     });
 });

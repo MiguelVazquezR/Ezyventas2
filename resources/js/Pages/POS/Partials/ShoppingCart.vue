@@ -346,7 +346,7 @@ defineExpose({ requestCheckout, requestHoldSale, requestClearCart, focusCustomer
 </script>
 
 <template>
-    <div class="h-full">
+    <div class="h-full" data-tour="pos-cart">
         <ConfirmPopup group="cart-actions"></ConfirmPopup>
 
         <div class="bg-white dark:bg-[#232323] p-4 lg:px-5 lg:py-4 rounded-3xl shadow-sm border border-gray-100 dark:border-[#3a3a3a] h-full flex flex-col transition-colors">
@@ -381,7 +381,7 @@ defineExpose({ requestCheckout, requestHoldSale, requestClearCart, focusCustomer
             </div>
 
             <!-- SELECTOR DE CLIENTE O COMANDA -->
-            <div class="mb-3">
+            <div class="mb-3" data-tour="pos-customer">
                 <template v-if="posMode === 'retail'">
 
                     <!-- Búsqueda si no hay cliente seleccionado -->
@@ -652,6 +652,7 @@ defineExpose({ requestCheckout, requestHoldSale, requestClearCart, focusCustomer
 
                     <Button
                         @click="$emit('open-payment-modal')"
+                        data-tour="pos-checkout"
                         :disabled="items.length === 0"
                         :label="(client && total <= 0 && client.balance >= total) || total === 0 ? 'Finalizar' : 'Cobrar'"
                         icon="pi pi-arrow-right" iconPos="right"

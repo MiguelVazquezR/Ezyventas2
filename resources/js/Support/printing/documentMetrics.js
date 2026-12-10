@@ -133,3 +133,23 @@ export function fitDocumentScale(profile, containerPx = 640) {
 export const MIN_DOCUMENT_SCALE = 0.35;
 export const MAX_DOCUMENT_SCALE = 1.4;
 export const DOCUMENT_ZOOM_STEP = 0.05;
+
+/**
+ * Grid a floating block snaps to while it is dragged over the sheet. One CSS
+ * pixel keeps the movement continuous; the arrow keys move by this same step.
+ */
+export const DOCUMENT_DRAG_SNAP_PX = 1;
+
+/**
+ * Rounds a dragged position to the grid and keeps it inside the printable area,
+ * so a logo never leaves the paper by accident. An unreadable value lands on the
+ * origin instead of breaking the preview.
+ */
+export function snapDocumentPx(value, max = Infinity) {
+    const amount = Number(value);
+    const limit = Number.isFinite(max) ? Math.max(max, 0) : Infinity;
+    const position = Number.isFinite(amount) ? amount : 0;
+    const snapped = Math.round(position / DOCUMENT_DRAG_SNAP_PX) * DOCUMENT_DRAG_SNAP_PX;
+
+    return Math.min(Math.max(snapped, 0), limit);
+}

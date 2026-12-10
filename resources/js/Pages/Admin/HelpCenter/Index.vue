@@ -20,15 +20,6 @@ const props = defineProps({
 const confirm = useConfirm();
 
 // ──────────────────────────────────────
-// Breadcrumb
-// ──────────────────────────────────────
-const home = ref({ icon: 'pi pi-home', url: route('admin.reports.index') });
-const breadcrumbItems = ref([
-    { label: 'Administración' },
-    { label: 'Centro de ayuda' },
-]);
-
-// ──────────────────────────────────────
 // Filters + grouping (module → guides)
 // ──────────────────────────────────────
 const moduleFilter = ref(null);
@@ -125,7 +116,7 @@ const tagPt = {
 </script>
 <template>
     <Head title="Centro de ayuda" />
-    <AppLayout :home="home" :breadcrumbItems="breadcrumbItems">
+    <AppLayout>
         <div class="p-4 md:p-6 lg:p-8 max-w-[1600px] mx-auto space-y-6">
 
             <!-- Main panel -->

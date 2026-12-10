@@ -11,6 +11,7 @@ use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use PHPUnit\Framework\Attributes\Test;
 use Spatie\Permission\Models\Permission;
@@ -247,6 +248,40 @@ class PrintTemplateControllerTest extends TestCase
     }
 
     #[Test]
+    public function it_can_delete_an_image_of_the_gallery(): void
+    {
+        Storage::fake('public');
+        $media = $this->subscription
+            ->addMedia(UploadedFile::fake()->image('logo.jpg'))
+            ->toMediaCollection('template-images');
+
+        // Act
+        $response = $this->delete(route('print-templates.media.destroy', $media->id));
+
+        // Assert
+        $response->assertOk();
+        $response->assertJson(['deleted' => $media->id]);
+        $this->assertCount(0, $this->subscription->fresh()->getMedia('template-images'));
+    }
+
+    #[Test]
+    public function it_cannot_delete_an_image_of_another_subscription(): void
+    {
+        Storage::fake('public');
+        $otherBranch = Branch::factory()->create();
+        $media = $otherBranch->subscription
+            ->addMedia(UploadedFile::fake()->image('logo.jpg'))
+            ->toMediaCollection('template-images');
+
+        // Act
+        $response = $this->delete(route('print-templates.media.destroy', $media->id));
+
+        // Assert
+        $response->assertNotFound();
+        $this->assertModelExists($media);
+    }
+
+    #[Test]
     public function it_cannot_delete_template_from_another_subscription(): void
     {
         // Arrange: Crear plantilla de OTRA suscripción
@@ -339,5 +374,145 @@ class PrintTemplateControllerTest extends TestCase
 
         $responseUpdate = $this->put(route('print-templates.update', $otherTemplate), $payload);
         $responseUpdate->assertForbidden(); // 403
+    }
+
+    // --- Varios módulos por plantilla (punto de venta + historial de ventas) ---
+
+    #[Test]
+    public function it_stores_one_template_for_several_modules(): void
+    {
+        // Arrange: el mismo ticket se imprime al cobrar y al reimprimir.
+        $payload = [
+            'name' => 'Ticket de venta y reimpresión',
+            'type' => TemplateType::SALE_TICKET->value,
+            'context_types' => [
+                TemplateContextType::POS->value,
+                TemplateContextType::TRANSACTION->value,
+            ],
+            'branch_ids' => [$this->branch->id],
+            'content' => ['config' => ['paperWidth' => '80mm'], 'elements' => [['type' => 'text']]],
+        ];
+
+        // Act
+        $response = $this->post(route('print-templates.store'), $payload);
+
+        // Assert
+        $response->assertRedirect(route('print-templates.index'));
+
+        $template = PrintTemplate::where('name', 'Ticket de venta y reimpresión')->firstOrFail();
+
+        $this->assertSame(
+            [TemplateContextType::POS->value, TemplateContextType::TRANSACTION->value],
+            $template->contexts(),
+        );
+        // El contexto principal copia el primer módulo: la app móvil lee uno solo.
+        $this->assertSame(TemplateContextType::POS->value, $template->context_type);
+
+        $this->assertTrue(
+            $this->branch->printTemplates()->forContexts(TemplateContextType::POS)->whereKey($template->id)->exists(),
+        );
+        $this->assertTrue(
+            $this->branch->printTemplates()
+                ->forContexts(TemplateContextType::TRANSACTION)
+                ->whereKey($template->id)
+                ->exists(),
+        );
+        $this->assertFalse(
+            $this->branch->printTemplates()
+                ->forContexts(TemplateContextType::CUSTOMER)
+                ->whereKey($template->id)
+                ->exists(),
+        );
+    }
+
+    #[Test]
+    public function it_updates_the_modules_of_a_template(): void
+    {
+        // Arrange: una plantilla que solo vivía en el punto de venta.
+        $template = PrintTemplate::factory()->create([
+            'subscription_id' => $this->subscription->id,
+            'type' => TemplateType::SALE_TICKET->value,
+            'context_type' => TemplateContextType::POS->value,
+        ]);
+        $template->branches()->attach($this->branch->id);
+
+        // Act: se comparte con historial de ventas y clientes.
+        $response = $this->put(route('print-templates.update', $template), [
+            'name' => 'Ticket compartido',
+            'type' => TemplateType::SALE_TICKET->value,
+            'context_types' => [
+                TemplateContextType::TRANSACTION->value,
+                TemplateContextType::CUSTOMER->value,
+            ],
+            'content' => ['config' => ['paperWidth' => '80mm'], 'elements' => [['type' => 'text']]],
+            'branch_ids' => [$this->branch->id],
+        ]);
+
+        // Assert
+        $response->assertRedirect(route('print-templates.index'));
+
+        $template->refresh();
+        $this->assertSame(
+            [TemplateContextType::TRANSACTION->value, TemplateContextType::CUSTOMER->value],
+            $template->contexts(),
+        );
+        $this->assertSame(TemplateContextType::TRANSACTION->value, $template->context_type);
+    }
+
+    #[Test]
+    public function it_requires_at_least_one_module(): void
+    {
+        // Arrange: sin módulos no se sabe en qué botón de imprimir aparece.
+        $payload = [
+            'name' => 'Plantilla sin módulo',
+            'type' => TemplateType::SALE_TICKET->value,
+            'branch_ids' => [$this->branch->id],
+            'content' => ['config' => ['paperWidth' => '80mm'], 'elements' => [['type' => 'text']]],
+        ];
+
+        // Act
+        $response = $this->post(route('print-templates.store'), $payload);
+
+        // Assert
+        $response->assertSessionHasErrors(['context_types', 'context_type']);
+        $this->assertDatabaseMissing('print_templates', ['name' => 'Plantilla sin módulo']);
+    }
+
+    #[Test]
+    public function it_keeps_printing_a_legacy_template_with_a_single_context(): void
+    {
+        // Arrange: fila creada antes de existir la lista de módulos, así que la
+        // columna nueva está vacía y solo hay un contexto.
+        $templateId = DB::table('print_templates')->insertGetId([
+            'subscription_id' => $this->subscription->id,
+            'name' => 'Ticket heredado',
+            'type' => TemplateType::SALE_TICKET->value,
+            'context_type' => TemplateContextType::TRANSACTION->value,
+            'context_types' => null,
+            'content' => json_encode(['config' => [], 'elements' => []]),
+            'is_default' => false,
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+
+        $this->branch->printTemplates()->attach($templateId);
+
+        // Assert
+        $this->assertSame(
+            [TemplateContextType::TRANSACTION->value],
+            PrintTemplate::findOrFail($templateId)->contexts(),
+        );
+        $this->assertTrue(
+            $this->branch->printTemplates()
+                ->forContexts(TemplateContextType::TRANSACTION, TemplateContextType::GENERAL)
+                ->whereKey($templateId)
+                ->exists(),
+        );
+        $this->assertFalse(
+            $this->branch->printTemplates()
+                ->forContexts(TemplateContextType::POS, TemplateContextType::GENERAL)
+                ->whereKey($templateId)
+                ->exists(),
+        );
     }
 }

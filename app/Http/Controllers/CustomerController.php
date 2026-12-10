@@ -154,7 +154,7 @@ class CustomerController extends Controller implements HasMiddleware
         
         $availableTemplates = $user->branch->printTemplates()
             ->whereIn('type', [TemplateType::SALE_TICKET, TemplateType::LABEL])
-            ->whereIn('context_type', [TemplateContextType::CUSTOMER, TemplateContextType::GENERAL])
+            ->forContexts(TemplateContextType::CUSTOMER, TemplateContextType::GENERAL)
             ->get();
 
         $availableCashRegisters = CashRegister::where('branch_id', $user->branch_id)

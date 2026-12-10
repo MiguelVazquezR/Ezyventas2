@@ -1,16 +1,20 @@
 <script setup>
-import { computed, ref } from 'vue';
+import { computed, ref, watch } from 'vue';
 import axios from 'axios';
 import { useToast } from 'primevue/usetoast';
 import FormSectionCard from '@/Components/Forms/FormSectionCard.vue';
 import { useTemplateVariables } from '@/Composables/useTemplateVariables';
 import ColorField from './ColorField.vue';
 import {
+    COLUMN_KIND_OPTIONS,
     DOCUMENT_ALIGN_OPTIONS,
+    DOCUMENT_COLUMN_COUNT_OPTIONS,
     SHAPE_OPTIONS,
+    columnItems,
     documentElementMeta,
     elementLabel,
     isAbsoluteElement,
+    resizeColumnItems,
 } from './documentElements';
 
 /**
@@ -44,13 +48,47 @@ const variablesPopover = ref(null);
 const isUploading = ref(false);
 
 /** Column that received the last click, so a variable lands where it is expected. */
-const activeColumn = ref('col1');
+const activeColumnIndex = ref(0);
 
 const data = computed(() => props.element?.data ?? {});
 
 const meta = computed(() => documentElementMeta(props.element?.type));
 
 const floats = computed(() => isAbsoluteElement(props.element));
+
+/** Columns of the selected block, as the sheet renders them. */
+const columns = computed(() => (Array.isArray(data.value.items) ? data.value.items : columnItems(props.element)));
+
+/** A new block always starts editing its first column. */
+watch(
+    () => props.element?.id,
+    () => {
+        activeColumnIndex.value = 0;
+    },
+);
+
+/** Grows or shrinks the block keeping the text already written in each column. */
+const setColumnCount = (count) => {
+    if (!props.element) {
+        return;
+    }
+
+    props.element.data.items = resizeColumnItems(columns.value, count);
+    activeColumnIndex.value = Math.min(activeColumnIndex.value, props.element.data.items.length - 1);
+};
+
+/** Switches a column between a text and a signature line. */
+const setColumnKind = (index, kind) => {
+    const column = columns.value[index];
+
+    if (column) {
+        column.kind = kind;
+    }
+};
+
+const selectColumn = (index) => {
+    activeColumnIndex.value = index;
+};
 
 const separatorStyles = [
     { value: 'solid', label: 'Sólida' },
@@ -59,6 +97,32 @@ const separatorStyles = [
 ];
 
 const toggleVariables = (event) => variablesPopover.value?.toggle(event);
+
+/** Opens the variables over a column, which is where the variable will land. */
+const toggleColumnVariables = (index, event) => {
+    activeColumnIndex.value = index;
+    toggleVariables(event);
+};
+
+/**
+ * Writes a variable in the column that was clicked last: in its text when the
+ * column holds a text, in its label when it holds a signature.
+ */
+const insertIntoColumn = (tag) => {
+    const column = columns.value[Math.min(activeColumnIndex.value, columns.value.length - 1)];
+
+    if (!column) {
+        return;
+    }
+
+    if (column.kind === 'signature') {
+        column.label = `${column.label ?? ''}${tag}`;
+
+        return;
+    }
+
+    column.content = `${column.content ?? ''}${tag}`;
+};
 
 /**
  * Inserts a variable in the text block. A block that cannot hold it copies the
@@ -73,9 +137,8 @@ const insertVariable = (placeholder) => {
 
     if (props.element.type === 'rich_text') {
         props.element.data.content = `${data.value.content ?? ''}${tag}`;
-    } else if (props.element.type === 'columns_2') {
-        const column = activeColumn.value === 'col2' ? 'col2' : 'col1';
-        props.element.data[column] = `${data.value[column] ?? ''}${tag}`;
+    } else if (props.element.type === 'columns') {
+        insertIntoColumn(tag);
     } else if (props.element.type === 'signature') {
         props.element.data.label = `${data.value.label ?? ''}${tag}`;
     } else {
@@ -169,36 +232,87 @@ const uploadImage = async (event) => {
                 </div>
             </template>
 
-            <template v-if="element.type === 'columns_2'">
+            <!-- Columns: from 1 to 12 cells, each one with a text or a signature -->
+            <template v-if="element.type === 'columns'">
                 <div class="flex flex-col gap-1.5">
-                    <div class="flex items-center justify-between gap-2">
-                        <span class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">
-                            Columna izquierda
-                        </span>
-                        <Button type="button" label="Variables" icon="pi pi-plus" text size="small"
-                            severity="secondary" @click="toggleVariables" />
-                    </div>
-                    <div class="rounded-2xl p-1 transition-colors"
-                        :class="activeColumn === 'col1' ? 'ring-2 ring-accent-orange' : 'ring-1 ring-transparent'"
-                        @click="activeColumn = 'col1'">
-                        <Editor v-model="element.data.col1" editor-style="height: 120px" />
-                    </div>
+                    <label for="document-columns-count"
+                        class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">
+                        Cantidad de columnas
+                    </label>
+                    <Select id="document-columns-count" :model-value="columns.length"
+                        :options="DOCUMENT_COLUMN_COUNT_OPTIONS" option-label="label" option-value="value" fluid
+                        @update:model-value="setColumnCount" />
+                    <p class="text-xs text-gray-500 dark:text-gray-400 m-0">
+                        Hasta 12 columnas. Cada una puede llevar un texto o una firma.
+                    </p>
                 </div>
 
-                <div class="flex flex-col gap-1.5">
-                    <span class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">
-                        Columna derecha
-                    </span>
-                    <div class="rounded-2xl p-1 transition-colors"
-                        :class="activeColumn === 'col2' ? 'ring-2 ring-accent-orange' : 'ring-1 ring-transparent'"
-                        @click="activeColumn = 'col2'">
-                        <Editor v-model="element.data.col2" editor-style="height: 120px" />
+                <div v-for="(column, index) in columns" :key="index"
+                    class="flex flex-col gap-2 rounded-2xl border p-2.5 transition-colors"
+                    :class="activeColumnIndex === index
+                        ? 'border-accent-orange bg-accent-orange-soft/30 dark:bg-accent-orange-soft/10'
+                        : 'border-gray-200 dark:border-[#3a3a3a]'" @click="selectColumn(index)">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <span class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">
+                            Columna {{ index + 1 }}
+                        </span>
+
+                        <div class="flex items-center gap-1">
+                            <SelectButton :model-value="column.kind" :options="COLUMN_KIND_OPTIONS" option-label="label"
+                                option-value="value" size="small" :allow-empty="false"
+                                @update:model-value="(kind) => setColumnKind(index, kind)">
+                                <template #option="slotProps">
+                                    <i :class="slotProps.option.icon" v-tooltip.top="slotProps.option.label"></i>
+                                </template>
+                            </SelectButton>
+
+                            <Button type="button" label="Variables" icon="pi pi-plus" text size="small"
+                                severity="secondary" @click.stop="toggleColumnVariables(index, $event)" />
+                        </div>
                     </div>
+
+                    <template v-if="column.kind === 'signature'">
+                        <div class="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
+                            <div class="flex flex-col gap-1.5">
+                                <label :for="`document-column-label-${index}`"
+                                    class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">
+                                    Texto debajo de la línea
+                                </label>
+                                <InputText :id="`document-column-label-${index}`" v-model="column.label" fluid
+                                    placeholder="Firma" />
+                            </div>
+
+                            <div class="flex flex-col gap-1.5">
+                                <label :for="`document-column-line-${index}`"
+                                    class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">
+                                    Ancho de la línea
+                                </label>
+                                <InputText :id="`document-column-line-${index}`" v-model="column.lineWidth" fluid
+                                    placeholder="100%" />
+                            </div>
+                        </div>
+
+                        <div class="flex flex-col gap-1.5">
+                            <span class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">
+                                Alineación
+                            </span>
+                            <SelectButton v-model="column.align" :options="DOCUMENT_ALIGN_OPTIONS" option-value="value"
+                                :allow-empty="false" size="small">
+                                <template #option="slotProps">
+                                    <i :class="slotProps.option.icon" v-tooltip.top="slotProps.option.label"></i>
+                                </template>
+                            </SelectButton>
+                        </div>
+                    </template>
+
+                    <Editor v-else v-model="column.content" editor-style="height: 120px" />
                 </div>
 
                 <div class="flex flex-col gap-1.5">
                     <label for="document-columns-gap"
-                        class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Espacio entre columnas</label>
+                        class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">
+                        Espacio entre columnas
+                    </label>
                     <InputText id="document-columns-gap" v-model="element.data.gap" fluid placeholder="20px" />
                 </div>
             </template>

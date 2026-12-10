@@ -9,7 +9,9 @@ import SelectVariantModal from '@/Components/SelectVariantModal.vue';
 import ManageCustomFields from '@/Components/ManageCustomFields.vue';
 import PatternLock from '@/Components/PatternLock.vue';
 import { usePermissions } from '@/Composables';
+import { formatAddress } from '@/Composables/orderAddress';
 import { useConfirm } from "primevue/useconfirm";
+import { menuPt } from '@/Components/Tables/pt';
 
 const props = defineProps({
     customers: Array,
@@ -30,18 +32,12 @@ const openCustomFieldManager = () => {
 };
 // --- FIN: Lógica añadida ---
 
-const home = ref({ icon: 'pi pi-home', url: route('dashboard') });
-const breadcrumbItems = ref([
-    { label: 'Cotizaciones', url: route('quotes.index') },
-    { label: 'Nueva cotización' }
-]);
-
 const form = useForm({
     customer_id: null,
     expiry_date: null,
     notes: '',
     subtotal: 0,
-    total_discount: 0,
+    total_discount: null,
     total_tax: 0,
     // Blank shows the "$0.00" placeholder; an empty value counts as zero.
     shipping_cost: null,
@@ -151,9 +147,55 @@ const handleVariantSelected = (variant) => {
 
 // --- Lógica para Items de la Cotización ---
 const itemTypeOptions = ref([
-    { label: 'Producto', value: 'App\\Models\\Product' },
-    { label: 'Servicio', value: 'App\\Models\\Service' },
+    { label: 'Producto', value: 'App\\Models\\Product', icon: 'pi pi-box' },
+    { label: 'Servicio', value: 'App\\Models\\Service', icon: 'pi pi-wrench' },
 ]);
+
+// The type lives in a popup menu instead of a segmented track to keep the
+// concept table narrow; the trigger already shows the current value.
+const itemTypeMenu = ref(null);
+const itemTypeMenuIndex = ref(null);
+
+const normalizeItemType = (itemableType) => {
+    if (['App\\Models\\Product', 'App\\Models\\ProductAttribute'].includes(itemableType)) {
+        return 'App\\Models\\Product';
+    }
+
+    if (['App\\Models\\Service', 'App\\Models\\ServiceVariant'].includes(itemableType)) {
+        return 'App\\Models\\Service';
+    }
+
+    return itemableType;
+};
+
+const selectedTypeOption = (item) => itemTypeOptions.value.find((option) => option.value === normalizeItemType(item?.itemable_type))
+    || itemTypeOptions.value[0];
+
+const activeTypeValue = computed(() => {
+    const item = itemTypeMenuIndex.value === null ? null : form.items[itemTypeMenuIndex.value];
+
+    return item ? normalizeItemType(item.itemable_type) : null;
+});
+
+const itemTypeMenuItems = computed(() =>
+    itemTypeOptions.value.map((option) => ({
+        label: option.label,
+        icon: option.icon,
+        selected: option.value === activeTypeValue.value,
+        command: () => {
+            const item = itemTypeMenuIndex.value === null ? null : form.items[itemTypeMenuIndex.value];
+
+            if (item) {
+                item.itemable_type = option.value;
+            }
+        },
+    })),
+);
+
+const toggleItemTypeMenu = (event, index) => {
+    itemTypeMenuIndex.value = index;
+    itemTypeMenu.value.toggle(event);
+};
 
 const availableItems = computed(() => [
     ...props.products.map(p => ({ ...p, type: 'Producto', price: p.selling_price, itemable_type: 'App\\Models\\Product' })),
@@ -198,7 +240,7 @@ const addItem = () => {
         itemable_type: 'App\\Models\\Service',
         description: '',
         quantity: 1,
-        unit_price: 0,
+        unit_price: null,
         line_total: 0,
         variant_details: null,
     };
@@ -275,14 +317,6 @@ const confirmRemoveItem = (event, index) => {
     });
 };
 
-const checkUnitPrice = (index) => {
-    setTimeout(() => {
-        if (form.items[index].unit_price === null || form.items[index].unit_price === undefined) {
-            form.items[index].unit_price = 0;
-        }
-    }, 0);
-};
-
 // --- Lógica de Impuestos y Totales ---
 const includeTax = ref(false);
 const taxType = ref('added');
@@ -340,21 +374,15 @@ const handleNewCustomer = (newCustomer) => {
     form.customer_id = newCustomer.id;
 };
 
+// Choosing a customer fills the recipient fields with the data on file;
+// they stay editable because the quote may be delivered to someone else.
 watch(() => form.customer_id, (newCustomerId) => {
-    if (newCustomerId) {
-        const selected = localCustomers.value.find(c => c.id === newCustomerId);
-        if (selected) {
-            form.recipient_name = selected.name;
-            form.recipient_email = selected.email;
-            form.recipient_phone = selected.phone;
-            form.shipping_address = selected.address ? Object.values(selected.address).join(', ') : '';
-        }
-    } else {
-        form.recipient_name = '';
-        form.recipient_email = '';
-        form.recipient_phone = '';
-        form.shipping_address = '';
-    }
+    const selected = newCustomerId ? localCustomers.value.find(c => c.id === newCustomerId) : null;
+
+    form.recipient_name = selected?.name || '';
+    form.recipient_email = selected?.email || '';
+    form.recipient_phone = selected?.phone || '';
+    form.shipping_address = formatAddress(selected?.address);
 });
 
 const submit = () => {
@@ -372,25 +400,27 @@ const formatCurrency = (value) => new Intl.NumberFormat('es-MX', { style: 'curre
             submit-label="Crear cotización" submit-label-compact="Crear" @submit="submit" @cancel="cancel" />
 
         <div class="mx-auto w-full max-w-4xl pb-8">
-            <Breadcrumb :home="home" :model="breadcrumbItems" class="!p-0 mb-4" />
-
             <form class="flex flex-col gap-4" @submit.prevent="submit">
 
                 <FormSectionCard title="Cliente y vigencia"
                     description="A quién se le cotiza y hasta cuándo es válida la cotización.">
                     <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
                         <div class="flex min-w-0 flex-col gap-1.5">
-                            <div class="flex items-center justify-between gap-2">
-                                <label for="quote-customer"
-                                    class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">
-                                    Cliente (opcional)
-                                </label>
-                                <Button type="button" label="Nuevo" icon="pi pi-plus" text size="small"
-                                    class="!rounded-full" @click="showCustomerModal = true" />
-                            </div>
+                            <label for="quote-customer"
+                                class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">
+                                Cliente (opcional)
+                            </label>
                             <Select id="quote-customer" v-model="form.customer_id" :options="localCustomers" filter
                                 optionLabel="name" optionValue="id" placeholder="Selecciona un cliente" showClear
-                                fluid />
+                                fluid>
+                                <template #footer>
+                                    <div class="p-1 pt-2 border-t border-gray-200 dark:border-[#3a3a3a]">
+                                        <Button type="button" label="Agregar nuevo cliente" icon="pi pi-plus" text
+                                            size="small" severity="secondary" fluid
+                                            @click="showCustomerModal = true" />
+                                    </div>
+                                </template>
+                            </Select>
                             <Message v-if="form.errors.customer_id" severity="error" variant="simple" size="small">
                                 {{ form.errors.customer_id }}
                             </Message>
@@ -474,32 +504,29 @@ const formatCurrency = (value) => new Intl.NumberFormat('es-MX', { style: 'curre
                 <template #empty>
                     <div class="text-center p-4">No se han agregado conceptos.</div>
                 </template>
-                <Column header="Tipo" style="width: 15rem">
+                <Column header="Tipo" style="width: 9rem">
                     <template #body="{ data, index }">
-                        <!-- Lógica corregida: Si es ProductAttribute o ServiceVariant, visualmente sigue siendo su padre -->
-                        <SelectButton
-                            :model-value="['App\\Models\\Product', 'App\\Models\\ProductAttribute'].includes(form.items[index].itemable_type) ? 'App\\Models\\Product' : (['App\\Models\\Service', 'App\\Models\\ServiceVariant'].includes(form.items[index].itemable_type) ? 'App\\Models\\Service' : form.items[index].itemable_type)"
-                            @update:model-value="(val) => form.items[index].itemable_type = val"
-                            :options="itemTypeOptions"
-                            optionLabel="label"
-                            optionValue="value"
-                            :allowEmpty="false"
+                        <!-- Product/Service variants keep showing their parent type in the label. -->
+                        <Button type="button" :label="selectedTypeOption(form.items[index]).label"
+                            :icon="selectedTypeOption(form.items[index]).icon" iconPos="left" severity="secondary"
+                            text size="small" class="!px-0 !whitespace-nowrap"
                             :disabled="data.itemable_id !== 0 && data.itemable_id !== null"
-                            class="w-full"
-                        />
+                            aria-haspopup="true" aria-controls="quote-item-type-menu"
+                            @click="toggleItemTypeMenu($event, index)" />
                     </template>
                 </Column>
                 <Column field="description" header="Descripción">
-                        <template #body="{ data, index }">
+                        <template #body="{ index }">
                             <InputText v-model="form.items[index].description" fluid class="w-full" />
-                             <!-- Botón para cambiar variante -->
-                            <div v-if="canSelectVariant(data)" class="text-xs text-gray-500 mt-1">
-                                <Button
-                                    @click="openVariantSelector(index)"
-                                    :label="data.variant_details ? 'Cambiar variante' : 'Seleccionar variante'"
-                                    text size="small" class="!p-0"
-                                />
-                            </div>
+                        </template>
+                    </Column>
+                    <Column header="Variante" style="width: 4.5rem">
+                        <template #body="{ data, index }">
+                            <!-- Icon-only trigger keeps the column narrow; the tooltip carries the label. -->
+                            <Button v-if="canSelectVariant(data)" @click="openVariantSelector(index)" icon="pi pi-sitemap"
+                                text rounded size="small" severity="secondary"
+                                :aria-label="data.variant_details ? 'Cambiar variante' : 'Seleccionar variante'"
+                                v-tooltip.top="data.variant_details ? 'Cambiar variante' : 'Seleccionar variante'" />
                         </template>
                     </Column>
                     <Column field="quantity" header="Cantidad" style="width: 9.5rem">
@@ -510,7 +537,7 @@ const formatCurrency = (value) => new Intl.NumberFormat('es-MX', { style: 'curre
                     </Column>
                     <Column field="unit_price" header="Precio Unit." style="width: 9.5rem">
                         <template #body="{ index }">
-                            <InputNumber placeholder="$0.00" v-model="form.items[index].unit_price" @blur="checkUnitPrice(index)"
+                            <InputNumber placeholder="$0.00" v-model="form.items[index].unit_price"
                                 mode="currency" currency="MXN" locale="es-MX" fluid class="w-full" />
                         </template>
                     </Column>
@@ -687,6 +714,17 @@ const formatCurrency = (value) => new Intl.NumberFormat('es-MX', { style: 'curre
         </div>
 
         <CreateCustomerModal v-model:visible="showCustomerModal" @created="handleNewCustomer" />
+
+        <Menu id="quote-item-type-menu" ref="itemTypeMenu" :model="itemTypeMenuItems" :popup="true" :pt="menuPt">
+            <template #item="{ item }">
+                <div class="flex w-full items-center gap-2">
+                    <i :class="[item.icon, '!text-sm']" aria-hidden="true"></i>
+                    <span class="flex-1 text-sm">{{ item.label }}</span>
+                    <i v-if="item.selected" class="pi pi-check !text-xs text-accent-green-strong"
+                        aria-hidden="true"></i>
+                </div>
+            </template>
+        </Menu>
 
         <SelectVariantModal
             v-model:visible="showVariantModal"

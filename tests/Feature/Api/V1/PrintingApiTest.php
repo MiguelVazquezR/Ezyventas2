@@ -19,6 +19,7 @@ use App\Models\ServiceOrderItem;
 use App\Models\Transaction;
 use App\Models\TransactionItem;
 use App\Models\User;
+use App\Services\Printing\MonochromeImage;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
 use PHPUnit\Framework\Attributes\Test;
@@ -373,6 +374,83 @@ class PrintingApiTest extends TestCase
         $this->assertStringContainsString("\x1D\x76\x30\x00" . chr(72) . chr(0), $commands);
         $this->assertStringContainsString('Hola Mundo', $commands);
         Http::assertSent(fn ($request) => $request->url() === $logoUrl);
+    }
+
+    /**
+     * The size the merchant chose caps the logo: the plugin receives the width
+     * in dots and the HTML fallback the same percentage.
+     */
+    #[Test]
+    public function it_caps_the_logo_of_the_ticket_to_the_size_of_the_template(): void
+    {
+        $logoUrl = 'https://ezyventas.test/storage/logo.png';
+
+        Http::fake([$logoUrl => Http::response($this->logoBytes(), 200, ['Content-Type' => 'image/png'])]);
+
+        $this->template->update(['content' => [
+            'config' => ['paperWidth' => '80mm', 'feedLines' => 0],
+            'elements' => [
+                ['type' => 'local_image', 'data' => ['url' => $logoUrl, 'widthPercent' => 40]],
+            ],
+        ]]);
+
+        // 40 % of the 576 dots the 80 mm paper holds.
+        $this->withToken($this->token)->postJson('/api/v1/print/payload', [
+            'template_id' => $this->template->id,
+            'data_source_type' => 'pos',
+            'data_source_id' => $this->sale->id,
+        ])->assertOk()
+            ->assertJsonPath('operations.0.nombre', 'DescargarImagenDeInternetEImprimir')
+            ->assertJsonPath('operations.0.argumentos', [$logoUrl, 230]);
+
+        $html = $this->withToken($this->token)->postJson('/api/v1/print/ticket-html', [
+            'template_id' => $this->template->id,
+            'data_source_type' => 'transaction',
+            'data_source_id' => $this->sale->id,
+        ]);
+
+        $this->assertStringContainsString('max-width:40%', $html->json('html'));
+    }
+
+    /**
+     * The plugin and the HTML fallback receive the image already converted to
+     * white paper and black ink: the printer has a single ink, so the colour is
+     * decided here and every client shows the same picture.
+     */
+    #[Test]
+    public function it_sends_the_converted_image_to_the_print_clients(): void
+    {
+        $logoUrl = rtrim((string) config('app.url'), '/') . '/storage/logo.png';
+
+        Http::fake([$logoUrl => Http::response($this->logoBytes(), 200, ['Content-Type' => 'image/png'])]);
+
+        $this->template->update(['content' => [
+            'config' => ['paperWidth' => '80mm', 'feedLines' => 0],
+            'elements' => [
+                ['type' => 'local_image', 'data' => ['url' => $logoUrl, 'widthPercent' => 40]],
+            ],
+        ]]);
+
+        $arguments = $this->withToken($this->token)->postJson('/api/v1/print/payload', [
+            'template_id' => $this->template->id,
+            'data_source_type' => 'pos',
+            'data_source_id' => $this->sale->id,
+        ])->assertOk()
+            ->assertJsonPath('operations.0.nombre', 'DescargarImagenDeInternetEImprimir')
+            ->json('operations.0.argumentos');
+
+        // 40 % of the 576 dots the 80 mm paper holds, and the address of the PNG.
+        $this->assertSame(230, $arguments[1]);
+        $this->assertStringStartsWith((string) route(MonochromeImage::ROUTE), $arguments[0]);
+        $this->assertStringContainsString('src=' . rawurlencode($logoUrl), $arguments[0]);
+
+        $html = $this->withToken($this->token)->postJson('/api/v1/print/ticket-html', [
+            'template_id' => $this->template->id,
+            'data_source_type' => 'transaction',
+            'data_source_id' => $this->sale->id,
+        ])->assertOk()->json('html');
+
+        $this->assertStringContainsString('/print/images/monochrome', $html);
     }
 
     /**

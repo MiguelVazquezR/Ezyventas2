@@ -144,6 +144,7 @@ export default defineConfig({
             // Icons, charts and realtime
             '@heroicons/vue/24/solid',
             'aos',
+            'canvas-confetti',
             'laravel-echo',
             'pusher-js',
             // Barcode reading (scanner pages) and writing (template preview)

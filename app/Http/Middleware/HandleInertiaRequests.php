@@ -46,6 +46,13 @@ class HandleInertiaRequests extends Middleware
                     'permissions' => $permissions,
                     'is_subscription_owner' => $isOwner,
                     'subscription' => ['commercial_name' => $subscription->commercial_name],
+                    // Modo prueba: la cuenta nueva ve datos de ejemplo hasta que
+                    // el propietario lo desactiva (acción irreversible).
+                    'demo_mode' => [
+                        'enabled' => $subscription->demoModeEnabled(),
+                        'started_at' => $subscription->demo_mode_started_at?->toIso8601String(),
+                        'can_deactivate' => $isOwner,
+                    ],
                     'subscriptionWarning' => $user->id === 1 ? null : $subscription->getWarningData(),
                     'current_branch' => $user->branch,
                     'preferences' => $user->getPreferences(),
@@ -101,6 +108,9 @@ class HandleInertiaRequests extends Middleware
                 // Contra entrega orders: the POS opens its success modal with this
                 // folio instead of showing a toast plus the ticket preview.
                 'order_created' => $request->session()->get('order_created'),
+                // Onboarding finale: one-shot payload the dashboard turns into the
+                // welcome animation (confetti plus a thank-you message).
+                'welcome_celebration' => $request->session()->get('welcome_celebration'),
             ],
             // Videotutoriales activos agrupados por módulo → sección (panel "Tutoriales").
             // Cada página consume solo los videos de su propio módulo.

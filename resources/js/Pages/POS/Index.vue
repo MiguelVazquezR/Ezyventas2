@@ -19,6 +19,8 @@ import { useVirtualNumpad } from '@/Composables/useVirtualNumpad';
 import { usePosShortcuts } from '@/Composables/usePosShortcuts';
 import { usePosFocusMode } from '@/Composables/usePosFocusMode';
 import { v4 as uuidv4 } from 'uuid';
+import ProductTour from '@/Components/Onboarding/ProductTour.vue';
+import { consumePosTourPending } from '@/Composables/posTour';
 
 const props = defineProps({
     products: Object,
@@ -47,6 +49,109 @@ const toast = useToast();
 const cartItems = ref([]);
 const selectedClient = ref(null);
 const isPaymentModalVisible = ref(false);
+
+// --- Guided tour of the sale (the dashboard hands it over with a session flag) ---
+const posTourVisible = ref(false);
+const posTour = ref(null);
+
+// Snapshot of the sale (what the cart holds and who buys it) taken when a step
+// starts: the step advances only with what the merchant does from that point on,
+// not with a cart that was already full.
+const cartSignature = () => cartItems.value
+    .map(item => `${item.cartItemId}:${item.quantity}`)
+    .join('|');
+const tourCartBaseline = ref('');
+const tourClientBaseline = ref(null);
+
+const watchCartStep = () => { tourCartBaseline.value = cartSignature(); };
+const watchClientStep = () => { tourClientBaseline.value = selectedClient.value?.id ?? null; };
+const cartChanged = () => cartSignature() !== tourCartBaseline.value;
+const clientChanged = () => (selectedClient.value?.id ?? null) !== tourClientBaseline.value;
+
+const posTourSteps = [
+    {
+        target: '[data-tour="pos-products"]',
+        icon: 'pi pi-th-large',
+        title: 'Tu catálogo',
+        description: 'Aquí están tus productos. Toca uno para agregarlo al carrito; si tiene variantes o precios por mayoreo, se abre su ficha.',
+        interactive: true,
+        onEnter: watchCartStep,
+        advanceOn: cartChanged,
+    },
+    {
+        target: '[data-tour="pos-cart"]',
+        icon: 'pi pi-shopping-cart',
+        title: 'El carrito',
+        description: 'Cada producto aparece aquí con su cantidad. Ajusta la cantidad con los botones + y − para continuar.',
+        // The card drops to the bottom so the article rows stay reachable.
+        placement: 'bottom',
+        interactive: true,
+        onEnter: watchCartStep,
+        advanceOn: cartChanged,
+    },
+    {
+        target: '[data-tour="pos-customer"]',
+        icon: 'pi pi-user',
+        title: 'Asocia un cliente',
+        description: 'Busca al cliente por nombre o teléfono para guardar la venta en su historial. Si todavía no existe, créalo desde el mismo buscador.',
+        interactive: true,
+        onEnter: watchClientStep,
+        advanceOn: clientChanged,
+    },
+    {
+        target: '[data-tour="pos-checkout"]',
+        icon: 'pi pi-arrow-right',
+        title: 'Cobra la venta',
+        description: 'Con el carrito listo, toca "Cobrar" para abrir el cobro.',
+        placement: 'top',
+        interactive: true,
+        advanceOn: '[data-tour="payment-types"]',
+    },
+    {
+        target: '[data-tour="payment-types"]',
+        icon: 'pi pi-credit-card',
+        title: 'Tipo de venta',
+        description: 'Elige cómo registrar la venta: al contado, a crédito o en apartado.',
+        wait: true,
+        waitText: 'Toca "Cobrar" en el carrito para abrir el cobro y continúa aquí.',
+        interactive: true,
+        // The payment processor only mounts after a type is chosen.
+        advanceOn: '[data-tour="payment-confirm"]',
+    },
+    {
+        target: '[data-tour="payment-methods"]',
+        icon: 'pi pi-wallet',
+        title: 'Forma de pago',
+        description: 'Selecciona efectivo, tarjeta o transferencia y captura el monto recibido. Si el cliente paga con varios métodos, puedes combinarlos.',
+        wait: true,
+        interactive: true,
+        // The registered payments list appears as soon as a method is picked.
+        advanceOn: '[data-tour="payment-added"]',
+    },
+    {
+        target: '[data-tour="payment-confirm"]',
+        icon: 'pi pi-check-circle',
+        title: 'Finaliza el cobro',
+        description: 'Revisa el total y confirma. La venta queda registrada con su ticket listo para imprimir. ¡Listo!',
+        wait: true,
+        interactive: true,
+    },
+];
+
+/** Confirming the payment closes the walk: the sale is already the last step. */
+const finishPosTour = () => {
+    if (!posTourVisible.value) return;
+
+    posTour.value?.finish();
+};
+
+/** Starts the tour only once the register is open: without a session there is no sale to explain. */
+const startPosTourIfPending = () => {
+    if (!props.activeSession) return;
+    if (!consumePosTourPending()) return;
+
+    posTourVisible.value = true;
+};
 const isOrderModalVisible = ref(false);
 // Pago inmediato: the payment modal opens before the order exists, so the order
 // payload waits here until the cashier registers the money collected.
@@ -125,6 +230,13 @@ onMounted(() => {
     if (savedPending) {
         try { pendingCarts.value = JSON.parse(savedPending); } catch (e) { console.error('Error restaurando carritos pendientes', e); }
     }
+
+    startPosTourIfPending();
+});
+
+// A closed register shows the "abrir caja" panel, so the tour waits for the session.
+watch(() => props.activeSession, (session) => {
+    if (session) startPosTourIfPending();
 });
 
 watch(cartItems, (newVal) => {
@@ -660,6 +772,8 @@ const handleCheckout = (checkoutData) => {
 
     form.post(route(routeName), {
         onSuccess: () => {
+            // The walk ends with the sale it just taught.
+            finishPosTour();
             clearCart();
             page.props.flash.success = null;
             // MODIFICACIÓN CLAVE: recarga manteniendo filtros pero forzando fresh data
@@ -867,5 +981,8 @@ usePosShortcuts({
             :can-configure="canConfigureScale" />
 
         <VirtualNumpad />
+
+        <!-- Recorrido guiado de la venta: catálogo, carrito, cliente y cobro -->
+        <ProductTour ref="posTour" v-model:visible="posTourVisible" :steps="posTourSteps" />
     </AppLayout>
 </template>

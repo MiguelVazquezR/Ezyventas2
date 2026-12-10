@@ -10,6 +10,12 @@ import TableCardList from '@/Components/Tables/TableCardList.vue';
 import EmptyState from '@/Components/Tables/EmptyState.vue';
 import { dataTablePt, menuPt, selectPt, tagPt } from '@/Components/Tables/pt';
 import { usePermissions } from '@/Composables';
+import { TEMPLATE_TYPE_CATALOG } from '@/Support/printing/templateTypes';
+import {
+    TYPE_RANK_FIELD,
+    sortTemplates,
+    withTypeRank,
+} from '@/Support/printing/templateOrder';
 
 const props = defineProps({
     templates: { type: Array, default: () => [] },
@@ -23,12 +29,7 @@ const { hasPermission } = usePermissions();
 // ──────────────────────────────────────
 // Catálogos de presentación
 // ──────────────────────────────────────
-const TYPE_CATALOG = {
-    ticket_venta: { label: 'Ticket de venta', icon: 'pi pi-receipt', severity: 'info' },
-    etiqueta: { label: 'Etiqueta', icon: 'pi pi-tags', severity: 'warn' },
-    cotizacion: { label: 'Cotización', icon: 'pi pi-file-pdf', severity: 'danger' },
-    recibo_servicio: { label: 'Recibo de servicio', icon: 'pi pi-wrench', severity: 'success' },
-};
+const TYPE_CATALOG = TEMPLATE_TYPE_CATALOG;
 
 const UNKNOWN_TYPE = { label: 'Sin tipo', icon: 'pi pi-file', severity: 'secondary' };
 
@@ -45,7 +46,14 @@ const CONTEXT_CATALOG = {
 
 const typeConfig = (type) => TYPE_CATALOG[type] ?? UNKNOWN_TYPE;
 
-const contextLabel = (contextType) => CONTEXT_CATALOG[contextType] ?? 'General';
+// A template prints in one or several modules, so the label lists all of them.
+const templateContexts = (template) =>
+    template.context_types?.length ? template.context_types : [template.context_type ?? 'general'];
+
+const contextLabel = (template) =>
+    templateContexts(template)
+        .map((contextType) => CONTEXT_CATALOG[contextType] ?? 'General')
+        .join(' · ');
 
 // El límite llega como -1 cuando el plan no lo restringe.
 const limitReached = computed(
@@ -118,7 +126,7 @@ const filteredTemplates = computed(() => {
             return false;
         }
 
-        if (filters.contextType && template.context_type !== filters.contextType) {
+        if (filters.contextType && !templateContexts(template).includes(filters.contextType)) {
             return false;
         }
 
@@ -141,7 +149,7 @@ const filteredTemplates = computed(() => {
         const haystack = [
             template.name,
             typeConfig(template.type).label,
-            contextLabel(template.context_type),
+            contextLabel(template),
             ...(template.branches ?? []).map((branch) => branch.name),
         ];
 
@@ -168,20 +176,24 @@ const emptyMessage = computed(() => (hasActiveQuery.value
 // ──────────────────────────────────────
 // Orden
 // ──────────────────────────────────────
-const sortField = ref('created_at');
-const sortOrder = ref(-1); // 1 = ascendente, -1 = descendente
+// By default the templates are grouped by type: a merchant finds the tickets
+// together and the labels together instead of a list that looks shuffled
+// (several templates share the same creation second, so ordering by date alone
+// left them in an arbitrary order).
+const sortField = ref(TYPE_RANK_FIELD);
+const sortOrder = ref(1); // 1 = ascendente, -1 = descendente
 
 const sortOptions = [
+    { label: 'Tipo de documento', value: `${TYPE_RANK_FIELD}:asc` },
     { label: 'Más recientes', value: 'created_at:desc' },
     { label: 'Más antiguas', value: 'created_at:asc' },
     { label: 'Nombre (A-Z)', value: 'name:asc' },
     { label: 'Nombre (Z-A)', value: 'name:desc' },
-    { label: 'Tipo de documento', value: 'type:asc' },
     { label: 'Autoselección primero', value: 'is_default:desc' },
 ];
 
 const sortValue = computed({
-    get: () => `${sortField.value ?? 'created_at'}:${sortOrder.value === 1 ? 'asc' : 'desc'}`,
+    get: () => `${sortField.value ?? TYPE_RANK_FIELD}:${sortOrder.value === 1 ? 'asc' : 'desc'}`,
     set: (value) => {
         const [field, order] = String(value ?? '').split(':');
 
@@ -194,29 +206,16 @@ const sortValue = computed({
     },
 });
 
+/** Active column and direction, read by the comparator of the support module. */
+const activeSort = computed(() => ({ field: sortField.value, order: sortOrder.value }));
+
 // La tabla ordena con PrimeVue; las tarjetas de móvil replican el mismo criterio.
-const compareTemplates = (first, second) => {
-    const direction = sortOrder.value === 1 ? 1 : -1;
+const sortedTemplates = computed(() => sortTemplates(filteredTemplates.value, activeSort.value));
 
-    if (!sortField.value) {
-        return new Date(second.created_at ?? 0) - new Date(first.created_at ?? 0);
-    }
-
-    if (sortField.value === 'created_at') {
-        return (new Date(first.created_at ?? 0) - new Date(second.created_at ?? 0)) * direction;
-    }
-
-    if (sortField.value === 'is_default') {
-        return (Number(first.is_default) - Number(second.is_default)) * direction;
-    }
-
-    const left = String(first[sortField.value] ?? '');
-    const right = String(second[sortField.value] ?? '');
-
-    return left.localeCompare(right, 'es', { sensitivity: 'base' }) * direction;
-};
-
-const sortedTemplates = computed(() => [...filteredTemplates.value].sort(compareTemplates));
+// The table sorts on its own, so it receives the place of the type as a field:
+// the column "Tipo" is sortable without exposing the internal name of the type.
+// The base list is already ordered, which settles the ties of PrimeVue.
+const tableTemplates = computed(() => sortTemplates(withTypeRank(filteredTemplates.value), activeSort.value));
 
 // ──────────────────────────────────────
 // Crear, editar, autoselección y eliminar
@@ -439,14 +438,14 @@ const defaultDotClass = (isDefault) => (isDefault
             <!-- Tabla de plantillas (escritorio) -->
             <div class="hidden md:block bg-panel dark:bg-[#232323] border border-gray-200 dark:border-[#3a3a3a] rounded-border overflow-hidden">
                 <DataTable
-                    :value="filteredTemplates"
+                    :value="tableTemplates"
                     v-model:sort-field="sortField"
                     v-model:sort-order="sortOrder"
                     dataKey="id"
                     removableSort
                     rowHover
                     :class="canEditTemplates ? 'cursor-pointer' : ''"
-                    tableStyle="min-width: 58rem"
+                    tableStyle="min-width: 60rem"
                     :pt="dataTablePt"
                     @row-click="onRowClick"
                 >
@@ -458,22 +457,21 @@ const defaultDotClass = (isDefault) => (isDefault
                                     <span class="font-medium text-gray-900 dark:text-white truncate">{{ data.name }}</span>
                                     <span class="text-2xs text-gray-500 uppercase tracking-widest flex items-center gap-1 min-w-0">
                                         <i class="pi pi-box !text-3xs shrink-0"></i>
-                                        <span class="truncate">{{ contextLabel(data.context_type) }}</span>
+                                        <span class="truncate">{{ contextLabel(data) }}</span>
                                     </span>
                                 </div>
                             </div>
                         </template>
                     </Column>
 
-                    <Column field="type" header="Tipo" sortable style="min-width: 12rem">
+                    <Column :field="TYPE_RANK_FIELD" header="Tipo" sortable style="min-width: 14rem">
                         <template #body="{ data }">
                             <Tag
                                 :value="typeConfig(data.type).label"
                                 :severity="typeConfig(data.type).severity"
+                                :icon="typeConfig(data.type).icon"
                                 :pt="tagPt"
-                            >
-                                <i :class="typeConfig(data.type).icon" class="mr-1"></i>
-                            </Tag>
+                            />
                         </template>
                     </Column>
 
@@ -564,7 +562,7 @@ const defaultDotClass = (isDefault) => (isDefault
             >
                 <template #item="{ item: template }">
                     <div @click="openTemplate(template)">
-                        <div class="flex items-start justify-between gap-2">
+                        <div class="flex flex-wrap items-start justify-between gap-2">
                             <div class="min-w-0">
                                 <div class="flex items-center gap-1.5 min-w-0">
                                     <span class="w-1.5 h-1.5 rounded-full shrink-0" :class="defaultDotClass(template.is_default)"></span>
@@ -572,17 +570,16 @@ const defaultDotClass = (isDefault) => (isDefault
                                 </div>
                                 <p class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0 mt-1 flex items-center gap-1 min-w-0">
                                     <i class="pi pi-box !text-3xs shrink-0"></i>
-                                    <span class="truncate">{{ contextLabel(template.context_type) }}</span>
+                                    <span class="truncate">{{ contextLabel(template) }}</span>
                                 </p>
                             </div>
                             <Tag
                                 :value="typeConfig(template.type).label"
                                 :severity="typeConfig(template.type).severity"
+                                :icon="typeConfig(template.type).icon"
                                 :pt="tagPt"
                                 class="shrink-0"
-                            >
-                                <i :class="typeConfig(template.type).icon" class="mr-1"></i>
-                            </Tag>
+                            />
                         </div>
 
                         <div class="mt-3 flex flex-wrap gap-1.5">

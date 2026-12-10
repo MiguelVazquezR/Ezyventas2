@@ -1,11 +1,14 @@
 <script setup>
-import { Link, router } from '@inertiajs/vue3';
+import { Link, router, usePage } from '@inertiajs/vue3';
 import { computed, ref } from 'vue';
 import axios from 'axios';
 import AppLayout from '@/Layouts/AppLayout.vue';
 import BankAccountHistoryModal from '@/Components/BankAccountHistoryModal.vue';
 import BankAccountTransferModal from '@/Components/BankAccountTransferModal.vue';
 import BannerOverlay from '@/Components/BannerOverlay.vue';
+import WelcomeCelebration from '@/Components/Onboarding/WelcomeCelebration.vue';
+import ProductTour from '@/Components/Onboarding/ProductTour.vue';
+import { clearPosTourPending, markPosTourPending } from '@/Composables/posTour';
 import { usePermissions } from '@/Composables';
 
 const props = defineProps({
@@ -19,6 +22,60 @@ const props = defineProps({
 });
 
 const { hasPermission } = usePermissions();
+
+// --- Animated welcome (only once, right after the onboarding) ---
+// The onboarding controller leaves this payload in the flash bag: the confetti
+// plays and, once dismissed, the panel is simply revealed without a reload.
+const page = usePage();
+const celebration = page.props.flash?.welcome_celebration ?? null;
+const showCelebration = ref(!!celebration);
+
+// --- Guided tour: trial mode, the topbar and the way into the point of sale ---
+// It runs once, right after the welcome animation, so a brand new account knows
+// what the sample data is, how to leave the trial and where to start selling.
+const tourVisible = ref(false);
+
+const tourSteps = [
+    {
+        target: '[data-tour="demo-mode"]',
+        icon: 'pi pi-shield',
+        title: 'Estás en modo prueba',
+        description: 'Tu cuenta viene con productos, clientes y ventas de ejemplo para que practiques sin riesgo. Todo lo que registres aquí es de prueba.',
+    },
+    {
+        target: '[data-tour="demo-mode"]',
+        icon: 'pi pi-power-off',
+        title: 'Desactivar el modo prueba',
+        description: 'Cuando estés listo para vender en serio, toca "Modo prueba" y confirma. Se eliminan los datos de ejemplo, se conserva lo que tú registraste y la acción no se puede revertir.',
+    },
+    {
+        target: '[data-tour="topbar"]',
+        icon: 'pi pi-desktop',
+        title: 'La barra superior',
+        description: 'Desde aquí abres el asistente de IA con Ctrl + K, revisas el modo prueba, ves tus notificaciones y administras tu sucursal y tu cuenta.',
+        placement: 'bottom',
+    },
+    {
+        target: '[data-tour="pos-menu"]',
+        icon: 'pi pi-shop',
+        title: 'Empieza a vender',
+        description: 'Toca "Punto de venta" para abrir la caja: te espera un recorrido corto por el catálogo, el carrito y el cobro.',
+        placement: 'right',
+        // The merchant clicks the real menu entry: the POS picks the next tour up.
+        interactive: true,
+        onEnter: markPosTourPending,
+    },
+];
+
+const onCelebrationClosed = () => {
+    showCelebration.value = false;
+    tourVisible.value = true;
+};
+
+const onTourSkipped = () => {
+    // Without the tour there is no handoff: the POS must not start on its own.
+    clearPosTourPending();
+};
 
 // --- Estado del banner ---
 const showBanner = ref(!!props.activeBanner);
@@ -194,6 +251,18 @@ const getExpirationSeverity = (days) => {
             :banner="activeBanner"
             @dismissed="onBannerDismissed"
         />
+
+        <!-- Animación de bienvenida: confeti y agradecimiento al terminar el onboarding -->
+        <WelcomeCelebration
+            v-if="showCelebration && celebration"
+            :user-name="celebration.user_name"
+            :business-name="celebration.business_name"
+            :message="celebration.message"
+            @close="onCelebrationClosed"
+        />
+
+        <!-- Recorrido guiado: modo prueba, barra superior y entrada al punto de venta -->
+        <ProductTour v-model:visible="tourVisible" :steps="tourSteps" @skip="onTourSkipped" />
 
         <div class="p-4 md:p-6 lg:p-8 space-y-6 max-w-[1600px] mx-auto">
 
@@ -433,7 +502,7 @@ const getExpirationSeverity = (days) => {
                                     class="flex items-center gap-4 hover:bg-gray-50 dark:hover:bg-[#1a1a1a] p-3 rounded-2xl transition-colors group">
                                     <div class="relative">
                                         <img v-if="product.image" :src="product.image" :alt="product.name"
-                                            class="w-12 h-12 rounded-xl object-cover shadow-sm group-hover:shadow-md transition-shadow">
+                                            class="w-12 h-12 rounded-xl bg-product-image dark:bg-[#1a1a1a] object-cover shadow-sm group-hover:shadow-md transition-shadow">
                                         <Avatar v-else :label="getInitials(product.name)" shape="circle" size="large" />
                                         <div class="absolute -top-2 -right-2 w-5 h-5 bg-gray-900 dark:bg-white text-white dark:text-gray-900 rounded-full flex items-center justify-center text-2xs font-bold shadow-sm">
                                             {{ index + 1 }}
@@ -468,7 +537,7 @@ const getExpirationSeverity = (days) => {
                                 <Link :href="route('products.show', product.id)"
                                     class="flex items-center gap-4 hover:bg-gray-50 dark:hover:bg-[#1a1a1a] p-3 rounded-2xl transition-colors">
                                     <img v-if="product.image" :src="product.image" :alt="product.name"
-                                        class="w-10 h-10 rounded-xl object-cover grayscale opacity-70">
+                                        class="w-10 h-10 rounded-xl bg-product-image dark:bg-[#1a1a1a] object-cover grayscale opacity-70">
                                     <Avatar v-else :label="getInitials(product.name)" shape="circle" />
                                     <div class="flex-grow overflow-hidden">
                                         <p class="font-medium text-sm text-gray-900 dark:text-gray-300 truncate">{{ product.name }}</p>

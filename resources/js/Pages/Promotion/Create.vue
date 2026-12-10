@@ -15,14 +15,6 @@ const props = defineProps({
     otherProducts: { type: Array, default: () => [] },
 });
 
-const home = ref({ icon: 'pi pi-home', url: route('dashboard') });
-
-const breadcrumbItems = computed(() => [
-    { label: 'Productos', url: route('products.index') },
-    { label: props.product.name, url: route('products.show', props.product.id) },
-    { label: 'Nueva promoción' },
-]);
-
 const promotionTypes = [
     { label: 'Descuento en este producto', value: 'ITEM_DISCOUNT' },
     { label: 'Compra X, llévate Y', value: 'BOGO' },
@@ -121,8 +113,6 @@ const cancel = () => router.visit(route('products.show', props.product.id));
             submit-label="Crear promoción" submit-label-compact="Crear" @submit="submit" @cancel="cancel" />
 
         <div class="mx-auto w-full max-w-3xl pb-8">
-            <Breadcrumb :home="home" :model="breadcrumbItems" class="!p-0 mb-4" />
-
             <form class="flex flex-col gap-4" @submit.prevent="submit">
                 <FormSectionCard title="Información general"
                     description="Cómo se llama la promoción y si debe mostrarse a los clientes.">

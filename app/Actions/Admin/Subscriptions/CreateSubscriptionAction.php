@@ -10,7 +10,6 @@ use App\Models\User;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Str;
 
 class CreateSubscriptionAction
 {
@@ -32,7 +31,7 @@ class CreateSubscriptionAction
                 'contact_phone'          => $data['contact_phone'] ?? null,
                 'tax_id'                 => $data['tax_id'] ?? null,
                 'address'                => $data['address'] ?? null,
-                'slug'                   => Str::slug($data['business_name']),
+                'slug'                   => Subscription::generateUniqueSlug($data['business_name']),
                 'status'                 => 'activo',
                 'onboarding_completed_at' => $onboardingCompletedAt,
             ]);

@@ -239,7 +239,7 @@ const paginatorPt = {
                                         </div>
 
                                         <!-- Imagen -->
-                                        <div class="relative h-40 flex items-center justify-center p-4 bg-white dark:bg-[#232323] border-b border-gray-100 dark:border-[#2a2a2a] shrink-0" :class="item.is_imported ? 'mt-6' : ''">
+                                        <div class="relative h-40 flex items-center justify-center p-4 bg-product-image dark:bg-[#232323] border-b border-gray-100 dark:border-[#2a2a2a] shrink-0" :class="item.is_imported ? 'mt-6' : ''">
                                             <img v-if="item.image_url" :src="item.image_url" class="max-h-full max-w-full object-contain mix-blend-multiply dark:mix-blend-normal" :class="item.is_imported ? 'grayscale-[0.5]' : ''" />
                                             <i v-else class="pi pi-image !text-4xl text-gray-300 dark:text-gray-600"></i>
 

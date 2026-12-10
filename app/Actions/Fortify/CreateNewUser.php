@@ -2,6 +2,7 @@
 
 namespace App\Actions\Fortify;
 
+use App\Actions\Demo\SeedDemoDataAction;
 use App\Enums\BillingPeriod;
 use App\Enums\PlanItemType;
 use App\Models\PlanItem;
@@ -21,6 +22,22 @@ use Laravel\Jetstream\Jetstream;
 class CreateNewUser implements CreatesNewUsers
 {
     use PasswordValidationRules;
+
+    /**
+     * Plan item that caps how many print templates an account can save.
+     */
+    private const TRIAL_TEMPLATE_LIMIT_KEY = 'limit_print_templates';
+
+    /**
+     * Templates the trial mode seeds on both the point of sale and the sales
+     * history. The starting version includes them, so the account is not born
+     * over its own limit.
+     */
+    private const TRIAL_TEMPLATE_COUNT = 5;
+
+    public function __construct(
+        private readonly SeedDemoDataAction $seedDemoDataAction,
+    ) {}
 
     /**
      * Validate and create a newly registered user and their subscription.
@@ -53,9 +70,13 @@ class CreateNewUser implements CreatesNewUsers
                 'business_name' => $input['business_name'],
                 'commercial_name' => $input['business_name'],
                 'contact_email' => $input['email'],
-                'slug' => Str::slug($input['business_name']),
+                'slug' => Subscription::generateUniqueSlug($input['business_name']),
                 'status' => 'activo', // Asumiendo 'activo' como string. Usa un Enum si lo tienes.
             ]);
+
+            // 1.1 Modo prueba: la cuenta nace con datos de ejemplo para que el
+            // comerciante vea el sistema funcionando y lo apague cuando quiera.
+            $subscription->enableDemoMode();
 
             // 1.5 Registrar el referido pendiente (estado 'trial') si trae cupón.
             if ($referralCode) {
@@ -93,7 +114,7 @@ class CreateNewUser implements CreatesNewUsers
                     'item_type' => $item->type,
                     'name' => $item->name,
                     // Si es un módulo, cantidad es 1. Si es límite, usa la cantidad de 'meta'.
-                    'quantity' => $item->type == PlanItemType::MODULE ? 1 : ($item->meta['quantity'] ?? 1),
+                    'quantity' => $this->initialQuantity($item),
                     'unit_price' => $item->monthly_price,
                     'billing_period' => BillingPeriod::MONTHLY,
                 ];
@@ -101,8 +122,33 @@ class CreateNewUser implements CreatesNewUsers
 
             $version->items()->createMany($itemsData->toArray());
 
+            // 6. Datos de ejemplo del modo prueba: catálogo, clientes, caja y
+            // plantillas de impresión, marcados para poder retirarlos después.
+            $this->seedDemoDataAction->execute($branch);
+
             return $user;
         });
+    }
+
+    /**
+     * Quantity of a plan item in the starting version. A module is always one;
+     * a limit takes the quantity declared in its metadata, except the print
+     * templates: the trial seeds five of them, so the version has to include
+     * them or the account would be born over its own limit.
+     */
+    protected function initialQuantity(PlanItem $item): int
+    {
+        if ($item->type == PlanItemType::MODULE) {
+            return 1;
+        }
+
+        $quantity = (int) ($item->meta['quantity'] ?? 1);
+
+        if ($item->key === self::TRIAL_TEMPLATE_LIMIT_KEY) {
+            return max($quantity, self::TRIAL_TEMPLATE_COUNT);
+        }
+
+        return $quantity;
     }
 
     /**

@@ -20,12 +20,17 @@ class EscPosImageRasterizer
     /**
      * Bytes of the image command, or null when the image cannot be used (a
      * broken logo must never stop the ticket from printing).
+     *
+     * @param  int  $maxWidthDots  widest the image may print (dots)
+     * @param  int|null  $canvasWidthDots  width of the raster: the image is
+     *                                     centered on it, so a logo printed
+     *                                     smaller keeps the ticket aligned
      */
-    public static function command(string $url, int $paperWidthDots): ?string
+    public static function command(string $url, int $maxWidthDots, ?int $canvasWidthDots = null): ?string
     {
         // The image is centered on a canvas as wide as the paper, so every row
         // of the raster has the same size and the ticket stays aligned.
-        $bitmap = MonochromeBitmap::fromUrl($url, $paperWidthDots, $paperWidthDots);
+        $bitmap = MonochromeBitmap::fromUrl($url, $maxWidthDots, $canvasWidthDots ?? $maxWidthDots);
 
         if ($bitmap === null) {
             return null;

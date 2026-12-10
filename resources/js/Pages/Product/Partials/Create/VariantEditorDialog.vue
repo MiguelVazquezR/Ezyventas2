@@ -234,7 +234,7 @@ const priceTiers = computed(() => props.form.price_tiers ?? []);
 
                 <div class="flex flex-wrap items-center gap-3 rounded-2xl border border-gray-200 p-3 dark:border-[#3a3a3a]">
                     <div
-                        class="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-dashed border-gray-300 bg-gray-50 dark:border-[#3a3a3a] dark:bg-[#1a1a1a]">
+                        class="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-dashed border-gray-300 bg-product-image dark:border-[#3a3a3a] dark:bg-[#1a1a1a]">
                         <img v-if="imagePreview" :src="imagePreview" alt="" class="h-full w-full object-cover" />
                         <i v-else class="pi pi-image !text-lg text-gray-400" aria-hidden="true"></i>
                     </div>

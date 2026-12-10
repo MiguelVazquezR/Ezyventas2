@@ -26,15 +26,6 @@ const tagPt = {
 };
 
 // ──────────────────────────────────────
-// Breadcrumb
-// ──────────────────────────────────────
-const home = ref({ icon: 'pi pi-home', url: route('admin.reports.index') });
-const breadcrumbItems = ref([
-    { label: 'Administración' },
-    { label: 'Cuentas PAC' },
-]);
-
-// ──────────────────────────────────────
 // Status helpers
 // ──────────────────────────────────────
 function statusLabel(status) {
@@ -178,7 +169,7 @@ function deactivate(account) {
 </script>
 
 <template>
-    <AppLayout :home="home" :breadcrumbItems="breadcrumbItems" title="Cuentas PAC">
+    <AppLayout title="Cuentas PAC">
         <div class="max-w-6xl mx-auto space-y-6">
 
             <!-- ── Header ──────────────────────────────── -->

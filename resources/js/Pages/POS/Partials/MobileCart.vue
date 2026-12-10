@@ -103,11 +103,11 @@ const handleCustomerCreated = (newCustomer) => {
 </script>
 
 <template>
-    <div class="flex h-full min-h-0 flex-col">
+    <div class="flex h-full min-h-0 flex-col" data-tour="pos-mobile-cart">
         <ConfirmPopup group="mobile-cart-clear" />
 
         <!-- CLIENTE O COMANDA -->
-        <div class="mb-2">
+        <div class="mb-2" data-tour="pos-customer-mobile">
             <template v-if="posMode === 'retail'">
                 <div v-if="!client" class="flex items-center gap-2">
                     <IconField iconPosition="left" class="w-full">
@@ -192,7 +192,7 @@ const handleCustomerCreated = (newCustomer) => {
                 </span>
             </div>
 
-            <Button label="Finalizar" icon="pi pi-arrow-right" iconPos="right" :disabled="!hasItems"
+            <Button label="Finalizar" icon="pi pi-arrow-right" iconPos="right" :disabled="!hasItems" data-tour="pos-mobile-checkout"
                 @click="emit('openSummary')" class="!shrink-0 !rounded-full !px-5 !py-2.5" />
         </div>
 

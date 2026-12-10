@@ -68,6 +68,11 @@
     --ez-page-background: 250 250 249;
     --ez-surface-background: 255 255 255;
     --ez-surface-inner: 237 240 245;
+
+    /* Matte backdrop behind product photos (#EEEEEE). Every screen that shows
+       a product image (POS, catalog, storefront) paints this same tone, so
+       cut-out photos blend with their frame. */
+    --ez-product-image: 238 238 238;
 }
 
 [class*="app-dark"] {

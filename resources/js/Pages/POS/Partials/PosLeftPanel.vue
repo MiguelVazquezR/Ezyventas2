@@ -44,7 +44,7 @@ const props = defineProps({
     mobileLayout: { type: Boolean, default: false },
 });
 
-const emit = defineEmits(['addToCart', 'resumeCart', 'deleteCart', 'productCreatedAndAddToCart', 'refreshSessionData', 'openCloseSessionModal', 'openHistoryModal', 'update:posMode', 'openScale', 'toggleFullscreen']);
+const emit = defineEmits(['addToCart', 'resumeCart', 'deleteCart', 'productCreatedAndAddToCart', 'refreshSessionData', 'openCloseSessionModal', 'openHistoryModal', 'update:posMode', 'openScale', 'toggleFullscreen', 'catalogDrawerToggled']);
 const confirm = useConfirm();
 const toast = useToast();
 const { isEnabled: numpadEnabled, toggle: toggleNumpad } = useVirtualNumpad();
@@ -120,6 +120,10 @@ const openCatalogDrawer = () => {
 const closeCatalogDrawer = () => {
     isCatalogDrawerVisible.value = false;
 };
+
+// The guided tour follows the drawer: it is the only way into the catalogue on
+// a phone, so the page needs to know when it opened and closed.
+watch(isCatalogDrawerVisible, (isOpen) => emit('catalogDrawerToggled', isOpen));
 
 onMounted(() => {
     window.addEventListener('keydown', handleGlobalKeyDown);
@@ -835,7 +839,7 @@ defineExpose({
             </div>
 
             <!-- DISPARADOR DE BÚSQUEDA (móvil): abre el catálogo en un cajón inferior -->
-            <button v-else type="button" @click="openCatalogDrawer" aria-label="Buscar productos"
+            <button v-else type="button" data-tour="pos-mobile-search" @click="openCatalogDrawer" aria-label="Buscar productos"
                 class="mb-2 flex w-full items-center gap-2 rounded-full border border-gray-100 bg-gray-50 px-3 py-2 text-left transition-colors active:bg-gray-100 dark:border-[#3a3a3a] dark:bg-[#1a1a1a] dark:active:bg-[#2a2a2a]">
                 <i class="pi pi-search !text-sm text-gray-500"></i>
                 <span class="min-w-0 flex-grow truncate text-sm text-gray-500 dark:text-gray-400">
@@ -1021,7 +1025,7 @@ defineExpose({
                         {{ cartItemCount }} {{ cartItemCount === 1 ? 'artículo en el carrito' : 'artículos en el carrito' }}
                     </span>
 
-                    <Button label="Ver carrito" icon="pi pi-shopping-cart" @click="closeCatalogDrawer"
+                    <Button label="Ver carrito" icon="pi pi-shopping-cart" data-tour="pos-mobile-view-cart" @click="closeCatalogDrawer"
                         class="!rounded-full !px-5" />
                 </div>
             </template>

@@ -7,6 +7,7 @@ import { useAiAssistant } from '@/Composables/useAiAssistant';
 
 // The topbar is now limited to the urgent actions: alerts and profile.
 import TopbarNotifications from './Partials/Topbar/TopbarNotifications.vue';
+import TopbarDemoMode from './Partials/Topbar/TopbarDemoMode.vue';
 import SupportModal from './Partials/Topbar/SupportModal.vue';
 
 const { isDarkTheme, setDarkMode, layoutState, toggleMenu } = useLayout();
@@ -236,7 +237,7 @@ const drawerPt = {
 </script>
 
 <template>
-    <div class="layout-topbar">
+    <div class="layout-topbar" data-tour="topbar">
         <!-- Menú lateral (escritorio): en tablet y móvil el acceso vive en la barra inferior -->
         <button type="button"
             class="hidden lg:inline-flex items-center justify-center w-10 h-10 shrink-0 rounded-2xl border border-gray-200 dark:border-[#3a3a3a] bg-white dark:bg-[#1a1a1a] text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white hover:bg-gray-50 dark:hover:bg-[#232323] hover:border-gray-300 dark:hover:border-[#4a4a4a] transition-colors"
@@ -304,6 +305,7 @@ const drawerPt = {
             <div class="hidden lg:block w-px h-6 bg-gray-200 dark:bg-[#3a3a3a] mx-1"></div>
 
             <!-- COMPONENTES MODULARES AISLADOS -->
+            <TopbarDemoMode />
             <TopbarNotifications />
 
             <!-- Menú Usuario (Mobile) -->

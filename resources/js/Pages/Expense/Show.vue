@@ -18,12 +18,6 @@ const toggleMenu = (event) => {
     menu.value.toggle(event);
 };
 
-const home = ref({ icon: 'pi pi-home', url: route('dashboard') });
-const breadcrumbItems = ref([
-    { label: 'Gastos', url: route('expenses.index') },
-    { label: props.expense.folio || 'Detalle del Gasto' }
-]);
-
 const toggleStatus = () => {
     router.patch(route('expenses.updateStatus', props.expense.id), {}, {
         preserveScroll: true,
@@ -106,9 +100,6 @@ const menuPt = {
     <Head :title="`Gasto: ${expense.folio || expense.id}`" />
     <AppLayout>
         <div class="p-4 md:p-6 lg:p-8 max-w-[1600px] mx-auto space-y-6">
-
-            <!-- Breadcrumb -->
-            <Breadcrumb :home="home" :model="breadcrumbItems" class="!p-0" />
 
             <!-- Header Tesla UI -->
             <div class="bg-white dark:bg-[#232323] p-6 lg:p-8 rounded-3xl border border-gray-100 dark:border-[#3a3a3a] flex flex-col md:flex-row justify-between items-start md:items-center gap-6">

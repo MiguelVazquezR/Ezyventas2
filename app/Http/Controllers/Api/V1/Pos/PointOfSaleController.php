@@ -158,7 +158,7 @@ class PointOfSaleController extends Controller
             'data_source_id' => $transaction->id,
             'template_ids' => $user->branch->printTemplates()
                 ->whereIn('type', [TemplateType::SALE_TICKET, TemplateType::LABEL])
-                ->whereIn('context_type', [TemplateContextType::POS, TemplateContextType::GENERAL])
+                ->forContexts(TemplateContextType::POS, TemplateContextType::GENERAL)
                 ->pluck('print_templates.id')
                 ->all(),
         ];

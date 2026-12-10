@@ -1,6 +1,8 @@
 import { computed, ref, onMounted, onUnmounted } from 'vue';
 import { useToast } from 'primevue/usetoast';
 
+import { base64ToBytes, writeInBlocks } from '@/Support/printing/bluetoothTransfer';
+
 /**
  * Composable para impresión térmica vía Web Bluetooth API.
  *
@@ -206,6 +208,55 @@ export function useBluetoothPrinter() {
         }
     }
 
+    // The GATT link can stay up without a writable characteristic (and the other
+    // way around), so the printer counts as ready only when both exist.
+    function isConnected() {
+        return !!device.value && !!writableChar.value;
+    }
+
+    const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+    // Chrome tends to refuse the first GATT connect right after the previous
+    // link dropped, so one short retry saves the merchant from scanning again.
+    const RECONNECT_ATTEMPTS = 2;
+    const RECONNECT_RETRY_MS = 400;
+
+    /**
+     * Connects to the saved printer using the permission the browser kept.
+     *
+     * Returns the outcome instead of throwing so both callers can react: the
+     * silent one stays quiet, the manual one falls back to the device picker.
+     */
+    async function connectSavedDevice(saved) {
+        const devices = await navigator.bluetooth.getDevices();
+        const match = devices.find((item) => saved.id && item.id === saved.id)
+            ?? devices.find((item) => saved.name && item.name === saved.name);
+
+        if (!match) {
+            logger.info('La impresora guardada no está disponible en este navegador.');
+
+            return { ok: false, reason: 'missing' };
+        }
+
+        for (let attempt = 1; attempt <= RECONNECT_ATTEMPTS; attempt++) {
+            try {
+                await connectToDevice(match);
+
+                return { ok: true };
+            } catch (e) {
+                logger.warn(`Intento ${attempt} de reconexión fallido:`, e);
+
+                if (attempt === RECONNECT_ATTEMPTS) {
+                    return { ok: false, reason: 'gatt', error: e };
+                }
+
+                await delay(RECONNECT_RETRY_MS);
+            }
+        }
+
+        return { ok: false, reason: 'gatt' };
+    }
+
     /**
      * Reconnects to the printer that was already paired in this browser.
      *
@@ -226,24 +277,20 @@ export function useBluetoothPrinter() {
         isConnecting.value = true;
 
         try {
-            const devices = await navigator.bluetooth.getDevices();
-            const match = devices.find((item) => saved.id && item.id === saved.id)
-                ?? devices.find((item) => saved.name && item.name === saved.name);
+            const result = await connectSavedDevice(saved);
 
-            if (!match) {
-                logger.info('La impresora guardada no está disponible en este navegador.');
+            if (!result.ok) {
+                disconnect();
 
                 return false;
             }
 
-            await connectToDevice(match);
-            logger.info(`Reconexión automática con ${match.name ?? 'la impresora guardada'}.`);
+            logger.info(`Reconexión con ${device.value?.name ?? 'la impresora guardada'}.`);
 
             return true;
         } catch (e) {
             logger.warn('No se pudo reconectar con la impresora guardada:', e);
-            device.value = null;
-            writableChar.value = null;
+            disconnect();
 
             return false;
         } finally {
@@ -251,43 +298,111 @@ export function useBluetoothPrinter() {
         }
     }
 
+    /**
+     * Manual reconnect, triggered by the button so a user gesture is available.
+     *
+     * When the browser still remembers the printer the GATT link is restored in
+     * place. When the permission was dropped only the picker can bring it back,
+     * and the picker is opened here while the click activation is still alive
+     * instead of leaving the button doing nothing.
+     */
+    async function reconnect() {
+        error.value = null;
+
+        const saved = savedDevice.value;
+        const canLookup = !!saved && typeof navigator?.bluetooth?.getDevices === 'function';
+
+        if (!canLookup) {
+            logger.info('No hay impresora guardada: se abre el selector de dispositivos.');
+            await scanAndConnect();
+
+            return isConnected();
+        }
+
+        isConnecting.value = true;
+
+        let outcome;
+
+        try {
+            outcome = await connectSavedDevice(saved);
+        } catch (e) {
+            logger.warn('No se pudo leer la impresora guardada:', e);
+            outcome = { ok: false, reason: 'lookup' };
+        } finally {
+            isConnecting.value = false;
+        }
+
+        if (outcome.ok) {
+            toast.add({
+                severity: 'success',
+                summary: 'Impresora conectada',
+                detail: `${device.value?.name ?? 'La impresora'} lista para imprimir.`,
+                life: 3000,
+            });
+
+            return true;
+        }
+
+        disconnect();
+
+        // The browser forgot the printer, so the picker is the only way back and
+        // the click still grants the activation requestDevice() needs.
+        if (outcome.reason !== 'gatt') {
+            logger.info('La impresora guardada ya no está disponible: se abre el selector.');
+            await scanAndConnect();
+
+            return isConnected();
+        }
+
+        // Known device that refused the link: the merchant has to wake it up.
+        error.value = 'No se pudo conectar con la impresora. Verifica que esté encendida y cerca; si sigue igual, búscala de nuevo.';
+        toast.add({
+            severity: 'error',
+            summary: 'No se pudo reconectar',
+            detail: error.value,
+            life: 6000,
+        });
+
+        return false;
+    }
+
     // --- Enviar comandos crudos (Base64 decodificado a bytes) ---
+
+    // The paper still feeds when the last block resolves, so the dialog waits a
+    // breath before it says the ticket is done.
+    const FINAL_SETTLE_MS = 120;
+
     async function sendRawCommands(base64Data) {
         if (!writableChar.value) {
             throw new Error('Impresora Bluetooth no conectada.');
         }
 
-        // Decodificar Base64 a Uint8Array
-        const binaryString = atob(base64Data);
-        const bytes = new Uint8Array(binaryString.length);
-        for (let i = 0; i < binaryString.length; i++) {
-            bytes[i] = binaryString.charCodeAt(i);
-        }
-
+        const bytes = base64ToBytes(base64Data);
         const char = writableChar.value;
         const method = char.properties.writeWithoutResponse
             ? 'writeValueWithoutResponse'
             : 'writeValue';
 
-        const CHUNK_SIZE = 20; // Seguro para la mayoría de impresoras térmicas BT
+        logger.info(`Enviando ${bytes.byteLength} bytes vía Bluetooth (método: ${method}).`);
 
-        logger.info(`Enviando ${bytes.byteLength} bytes vía Bluetooth (método: ${method}, chunks: ${CHUNK_SIZE})`);
+        const started = performance.now();
+        let sent;
 
-        let offset = 0;
-        while (offset < bytes.byteLength) {
-            const chunk = bytes.slice(offset, offset + CHUNK_SIZE);
-            offset += chunk.byteLength;
-            try {
-                await char[method](chunk);
-                // Pausa vital para impresoras térmicas lentas
-                await new Promise(resolve => setTimeout(resolve, 25));
-            } catch (e) {
-                logger.error('Error enviando chunk Bluetooth:', e);
-                throw new Error(`Error al enviar datos: ${e.message}`);
-            }
+        try {
+            sent = await writeInBlocks(char, method, bytes, ({ from, to, error }) => {
+                logger.warn(`Bloque de ${from} bytes rechazado (${error.message}): se reintenta de ${to}.`);
+            });
+        } catch (e) {
+            logger.error('Error enviando datos Bluetooth:', e);
+            throw e;
         }
 
-        logger.info('Todos los datos enviados correctamente.');
+        await delay(FINAL_SETTLE_MS);
+
+        logger.info(
+            `${bytes.byteLength} bytes enviados en ${sent.writes} bloques de `
+            + `${sent.blockSize} en ${Math.round(performance.now() - started)} ms.`,
+        );
     }
 
     // --- Desconexión ---
@@ -333,11 +448,12 @@ export function useBluetoothPrinter() {
         error,
         isSupported,
         isSecure,
-        isConnected: () => !!device.value && !!writableChar.value,
+        isConnected,
 
         // Acciones
         scanAndConnect,
         trySilentReconnect,
+        reconnect,
         sendRawCommands,
         disconnect,
     };

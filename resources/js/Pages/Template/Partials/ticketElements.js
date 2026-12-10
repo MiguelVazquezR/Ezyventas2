@@ -84,9 +84,9 @@ function defaultData(type) {
         case 'text':
             return { text: '{{negocio.nombre}}', align: 'center' };
         case 'image':
-            return { url: '', align: 'center' };
+            return { url: '', align: 'center', widthPercent: 100 };
         case 'local_image':
-            return { url: '', align: 'center' };
+            return { url: '', align: 'center', widthPercent: 100 };
         case 'barcode':
             return { type: 'CODE128', value: '{{v.folio}}', align: 'center', height: 80 };
         case 'qr':

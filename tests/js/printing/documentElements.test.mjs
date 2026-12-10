@@ -2,14 +2,20 @@ import test, { describe } from 'node:test';
 import assert from 'node:assert/strict';
 
 import {
+    COLUMN_KIND_OPTIONS,
     DOCUMENT_ALIGN_OPTIONS,
+    DOCUMENT_COLUMN_COUNT_OPTIONS,
     DOCUMENT_ELEMENT_TYPES,
+    MAX_DOCUMENT_COLUMNS,
     SHAPE_OPTIONS,
+    columnItems,
     createDocumentElement,
     documentElementMeta,
     elementLabel,
     elementSummary,
     isAbsoluteElement,
+    normalizeDocumentElement,
+    resizeColumnItems,
     sampleQuoteBreakdown,
     sampleQuoteRows,
     stripHtml,
@@ -23,7 +29,7 @@ describe('document element catalog', () => {
             [
                 'rich_text',
                 'quote_table',
-                'columns_2',
+                'columns',
                 'separator',
                 'spacer',
                 'signature',
@@ -39,7 +45,7 @@ describe('document element catalog', () => {
             .filter((type) => type.positionType === 'absolute')
             .map((type) => type.id);
 
-        assert.deepEqual(flow, ['rich_text', 'quote_table', 'columns_2', 'separator', 'spacer', 'signature']);
+        assert.deepEqual(flow, ['rich_text', 'quote_table', 'columns', 'separator', 'spacer', 'signature']);
         assert.deepEqual(absolute, ['image', 'shape']);
     });
 
@@ -96,7 +102,7 @@ describe('document element catalog', () => {
 
     test('summarizes a block with the sample data', () => {
         assert.equal(elementSummary(createDocumentElement('rich_text')), 'Abarrotes La Esquina');
-        assert.equal(elementSummary(createDocumentElement('columns_2')), 'Dos columnas de información');
+        assert.equal(elementSummary(createDocumentElement('columns')), '2 columnas');
         assert.equal(elementSummary(createDocumentElement('quote_table')), 'Cantidad · Descripción · Total');
         assert.equal(elementSummary(createDocumentElement('spacer')), '20 px de espacio');
         assert.equal(elementSummary(createDocumentElement('signature')), 'Firma');
@@ -114,6 +120,81 @@ describe('document element catalog', () => {
     test('offers the shapes and alignments of the print view', () => {
         assert.deepEqual(SHAPE_OPTIONS.map((shape) => shape.value), ['rectangle', 'circle', 'star']);
         assert.deepEqual(DOCUMENT_ALIGN_OPTIONS.map((option) => option.value), ['start', 'center', 'end']);
+    });
+});
+
+describe('columns block', () => {
+    test('a new block starts with two text columns', () => {
+        const element = createDocumentElement('columns');
+
+        assert.equal(element.type, 'columns');
+        assert.equal(element.data.gap, '20px');
+        assert.equal(element.data.positionType, 'flow');
+        assert.equal(element.data.items.length, 2);
+        assert.deepEqual(element.data.items.map((column) => column.kind), ['text', 'text']);
+        assert.equal(columnItems(element).length, 2);
+    });
+
+    test('every column can hold a signature instead of a text', () => {
+        const element = createDocumentElement('columns');
+        const [first] = element.data.items;
+
+        assert.equal(first.label, 'Firma');
+        assert.equal(first.align, 'center');
+        assert.equal(first.lineWidth, '100%');
+        assert.deepEqual(COLUMN_KIND_OPTIONS.map((option) => option.value), ['text', 'signature']);
+    });
+
+    test('grows and shrinks without dropping the content already written', () => {
+        const items = createDocumentElement('columns').data.items;
+        items[1] = { ...items[1], kind: 'signature', label: 'Recibí' };
+
+        const wide = resizeColumnItems(items, 4);
+
+        assert.equal(wide.length, 4);
+        assert.equal(wide[1].kind, 'signature');
+        assert.equal(wide[1].label, 'Recibí');
+        assert.equal(wide[3].kind, 'text');
+
+        const narrow = resizeColumnItems(wide, 1);
+
+        assert.equal(narrow.length, 1);
+        assert.ok(narrow[0].content.includes('{{negocio.nombre}}'));
+    });
+
+    test('never goes past twelve columns nor below one', () => {
+        assert.equal(resizeColumnItems([], 30).length, MAX_DOCUMENT_COLUMNS);
+        assert.equal(resizeColumnItems([], 0).length, 1);
+        assert.equal(resizeColumnItems([], 'no es un número').length, 1);
+        assert.deepEqual(DOCUMENT_COLUMN_COUNT_OPTIONS.map((option) => option.value), [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]);
+    });
+
+    test('reads the texts of a template saved with the old two-column block', () => {
+        const legacy = {
+            id: 'legacy',
+            type: 'columns_2',
+            data: { positionType: 'flow', gap: '10px', col1: '<p>Uno</p>', col2: '<p>Dos</p>' },
+        };
+
+        assert.deepEqual(columnItems(legacy).map((column) => column.content), ['<p>Uno</p>', '<p>Dos</p>']);
+
+        const normalized = normalizeDocumentElement(legacy);
+
+        assert.equal(normalized.type, 'columns');
+        assert.equal(normalized.data.gap, '10px');
+        assert.equal(normalized.data.positionType, 'flow');
+        assert.equal(normalized.data.items.length, 2);
+        assert.equal(elementSummary(normalized), '2 columnas');
+        // The stored element is never mutated, the editor keeps working on a copy.
+        assert.equal(legacy.type, 'columns_2');
+        assert.equal(legacy.data.items, undefined);
+    });
+
+    test('a block that is not the old two-column one is left untouched', () => {
+        const element = createDocumentElement('columns');
+
+        assert.equal(normalizeDocumentElement(element), element);
+        assert.equal(normalizeDocumentElement(null), null);
     });
 });
 

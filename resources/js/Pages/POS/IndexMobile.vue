@@ -16,6 +16,8 @@ import PaymentModal from '@/Components/PaymentModal.vue';
 import OrderFormModal from './Partials/OrderFormModal.vue';
 import OrderCreatedModal from './Partials/OrderCreatedModal.vue';
 import VirtualNumpad from '@/Components/VirtualNumpad.vue';
+import ProductTour from '@/Components/Onboarding/ProductTour.vue';
+import { consumePosTourPending } from '@/Composables/posTour';
 import { v4 as uuidv4 } from 'uuid';
 
 const props = defineProps({
@@ -45,6 +47,142 @@ const toast = useToast();
 const cartItems = ref([]);
 const selectedClient = ref(null);
 const isPaymentModalVisible = ref(false);
+
+// --- Guided tour of the sale (the dashboard hands it over with a session flag) ---
+// Small screens show the catalogue inside a drawer, so the steps open it by hand
+// instead of pointing at a node that is not on screen yet.
+const posTourVisible = ref(false);
+const posTour = ref(null);
+
+// Snapshots of what the merchant already had when a step started (cart, client,
+// drawers): a guided step only moves on with the change made from then on.
+const cartSignature = () => cartItems.value
+    .map(item => `${item.cartItemId}:${item.quantity}`)
+    .join('|');
+const tourCartBaseline = ref('');
+const tourClientBaseline = ref(null);
+const isCatalogDrawerOpen = ref(false);
+
+const watchCartStep = () => { tourCartBaseline.value = cartSignature(); };
+const watchClientStep = () => { tourClientBaseline.value = selectedClient.value?.id ?? null; };
+const cartChanged = () => cartSignature() !== tourCartBaseline.value;
+const clientChanged = () => (selectedClient.value?.id ?? null) !== tourClientBaseline.value;
+
+const posTourSteps = [
+    {
+        target: '[data-tour="pos-mobile-search"]',
+        icon: 'pi pi-search',
+        title: 'Abre el catálogo',
+        description: 'Toca esta barra para buscar productos, escanear un código o filtrar por categoría.',
+        placement: 'bottom',
+        interactive: true,
+        advanceOn: () => isCatalogDrawerOpen.value,
+    },
+    {
+        target: '[data-tour="pos-products"]',
+        icon: 'pi pi-th-large',
+        title: 'Toca un producto',
+        description: 'Cada toque agrega el producto al carrito; si tiene variantes o precios por mayoreo, se abre su ficha.',
+        wait: true,
+        waitText: 'Toca la barra de búsqueda para abrir el catálogo y continúa aquí.',
+        interactive: true,
+        onEnter: watchCartStep,
+        advanceOn: cartChanged,
+    },
+    {
+        target: '[data-tour="pos-mobile-view-cart"]',
+        icon: 'pi pi-shopping-cart',
+        title: 'Vuelve a la venta',
+        description: 'Toca "Ver carrito" para regresar a la orden con los productos que ya agregaste.',
+        wait: true,
+        waitText: 'Abre el catálogo y agrega un producto para continuar.',
+        interactive: true,
+        advanceOn: () => !isCatalogDrawerOpen.value,
+    },
+    {
+        target: '[data-tour="pos-mobile-cart"]',
+        icon: 'pi pi-list',
+        title: 'Tu orden',
+        description: 'Cada producto aparece aquí con su cantidad. Ajusta la cantidad con los botones + y − para continuar.',
+        // The card drops to the bottom so the article rows stay reachable.
+        placement: 'bottom',
+        interactive: true,
+        onEnter: watchCartStep,
+        advanceOn: cartChanged,
+    },
+    {
+        target: '[data-tour="pos-customer-mobile"]',
+        icon: 'pi pi-user',
+        title: 'Asocia un cliente',
+        description: 'Busca al cliente por nombre o teléfono para guardar la venta en su historial. Si no existe, créalo con el botón de al lado.',
+        interactive: true,
+        onEnter: watchClientStep,
+        advanceOn: clientChanged,
+    },
+    {
+        target: '[data-tour="pos-mobile-checkout"]',
+        icon: 'pi pi-arrow-right',
+        title: 'Finaliza la venta',
+        description: 'Toca "Finalizar" para abrir el resumen con el total y el botón de cobro.',
+        placement: 'top',
+        interactive: true,
+        advanceOn: () => isSummaryDrawerVisible.value,
+    },
+    {
+        target: '[data-tour="pos-checkout"]',
+        icon: 'pi pi-wallet',
+        title: 'Cobra la venta',
+        description: 'Toca "Cobrar" para abrir el cobro.',
+        wait: true,
+        waitText: 'Toca "Finalizar" para abrir el resumen de la venta.',
+        interactive: true,
+        advanceOn: () => isPaymentModalVisible.value,
+    },
+    {
+        target: '[data-tour="payment-types"]',
+        icon: 'pi pi-credit-card',
+        title: 'Tipo de venta',
+        description: 'Elige cómo registrar la venta: al contado, a crédito o en apartado.',
+        wait: true,
+        waitText: 'Toca "Cobrar" en el resumen para abrir el cobro.',
+        interactive: true,
+        // The payment processor only mounts after a type is chosen.
+        advanceOn: '[data-tour="payment-confirm"]',
+    },
+    {
+        target: '[data-tour="payment-methods"]',
+        icon: 'pi pi-credit-card',
+        title: 'Forma de pago',
+        description: 'Selecciona efectivo, tarjeta o transferencia y captura el monto recibido.',
+        wait: true,
+        interactive: true,
+        // The registered payments list appears as soon as a method is picked.
+        advanceOn: '[data-tour="payment-added"]',
+    },
+    {
+        target: '[data-tour="payment-confirm"]',
+        icon: 'pi pi-check-circle',
+        title: 'Finaliza el cobro',
+        description: 'Revisa el total y confirma. La venta queda registrada con su ticket listo para imprimir. ¡Listo!',
+        wait: true,
+        interactive: true,
+    },
+];
+
+/** Confirming the payment closes the walk: the sale is already the last step. */
+const finishPosTour = () => {
+    if (!posTourVisible.value) return;
+
+    posTour.value?.finish();
+};
+
+/** Starts the tour only once the register is open: without a session there is no sale to explain. */
+const startPosTourIfPending = () => {
+    if (!props.activeSession) return;
+    if (!consumePosTourPending()) return;
+
+    posTourVisible.value = true;
+};
 const isOrderModalVisible = ref(false);
 // Discount the cart carried when the order dialog was opened (see ShoppingCart).
 const cartManualDiscount = ref(0);
@@ -127,6 +265,13 @@ onMounted(() => {
     if (savedPending) {
         try { pendingCarts.value = JSON.parse(savedPending); } catch (e) { console.error('Error restaurando carritos pendientes', e); }
     }
+
+    startPosTourIfPending();
+});
+
+// A closed register shows the "abrir caja" panel, so the tour waits for the session.
+watch(() => props.activeSession, (session) => {
+    if (session) startPosTourIfPending();
 });
 
 watch(cartItems, (newVal) => {
@@ -677,6 +822,8 @@ const handleCheckout = (checkoutData) => {
 
     form.post(route(routeName), {
         onSuccess: () => {
+            // The walk ends with the sale it just taught.
+            finishPosTour();
             clearCart();
             page.props.flash.success = null;
             router.reload({ only: ['products'], preserveState: true });
@@ -721,7 +868,7 @@ const orderableCartTotal = computed(() => Math.max(currentCartTotal.value - cart
                     @refresh-session-data="handleRefreshSessionData" @open-history-modal="isHistoryModalVisible = true"
                     @open-close-session-modal="isCloseSessionModalVisible = true"
                     @open-scale="openScalePanel()"
-                    @update:posMode="posMode = $event" class="h-full">
+                    @update:posMode="posMode = $event" @catalog-drawer-toggled="isCatalogDrawerOpen = $event" class="h-full">
                     <!-- El carrito ocupa el lugar que en escritorio tiene el catálogo -->
                     <template #cart>
                         <MobileCart :items="cartItems" :client="selectedClient" :pos-mode="posMode" :guest-name="guestName"
@@ -874,5 +1021,8 @@ const orderableCartTotal = computed(() => Math.max(currentCartTotal.value - cart
             :can-configure="canConfigureScale" />
 
         <VirtualNumpad />
+
+        <!-- Recorrido guiado de la venta: catálogo, orden, cliente y cobro -->
+        <ProductTour ref="posTour" v-model:visible="posTourVisible" :steps="posTourSteps" />
     </AppLayout>
 </template>

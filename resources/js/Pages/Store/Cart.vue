@@ -185,7 +185,7 @@ const isEmpty = computed(() => cartItems.value.length === 0);
                         ]">
                         <div :class="[
                             'w-16 h-16 rounded-xl flex items-center justify-center shrink-0',
-                            isDarkTheme ? 'bg-[#1a1a1a]' : 'bg-gray-50'
+                            isDarkTheme ? 'bg-[#1a1a1a]' : 'bg-product-image'
                         ]">
                             <img v-if="item.image_url" :src="item.image_url" class="max-h-full max-w-full object-contain" />
                             <i v-else class="pi pi-image"

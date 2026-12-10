@@ -158,7 +158,7 @@ class ProductController extends Controller implements HasMiddleware
 
         $availableTemplates = $user->branch->printTemplates()
             ->where('type', TemplateType::LABEL)
-            ->whereIn('context_type', [TemplateContextType::PRODUCT, TemplateContextType::GENERAL])
+            ->forContexts(TemplateContextType::PRODUCT, TemplateContextType::GENERAL)
             ->get();
 
         $stockByCategory = Category::query()
@@ -306,7 +306,7 @@ class ProductController extends Controller implements HasMiddleware
 
         $availableTemplates = $user->branch->printTemplates()
             ->where('type', \App\Enums\TemplateType::LABEL)
-            ->whereIn('context_type', [\App\Enums\TemplateContextType::PRODUCT, \App\Enums\TemplateContextType::GENERAL])
+            ->forContexts(\App\Enums\TemplateContextType::PRODUCT, \App\Enums\TemplateContextType::GENERAL)
             ->get();
 
         $isOwner = !$user->roles()->exists();

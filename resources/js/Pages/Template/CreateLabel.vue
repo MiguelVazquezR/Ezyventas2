@@ -13,6 +13,7 @@ import {
     nextLabelScale,
 } from '@/Support/printing/labelMetrics';
 import TemplateIdentityCard from './Partials/TemplateIdentityCard.vue';
+import TemplateTypeSwitcher from './Partials/TemplateTypeSwitcher.vue';
 import LabelSizeCard from './Partials/LabelSizeCard.vue';
 import ElementsCard from './Partials/ElementsCard.vue';
 import LabelElementSettings from './Partials/LabelElementSettings.vue';
@@ -58,7 +59,7 @@ const limitReached = computed(() => {
 const form = useForm({
     name: '',
     type: props.templateType || 'etiqueta',
-    context_type: 'pos',
+    context_types: ['pos'],
     is_default: false,
     branch_ids: [],
     content: {
@@ -77,7 +78,10 @@ const form = useForm({
 if (props.printTemplate) {
     form.name = props.printTemplate.name;
     form.type = props.printTemplate.type ?? props.templateType;
-    form.context_type = props.printTemplate.context_type ?? 'pos';
+    // Templates saved before the list existed keep their single context.
+    form.context_types = props.printTemplate.context_types?.length
+        ? [...props.printTemplate.context_types]
+        : [props.printTemplate.context_type ?? 'pos'];
     form.is_default = Boolean(props.printTemplate.is_default);
     form.branch_ids = (props.printTemplate.branches ?? []).map((branch) => branch.id);
     form.content.config = { ...form.content.config, ...(props.printTemplate.content?.config ?? {}) };
@@ -281,6 +285,8 @@ const cancel = () => router.visit(route('print-templates.index'));
                     <Message v-if="form.errors.limit" severity="error" variant="simple" size="small">
                         {{ form.errors.limit }}
                     </Message>
+
+                    <TemplateTypeSwitcher v-if="!isEditing" :model-value="form.type" />
 
                     <TemplateIdentityCard :form="form" :branches="branches" :context-types="contextTypes"
                         name-placeholder="Ej: Etiqueta de producto" />

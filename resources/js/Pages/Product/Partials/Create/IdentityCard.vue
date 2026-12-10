@@ -140,7 +140,7 @@ watch(() => props.form.errors, () => revealPillOnError(['sku', 'description', 'b
         <div class="flex flex-col gap-5 sm:flex-row">
             <div class="shrink-0">
                 <div
-                    class="flex h-28 w-28 items-center justify-center overflow-hidden rounded-2xl border border-dashed border-gray-300 bg-gray-50 dark:border-[#3a3a3a] dark:bg-[#1a1a1a]">
+                    class="flex h-28 w-28 items-center justify-center overflow-hidden rounded-2xl border border-dashed border-gray-300 bg-product-image dark:border-[#3a3a3a] dark:bg-[#1a1a1a]">
                     <img v-if="coverPreview" :src="coverPreview" alt="" class="h-full w-full object-cover" />
 
                     <div v-else class="flex flex-col items-center gap-1 text-gray-400">
@@ -227,7 +227,7 @@ watch(() => props.form.errors, () => revealPillOnError(['sku', 'description', 'b
         <div v-if="storedImages.length || images.length" class="mt-4 flex flex-wrap items-center gap-3">
             <div v-for="image in storedImages" :key="`stored-${image.id}`" class="relative">
                 <img :src="image.original_url" alt=""
-                    class="w-14 h-14 object-cover rounded-xl border border-gray-200 dark:border-[#3a3a3a]" />
+                    class="w-14 h-14 object-cover rounded-xl border border-gray-200 bg-product-image dark:border-[#3a3a3a]" />
 
                 <Button icon="pi pi-times" rounded size="small" severity="danger" class="absolute -top-2 -right-2"
                     aria-label="Quitar foto" @click="removeStoredImage(image.id)" />
@@ -235,7 +235,7 @@ watch(() => props.form.errors, () => revealPillOnError(['sku', 'description', 'b
 
             <div v-for="(image, index) in images" :key="`${image.name}-${index}`" class="relative">
                 <img :src="image.objectURL" :alt="image.name"
-                    class="w-14 h-14 object-cover rounded-xl border border-gray-200 dark:border-[#3a3a3a]" />
+                    class="w-14 h-14 object-cover rounded-xl border border-gray-200 bg-product-image dark:border-[#3a3a3a]" />
 
                 <Button icon="pi pi-times" rounded size="small" severity="danger" class="absolute -top-2 -right-2"
                     aria-label="Quitar foto" @click="removeImage(index)" />

@@ -8,6 +8,7 @@ import {
 } from '@/Support/printing/labelMetrics';
 import { resolveSampleText } from '@/Support/printing/ticketSamples';
 import { barcodeFormatFor } from '@/Support/printing/symbolImages';
+import { monochromeImageUrl } from '@/Support/printing/monochromeImage';
 import PrintSymbol from './PrintSymbol.vue';
 
 /**
@@ -51,6 +52,12 @@ const textStyle = computed(() => {
 
 const imageWidth = computed(() => `${props.profile.widthMm * props.scale}mm`);
 
+/**
+ * The image as the label shows it: white and black only, converted by the
+ * server. The preview and the printer load the same PNG.
+ */
+const imageUrl = computed(() => monochromeImageUrl(data.value.url));
+
 const qrModuleDots = computed(() => Number(data.value.magnification) || DEFAULT_QR_MAGNIFICATION);
 </script>
 
@@ -67,7 +74,7 @@ const qrModuleDots = computed(() => Number(data.value.magnification) || DEFAULT_
         :module-dots="qrModuleDots" :dots-per-mm="profile.dotsPerMm" :scale="scale" />
 
     <!-- Image: the printer fits it to the width of the label -->
-    <img v-else-if="data.url" :src="data.url" alt="" class="block h-auto" :style="{ width: imageWidth }" />
+    <img v-else-if="data.url" :src="imageUrl" alt="" class="block h-auto" :style="{ width: imageWidth }" />
 
     <span v-else
         class="inline-flex items-center gap-1 rounded-sm border border-dashed border-gray-400 bg-gray-50 px-1 py-0.5 text-3xs text-gray-500">

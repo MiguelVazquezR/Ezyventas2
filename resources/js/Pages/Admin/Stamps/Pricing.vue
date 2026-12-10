@@ -9,15 +9,6 @@ const props = defineProps({
 });
 
 // ──────────────────────────────────────
-// Breadcrumb
-// ──────────────────────────────────────
-const home = ref({ icon: 'pi pi-home', url: route('admin.reports.index') });
-const breadcrumbItems = ref([
-    { label: 'Administración' },
-    { label: 'Precios de timbres' },
-]);
-
-// ──────────────────────────────────────
 // Create / Edit dialog state
 // ──────────────────────────────────────
 const showDialog = ref(false);
@@ -101,7 +92,7 @@ const dialogPt = {
 </script>
 
 <template>
-    <AppLayout :home="home" :breadcrumbItems="breadcrumbItems" title="Precios de timbres">
+    <AppLayout title="Precios de timbres">
         <div class="max-w-5xl mx-auto space-y-6">
 
             <!-- ── Header ──────────────────────────────── -->

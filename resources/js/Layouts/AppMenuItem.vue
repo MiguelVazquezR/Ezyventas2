@@ -121,7 +121,8 @@ const iconClass = computed(() => [
         </a>
 
         <Link v-if="item.to && !item.items && item.visible !== false" @click="itemClick($event, item)"
-            :class="[item.class, rowClass, isLinkActive ? activeRowClass : null]" tabindex="0" :href="item.to">
+            :class="[item.class, rowClass, isLinkActive ? activeRowClass : null]" tabindex="0" :href="item.to"
+            :data-tour="item.tourId">
         <i :class="[item.icon, iconClass]" class="layout-menuitem-icon"></i>
         <span class="layout-menuitem-text flex-1 min-w-0 truncate">{{ item.label }}</span>
         <i class="pi pi-fw pi-angle-down layout-submenu-toggler" v-if="item.items"></i>

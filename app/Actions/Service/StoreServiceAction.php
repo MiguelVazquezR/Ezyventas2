@@ -15,7 +15,7 @@ class StoreServiceAction
     {
         return DB::transaction(function () use ($data, $user, $imageFile) {
             
-            $slug = Service::generateUniqueSlug($data['name'], $user->branch->subscription_id);
+            $slug = Service::generateUniqueSlug($data['name']);
 
             $serviceData = collect($data)->except(['has_variants', 'variants', 'image', 'branch_ids'])->toArray();
             $serviceData['branch_id'] = $user->branch_id; 

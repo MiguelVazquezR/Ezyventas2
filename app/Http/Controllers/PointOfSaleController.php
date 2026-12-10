@@ -131,7 +131,7 @@ class PointOfSaleController extends Controller implements HasMiddleware
         $categoryId = $request->input('category');
         $availableTemplates = $user->branch->printTemplates()
             ->whereIn('type', [TemplateType::SALE_TICKET, TemplateType::LABEL])
-            ->whereIn('context_type', [TemplateContextType::POS, TemplateContextType::GENERAL])
+            ->forContexts(TemplateContextType::POS, TemplateContextType::GENERAL)
             ->get();
 
         // Bulk scale ("Modo Caja Inteligente"): the business preference decides

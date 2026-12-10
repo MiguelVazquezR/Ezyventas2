@@ -39,15 +39,6 @@ function openAdjustModal(profileId = null) {
 }
 
 // ──────────────────────────────────────
-// Breadcrumb
-// ──────────────────────────────────────
-const home = ref({ icon: 'pi pi-home', url: route('admin.reports.index') });
-const breadcrumbItems = ref([
-    { label: 'Administración' },
-    { label: 'Gestión de timbres' },
-]);
-
-// ──────────────────────────────────────
 // Tab state
 // ──────────────────────────────────────
 const activeTab = ref(0);
@@ -282,7 +273,7 @@ const dialogPt = {
 </script>
 
 <template>
-    <AppLayout :home="home" :breadcrumbItems="breadcrumbItems" title="Gestión de timbres">
+    <AppLayout title="Gestión de timbres">
         <div class="max-w-6xl mx-auto space-y-6">
 
             <!-- ── Header ──────────────────────────────── -->

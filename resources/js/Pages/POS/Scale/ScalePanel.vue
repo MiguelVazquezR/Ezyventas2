@@ -230,7 +230,7 @@ watch(searchTerm, (value) => {
                         class="w-full flex items-center gap-3 p-3 rounded-2xl border border-gray-100 dark:border-[#3a3a3a] bg-gray-50 dark:bg-[#1a1a1a] hover:border-primary-500 text-left transition-colors"
                         @click="pickProduct(item)"
                     >
-                        <img :src="item.image" :alt="item.name" class="w-10 h-10 rounded-xl object-cover" />
+                        <img :src="item.image" :alt="item.name" class="w-10 h-10 rounded-xl bg-product-image object-cover" />
                         <span class="min-w-0 flex-1">
                             <span class="block text-sm font-semibold text-gray-800 dark:text-white truncate">{{ item.name }}</span>
                             <span class="block text-xs text-gray-500 dark:text-gray-400">

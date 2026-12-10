@@ -99,7 +99,7 @@ const tagPt = {
             <!-- Tarjeta Principal (Imagen, nombre, precio) -->
             <div class="bg-gray-50 dark:bg-[#1a1a1a] rounded-2xl p-5 border border-gray-100 dark:border-[#3a3a3a]">
                 <div class="flex gap-4 items-start">
-                    <div class="w-24 h-24 shrink-0 bg-white dark:bg-[#232323] rounded-xl overflow-hidden border border-gray-200 dark:border-[#3a3a3a] flex items-center justify-center">
+                    <div class="w-24 h-24 shrink-0 bg-product-image dark:bg-[#232323] rounded-xl overflow-hidden border border-gray-200 dark:border-[#3a3a3a] flex items-center justify-center">
                         <img v-if="product.media && product.media.length > 0"
                             :src="product.media[0].original_url"
                             class="w-full h-full object-cover" />

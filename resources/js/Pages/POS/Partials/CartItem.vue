@@ -235,7 +235,7 @@ const confirmRemoveItem = (event, itemId) => {
         <!-- INFORMACIÓN DEL PRODUCTO -->
         <div class="flex gap-3 p-3">
             <!-- Imagen del Producto -->
-            <div class="w-14 h-14 rounded-xl bg-white dark:bg-[#232323] border border-gray-100 dark:border-[#2a2a2a] p-1 flex items-center justify-center flex-shrink-0">
+            <div class="w-14 h-14 rounded-xl bg-product-image dark:bg-[#232323] border border-gray-100 dark:border-[#2a2a2a] p-1 flex items-center justify-center flex-shrink-0">
                 <img :src="item.image" :alt="item.name" class="w-full h-full object-contain drop-shadow-sm">
             </div>
 

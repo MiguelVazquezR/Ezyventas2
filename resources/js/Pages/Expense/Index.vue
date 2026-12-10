@@ -305,10 +305,9 @@ const getOriginLabel = (expense) => {
                     </Column>
                     <Column field="is_external" header="Origen" sortable style="min-width: 11rem">
                         <template #body="{ data }">
-                            <Tag :value="getOriginLabel(data).label" :severity="getOriginLabel(data).severity" :pt="tagPt"
-                                v-tooltip.top="getOriginLabel(data).tooltip">
-                                <i :class="getOriginLabel(data).icon" class="mr-1"></i>
-                            </Tag>
+                            <Tag :value="getOriginLabel(data).label" :severity="getOriginLabel(data).severity"
+                                :icon="getOriginLabel(data).icon" :pt="tagPt"
+                                v-tooltip.top="getOriginLabel(data).tooltip" />
                         </template>
                     </Column>
 

@@ -24,16 +24,6 @@ const tagPt = {
 };
 
 // ──────────────────────────────────────
-// Breadcrumb
-// ──────────────────────────────────────
-const home = ref({ icon: 'pi pi-home', url: route('admin.reports.index') });
-const breadcrumbItems = ref([
-    { label: 'Administración' },
-    { label: 'Timbres', url: route('admin.stamps.index') },
-    { label: 'Bandeja de revisión' },
-]);
-
-// ──────────────────────────────────────
 // Review reason helpers
 // ──────────────────────────────────────
 function reviewReasonLabel(reason) {
@@ -134,7 +124,7 @@ function confirmReject() {
 </script>
 
 <template>
-    <AppLayout :home="home" :breadcrumbItems="breadcrumbItems" title="Bandeja de revisión">
+    <AppLayout title="Bandeja de revisión">
         <div class="max-w-6xl mx-auto space-y-6">
 
             <!-- ── Header ──────────────────────────────── -->

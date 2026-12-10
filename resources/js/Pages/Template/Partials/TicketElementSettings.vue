@@ -2,6 +2,7 @@
 import { computed, ref, watch } from 'vue';
 import axios from 'axios';
 import { useToast } from 'primevue/usetoast';
+import { useConfirm } from 'primevue/useconfirm';
 import FormSectionCard from '@/Components/Forms/FormSectionCard.vue';
 import {
     BARCODE_MODULE_DOTS,
@@ -27,9 +28,10 @@ const props = defineProps({
     customFieldDefinitions: { type: Array, default: () => [] },
 });
 
-const emit = defineEmits(['remove', 'move', 'uploaded']);
+const emit = defineEmits(['remove', 'move', 'uploaded', 'deleted']);
 
 const toast = useToast();
+const confirm = useConfirm();
 
 const alignmentOptions = [
     { icon: 'pi pi-align-left', value: 'left', label: 'Izquierda' },
@@ -43,7 +45,29 @@ const variablesPopover = ref(null);
 
 const isUploading = ref(false);
 
+/** Image of the gallery being deleted, so only its own button spins. */
+const deletingId = ref(null);
+
 const data = computed(() => props.element?.data ?? {});
+
+/** Maximum width of the image as a percentage of the paper. */
+const imageWidthPercent = computed(() => {
+    const percent = Number(data.value.widthPercent);
+
+    return Number.isFinite(percent) && percent > 0 ? Math.min(100, percent) : 100;
+});
+
+const imageWidthMm = computed(() => props.profile.printableMm * (imageWidthPercent.value / 100));
+
+// Templates saved before the size existed print the image at the full width.
+const imageWidth = computed({
+    get: () => imageWidthPercent.value,
+    set: (value) => {
+        if (props.element) {
+            props.element.data.widthPercent = Number(value) || 100;
+        }
+    },
+});
 
 const meta = computed(() => elementTypeMeta(props.element?.type));
 
@@ -156,6 +180,55 @@ const uploadImage = async (event) => {
         isUploading.value = false;
     }
 };
+
+/**
+ * Removes an image from the gallery of the subscription. The blocks using it
+ * are left empty, so the ticket warns instead of printing a broken logo.
+ */
+const removeImage = async (image) => {
+    deletingId.value = image.id;
+
+    try {
+        await axios.delete(route('print-templates.media.destroy', image.id));
+
+        if (props.element?.data.url === image.url) {
+            props.element.data.url = '';
+        }
+
+        emit('deleted', image);
+        toast.add({
+            severity: 'success',
+            summary: 'Imagen eliminada',
+            detail: 'Ya no está en tu galería.',
+            life: 2500,
+        });
+    } catch {
+        toast.add({
+            severity: 'error',
+            summary: 'No se pudo eliminar',
+            detail: 'La imagen sigue en tu galería. Intenta de nuevo.',
+            life: 4000,
+        });
+    } finally {
+        deletingId.value = null;
+    }
+};
+
+/**
+ * Asks before removing an image: the gallery is shared by every template of the
+ * business, so a logo in use elsewhere would disappear too.
+ */
+const deleteImage = (image) => {
+    confirm.require({
+        header: 'Eliminar imagen',
+        message: `¿Quitar "${image.name}" de la galería? Las plantillas que la usan se quedan sin logo.`,
+        icon: 'pi pi-exclamation-triangle',
+        acceptLabel: 'Sí, eliminar',
+        rejectLabel: 'Cancelar',
+        acceptClass: 'p-button-danger',
+        accept: () => removeImage(image),
+    });
+};
 </script>
 
 <template>
@@ -225,21 +298,27 @@ const uploadImage = async (event) => {
                 <InputText id="element-image-url" v-model="element.data.url" fluid
                     placeholder="https://tu-sitio.com/logo.png" />
                 <p class="text-xs text-gray-500 dark:text-gray-400 m-0">
-                    La impresora la centra y la ajusta a {{ profile.printableMm }} mm de ancho.
+                    La impresora la centra y la ajusta al ancho que elijas abajo.
                 </p>
             </div>
 
             <!-- Image of the business -->
             <div v-if="element.type === 'local_image'" class="flex flex-col gap-3">
-                <div v-if="media.length" class="grid grid-cols-4 gap-2">
-                    <button v-for="image in media" :key="image.id" type="button"
-                        class="overflow-hidden rounded-xl border-2 bg-white transition-colors"
-                        :class="element.data.url === image.url
-                            ? 'border-accent-orange'
-                            : 'border-transparent hover:border-gray-300'"
-                        @click="element.data.url = image.url">
-                        <img :src="image.url" :alt="image.name" class="h-12 w-full object-contain" />
-                    </button>
+                <div v-if="media.length" class="grid grid-cols-4 gap-3">
+                    <div v-for="image in media" :key="image.id" class="relative">
+                        <button type="button"
+                            class="block w-full overflow-hidden rounded-xl border-2 bg-white transition-colors"
+                            :class="element.data.url === image.url
+                                ? 'border-accent-orange'
+                                : 'border-transparent hover:border-gray-300'"
+                            @click="element.data.url = image.url">
+                            <img :src="image.url" :alt="image.name" class="h-12 w-full object-contain" />
+                        </button>
+                        <Button type="button" icon="pi pi-trash" rounded severity="danger" size="small"
+                            class="!absolute -right-2 -top-2 !h-6 !w-6 !p-0" aria-label="Eliminar imagen"
+                            v-tooltip.top="'Eliminar imagen'" :loading="deletingId === image.id"
+                            @click.stop="deleteImage(image)" />
+                    </div>
                 </div>
 
                 <p v-else class="m-0 text-xs text-gray-500 dark:text-gray-400">
@@ -254,8 +333,23 @@ const uploadImage = async (event) => {
                     </span>
                 </div>
 
+                <p v-if="media.length" class="m-0 text-xs text-gray-500 dark:text-gray-400">
+                    La papelera quita la imagen de tu galería para todas las plantillas.
+                </p>
+            </div>
+
+            <!-- Size of the image: the encoder shrinks it, never enlarges it -->
+            <div v-if="['image', 'local_image'].includes(element.type)" class="flex flex-col gap-1.5">
+                <div class="flex items-center justify-between gap-2">
+                    <span class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Tamaño</span>
+                    <span class="text-xs font-medium tabular-nums text-gray-900 dark:text-white">
+                        {{ imageWidthPercent }} %
+                    </span>
+                </div>
+                <Slider v-model="imageWidth" :min="10" :max="100" :step="5" />
                 <p class="text-xs text-gray-500 dark:text-gray-400 m-0">
-                    La impresora la centra y la ajusta a {{ profile.printableMm }} mm de ancho.
+                    Ocupa hasta {{ formatMm(imageWidthMm) }} de los {{ formatMm(profile.printableMm) }} mm de ancho
+                    del papel. Se centra sola.
                 </p>
             </div>
 

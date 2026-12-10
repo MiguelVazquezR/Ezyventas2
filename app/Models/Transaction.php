@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Traits\HasSubscription;
+use App\Traits\TracksDemoMode;
 use App\Enums\TransactionChannel;
 use App\Enums\TransactionStatus;
 use Illuminate\Database\Eloquent\Builder;
@@ -19,7 +20,7 @@ use Spatie\Activitylog\Traits\LogsActivity;
 
 class Transaction extends Model
 {
-    use HasFactory, LogsActivity, HasSubscription;
+    use HasFactory, LogsActivity, HasSubscription, TracksDemoMode;
 
     protected $fillable = [
         'folio', 'customer_id', 'contact_info', 'branch_id', 'user_id',
@@ -27,7 +28,7 @@ class Transaction extends Model
         'status', 'delivery_status', 'channel', 'subtotal', 'shipping_cost', 
         'total_discount', 'total_tax', 'currency', 'notes', 'shipping_address', 
         'status_changed_at', 'invoiced', 'layaway_expiration_date', 'delivery_date', 
-        'created_at', 'updated_at',
+        'is_demo', 'created_at', 'updated_at',
     ];
 
     protected function casts(): array
@@ -41,6 +42,7 @@ class Transaction extends Model
             'total_tax' => 'decimal:2',
             'status_changed_at' => 'datetime',
             'invoiced' => 'boolean',
+            'is_demo' => 'boolean',
             'layaway_expiration_date' => 'date',
             'delivery_date' => 'datetime',
             'contact_info' => 'array',

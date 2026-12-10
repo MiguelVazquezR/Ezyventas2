@@ -43,6 +43,11 @@ describe('ticket element catalog', () => {
         assert.equal(createTicketElement('local_image').data.url, '');
     });
 
+    test('images start at the full width of the paper', () => {
+        assert.equal(createTicketElement('image').data.widthPercent, 100);
+        assert.equal(createTicketElement('local_image').data.widthPercent, 100);
+    });
+
     test('two blocks of the same type never share an id', () => {
         assert.notEqual(createTicketElement('text').id, createTicketElement('text').id);
     });

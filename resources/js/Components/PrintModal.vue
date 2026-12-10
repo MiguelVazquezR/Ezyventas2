@@ -63,6 +63,7 @@ const {
     isConnected: btIsConnected,
     scanAndConnect: btScanAndConnect,
     trySilentReconnect: btTrySilentReconnect,
+    reconnect: btReconnect,
     sendRawCommands: btSendRaw,
     disconnect: btDisconnect,
 } = useBluetoothPrinter();
@@ -360,18 +361,20 @@ const printViaPlugin = async () => {
 
 const printViaBluetooth = async () => {
     for (const job of printJobs.value) {
+        // The server rasterizes the ticket for this payload, so it is asked for
+        // once and handed to the printer as many times as copies were requested.
+        const { data } = await axios.post(route('print.bluetooth-payload'), {
+            template_id: job.template.id,
+            data_source_type: printSource.value.type,
+            data_source_id: printSource.value.id,
+            open_drawer: openDrawer.value,
+        });
+
+        if (!data?.commands_base64 || data.commands_base64.length < 10) {
+            throw new Error(`La plantilla "${job.template.name}" no generó contenido para imprimir.`);
+        }
+
         for (let copy = 0; copy < job.copies; copy++) {
-            const { data } = await axios.post(route('print.bluetooth-payload'), {
-                template_id: job.template.id,
-                data_source_type: printSource.value.type,
-                data_source_id: printSource.value.id,
-                open_drawer: openDrawer.value,
-            });
-
-            if (!data?.commands_base64 || data.commands_base64.length < 10) {
-                throw new Error(`La plantilla "${job.template.name}" no generó contenido para imprimir.`);
-            }
-
             await btSendRaw(data.commands_base64);
         }
     }
@@ -1071,7 +1074,7 @@ const onEnter = (event) => {
         @update:label-offset-y="labelOffsetY = $event"
         @update:open-drawer="openDrawer = $event"
         @scan="btScanAndConnect"
-        @reconnect="btTrySilentReconnect"
+        @reconnect="btReconnect"
         @disconnect="btDisconnect"
         @refresh="fetchPluginPrinters"
         @show-guide="isPluginGuideVisible = true"

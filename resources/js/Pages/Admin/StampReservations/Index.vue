@@ -23,16 +23,6 @@ const textareaPt = {
 };
 
 // ──────────────────────────────────────
-// Breadcrumb
-// ──────────────────────────────────────
-const home = ref({ icon: 'pi pi-home', url: route('admin.reports.index') });
-const breadcrumbItems = ref([
-    { label: 'Administración' },
-    { label: 'Timbres', url: route('admin.stamps.index') },
-    { label: 'Revisión manual de timbrado' },
-]);
-
-// ──────────────────────────────────────
 // Helpers
 // ──────────────────────────────────────
 function formatCurrency(amount) {
@@ -139,7 +129,7 @@ function submitRelease() {
 </script>
 
 <template>
-    <AppLayout :home="home" :breadcrumbItems="breadcrumbItems" title="Revisión manual de timbrado">
+    <AppLayout title="Revisión manual de timbrado">
         <div class="max-w-6xl mx-auto space-y-6">
 
             <!-- ── Header ──────────────────────────────── -->

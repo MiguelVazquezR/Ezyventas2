@@ -54,8 +54,8 @@ const stockTone = computed(() => {
         <div :class="[
             'relative aspect-square w-full overflow-hidden border-b',
             dark
-                ? (imageUrl ? 'border-[#2c2c2c] bg-[#f6f6f7]' : 'border-[#2c2c2c] bg-[#1e1e1e]')
-                : 'border-[#f4f0ea] bg-white'
+                ? (imageUrl ? 'border-[#2c2c2c] bg-product-image' : 'border-[#2c2c2c] bg-[#1e1e1e]')
+                : 'border-[#f4f0ea] bg-product-image'
         ]">
             <img v-if="imageUrl" :src="imageUrl" :alt="product.name" loading="lazy"
                 :class="[

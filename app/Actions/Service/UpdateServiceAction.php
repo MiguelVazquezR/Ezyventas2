@@ -13,10 +13,10 @@ class UpdateServiceAction
 
     public function execute(Service $service, array $data, User $user, $imageFile = null): Service
     {
-        return DB::transaction(function () use ($service, $data, $user, $imageFile) {
+        return DB::transaction(function () use ($service, $data, $imageFile) {
             
             if ($service->name !== $data['name']) {
-                $data['slug'] = Service::generateUniqueSlug($data['name'], $user->branch->subscription_id, $service->id);
+                $data['slug'] = Service::generateUniqueSlug($data['name'], $service->id);
             }
 
             $serviceData = collect($data)

@@ -48,15 +48,6 @@ function openRejectionPopover(event, reason) {
 }
 
 // ──────────────────────────────────────
-// Breadcrumb
-// ──────────────────────────────────────
-const home = ref({ icon: 'pi pi-home', url: route('dashboard') });
-const breadcrumbItems = ref([
-    { label: 'Facturación', url: route('billing.settings.index') },
-    { label: props.fiscalProfile.razon_social },
-]);
-
-// ──────────────────────────────────────
 // Logo Modal
 // ──────────────────────────────────────
 const showLogoModal = ref(false);
@@ -264,7 +255,7 @@ const rejectionPopoverPt = {
 </script>
 
 <template>
-    <AppLayout :home="home" :breadcrumbItems="breadcrumbItems" :title="pageTitle">
+    <AppLayout :title="pageTitle">
         <div class="max-w-5xl mx-auto space-y-6 pt-6">
             <!-- Breadcrumb / Back link -->
             <div class="flex items-center">

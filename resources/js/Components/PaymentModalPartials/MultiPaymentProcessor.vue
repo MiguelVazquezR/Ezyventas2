@@ -499,7 +499,7 @@ const dateSectionStyle = computed(() => {
         <!-- Botones de Método de Pago (se ocultan en pago combinado para ahorrar espacio) -->
         <template v-if="!allowMixedPayments">
             <label class="text-sm font-medium text-gray-700 dark:text-gray-300 mb-2 max-lg:mb-1 max-lg:text-2xs max-lg:uppercase max-lg:tracking-widest max-lg:text-gray-500">Agregar método de pago:</label>
-            <div class="grid grid-cols-3 gap-3 mb-4 max-lg:mb-2 max-lg:gap-2">
+            <div class="grid grid-cols-3 gap-3 mb-4 max-lg:mb-2 max-lg:gap-2" data-tour="payment-methods">
                 <button v-for="(method, index) in paymentMethodButtons" :key="method.id" @click="addPaymentMethod(method)"
                     :disabled="usedPaymentMethods.has(method.id)"
                     class="relative flex flex-col items-center justify-center p-4 border rounded-lg transition-all duration-200 disabled:opacity-30 disabled:cursor-not-allowed hover:brightness-90 max-lg:p-2 max-lg:gap-1"
@@ -515,7 +515,7 @@ const dateSectionStyle = computed(() => {
         </template>
 
         <!-- Lista de Pagos Editable -->
-        <div v-if="payments.length > 0" class="mb-4 flex-grow">
+        <div v-if="payments.length > 0" class="mb-4 flex-grow" data-tour="payment-added">
             <label class="text-sm font-medium text-gray-700 dark:text-gray-300 col-span-full mb-2 max-lg:hidden">Pagos registrados:</label>
 
             <!-- Modo combinado: los tres métodos con monto manual en una sola tarjeta -->
@@ -638,7 +638,7 @@ const dateSectionStyle = computed(() => {
         <div v-if="payments.length === 0 && transactionType !== 'apartado' && transactionType !== 'credito'" class="flex-grow"></div>
 
         <!-- Botón de Finalización -->
-        <div class="mt-4">
+        <div class="mt-4" data-tour="payment-confirm">
             <Message v-if="creditDeficit > 0" severity="warn" :closable="false" class="mb-3">
                 El cliente no tiene suficiente crédito.
                 Se excede por {{ formatCurrency(creditDeficit) }}.

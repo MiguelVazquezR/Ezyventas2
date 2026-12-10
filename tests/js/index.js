@@ -35,3 +35,5 @@ import './printing/labelElements.test.mjs';
 import './printing/labelMetrics.test.mjs';
 import './printing/documentElements.test.mjs';
 import './printing/documentMetrics.test.mjs';
+import './printing/monochromeImage.test.mjs';
+import './printing/templateOrder.test.mjs';

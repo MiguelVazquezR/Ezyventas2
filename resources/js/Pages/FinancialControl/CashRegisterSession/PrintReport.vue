@@ -1,12 +1,26 @@
 <script setup>
 import { Head } from '@inertiajs/vue3';
-import { computed } from 'vue';
+import { computed, onBeforeUnmount, onMounted } from 'vue';
+import { DARK_MODE_CLASS, initializeTheme } from '@/Layouts/composables/layout';
 
 const props = defineProps({
     session: Object,
     sessionTotals: Object,
     bankAccountSummary: Array,
 });
+
+/**
+ * The cut report is a printable document: it always reads as dark ink on white
+ * paper, so the page drops the app wide dark theme while it is mounted and
+ * restores the saved preference when the user leaves it.
+ */
+const useLightDocument = () => {
+    document.documentElement.classList.remove(DARK_MODE_CLASS);
+    document.documentElement.style.colorScheme = 'light';
+};
+
+onMounted(useLightDocument);
+onBeforeUnmount(initializeTheme);
 
 const print = () => {
     window.print();

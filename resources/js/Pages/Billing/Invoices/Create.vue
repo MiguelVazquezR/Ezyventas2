@@ -18,8 +18,6 @@ function handleSubmit({ form }) {
 
 <template>
     <AppLayout title="Nueva factura">
-        <Breadcrumb :home="{ icon: 'pi pi-home', url: route('dashboard') }" :model="[{ label: 'Lista de facturas', url: route('billing.invoices.index') }, { label: 'Nueva factura' }]" class="!p-0 !mb-1" />
-
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mt-2 mb-6">
             <div>
                 <h1 class="text-2xl font-light tracking-tight text-gray-900 dark:text-white m-0">Nueva factura</h1>

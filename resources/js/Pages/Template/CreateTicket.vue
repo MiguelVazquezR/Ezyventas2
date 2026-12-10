@@ -13,6 +13,7 @@ import {
     paperProfile,
 } from '@/Support/printing/paperMetrics';
 import TemplateIdentityCard from './Partials/TemplateIdentityCard.vue';
+import TemplateTypeSwitcher from './Partials/TemplateTypeSwitcher.vue';
 import TicketPaperCard from './Partials/TicketPaperCard.vue';
 import ElementsCard from './Partials/ElementsCard.vue';
 import TicketElementSettings from './Partials/TicketElementSettings.vue';
@@ -58,7 +59,7 @@ const limitReached = computed(() => {
 const form = useForm({
     name: '',
     type: props.templateType,
-    context_type: 'pos',
+    context_types: ['pos'],
     is_default: false,
     branch_ids: [],
     content: {
@@ -75,7 +76,10 @@ const form = useForm({
 if (props.printTemplate) {
     form.name = props.printTemplate.name;
     form.type = props.printTemplate.type;
-    form.context_type = props.printTemplate.context_type ?? 'pos';
+    // Templates saved before the list existed keep their single context.
+    form.context_types = props.printTemplate.context_types?.length
+        ? [...props.printTemplate.context_types]
+        : [props.printTemplate.context_type ?? 'pos'];
     form.is_default = Boolean(props.printTemplate.is_default);
     form.branch_ids = (props.printTemplate.branches ?? []).map((branch) => branch.id);
     form.content.config = { ...form.content.config, ...(props.printTemplate.content?.config ?? {}) };
@@ -189,6 +193,17 @@ const moveElement = (id, direction) => {
 
 const handleUploaded = (image) => localImages.value.unshift(image);
 
+/** The gallery entry is gone: no block may keep pointing at the deleted file. */
+const handleMediaDeleted = (image) => {
+    localImages.value = localImages.value.filter((item) => item.id !== image.id);
+
+    form.content.elements.forEach((element) => {
+        if (element.data?.url === image.url) {
+            element.data.url = '';
+        }
+    });
+};
+
 /** Row description of the content list: title and one-line summary. */
 const describeElement = (element) => ({
     title: elementLabel(element),
@@ -247,6 +262,8 @@ const cancel = () => router.visit(route('print-templates.index'));
                         {{ form.errors.limit }}
                     </Message>
 
+                    <TemplateTypeSwitcher v-if="!isEditing" :model-value="form.type" />
+
                     <TemplateIdentityCard :form="form" :branches="branches" :context-types="contextTypes" />
 
                     <TicketPaperCard :config="form.content.config" />
@@ -261,7 +278,8 @@ const cancel = () => router.visit(route('print-templates.index'));
                     <div ref="settingsAnchor">
                         <TicketElementSettings v-if="selectedElement" :element="selectedElement" :profile="profile"
                             :media="localImages" :custom-field-definitions="customFieldDefinitions"
-                            @remove="removeElement" @move="moveElement" @uploaded="handleUploaded" />
+                            @remove="removeElement" @move="moveElement" @uploaded="handleUploaded"
+                            @deleted="handleMediaDeleted" />
                     </div>
                 </div>
 

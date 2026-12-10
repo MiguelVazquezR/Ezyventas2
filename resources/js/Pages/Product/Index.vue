@@ -524,7 +524,7 @@ const handleScannedCode = (code) => {
                         <template #body="{ data }">
                             <div class="flex items-center gap-3">
                                 <div @click.stop
-                                    class="w-10 h-10 shrink-0 flex items-center justify-center bg-gray-100 dark:bg-[#1a1a1a] rounded-xl overflow-hidden border border-gray-200 dark:border-[#3a3a3a]">
+                                    class="w-10 h-10 shrink-0 flex items-center justify-center bg-product-image dark:bg-[#1a1a1a] rounded-xl overflow-hidden border border-gray-200 dark:border-[#3a3a3a]">
                                     <Image v-if="data.media && data.media.length > 0" :src="data.media[0].original_url"
                                         :alt="data.name" class="!h-full w-full object-cover" preview />
                                     <i v-else class="pi pi-image !text-sm text-gray-400"></i>
@@ -636,7 +636,7 @@ const handleScannedCode = (code) => {
                     <div @click="openProduct(product)">
                         <div class="flex items-start gap-3">
                             <div @click.stop
-                                class="w-14 h-14 shrink-0 flex items-center justify-center bg-gray-100 dark:bg-[#1a1a1a] rounded-2xl overflow-hidden border border-gray-200 dark:border-[#3a3a3a]">
+                                class="w-14 h-14 shrink-0 flex items-center justify-center bg-product-image dark:bg-[#1a1a1a] rounded-2xl overflow-hidden border border-gray-200 dark:border-[#3a3a3a]">
                                 <Image v-if="product.media && product.media.length > 0" :src="product.media[0].original_url"
                                     :alt="product.name" class="!h-full w-full object-cover" preview />
                                 <i v-else class="pi pi-image !text-lg text-gray-400"></i>
