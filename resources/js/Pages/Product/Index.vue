@@ -381,6 +381,16 @@ const handleScannedCode = (code) => {
             <PageHeader title="Catálogo de productos">
                 <template #actions>
                     <Button
+                        v-if="hasPermission('products.manage_stock')"
+                        label="Hacer conteo de inventario"
+                        icon="pi pi-clipboard"
+                        severity="secondary"
+                        outlined
+                        class="flex-grow md:flex-none"
+                        v-tooltip.bottom="'Contar existencias con el escáner o el buscador'"
+                        @click="router.get(route('products.inventory-count.index'))"
+                    />
+                    <Button
                         v-if="hasPermission('products.create')"
                         label="Nuevo producto"
                         icon="pi pi-plus"

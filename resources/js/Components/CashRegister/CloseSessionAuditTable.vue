@@ -1,5 +1,5 @@
 <script setup>
-import { computed, ref } from 'vue';
+import { computed, nextTick, onMounted, ref } from 'vue';
 import CashAuditBreakdown from './CashAuditBreakdown.vue';
 
 /**
@@ -98,6 +98,21 @@ const digitalRows = computed(() => digitalMethods.value.filter((method) => metho
 const idleMethods = computed(() => digitalMethods.value.filter((method) => method.amount <= 0));
 
 const setCountedCash = (value) => emit('update:modelValue', value);
+
+/**
+ * The count of cash is the only field the cashier types in the closing flow, so
+ * it takes the focus as soon as the audit step is mounted. The dialog also marks
+ * it with the native autofocus attribute, which is what PrimeVue focuses when
+ * the overlay opens.
+ */
+const cashCountInput = ref(null);
+
+const focusCashCount = async () => {
+    await nextTick();
+    cashCountInput.value?.$el?.querySelector('input')?.focus();
+};
+
+onMounted(focusCashCount);
 </script>
 
 <template>
@@ -134,10 +149,10 @@ const setCountedCash = (value) => emit('update:modelValue', value);
 
                     <div>
                         <span class="md:hidden block text-2xs uppercase tracking-widest font-bold text-gray-500 mb-1">Recuento</span>
-                        <InputNumber :modelValue="countedCash" @update:modelValue="setCountedCash"
+                        <InputNumber ref="cashCountInput" :modelValue="countedCash" @update:modelValue="setCountedCash"
                             mode="currency" currency="MXN" locale="es-MX" :min="0" :disabled="disabled"
                             placeholder="$0.00" aria-label="Efectivo contado" class="w-full md:w-36"
-                            :pt="{ pcInputText: { root: { class: 'w-full min-w-0 !py-2 !px-3 !text-base !font-light' } } }" />
+                            :pt="{ pcInputText: { root: { class: 'w-full min-w-0 !py-2 !px-3 !text-base !font-light', autofocus: true } } }" />
                     </div>
 
                     <div class="flex items-center justify-between gap-3 md:justify-end">

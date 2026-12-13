@@ -13,12 +13,19 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
  *
  * Steps may name a target that does not exist yet, for example a dialog the
  * user has to open first: `wait: true` keeps the step pending until the node
- * appears, and the steps that never find their target are skipped.
+ * appears, and the steps that never find their target are skipped. A step may
+ * also declare `include`, one selector (or a list) of nodes the spotlight must
+ * cover together with the target: a combobox grows its options outside its own
+ * box, and the lit area has to grow with them so the merchant can pick inside
+ * the hole instead of behind the dimmed surface.
  *
  * A step may also declare the action that completes it through `advanceOn`: a
  * selector that shows up once the merchant does what the card asks, or a
  * predicate read from the page state. The step then moves on by itself, so the
- * tour is walked by using the screen instead of hunting for "Siguiente".
+ * tour is walked by using the screen instead of hunting for "Siguiente": a step
+ * with `advanceOn` has no manual next, it only moves once the action happens.
+ * The close button and "Omitir" stay available so the walk can never trap the
+ * merchant.
  */
 
 const props = defineProps({
@@ -56,8 +63,9 @@ const step = computed(() => props.steps[index.value] ?? null);
 const total = computed(() => props.steps.length);
 const isLast = computed(() => index.value >= total.value - 1);
 const isInteractive = computed(() => Boolean(step.value?.interactive));
-// The card asks for an action instead of a click on "Siguiente".
-const awaitingAction = computed(() => Boolean(step.value?.advanceOn) && Boolean(hole.value));
+// The card asks for an action instead of a click on "Siguiente". It stays true
+// even while the target is missing, so a waiting step cannot be skipped either.
+const awaitingAction = computed(() => Boolean(step.value?.advanceOn));
 
 const holeStyle = computed(() => (hole.value
     ? {
@@ -132,11 +140,23 @@ const resolveTarget = () => {
 const measureCard = () => {
     if (!card.value) return;
 
-    cardBox.value = { width: card.value.offsetWidth, height: card.value.offsetHeight };
+    const width = card.value.offsetWidth;
+    const height = card.value.offsetHeight;
+
+    if (width === cardBox.value.width && height === cardBox.value.height) return;
+
+    cardBox.value = { width, height };
 };
 
 const measureViewport = () => {
-    viewport.value = { width: window.innerWidth, height: window.innerHeight };
+    const width = window.innerWidth;
+    const height = window.innerHeight;
+
+    // The advance watch refreshes the geometry a few times per second, so the
+    // viewport object is only rewritten when it really changed.
+    if (width === viewport.value.width && height === viewport.value.height) return;
+
+    viewport.value = { width, height };
 };
 
 /** Reads the current geometry; returns false while the target is missing. */
@@ -167,12 +187,31 @@ const refresh = (scrollIntoView = false) => {
         return false;
     }
 
-    hole.value = {
-        top: box.top - HALO,
-        left: box.left - HALO,
-        width: box.width + HALO * 2,
-        height: box.height + HALO * 2,
+    // The extra panels (an open options list, for instance) widen the same hole.
+    const lit = resolveExtras().reduce(
+        (area, extra) => unionRect(area, extra.getBoundingClientRect()),
+        { top: box.top, left: box.left, right: box.left + box.width, bottom: box.top + box.height },
+    );
+
+    const nextHole = {
+        top: lit.top - HALO,
+        left: lit.left - HALO,
+        width: lit.right - lit.left + HALO * 2,
+        height: lit.bottom - lit.top + HALO * 2,
     };
+
+    const currentHole = hole.value;
+
+    // The geometry is refreshed while a panel opens and closes, so the hole is
+    // only rewritten when it actually moved: no needless re-renders.
+    if (!currentHole
+        || currentHole.top !== nextHole.top
+        || currentHole.left !== nextHole.left
+        || currentHole.width !== nextHole.width
+        || currentHole.height !== nextHole.height) {
+        hole.value = nextHole;
+    }
+
     waiting.value = false;
 
     nextTick(measureCard);
@@ -187,6 +226,40 @@ const isOnScreen = (element) => {
     const box = element.getBoundingClientRect();
 
     return box.width > 0 || box.height > 0;
+};
+
+/** Plain rectangle of a DOM box, in viewport coordinates. */
+const rectOf = (box) => ({
+    top: box.top,
+    left: box.left,
+    right: box.left + box.width,
+    bottom: box.top + box.height,
+});
+
+const unionRect = (area, box) => {
+    const extra = rectOf(box);
+
+    return {
+        top: Math.min(area.top, extra.top),
+        left: Math.min(area.left, extra.left),
+        right: Math.max(area.right, extra.right),
+        bottom: Math.max(area.bottom, extra.bottom),
+    };
+};
+
+/**
+ * Nodes the spotlight covers along with the target, such as the options panel
+ * a combobox opens. Only on-screen nodes count, so a closed panel never widens
+ * the hole.
+ */
+const resolveExtras = () => {
+    const rule = step.value?.include;
+
+    if (!rule) return [];
+
+    return (Array.isArray(rule) ? rule : [rule])
+        .map((selector) => (typeof selector === 'function' ? selector() : document.querySelector(selector)))
+        .filter((element) => isOnScreen(element));
 };
 
 /**
@@ -211,19 +284,28 @@ const clearAdvanceWatch = () => {
 };
 
 /**
- * Keeps looking for the action of the current step while it is on screen. It
- * only fires once the target is lit, so a step that still waits for its dialog
- * cannot be completed by an earlier click.
+ * Keeps an eye on the current step while it is on screen: the geometry is
+ * refreshed when the step covers an extra panel that opens and closes under it,
+ * and the walk moves on as soon as `advanceOn` is satisfied. It only fires once
+ * the target is lit, so a step that still waits for its dialog cannot be
+ * completed by an earlier click.
  */
 const startAdvanceWatch = () => {
     clearAdvanceWatch();
 
-    // Guided steps without an action keep the manual button and no timer.
-    if (!step.value?.advanceOn) return;
+    const current = step.value;
+
+    // Guided steps without an action and without an extra panel keep the manual
+    // button and no timer.
+    if (!current?.advanceOn && !current?.include) return;
 
     advanceTimer = window.setInterval(() => {
         if (!props.visible || !hole.value) return;
-        if (!actionDone()) return;
+
+        // The options panel opens and closes without moving the input.
+        if (step.value?.include) refresh();
+
+        if (!hole.value || !actionDone()) return;
 
         if (index.value + 1 >= total.value) finish();
         else goTo(index.value + 1);
@@ -329,6 +411,9 @@ const onKeydown = (event) => {
     if (isTyping) return;
 
     if (event.key === 'ArrowRight') {
+        // An action step is walked by using the screen: the key does nothing.
+        if (awaitingAction.value) return;
+
         event.preventDefault();
         next();
     }
@@ -377,7 +462,8 @@ onBeforeUnmount(() => {
 <template>
     <Teleport to="body">
         <Transition name="ez-tour">
-            <div v-if="visible && step" class="fixed inset-0 z-[12000]" role="dialog" aria-modal="true" aria-live="polite"
+            <div v-if="visible && step"
+                class="pointer-events-none fixed inset-0 z-[12000]" role="dialog" aria-modal="true" aria-live="polite"
                 aria-label="Recorrido guiado">
                 <!-- Dim: one huge shadow around the hole, so only the target stays lit -->
                 <div class="pointer-events-none absolute inset-0" aria-hidden="true">
@@ -387,18 +473,20 @@ onBeforeUnmount(() => {
                     <div v-else class="ez-tour-veil absolute inset-0"></div>
                 </div>
 
-                <!-- Guided steps lock the page; interactive ones keep the hole usable -->
-                <div v-if="!isInteractive && hole" class="absolute inset-0" aria-hidden="true"></div>
+                <!-- Guided steps lock the page; interactive ones keep the hole usable.
+                     The blockers are the only nodes that swallow clicks, so the
+                     spotlight hole lets the real button underneath receive them. -->
+                <div v-if="!isInteractive && hole" class="pointer-events-auto absolute inset-0" aria-hidden="true"></div>
                 <template v-else-if="isInteractive && hole">
-                    <div class="absolute" :style="blockers.top"></div>
-                    <div class="absolute" :style="blockers.bottom"></div>
-                    <div class="absolute" :style="blockers.left"></div>
-                    <div class="absolute" :style="blockers.right"></div>
+                    <div class="pointer-events-auto absolute" :style="blockers.top"></div>
+                    <div class="pointer-events-auto absolute" :style="blockers.bottom"></div>
+                    <div class="pointer-events-auto absolute" :style="blockers.left"></div>
+                    <div class="pointer-events-auto absolute" :style="blockers.right"></div>
                 </template>
 
                 <!-- Card -->
                 <div ref="card"
-                    class="ez-tour-card absolute w-[min(22rem,92vw)] rounded-3xl border border-gray-200 bg-white p-5 shadow-2xl dark:border-[#3a3a3a] dark:bg-[#232323]"
+                    class="ez-tour-card pointer-events-auto absolute w-[min(22rem,92vw)] rounded-3xl border border-gray-200 bg-white p-5 shadow-2xl dark:border-[#3a3a3a] dark:bg-[#232323]"
                     :style="cardStyle" @click.stop>
                     <div class="mb-3 flex items-start justify-between gap-3">
                         <div class="flex min-w-0 items-center gap-2.5">
@@ -431,8 +519,8 @@ onBeforeUnmount(() => {
                         <span>{{ step.waitText || 'Sigue los pasos anteriores para continuar.' }}</span>
                     </p>
 
-                    <!-- The step completes itself, so "Siguiente" steps back to a text link -->
-                    <p v-if="awaitingAction"
+                    <!-- The step completes itself: no manual next while the action is pending -->
+                    <p v-if="awaitingAction && hole"
                         class="mt-3 mb-0 flex items-center gap-2 text-xs font-medium text-gray-500 dark:text-gray-400">
                         <span class="h-1.5 w-1.5 shrink-0 animate-pulse rounded-full bg-accent-orange"></span>
                         <span>Hazlo en la pantalla y el recorrido continúa solo</span>
@@ -453,8 +541,6 @@ onBeforeUnmount(() => {
                             <Button v-if="!awaitingAction" :label="isLast ? 'Listo' : 'Siguiente'"
                                 icon="pi pi-arrow-right" iconPos="right"
                                 class="!rounded-full !px-4 !text-xs !font-semibold" @click="next" />
-                            <Button v-else :label="isLast ? 'Listo' : 'Siguiente'" text severity="secondary"
-                                class="!rounded-full !px-3 !text-xs" @click="next" />
                         </div>
                     </div>
                 </div>

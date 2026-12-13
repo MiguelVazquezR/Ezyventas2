@@ -750,6 +750,63 @@ class PointOfSaleControllerTest extends TestCase
         $this->assertSame(TransactionStatus::TO_DELIVER, $foreignOrder->fresh()->status);
     }
 
+    /**
+     * Opening the selector without typing is not an empty answer: it lists the
+     * customers with the most sales on record, most frequent first and capped
+     * at five, so the cashier has the regulars at hand.
+     */
+    #[Test]
+    public function it_lists_the_five_customers_with_the_most_sales_when_the_search_is_empty(): void
+    {
+        $this->grantPosAccess();
+
+        // Sales per customer, in the expected ranking order: the first one
+        // leads, the next one follows and the rest tie at a single sale.
+        $salesPerCustomer = [4, 2, 1, 1, 1, 1, 0];
+
+        $customers = collect($salesPerCustomer)->map(fn (int $sales, int $index) => Customer::factory()->create([
+            'branch_id' => $this->branch->id,
+            'name' => 'Cliente ' . ($index + 1),
+        ]));
+
+        $customers->each(function (Customer $customer, int $index) use ($salesPerCustomer) {
+            Transaction::factory()->count($salesPerCustomer[$index])->create([
+                'customer_id' => $customer->id,
+                'branch_id' => $this->branch->id,
+                'user_id' => $this->user->id,
+                'cash_register_session_id' => $this->session->id,
+                'status' => TransactionStatus::COMPLETED,
+                'subtotal' => 100.00,
+                'total_discount' => 0.00,
+                'total_tax' => 0.00,
+                'shipping_cost' => 0,
+            ]);
+        });
+
+        // A cancelled ticket is not a sale anymore, so it never promotes anyone.
+        Transaction::factory()->create([
+            'customer_id' => $customers[6]->id,
+            'branch_id' => $this->branch->id,
+            'user_id' => $this->user->id,
+            'cash_register_session_id' => $this->session->id,
+            'status' => TransactionStatus::CANCELLED,
+            'subtotal' => 100.00,
+            'total_discount' => 0.00,
+            'total_tax' => 0.00,
+            'shipping_cost' => 0,
+        ]);
+
+        $response = $this->getJson(route('pos.customers.search'));
+
+        $response->assertOk()->assertJsonCount(5);
+
+        $this->assertSame(
+            $customers->take(5)->pluck('id')->all(),
+            array_column($response->json(), 'id'),
+        );
+        $this->assertSame([4, 2, 1, 1, 1], array_column($response->json(), 'sales_count'));
+    }
+
 
 
 

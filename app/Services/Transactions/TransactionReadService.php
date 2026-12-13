@@ -91,6 +91,7 @@ class TransactionReadService
             ->with([
                 'branch:id,name',
                 'user:id,name',
+                'refundedBy:id,name',
                 'customer:id,name,balance,credit_limit,phone',
                 'items',
                 'payments.bankAccount',
@@ -161,6 +162,16 @@ class TransactionReadService
             'notes' => $transaction->notes,
             'shipping_address' => $transaction->shipping_address,
             'total_tax' => (string) $transaction->total_tax,
+            // Refund audit trail (amount, moment and cashier). Null when the
+            // sale was never refunded.
+            'refund' => $transaction->refunded_at ? [
+                'amount' => (float) $transaction->refund_amount,
+                'refunded_at' => $transaction->refunded_at->toIso8601String(),
+                'refunded_by' => $transaction->refundedBy ? [
+                    'id' => $transaction->refundedBy->id,
+                    'name' => $transaction->refundedBy->name,
+                ] : null,
+            ] : null,
             'paid_amount' => (float) $transaction->total_paid,
             'pending_balance' => (float) $transaction->remaining_due,
             'is_paid' => $transaction->remaining_due <= 0.01,

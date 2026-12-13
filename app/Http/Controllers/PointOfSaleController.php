@@ -41,6 +41,9 @@ class PointOfSaleController extends Controller implements HasMiddleware
     /** Rows each channel contributes to the merged orders board. */
     private const BOARD_LIMIT = 25;
 
+    /** Customers the cart selector offers before the cashier types. */
+    private const QUICK_CUSTOMERS_LIMIT = 5;
+
     /** Online statuses that already closed their flow: the board never lists them. */
     private const CLOSED_ONLINE_STATUSES = [OrderStatus::Delivered, OrderStatus::Cancelled];
 
@@ -188,23 +191,34 @@ class PointOfSaleController extends Controller implements HasMiddleware
         return Inertia::render($view, $props);
     }
 
+    /**
+     * Feeds the customer selector of the cart.
+     *
+     * An empty term is not an empty answer: it lists the customers with the
+     * most sales on record, so opening the box already offers the regulars the
+     * cashier is about to charge. Typing switches to the usual name/phone
+     * search, capped at twenty rows.
+     */
     public function searchCustomers(Request $request)
     {
-        $query = $request->input('query');
+        $query = trim((string) $request->input('query'));
         $branchId = Auth::user()->branch_id;
 
-        if (!$query) {
-            return response()->json([]);
-        }
-
         $customers = Customer::where('branch_id', $branchId)
-            ->where(function ($q) use ($query) {
-                $q->where('name', 'like', "%{$query}%")
-                    ->orWhere('phone', 'like', "%{$query}%");
+            ->when($query !== '', function ($builder) use ($query) {
+                $builder->where(function ($search) use ($query) {
+                    $search->where('name', 'like', "%{$query}%")
+                        ->orWhere('phone', 'like', "%{$query}%");
+                });
             })
-            ->limit(20)
             ->select('id', 'name', 'phone', 'address', 'balance', 'credit_limit')
-            ->orderBy('name')
+            ->withSalesCount()
+            ->when(
+                $query === '',
+                fn ($builder) => $builder->orderBySales(),
+                fn ($builder) => $builder->orderBy('name'),
+            )
+            ->limit($query === '' ? self::QUICK_CUSTOMERS_LIMIT : 20)
             ->get()
             ->map(fn($c) => [
                 'id' => $c->id,
@@ -214,6 +228,7 @@ class PointOfSaleController extends Controller implements HasMiddleware
                 'balance' => (float) $c->balance,
                 'credit_limit' => (float) $c->credit_limit,
                 'available_credit' => (float) $c->available_credit,
+                'sales_count' => (int) $c->sales_count,
             ]);
 
         return response()->json($customers);

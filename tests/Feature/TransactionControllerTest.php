@@ -308,6 +308,12 @@ class TransactionControllerTest extends TestCase
         $response->assertRedirect();
         $this->assertEquals(TransactionStatus::REFUNDED, $transaction->fresh()->status);
 
+        // Refund audit trail: amount, moment and cashier.
+        $refundedTransaction = $transaction->fresh();
+        $this->assertEquals(200.00, (float) $refundedTransaction->refund_amount);
+        $this->assertNotNull($refundedTransaction->refunded_at);
+        $this->assertEquals($this->user->id, $refundedTransaction->refunded_by);
+
         $productPivot = DB::table('branch_product')->where('product_id', $this->product->id)->where('branch_id', $this->branch->id)->first();
         $this->assertEquals(10, $productPivot->current_stock);
 

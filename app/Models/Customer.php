@@ -177,4 +177,22 @@ class Customer extends Model
     {
         return $query->whereHas('layawayItems');
     }
+
+    /**
+     * Adds how many sales the customer already has. Cancelled and refunded
+     * tickets are not a sale anymore, so they never feed the ranking.
+     */
+    public function scopeWithSalesCount(Builder $query): Builder
+    {
+        return $query->withCount([
+            'transactions as sales_count' => fn (Builder $sales) => $sales
+                ->whereNotIn('status', [TransactionStatus::CANCELLED, TransactionStatus::REFUNDED]),
+        ]);
+    }
+
+    /** Regulars first: the customers with the most sales on record. */
+    public function scopeOrderBySales(Builder $query): Builder
+    {
+        return $query->orderByDesc('sales_count')->orderBy('name');
+    }
 }

@@ -38,7 +38,13 @@ class ChangeQuoteStatusAction
 
                     // 2. Determinar si se reembolsa o solo se cancela la transacción
                     $totalPaid = $transaction->total_paid; // Usamos el Accesor
-                    $transaction->update(['status' => $totalPaid > 0 ? TransactionStatus::REFUNDED : TransactionStatus::CANCELLED]);
+                    $transaction->update([
+                        'status' => $totalPaid > 0 ? TransactionStatus::REFUNDED : TransactionStatus::CANCELLED,
+                        // Refund audit trail: amount handed back, moment and cashier.
+                        'refund_amount' => $totalPaid > 0 ? $totalPaid : null,
+                        'refunded_at' => $totalPaid > 0 ? now() : null,
+                        'refunded_by' => $totalPaid > 0 ? $user->id : null,
+                    ]);
 
                     // 3. Devolver saldo a favor al cliente por la deuda cancelada
                     if ($transaction->customer_id) {

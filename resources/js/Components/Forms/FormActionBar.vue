@@ -12,6 +12,7 @@ defineProps({
     submitLabel: { type: String, required: true },
     submitLabelCompact: { type: String, default: 'Guardar' },
     cancelLabel: { type: String, default: 'Cancelar' },
+    submitDisabled: { type: Boolean, default: false },
     // The bar is centred on the form below it, so both share the same width.
     maxWidthClass: { type: String, default: 'max-w-3xl' },
 });
@@ -38,12 +39,12 @@ const emit = defineEmits(['submit', 'cancel']);
 
                 <div class="hidden sm:flex">
                     <Button type="button" :label="submitLabel" icon="pi pi-check" :loading="processing"
-                        @click="emit('submit')" />
+                        :disabled="submitDisabled" @click="emit('submit')" />
                 </div>
 
                 <div class="flex sm:hidden">
                     <Button type="button" :label="submitLabelCompact" icon="pi pi-check" :loading="processing"
-                        @click="emit('submit')" />
+                        :disabled="submitDisabled" @click="emit('submit')" />
                 </div>
             </div>
         </div>

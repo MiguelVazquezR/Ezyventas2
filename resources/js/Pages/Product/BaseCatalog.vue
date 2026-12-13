@@ -1,18 +1,12 @@
 <script setup>
-import { ref, watch } from 'vue';
-import { Head, router } from '@inertiajs/vue3';
+import { computed, ref } from 'vue';
+import { router, usePage } from '@inertiajs/vue3';
 import AppLayout from '@/Layouts/AppLayout.vue';
+import PageHeader from '@/Components/Tables/PageHeader.vue';
+import FormSectionCard from '@/Components/Forms/FormSectionCard.vue';
+import EmptyState from '@/Components/Tables/EmptyState.vue';
 import ProductNavigation from './Partials/ProductNavigation.vue';
 import { useDebounceFn } from '@vueuse/core';
-import { useToast } from "primevue/usetoast";
-import Button from 'primevue/button';
-import InputText from 'primevue/inputtext';
-import Checkbox from 'primevue/checkbox';
-import DataView from 'primevue/dataview';
-import Paginator from 'primevue/paginator';
-import Toast from 'primevue/toast';
-import IconField from 'primevue/iconfield';
-import InputIcon from 'primevue/inputicon';
 
 const props = defineProps({
     products: Object,
@@ -21,290 +15,295 @@ const props = defineProps({
     totalImportedCount: Number,
 });
 
-const toast = useToast();
-const search = ref(props.filters.search || '');
+const page = usePage();
 
-// Selección múltiple persistente
+// The filters live in the URL: the list survives a refresh, the back button and
+// a shared link, exactly like the products section.
+const search = ref(props.filters?.search ?? '');
 const selectedCategories = ref(
-    props.filters.category_ids ? props.filters.category_ids.map(id => parseInt(id)) : []
+    (props.filters?.category_ids ?? [])
+        .map((id) => Number(id))
+        .filter((id) => Number.isFinite(id)),
 );
 
-const loadingImport = ref(false);
 const selectedProducts = ref([]);
+const loadingImport = ref(false);
 
-const formatCurrency = (num) => {
-    return new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN' }).format(num || 0);
-};
+// The controller flashes success and warning through the layout; the only
+// message this page renders is a rejected import.
+const importError = computed(() => page.props.errors?.products ?? '');
 
-const formatNumber = (num) => {
-    return new Intl.NumberFormat('es-MX').format(num || 0);
-};
+const rows = computed(() => props.products?.data ?? []);
 
-// --- Lógica de Búsqueda y Filtrado ---
-const onSearch = useDebounceFn(() => { fetchProducts(1); }, 500);
+const hasFilters = computed(() => Boolean(search.value.trim()) || selectedCategories.value.length > 0);
 
-const fetchProducts = (page = 1) => {
-    router.get(route('products.base-catalog.index'), {
-        search: search.value,
-        category_ids: selectedCategories.value,
-        page: page
-    }, {
-        preserveState: true,
-        preserveScroll: true,
-        replace: true
-    });
-};
+/** Base products of this page that can still be imported. */
+const importableIds = computed(() => rows.value.filter((item) => !item.is_imported).map((item) => item.id));
 
-watch(selectedCategories, () => fetchProducts(1), { deep: true });
-
-const onPageChange = (event) => fetchProducts(event.page + 1);
-
-// --- Lógica de Selección ---
-const toggleSelection = (productId) => {
-    const index = selectedProducts.value.indexOf(productId);
-    if (index === -1) {
-        selectedProducts.value.push(productId);
-    } else {
-        selectedProducts.value.splice(index, 1);
-    }
-};
+const allPageSelected = computed(
+    () => importableIds.value.length > 0 && importableIds.value.every((id) => selectedProducts.value.includes(id)),
+);
 
 const isSelected = (id) => selectedProducts.value.includes(id);
 
-const toggleSelectAllPage = () => {
-    const importableIds = props.products.data
-        .filter(p => !p.is_imported)
-        .map(p => p.id);
-
-    const allSelected = importableIds.every(id => selectedProducts.value.includes(id));
-
-    if (allSelected) {
-        selectedProducts.value = selectedProducts.value.filter(id => !importableIds.includes(id));
-    } else {
-        importableIds.forEach(id => {
-            if (!selectedProducts.value.includes(id)) selectedProducts.value.push(id);
-        });
+const cardClass = (item) => {
+    if (isSelected(item.id)) {
+        return 'cursor-pointer border-accent-orange bg-accent-orange-soft/30 dark:bg-accent-orange-soft/10';
     }
+
+    if (item.is_imported) {
+        return 'border-gray-200 dark:border-[#3a3a3a]';
+    }
+
+    return 'cursor-pointer border-gray-200 hover:border-gray-300 dark:border-[#3a3a3a] dark:hover:border-gray-600';
 };
 
-const importProducts = () => {
-    if (selectedProducts.value.length === 0) return;
+const formatCurrency = (value) => new Intl.NumberFormat('es-MX', {
+    style: 'currency',
+    currency: 'MXN',
+}).format(Number(value) || 0);
 
-    loadingImport.value = true;
+const formatNumber = (value) => new Intl.NumberFormat('es-MX').format(Number(value) || 0);
 
-    router.post(route('products.base-catalog.import'), {
-        products: selectedProducts.value
+const fetchProducts = (pageNumber = 1) => {
+    router.get(route('products.base-catalog.index'), {
+        search: search.value.trim() || undefined,
+        category_ids: selectedCategories.value,
+        page: pageNumber,
     }, {
+        preserveState: true,
         preserveScroll: true,
-        onSuccess: () => {
-            selectedProducts.value = [];
-        },
-        onError: () => {
-             toast.add({ severity: 'error', summary: 'Error', detail: 'Hubo un problema al importar', life: 3000 });
-        },
-        onFinish: () => {
-            loadingImport.value = false;
+        replace: true,
+    });
+};
+
+// Typing waits a beat so a name is not searched letter by letter.
+const onSearch = useDebounceFn(() => fetchProducts(1), 400);
+
+const clearFilters = () => {
+    search.value = '';
+    selectedCategories.value = [];
+
+    fetchProducts(1);
+};
+
+const toggleSelection = (id) => {
+    const index = selectedProducts.value.indexOf(id);
+
+    if (index === -1) {
+        selectedProducts.value.push(id);
+
+        return;
+    }
+
+    selectedProducts.value.splice(index, 1);
+};
+
+const toggleSelectAllPage = () => {
+    if (allPageSelected.value) {
+        selectedProducts.value = selectedProducts.value.filter((id) => !importableIds.value.includes(id));
+
+        return;
+    }
+
+    importableIds.value.forEach((id) => {
+        if (!selectedProducts.value.includes(id)) {
+            selectedProducts.value.push(id);
         }
     });
 };
 
-const clearSelection = () => selectedProducts.value = [];
-
-// --- TESLA UI PASS-THROUGH (PT) ---
-const inputPt = {
-    root: { class: 'transition-colors !py-2 !text-sm w-full' }
+const clearSelection = () => {
+    selectedProducts.value = [];
 };
 
-const checkboxPt = {
-    box: { class: 'transition-colors' }
+// Success and warning come from the controller as flash messages, so the layout
+// already shows them: only the selection is reset here.
+const importProducts = () => {
+    if (!selectedProducts.value.length) return;
+
+    loadingImport.value = true;
+
+    router.post(route('products.base-catalog.import'), {
+        products: selectedProducts.value,
+    }, {
+        preserveState: true,
+        preserveScroll: true,
+        onSuccess: () => {
+            selectedProducts.value = [];
+        },
+        onFinish: () => {
+            loadingImport.value = false;
+        },
+    });
 };
 
-const paginatorPt = {
-    root: { class: '!p-2 mt-6' },
-    pageButton: ({context}) => ({ class: context.active ? '!font-bold' : '' }),
-};
+const onPageChange = (event) => fetchProducts(event.page + 1);
 </script>
 
 <template>
-    <Head title="Catálogo Base" />
-    <AppLayout>
-        <div class="p-4 md:p-6 lg:p-8 max-w-[1600px] mx-auto space-y-6 relative pb-32">
-            <Toast />
+    <AppLayout title="Catálogo base">
+        <div class="mx-auto flex w-full max-w-5xl flex-col gap-4 pb-32">
+            <PageHeader title="Catálogo base" />
 
-            <div class="bg-white dark:bg-[#232323] p-6 lg:p-8 rounded-3xl border border-gray-100 dark:border-[#3a3a3a] flex flex-col">
+            <ProductNavigation />
 
-                <!-- Header con Título -->
-                <div class="mb-8">
-                    <h1 class="text-3xl md:text-4xl font-light tracking-tight text-gray-900 dark:text-white m-0">Catálogo base</h1>
-                    <p class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0 mt-2 flex items-center gap-2">
-                        <span class="w-1.5 h-1.5 rounded-full bg-teal-500 shadow-[0_0_8px_rgba(20,184,166,0.8)] animate-pulse"></span>
-                        Explora e importa productos a tu inventario
-                    </p>
-                </div>
-
-                <ProductNavigation class="mb-8" />
-
-                <!-- Layout Principal: Sidebar y Grid -->
-                <div class="flex flex-col lg:flex-row gap-6 lg:gap-8">
-
-                    <!-- Sidebar Filtros -->
-                    <div class="w-full lg:w-72 flex-shrink-0 flex flex-col gap-6">
-
-                        <!-- Tarjeta Informativa -->
-                        <div class="bg-blue-50 dark:bg-blue-900/10 p-5 rounded-2xl border border-blue-100 dark:border-blue-900/30">
-                            <div class="flex items-center gap-4 mb-3">
-                                <div class="w-10 h-10 bg-blue-100 dark:bg-blue-800/40 rounded-full text-blue-600 dark:text-blue-400 flex items-center justify-center flex-shrink-0 border border-blue-200 dark:border-blue-700/50">
-                                    <i class="pi pi-shop !text-lg"></i>
-                                </div>
-                                <div>
-                                    <p class="text-2xs text-blue-600 dark:text-blue-400 uppercase font-bold tracking-widest m-0">Tu inventario</p>
-                                    <p class="text-2xl font-light tracking-tight text-blue-900 dark:text-white m-0 leading-none">
-                                        {{ formatNumber(totalImportedCount) }}
-                                    </p>
-                                </div>
-                            </div>
-                            <p class="text-xs text-blue-800 dark:text-blue-300 m-0 leading-relaxed">
-                                Productos globales actualmente importados en tu catálogo local.
-                            </p>
-                        </div>
-
-                        <!-- Buscador -->
-                        <div class="bg-gray-50 dark:bg-[#1a1a1a] p-5 rounded-2xl border border-gray-100 dark:border-[#3a3a3a]">
-                            <span class="text-2xs uppercase tracking-widest font-bold text-gray-500 block mb-3 m-0">Búsqueda global</span>
-                            <IconField iconPosition="left">
-                                <InputIcon class="pi pi-search !text-sm"></InputIcon>
-                                <InputText v-model="search" @input="onSearch" placeholder="Nombre o SKU..." :pt="inputPt" class="!pl-10" />
-                            </IconField>
-                        </div>
-
-                        <!-- Categorías -->
-                        <div class="bg-gray-50 dark:bg-[#1a1a1a] p-5 rounded-2xl border border-gray-100 dark:border-[#3a3a3a] flex-grow flex flex-col max-h-[500px]">
-                            <div class="flex justify-between items-center mb-4">
-                                <span class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Categorías</span>
-                                <button v-if="selectedCategories.length > 0" @click="selectedCategories = []" class="text-2xs font-bold uppercase tracking-widest text-primary-500 hover:text-primary-400 transition-colors bg-transparent border-none p-0 cursor-pointer">
-                                    Limpiar
-                                </button>
-                            </div>
-                            <div class="overflow-y-auto custom-scrollbar flex-grow pr-2">
-                                <ul class="m-0 p-0 list-none space-y-3">
-                                    <li v-for="cat in categories" :key="cat.id" class="flex items-center gap-3 group">
-                                        <Checkbox v-model="selectedCategories" :inputId="'cat'+cat.id" :value="cat.id" :pt="checkboxPt" />
-                                        <label :for="'cat'+cat.id" class="text-sm text-gray-700 dark:text-gray-300 cursor-pointer select-none truncate group-hover:text-primary-500 transition-colors m-0">
-                                            {{ cat.name }}
-                                        </label>
-                                    </li>
-                                </ul>
-                            </div>
-                        </div>
+            <FormSectionCard title="Busca en el catálogo base"
+                description="Productos globales listos para importar a tu inventario.">
+                <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                    <div class="flex flex-col gap-1.5">
+                        <label for="base-catalog-search"
+                            class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">
+                            Nombre o SKU
+                        </label>
+                        <IconField iconPosition="left">
+                            <InputIcon class="pi pi-search !text-sm" />
+                            <InputText id="base-catalog-search" v-model="search" fluid class="!pl-10"
+                                placeholder="Ej: playera o FUND-IP15" autocomplete="off" @input="onSearch" />
+                        </IconField>
                     </div>
 
-                    <!-- Main Grid -->
-                    <div class="flex-1 flex flex-col min-w-0">
+                    <div class="flex flex-col gap-1.5">
+                        <label for="base-catalog-categories"
+                            class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">
+                            Categorías
+                        </label>
+                        <MultiSelect id="base-catalog-categories" v-model="selectedCategories" :options="categories"
+                            optionLabel="name" optionValue="id" placeholder="Todas las categorías" filter fluid
+                            display="chip" :maxSelectedLabels="2" @change="fetchProducts(1)" />
+                    </div>
+                </div>
 
-                        <!-- Top Bar del Grid -->
-                        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-gray-50 dark:bg-[#1a1a1a] p-4 rounded-2xl border border-gray-100 dark:border-[#3a3a3a] mb-6">
-                            <div class="text-sm text-gray-600 dark:text-gray-400">
-                                Explorando <span class="font-bold text-gray-900 dark:text-white font-mono">{{ formatNumber(products.total) }}</span> productos base
+                <div class="mt-4 flex flex-wrap items-end gap-6 border-t border-gray-200 pt-4 dark:border-[#3a3a3a]">
+                    <div>
+                        <p class="m-0 text-2xs uppercase tracking-widest font-bold text-gray-500">En tu inventario</p>
+                        <p class="m-0 text-2xl font-light tracking-tight text-gray-900 dark:text-white">
+                            {{ formatNumber(totalImportedCount) }}
+                        </p>
+                    </div>
+
+                    <div>
+                        <p class="m-0 text-2xs uppercase tracking-widest font-bold text-gray-500">Resultados</p>
+                        <p class="m-0 text-2xl font-light tracking-tight text-gray-900 dark:text-white">
+                            {{ formatNumber(products.total) }}
+                        </p>
+                    </div>
+
+                    <Button v-if="hasFilters" label="Limpiar filtros" icon="pi pi-filter-slash" text size="small"
+                        severity="secondary" class="ml-auto !rounded-full" @click="clearFilters" />
+                </div>
+            </FormSectionCard>
+
+            <FormSectionCard title="Productos base"
+                :description="products.total ? `${formatNumber(products.total)} productos disponibles en el catálogo global.` : ''">
+                <template v-if="importableIds.length" #action>
+                    <Button :label="allPageSelected ? 'Quitar selección' : 'Seleccionar página'"
+                        :icon="allPageSelected ? 'pi pi-times' : 'pi pi-check-square'" text size="small"
+                        severity="secondary" class="!rounded-full" @click="toggleSelectAllPage" />
+                </template>
+
+                <Message v-if="importError" severity="error" variant="simple" size="small" class="mb-4">
+                    {{ importError }}
+                </Message>
+
+                <EmptyState v-if="!rows.length" icon="pi pi-box" title="Sin resultados"
+                    :message="hasFilters ? 'No encontramos productos base con esta búsqueda.' : 'El catálogo base todavía no tiene productos.'">
+                    <template v-if="hasFilters" #actions>
+                        <Button label="Limpiar filtros" icon="pi pi-filter-slash" severity="secondary" outlined
+                            size="small" @click="clearFilters" />
+                    </template>
+                </EmptyState>
+
+                <div v-else class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                    <article v-for="item in rows" :key="item.id"
+                        class="flex flex-col overflow-hidden rounded-2xl border transition-colors"
+                        :class="cardClass(item)" @click="!item.is_imported && toggleSelection(item.id)">
+                        <div
+                            class="relative flex h-32 shrink-0 items-center justify-center border-b border-gray-200 bg-product-image p-3 dark:border-[#3a3a3a] dark:bg-[#1a1a1a]">
+                            <img v-if="item.image_url" :src="item.image_url" :alt="item.name" loading="lazy"
+                                class="h-full w-full object-contain" :class="item.is_imported ? 'opacity-60' : ''" />
+                            <i v-else class="pi pi-image !text-2xl text-gray-400" aria-hidden="true"></i>
+
+                            <span v-if="item.is_imported"
+                                class="absolute right-2 top-2 rounded-full bg-accent-green-soft px-2 py-0.5 text-2xs font-bold uppercase tracking-widest text-accent-green-strong">
+                                Ya en tu tienda
+                            </span>
+
+                            <div v-else class="absolute right-2 top-2">
+                                <Checkbox binary :modelValue="isSelected(item.id)"
+                                    :aria-label="`Seleccionar ${item.name}`"
+                                    @update:modelValue="toggleSelection(item.id)" @click.stop />
                             </div>
-                            <Button label="Seleccionar todos (página)" icon="pi pi-check-square" size="small" severity="secondary" outlined class="!uppercase !tracking-widest !text-2xs !font-bold w-full sm:w-auto" @click="toggleSelectAllPage" />
                         </div>
 
-                        <!-- DataView Grid -->
-                        <DataView :value="products.data" layout="grid">
-                            <template #grid="slotProps">
-                                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 w-full">
-                                    <div v-for="item in slotProps.items" :key="item.id"
-                                         class="group relative bg-gray-50 dark:bg-[#1a1a1a] rounded-2xl transition-all duration-200 overflow-hidden flex flex-col select-none border cursor-pointer h-[280px]"
-                                         :class="[
-                                            isSelected(item.id)
-                                                ? 'border-primary-500 bg-primary-50 dark:bg-primary-900/10 shadow-[0_0_15px_rgba(59,130,246,0.15)] z-10'
-                                                : (item.is_imported
-                                                    ? 'border-green-500 dark:border-green-800/60 bg-green-50/50 dark:bg-green-900/10 opacity-80'
-                                                    : 'border-gray-200 dark:border-[#3a3a3a] hover:border-gray-300 dark:hover:border-gray-500')
-                                         ]"
-                                         @click="!item.is_imported && toggleSelection(item.id)"
-                                    >
+                        <div class="flex flex-1 flex-col gap-1 p-3">
+                            <p class="m-0 text-2xs uppercase tracking-widest font-bold text-gray-500">
+                                {{ item.category }}
+                            </p>
 
-                                        <!-- Etiqueta Importado -->
-                                        <div v-if="item.is_imported" class="absolute top-0 inset-x-0 bg-green-500 text-white text-3xs font-bold text-center py-1 z-20 shadow-sm tracking-widest uppercase">
-                                            <i class="pi pi-check-circle !text-3xs mr-1"></i> Ya en tu tienda
-                                        </div>
+                            <h3 class="m-0 line-clamp-2 text-sm font-medium text-gray-900 dark:text-white"
+                                :title="item.name">
+                                {{ item.name }}
+                            </h3>
 
-                                        <!-- Checkbox visual superior derecho -->
-                                        <div v-if="!item.is_imported" class="absolute top-3 right-3 z-20">
-                                            <div class="w-6 h-6 rounded-md border flex items-center justify-center transition-all duration-200 shadow-sm"
-                                                 :class="isSelected(item.id) ? 'bg-primary-500 border-primary-500 scale-110' : 'bg-white dark:bg-[#232323] border-gray-300 dark:border-[#4a4a4a] group-hover:border-primary-400'">
-                                                <i v-if="isSelected(item.id)" class="pi pi-check text-white !text-xs font-bold"></i>
-                                            </div>
-                                        </div>
+                            <div class="mt-auto flex items-end justify-between gap-2 pt-2">
+                                <span
+                                    class="min-w-0 truncate text-2xs uppercase tracking-widest font-bold text-gray-500">
+                                    {{ item.sku || 'Sin SKU' }}
+                                </span>
 
-                                        <!-- Imagen -->
-                                        <div class="relative h-40 flex items-center justify-center p-4 bg-product-image dark:bg-[#232323] border-b border-gray-100 dark:border-[#2a2a2a] shrink-0" :class="item.is_imported ? 'mt-6' : ''">
-                                            <img v-if="item.image_url" :src="item.image_url" class="max-h-full max-w-full object-contain mix-blend-multiply dark:mix-blend-normal" :class="item.is_imported ? 'grayscale-[0.5]' : ''" />
-                                            <i v-else class="pi pi-image !text-4xl text-gray-300 dark:text-gray-600"></i>
+                                <span
+                                    class="shrink-0 text-base font-light tracking-tight text-gray-900 dark:text-white">
+                                    {{ formatCurrency(item.suggested_price) }}
+                                </span>
+                            </div>
+                        </div>
+                    </article>
+                </div>
 
-                                            <span class="absolute bottom-2 left-2 text-3xs uppercase tracking-widest font-bold bg-gray-100 dark:bg-[#1a1a1a] text-gray-600 dark:text-gray-400 px-2 py-1 rounded-full border border-gray-200 dark:border-[#3a3a3a] max-w-[80%] truncate">
-                                                {{ item.category }}
-                                            </span>
-                                        </div>
+                <Paginator v-if="rows.length && products.total > products.per_page" :rows="products.per_page"
+                    :totalRecords="products.total" :first="(products.current_page - 1) * products.per_page"
+                    class="mt-4 !border-0 !bg-transparent" @page="onPageChange" />
+            </FormSectionCard>
 
-                                        <!-- Info Producto -->
-                                        <div class="p-4 flex-1 flex flex-col justify-between min-h-0 bg-transparent">
-                                            <h4 class="font-medium text-gray-900 dark:text-gray-100 text-sm leading-snug line-clamp-2 m-0" :title="item.name">
-                                                {{ item.name }}
-                                            </h4>
+        </div>
 
-                                            <div class="mt-auto flex items-end justify-between pt-2">
-                                                <div class="flex flex-col">
-                                                    <span class="text-2xs text-gray-500 font-mono m-0 mb-0.5">SKU: {{ item.sku }}</span>
-                                                    <span class="text-base font-bold text-primary-600 dark:text-primary-400 m-0 leading-none">{{ formatCurrency(item.suggested_price) }}</span>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </template>
-                        </DataView>
+        <!-- Import bar: only while something is selected -->
+        <Transition enter-active-class="transition duration-300 ease-out" enter-from-class="translate-y-4 opacity-0"
+            enter-to-class="translate-y-0 opacity-100" leave-active-class="transition duration-200 ease-in"
+            leave-from-class="translate-y-0 opacity-100" leave-to-class="translate-y-4 opacity-0">
+            <div v-if="selectedProducts.length"
+                class="fixed inset-x-0 bottom-24 z-40 flex justify-center px-3 lg:bottom-8">
+                <div
+                    class="flex w-full max-w-xl items-center gap-3 rounded-full border border-gray-200 bg-white p-2 pl-4 shadow-2xl dark:border-[#3a3a3a] dark:bg-[#232323]">
+                    <div class="flex min-w-0 items-center gap-2">
+                        <span
+                            class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-accent-orange-soft text-sm font-bold text-accent-orange-strong">
+                            {{ selectedProducts.length }}
+                        </span>
+                        <span
+                            class="hidden truncate text-2xs uppercase tracking-widest font-bold text-gray-500 sm:inline">
+                            productos seleccionados
+                        </span>
+                    </div>
 
-                        <div class="mt-auto pt-6 flex justify-center">
-                             <Paginator :rows="products.per_page" :totalRecords="products.total" :first="(products.current_page - 1) * products.per_page" @page="onPageChange" :pt="paginatorPt" />
+                    <div class="ml-auto flex shrink-0 items-center gap-1.5">
+                        <Button icon="pi pi-times" text rounded severity="secondary" aria-label="Limpiar selección"
+                            v-tooltip.top="'Limpiar selección'" @click="clearSelection" />
+
+                        <div class="hidden sm:flex">
+                            <Button :label="loadingImport ? 'Importando…' : 'Importar al inventario'"
+                                icon="pi pi-download" :loading="loadingImport" class="!rounded-full"
+                                @click="importProducts" />
+                        </div>
+
+                        <div class="flex sm:hidden">
+                            <Button :label="loadingImport ? 'Importando…' : 'Importar'" icon="pi pi-download"
+                                :loading="loadingImport" class="!rounded-full" @click="importProducts" />
                         </div>
                     </div>
                 </div>
             </div>
-
-            <!-- Floating Action Bar (Aparece cuando hay items seleccionados) -->
-            <transition
-                enter-active-class="transform transition duration-300 ease-out"
-                enter-from-class="translate-y-full opacity-0"
-                enter-to-class="translate-y-0 opacity-100"
-                leave-active-class="transform transition duration-200 ease-in"
-                leave-from-class="translate-y-0 opacity-100" leave-to-class="translate-y-full opacity-0">
-
-                <div v-if="selectedProducts.length > 0" class="fixed bottom-24 lg:bottom-8 left-1/2 transform -translate-x-1/2 z-50 bg-white dark:bg-[#232323] p-3 rounded-full shadow-2xl border border-gray-200 dark:border-[#4a4a4a] flex items-center gap-4 max-w-[95vw] sm:max-w-[90vw]">
-
-                    <div class="flex items-center gap-3 pl-3">
-                        <div class="w-8 h-8 rounded-full bg-primary-500 text-white flex items-center justify-center font-bold text-sm shadow-[0_0_10px_rgba(59,130,246,0.5)]">
-                            {{ selectedProducts.length }}
-                        </div>
-                        <span class="text-2xs uppercase tracking-widest font-bold text-gray-500 dark:text-gray-400 hidden sm:inline m-0">productos seleccionados</span>
-                    </div>
-
-                    <div class="h-8 w-px bg-gray-200 dark:bg-[#3a3a3a]"></div>
-
-                    <div class="flex items-center gap-2 pr-1">
-                        <Button icon="pi pi-times" text rounded severity="secondary" v-tooltip.top="'Limpiar selección'" @click="clearSelection" class="!w-10 !h-10" />
-                        <Button :label="loadingImport ? 'Importando...' : 'Importar al inventario'" icon="pi pi-download" :loading="loadingImport" @click="importProducts()" severity="primary" class="!uppercase !tracking-widest !text-xs !font-bold px-6" />
-                    </div>
-                </div>
-            </transition>
-        </div>
+        </Transition>
     </AppLayout>
 </template>
-
-<style scoped>
-.custom-scrollbar::-webkit-scrollbar { width: 4px; }
-.custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
-.custom-scrollbar::-webkit-scrollbar-thumb { background-color: #cbd5e1; border-radius: 20px; }
-.dark .custom-scrollbar::-webkit-scrollbar-thumb { background-color: #4b5563; }
-</style>

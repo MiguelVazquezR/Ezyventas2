@@ -76,8 +76,14 @@ class TransactionCancellationService
 
             $this->settleRefund($transaction, $totalPaid, $action, $refundMethod, $bankAccountId, $user, $activeSession);
 
+            $isRefund = $action === 'refund';
+
             $transaction->update([
-                'status' => $action === 'refund' ? TransactionStatus::REFUNDED : TransactionStatus::CANCELLED,
+                'status' => $isRefund ? TransactionStatus::REFUNDED : TransactionStatus::CANCELLED,
+                // Refund audit trail: amount handed back, moment and cashier.
+                'refund_amount' => $isRefund ? $totalPaid : null,
+                'refunded_at' => $isRefund ? now() : null,
+                'refunded_by' => $isRefund ? $user->id : null,
             ]);
 
             // A quote cancelled from the phone must also leave the pipeline.

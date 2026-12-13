@@ -66,6 +66,9 @@ const isCreateCustomerModalVisible = ref(false);
 const selectedCustomerModel = ref(props.client);
 const filteredCustomers = ref([]);
 const isSearchingCustomer = ref(false);
+// True while the panel lists the regulars instead of a typed search, so the
+// header can explain why those customers are on top.
+const isListingTopCustomers = ref(false);
 
 // The page owns the selected client (pending carts, the summary drawer and the
 // customer modal all write to it), so the input mirrors every external change.
@@ -74,10 +77,12 @@ watch(() => props.client, (value) => {
 });
 
 const searchCustomer = async (event) => {
+    const query = String(event.query ?? '').trim();
+    isListingTopCustomers.value = query === '';
     isSearchingCustomer.value = true;
 
     try {
-        const { data } = await axios.get(route('pos.customers.search'), { params: { query: event.query } });
+        const { data } = await axios.get(route('pos.customers.search'), { params: { query } });
         filteredCustomers.value = data;
     } catch (error) {
         console.error('Error buscando clientes:', error);
@@ -86,6 +91,9 @@ const searchCustomer = async (event) => {
         isSearchingCustomer.value = false;
     }
 };
+
+/** "3 ventas" / "1 venta" under the customer name of the quick list. */
+const salesLabel = (count) => `${count} ${Number(count) === 1 ? 'venta' : 'ventas'}`;
 
 const handleCustomerSelect = (event) => {
     emit('selectCustomer', event.value);
@@ -117,12 +125,25 @@ const handleCustomerCreated = (newCustomer) => {
                         <AutoComplete v-model="selectedCustomerModel" :suggestions="filteredCustomers"
                             @complete="searchCustomer" @option-select="handleCustomerSelect" optionLabel="name"
                             forceSelection placeholder="Buscar cliente por nombre o teléfono" class="w-full" :delay="400"
-                            emptyMessage="No se encontraron clientes" fluid
-                            :pt="{ input: { root: { class: 'transition-colors !py-1.5 !pl-10 !text-sm' } } }">
+                            :emptyMessage="isSearchingCustomer ? 'Cargando clientes…' : 'No se encontraron clientes'"
+                            showEmptyMessage completeOnFocus fluid
+                            :pt="{
+                                input: { root: { class: 'transition-colors !py-1.5 !pl-10 !text-sm' } },
+                                overlay: { 'data-tour': 'pos-customer-options' }
+                            }">
+                            <template #header>
+                                <p v-if="isListingTopCustomers && filteredCustomers.length > 0"
+                                    class="m-0 px-3 pt-2 pb-1 text-2xs font-bold uppercase tracking-widest text-gray-500">
+                                    Clientes con más ventas
+                                </p>
+                            </template>
                             <template #option="slotProps">
                                 <div class="flex flex-col py-1">
                                     <span class="font-medium text-sm text-gray-900 dark:text-gray-100 m-0">{{ slotProps.option.name }}</span>
-                                    <span class="text-2xs text-gray-500 mt-0.5">{{ slotProps.option.phone }}</span>
+                                    <span class="text-2xs text-gray-500 mt-0.5">
+                                        {{ slotProps.option.phone }}
+                                        <template v-if="Number(slotProps.option.sales_count) > 0"> · {{ salesLabel(slotProps.option.sales_count) }}</template>
+                                    </span>
                                 </div>
                             </template>
                         </AutoComplete>

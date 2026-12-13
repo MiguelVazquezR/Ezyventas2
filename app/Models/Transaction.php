@@ -28,6 +28,7 @@ class Transaction extends Model
         'status', 'delivery_status', 'channel', 'subtotal', 'shipping_cost', 
         'total_discount', 'total_tax', 'currency', 'notes', 'shipping_address', 
         'status_changed_at', 'invoiced', 'layaway_expiration_date', 'delivery_date', 
+        'refund_amount', 'refunded_at', 'refunded_by',
         'is_demo', 'created_at', 'updated_at',
     ];
 
@@ -41,6 +42,8 @@ class Transaction extends Model
             'total_discount' => 'decimal:2',
             'total_tax' => 'decimal:2',
             'status_changed_at' => 'datetime',
+            'refund_amount' => 'decimal:2',
+            'refunded_at' => 'datetime',
             'invoiced' => 'boolean',
             'is_demo' => 'boolean',
             'layaway_expiration_date' => 'date',
@@ -170,6 +173,7 @@ class Transaction extends Model
     public function customer(): BelongsTo { return $this->belongsTo(Customer::class); }
     public function branch(): BelongsTo { return $this->belongsTo(Branch::class); }
     public function user(): BelongsTo { return $this->belongsTo(User::class); }
+    public function refundedBy(): BelongsTo { return $this->belongsTo(User::class, 'refunded_by'); }
     public function cashRegisterSession(): BelongsTo { return $this->belongsTo(CashRegisterSession::class); }
     public function items(): HasMany { return $this->hasMany(TransactionItem::class); }
     public function payments(): HasMany { return $this->hasMany(Payment::class); }

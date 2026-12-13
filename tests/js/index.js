@@ -26,6 +26,7 @@ import './pos/mexicanStates.test.mjs';
 import './pos/orderAddress.test.mjs';
 import './pos/whatsappPhone.test.mjs';
 import './products/variantMatrix.test.mjs';
+import './products/inventoryCountTour.test.mjs';
 import './printing/paperMetrics.test.mjs';
 import './printing/salesTable.test.mjs';
 import './printing/symbols.test.mjs';

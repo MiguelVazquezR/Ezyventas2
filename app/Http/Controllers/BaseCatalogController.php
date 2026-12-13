@@ -2,14 +2,14 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Category;
 use App\Models\GlobalProduct;
 use App\Models\Product;
-use App\Models\Category;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
-use Inertia\Inertia;
 use Illuminate\Support\Str;
+use Inertia\Inertia;
 
 class BaseCatalogController extends Controller
 {
@@ -28,10 +28,17 @@ class BaseCatalogController extends Controller
             ->count();
 
         $query = GlobalProduct::query()
-            ->with(['category', 'brand', 'media'])
-            ->when($search, fn($q) => $q->where('name', 'LIKE', "%{$search}%")->orWhere('sku', 'LIKE', "%{$search}%"))
+            ->with(['category', 'media'])
+            // The search groups its two LIKEs: without the nested where the OR
+            // would escape the category filter and leak unrelated products.
+            ->when($search, fn ($q) => $q->where(function ($inner) use ($search) {
+                $inner->where('name', 'LIKE', "%{$search}%")
+                    ->orWhere('sku', 'LIKE', "%{$search}%");
+            }))
             // 2. Filtro Multi-Categoría
-            ->when(!empty($categoryIds), fn($q) => $q->whereIn('category_id', $categoryIds));
+            ->when(! empty($categoryIds), fn ($q) => $q->whereIn('category_id', $categoryIds))
+            // A stable order keeps the pages honest while the merchant pages through.
+            ->orderBy('name');
 
         // 3. Aumentamos la paginación a 24 o 30 ya que las tarjetas serán más pequeñas
         $globalProducts = $query->paginate(30)->withQueryString();
@@ -49,7 +56,6 @@ class BaseCatalogController extends Controller
                 'sku' => $gp->sku,
                 'image_url' => $gp->getFirstMediaUrl('product-general-images') ?: null,
                 'category' => $gp->category?->name ?? 'General',
-                'brand' => $gp->brand?->name ?? '', // Quitamos "Genérico" para ahorrar espacio visual
                 'suggested_price' => $gp->selling_price,
                 'is_imported' => in_array($gp->id, $existingGlobalIds),
             ];
@@ -65,7 +71,7 @@ class BaseCatalogController extends Controller
             // Devolvemos los filtros actuales para mantener el estado
             'filters' => [
                 'search' => $search,
-                'category_ids' => $categoryIds
+                'category_ids' => $categoryIds,
             ],
             'totalImportedCount' => $totalImportedCount,
         ]);
@@ -103,7 +109,7 @@ class BaseCatalogController extends Controller
                 $slug = $baseSlug;
                 $counter = 1;
                 while (Product::where('branch_id', $branch->id)->where('slug', $slug)->exists()) {
-                    $slug = $baseSlug . '-' . $counter++;
+                    $slug = $baseSlug.'-'.$counter++;
                 }
 
                 // 3. Crear el producto local
@@ -138,7 +144,7 @@ class BaseCatalogController extends Controller
                     try {
                         $media->copy($newProduct, 'product-general-images');
                     } catch (\Exception $e) {
-                        \Log::warning("Error copying image for global product {$globalProduct->id}: " . $e->getMessage());
+                        \Log::warning("Error copying image for global product {$globalProduct->id}: ".$e->getMessage());
                     }
                 }
 

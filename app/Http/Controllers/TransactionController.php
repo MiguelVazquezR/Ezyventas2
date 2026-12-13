@@ -132,6 +132,7 @@ class TransactionController extends Controller implements HasMiddleware
         $transaction->load([
             'customer:id,name,balance,credit_limit',
             'user:id,name',
+            'refundedBy:id,name',
             'branch:id,name',
             'invoice',
             'items.itemable' => function (MorphTo $morphTo) {

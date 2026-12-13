@@ -158,11 +158,18 @@ export default {
                     '0%, 100%': { transform: 'scale(1) rotate(0deg)' },
                     '50%': { transform: 'scale(1.20) rotate(15deg)' },
                 },
+                /** Hand that taps down towards the option lists: the left side of
+                 *  the hint row, quick enough to read as a cue on its own. */
+                'point-hint': {
+                    '0%, 100%': { transform: 'translateY(0) rotate(-6deg)' },
+                    '50%': { transform: 'translateY(5px) rotate(4deg)' },
+                },
             },
             animation: {
                 'swing': 'swing-with-pause 4s infinite ease-in-out',
                 'ping-pause': 'ping-with-pause 3s cubic-bezier(0, 0, 0.2, 1) infinite',
                 'sparkle': 'sparkle 1.5s ease-in-out infinite',
+                'point-hint': 'point-hint 1.8s ease-in-out infinite',
             }
         },
     },

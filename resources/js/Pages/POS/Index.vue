@@ -62,6 +62,9 @@ const cartSignature = () => cartItems.value
     .join('|');
 const tourCartBaseline = ref('');
 const tourClientBaseline = ref(null);
+// The last step is closed by the sale itself: confirming the payment is the only
+// way to finish the walk.
+const tourSaleCompleted = ref(false);
 
 const watchCartStep = () => { tourCartBaseline.value = cartSignature(); };
 const watchClientStep = () => { tourClientBaseline.value = selectedClient.value?.id ?? null; };
@@ -93,7 +96,9 @@ const posTourSteps = [
         target: '[data-tour="pos-customer"]',
         icon: 'pi pi-user',
         title: 'Asocia un cliente',
-        description: 'Busca al cliente por nombre o teléfono para guardar la venta en su historial. Si todavía no existe, créalo desde el mismo buscador.',
+        description: 'Toca el buscador y verás a tus cinco clientes con más ventas. También puedes buscar por nombre o teléfono, o crear uno nuevo si todavía no existe.',
+        // The spotlight grows with the options panel the selector opens.
+        include: '[data-tour="pos-customer-options"]',
         interactive: true,
         onEnter: watchClientStep,
         advanceOn: clientChanged,
@@ -135,6 +140,8 @@ const posTourSteps = [
         description: 'Revisa el total y confirma. La venta queda registrada con su ticket listo para imprimir. ¡Listo!',
         wait: true,
         interactive: true,
+        // The walk ends with the sale: the step closes once the payment goes through.
+        advanceOn: () => tourSaleCompleted.value,
     },
 ];
 
@@ -773,6 +780,7 @@ const handleCheckout = (checkoutData) => {
     form.post(route(routeName), {
         onSuccess: () => {
             // The walk ends with the sale it just taught.
+            tourSaleCompleted.value = true;
             finishPosTour();
             clearCart();
             page.props.flash.success = null;

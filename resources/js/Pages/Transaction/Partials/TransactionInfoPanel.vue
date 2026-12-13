@@ -14,6 +14,7 @@ defineEmits(['open-reschedule-order-modal', 'toggle-phone-menu', 'open-extend-la
 const getStatusSeverity = (status) => ({ completado: 'success', pendiente: 'warn', cancelado: 'danger', reembolsado: 'info', on_layaway: 'warn', apartado: 'warn', por_entregar: 'info', en_ruta: 'info', entregado_por_pagar: 'warn' }[status] || 'secondary');
 const formatStatusLabel = (status) => status ? (status.replace(/_/g, ' ').charAt(0).toUpperCase() + status.replace(/_/g, ' ').slice(1).toLowerCase()) : '';
 const formatDate = (date) => date ? new Date(date).toLocaleString('es-MX', { dateStyle: 'medium', timeStyle: 'short' }) : '';
+const formatCurrency = (val) => new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN' }).format(Number(val) || 0);
 const formatDateOnly = (date) => date ? new Date(date).toLocaleDateString('es-MX', { dateStyle: 'long' }) : '';
 
 // --- SECCIÓN DE VENCIMIENTO (APARTADO O CRÉDITO) ---
@@ -156,6 +157,27 @@ const tagPt = {
                 <li class="flex justify-between items-center border-b border-gray-100 dark:border-[#2a2a2a] pb-4">
                     <span class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Registrado por</span>
                     <span class="font-medium text-sm text-gray-900 dark:text-gray-100 m-0">{{ transaction.user?.name || 'Sistema' }}</span>
+                </li>
+
+                <!-- Reembolso -->
+                <li v-if="transaction.refunded_at" class="p-4 rounded-2xl border bg-blue-50 dark:bg-blue-900/10 border-blue-100 dark:border-blue-900/30">
+                    <div class="flex justify-between items-center mb-3">
+                        <span class="text-blue-800 dark:text-blue-400 font-bold text-2xs uppercase tracking-widest flex items-center gap-1.5">
+                            <i class="pi pi-replay !text-2xs"></i> Reembolso
+                        </span>
+                        <span class="font-light tracking-tight text-lg text-blue-900 dark:text-blue-100 m-0">{{ formatCurrency(transaction.refund_amount) }}</span>
+                    </div>
+
+                    <div class="flex flex-col gap-2">
+                        <div class="flex justify-between items-center gap-3">
+                            <span class="text-2xs uppercase tracking-widest font-bold text-blue-700 dark:text-blue-300 m-0">Fecha y hora</span>
+                            <span class="text-sm font-medium text-blue-900 dark:text-blue-100 m-0">{{ formatDate(transaction.refunded_at) }}</span>
+                        </div>
+                        <div class="flex justify-between items-center gap-3">
+                            <span class="text-2xs uppercase tracking-widest font-bold text-blue-700 dark:text-blue-300 m-0">Reembolsado por</span>
+                            <span class="text-sm font-medium text-blue-900 dark:text-blue-100 m-0">{{ transaction.refunded_by?.name || 'Sistema' }}</span>
+                        </div>
+                    </div>
                 </li>
 
                 <!-- Notas -->

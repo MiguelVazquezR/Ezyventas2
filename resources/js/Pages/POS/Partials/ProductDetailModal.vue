@@ -7,6 +7,7 @@
  * Headings, labels and cards follow the new product form.
  */
 import { computed, ref, watch } from 'vue';
+import VariantSelectionHint from './VariantSelectionHint.vue';
 
 const props = defineProps({
     product: { type: Object, default: null },
@@ -26,8 +27,17 @@ const currentImage = ref('');
 const originalPrice = ref(0);
 
 // Stock and description are reference data: they start folded so the sheet
-// opens on the options and the price the cashier works with all day.
-const expandedSections = ref([]);
+// opens on the options and the price the cashier works with all day. The
+// accordion owns which panels are open, so only the chosen values are kept.
+const expandedPanels = ref([]);
+
+// Native PrimeVue accordion: the preset already paints the panels and their
+// borders, so these overrides only tighten the spacing inside the sheet.
+const accordionPt = {
+    root: { class: 'flex flex-col gap-2' },
+    headerAction: { class: '!px-4 !py-3' },
+    content: { class: '!px-4 !pb-4 !pt-0' },
+};
 
 const dialogVisible = computed({
     get: () => props.visible,
@@ -67,7 +77,7 @@ const isOutOfStock = computed(() => Number(currentStock.value) <= 0);
 // the price or the SKU of the one that was opened before.
 watch(() => props.product, (newProduct) => {
     selectedVariants.value = {};
-    expandedSections.value = [];
+    expandedPanels.value = [];
 
     if (!newProduct) {
         return;
@@ -83,14 +93,6 @@ watch(() => props.product, (newProduct) => {
 
 const selectImage = (index) => {
     currentImage.value = generalImages.value[index];
-};
-
-const isSectionOpen = (key) => expandedSections.value.includes(key);
-
-const toggleSection = (key) => {
-    expandedSections.value = isSectionOpen(key)
-        ? expandedSections.value.filter((item) => item !== key)
-        : [...expandedSections.value, key];
 };
 
 // Options arrive either as plain values or as { value, stock } objects.
@@ -164,6 +166,11 @@ const isSelectionComplete = computed(
 );
 
 const isCombinationInvalid = computed(() => isSelectionComplete.value && !selectedCombination.value);
+
+// The hint teaches the only decision of the sheet, so it lives until every list
+// has a value: hiding it earlier would move the options under the cashier's
+// finger while they are still picking.
+const showVariantHint = computed(() => hasVariants.value && !isSelectionComplete.value);
 
 // A partial selection already changes the photo: the most recent value that
 // owns one wins, so the cashier sees the colour before finishing the combination.
@@ -410,6 +417,8 @@ const getPromotionSummary = (promotion) => {
                     </span>
                 </div>
 
+                <VariantSelectionHint v-if="showVariantHint" class="mt-2" />
+
                 <div class="mt-3 flex flex-col gap-4">
                     <div v-for="(options, variantName) in product.variants" :key="variantName">
                         <p class="m-0 text-2xs uppercase tracking-widest font-bold text-gray-500">
@@ -507,55 +516,6 @@ const getPromotionSummary = (promotion) => {
                 </div>
             </section>
 
-            <!-- Inventario: dato de consulta, arranca colapsado para ganar espacio -->
-            <section class="border-t border-gray-200 pt-4 dark:border-[#3a3a3a]">
-                <h3 class="m-0">
-                    <button type="button" class="flex w-full items-center justify-between gap-3 text-left"
-                        :aria-expanded="isSectionOpen('inventory')" @click="toggleSection('inventory')">
-                        <span class="flex min-w-0 items-center gap-2">
-                            <span class="text-base font-semibold text-gray-900 dark:text-white">Inventario</span>
-
-                            <span v-if="isOutOfStock && !isComposite"
-                                class="shrink-0 rounded-full bg-red-50 px-2 py-0.5 text-2xs font-bold uppercase tracking-widest text-red-600 dark:bg-red-500/10 dark:text-red-400">
-                                Agotado
-                            </span>
-                        </span>
-
-                        <i class="pi !text-sm text-gray-500 transition-transform dark:text-gray-400"
-                            :class="isSectionOpen('inventory') ? 'pi-angle-up' : 'pi-angle-down'"
-                            aria-hidden="true"></i>
-                    </button>
-                </h3>
-
-                <div v-if="isSectionOpen('inventory')" class="mt-2">
-                    <p class="m-0 text-sm text-gray-500 dark:text-gray-400">
-                        {{ isComposite
-                            ? 'El stock se descuenta de cada componente del paquete.'
-                            : 'Lo que tienes disponible en tu sucursal.' }}
-                    </p>
-
-                    <div v-if="!isComposite" class="mt-3 grid grid-cols-2 gap-3">
-                        <div class="rounded-2xl border border-gray-200 p-3 dark:border-[#3a3a3a]">
-                            <p class="m-0 text-2xs uppercase tracking-widest font-bold text-gray-500">Disponible</p>
-                            <p class="m-0 mt-1 flex items-center gap-1.5 text-sm font-medium tabular-nums"
-                                :class="isOutOfStock ? 'text-red-600 dark:text-red-400' : 'text-gray-900 dark:text-white'">
-                                <span class="h-1.5 w-1.5 rounded-full"
-                                    :class="isOutOfStock ? 'bg-red-500' : 'bg-accent-green animate-pulse'"
-                                    aria-hidden="true"></span>
-                                {{ formatStock(currentStock) }} {{ unitLabel }}
-                            </p>
-                        </div>
-
-                        <div class="rounded-2xl border border-gray-200 p-3 dark:border-[#3a3a3a]">
-                            <p class="m-0 text-2xs uppercase tracking-widest font-bold text-gray-500">Apartado</p>
-                            <p class="m-0 mt-1 text-sm font-medium tabular-nums text-gray-900 dark:text-white">
-                                {{ formatStock(currentReservedStock) }} {{ unitLabel }}
-                            </p>
-                        </div>
-                    </div>
-                </div>
-            </section>
-
             <!-- Contenido del paquete: solo para kits y combos -->
             <section v-if="isComposite" class="border-t border-gray-200 pt-4 dark:border-[#3a3a3a]">
                 <h3 class="m-0 text-base font-semibold text-gray-900 dark:text-white">Contenido del paquete</h3>
@@ -578,25 +538,64 @@ const getPromotionSummary = (promotion) => {
                 </ul>
             </section>
 
-            <!-- Descripción: texto de referencia, arranca colapsada -->
-            <section v-if="product.description" class="border-t border-gray-200 pt-4 dark:border-[#3a3a3a]">
-                <h3 class="m-0">
-                    <button type="button" class="flex w-full items-center justify-between gap-3 text-left"
-                        :aria-expanded="isSectionOpen('description')" @click="toggleSection('description')">
-                        <span class="text-base font-semibold text-gray-900 dark:text-white">Descripción</span>
+            <!-- Inventario y descripción: datos de consulta, agrupados en el mismo
+                 acordeón PrimeVue que usa el resto del proyecto. Arrancan cerrados
+                 para que la ficha abra en las opciones y el precio. -->
+            <Accordion v-model:value="expandedPanels" multiple :pt="accordionPt">
+                <AccordionPanel value="inventory">
+                    <AccordionHeader>
+                        <span class="flex min-w-0 flex-1 items-center gap-2 pr-2 text-left">
+                            <span>Inventario</span>
 
-                        <i class="pi !text-sm text-gray-500 transition-transform dark:text-gray-400"
-                            :class="isSectionOpen('description') ? 'pi-angle-up' : 'pi-angle-down'"
-                            aria-hidden="true"></i>
-                    </button>
-                </h3>
+                            <span v-if="isOutOfStock && !isComposite"
+                                class="shrink-0 rounded-full bg-red-50 px-2 py-0.5 text-2xs font-bold uppercase tracking-widest text-red-600 dark:bg-red-500/10 dark:text-red-400">
+                                Agotado
+                            </span>
+                        </span>
+                    </AccordionHeader>
 
-                <!-- Rich text may carry long words, wide tables or oversized images: every
-                     node is clamped to the column so the content never widens the dialog. -->
-                <div v-if="isSectionOpen('description')"
-                    class="mt-2 min-w-0 max-w-none overflow-hidden break-words text-sm leading-relaxed text-gray-600 dark:text-gray-400 [&_*]:max-w-full [&_a]:break-words [&_img]:h-auto [&_img]:rounded-xl [&_pre]:whitespace-pre-wrap [&_pre]:break-words [&_table]:block [&_table]:overflow-x-auto"
-                    v-html="product.description"></div>
-            </section>
+                    <AccordionContent>
+                        <p class="m-0 text-sm text-gray-500 dark:text-gray-400">
+                            {{ isComposite
+                                ? 'El stock se descuenta de cada componente del paquete.'
+                                : 'Lo que tienes disponible en tu sucursal.' }}
+                        </p>
+
+                        <div v-if="!isComposite" class="mt-3 grid grid-cols-2 gap-3">
+                            <div class="rounded-2xl border border-gray-200 p-3 dark:border-[#3a3a3a]">
+                                <p class="m-0 text-2xs uppercase tracking-widest font-bold text-gray-500">Disponible</p>
+                                <p class="m-0 mt-1 flex items-center gap-1.5 text-sm font-medium tabular-nums"
+                                    :class="isOutOfStock ? 'text-red-600 dark:text-red-400' : 'text-gray-900 dark:text-white'">
+                                    <span class="h-1.5 w-1.5 rounded-full"
+                                        :class="isOutOfStock ? 'bg-red-500' : 'bg-accent-green animate-pulse'"
+                                        aria-hidden="true"></span>
+                                    {{ formatStock(currentStock) }} {{ unitLabel }}
+                                </p>
+                            </div>
+
+                            <div class="rounded-2xl border border-gray-200 p-3 dark:border-[#3a3a3a]">
+                                <p class="m-0 text-2xs uppercase tracking-widest font-bold text-gray-500">Apartado</p>
+                                <p class="m-0 mt-1 text-sm font-medium tabular-nums text-gray-900 dark:text-white">
+                                    {{ formatStock(currentReservedStock) }} {{ unitLabel }}
+                                </p>
+                            </div>
+                        </div>
+                    </AccordionContent>
+                </AccordionPanel>
+
+                <AccordionPanel v-if="product.description" value="description">
+                    <AccordionHeader>
+                        <span class="min-w-0 flex-1 pr-2 text-left">Descripción</span>
+                    </AccordionHeader>
+
+                    <AccordionContent>
+                        <!-- Rich text may carry long words, wide tables or oversized images: every
+                             node is clamped to the column so the content never widens the dialog. -->
+                        <div class="min-w-0 max-w-none overflow-hidden break-words text-sm leading-relaxed text-gray-600 dark:text-gray-400 [&_*]:max-w-full [&_a]:break-words [&_img]:h-auto [&_img]:rounded-xl [&_pre]:whitespace-pre-wrap [&_pre]:break-words [&_table]:block [&_table]:overflow-x-auto"
+                            v-html="product.description"></div>
+                    </AccordionContent>
+                </AccordionPanel>
+            </Accordion>
         </div>
 
         <template #footer>
