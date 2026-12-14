@@ -1,29 +1,33 @@
 <script setup>
 import { ref } from 'vue';
 import { useForm } from '@inertiajs/vue3';
-import InputError from '@/Components/InputError.vue';
+import FormSectionCard from '@/Components/Forms/FormSectionCard.vue';
 
 defineProps({
-    sessions: Array,
+    sessions: { type: Array, default: () => [] },
 });
 
 const confirmingLogout = ref(false);
-const passwordInput = ref(null);
 
 const form = useForm({
     password: '',
 });
 
+const dialogPt = {
+    root: { class: '!rounded-3xl !border !border-gray-200 dark:!border-[#3a3a3a] !bg-white dark:!bg-[#232323]' },
+    header: { class: '!pb-0' },
+    content: { class: '!pt-4' },
+    footer: { class: '!pt-0' },
+};
+
 const confirmLogout = () => {
     confirmingLogout.value = true;
-    // setTimeout(() => passwordInput.value.focus(), 250);
 };
 
 const logoutOtherBrowserSessions = () => {
     form.delete(route('other-browser-sessions.destroy'), {
         preserveScroll: true,
         onSuccess: () => closeModal(),
-        onError: () => passwordInput.value.focus(),
         onFinish: () => form.reset(),
     });
 };
@@ -35,59 +39,69 @@ const closeModal = () => {
 </script>
 
 <template>
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <div class="md:col-span-1">
-            <h3 class="text-lg font-medium text-gray-900 dark:text-gray-100">Sesiones del Navegador</h3>
-            <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">
-                Gestiona y cierra las sesiones activas en otros navegadores y dispositivos.
-            </p>
+    <FormSectionCard title="Sesiones activas"
+        description="Revisa dónde está abierta tu cuenta y cierra los dispositivos que ya no uses.">
+        <ul v-if="sessions.length" class="flex flex-col">
+            <li v-for="(session, index) in sessions" :key="index"
+                class="flex items-start gap-3 py-3 first:pt-0 last:pb-0"
+                :class="index > 0 ? 'border-t border-gray-200 dark:border-[#3a3a3a]' : ''">
+                <div
+                    class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gray-100 text-gray-500 dark:bg-[#1a1a1a] dark:text-gray-400">
+                    <i :class="session.agent.is_desktop ? 'pi pi-desktop' : 'pi pi-mobile'" class="!text-sm"
+                        aria-hidden="true"></i>
+                </div>
+
+                <div class="min-w-0 flex-1">
+                    <p class="m-0 text-sm font-medium text-gray-900 dark:text-white">
+                        {{ session.agent.platform || 'Desconocido' }} · {{ session.agent.browser || 'Desconocido' }}
+                    </p>
+                    <p class="m-0 mt-0.5 text-xs text-gray-500 dark:text-gray-400">
+                        {{ session.ip_address }}
+                        <template v-if="!session.is_current_device"> · Última actividad: {{ session.last_active }}</template>
+                    </p>
+                </div>
+
+                <Tag v-if="session.is_current_device" value="Este dispositivo" severity="success"
+                    class="shrink-0 !text-2xs" />
+            </li>
+        </ul>
+
+        <p v-else
+            class="m-0 rounded-2xl border border-dashed border-gray-200 p-4 text-center text-sm text-gray-500 dark:border-[#3a3a3a] dark:text-gray-400">
+            No hay otras sesiones abiertas.
+        </p>
+
+        <div class="mt-4 flex justify-end">
+            <Button label="Cerrar otras sesiones" icon="pi pi-sign-out" severity="danger" outlined
+                @click="confirmLogout" />
         </div>
 
-        <div class="md:col-span-2">
-            <div class="p-6 bg-white dark:bg-gray-800 sm:rounded-lg">
-                <div class="max-w-xl text-sm text-gray-600 dark:text-gray-400">
-                    Si es necesario, puedes cerrar todas las demás sesiones de tu navegador en todos tus dispositivos.
-                </div>
+        <Dialog v-model:visible="confirmingLogout" modal header="Cerrar las demás sesiones" :style="{ width: '28rem' }"
+            :pt="dialogPt" @hide="closeModal">
+            <div class="flex flex-col gap-4">
+                <p class="m-0 text-sm text-gray-600 dark:text-gray-400">
+                    Escribe tu contraseña para cerrar la sesión en los demás dispositivos. Este dispositivo seguirá
+                    abierto.
+                </p>
 
-                <div v-if="sessions.length > 0" class="mt-5 space-y-6">
-                    <div v-for="(session, i) in sessions" :key="i" class="flex items-center">
-                        <div>
-                            <i v-if="session.agent.is_desktop" class="pi pi-desktop text-2xl text-gray-500"></i>
-                            <i v-else class="pi pi-mobile text-2xl text-gray-500"></i>
-                        </div>
-                        <div class="ml-3">
-                            <div class="text-sm text-gray-600 dark:text-gray-400">
-                                {{ session.agent.platform ? session.agent.platform : 'Desconocido' }} - {{ session.agent.browser ? session.agent.browser : 'Desconocido' }}
-                            </div>
-                            <div>
-                                <div class="text-xs text-gray-500">
-                                    {{ session.ip_address }},
-                                    <span v-if="session.is_current_device" class="text-green-500 font-semibold">Este dispositivo</span>
-                                    <span v-else>Última vez activo: {{ session.last_active }}</span>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="flex items-center mt-5">
-                    <Button @click="confirmLogout" label="Cerrar otras sesiones" />
+                <div class="flex flex-col gap-1.5">
+                    <label for="confirm-sessions-password"
+                        class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">
+                        Contraseña *
+                    </label>
+                    <Password v-model="form.password" inputId="confirm-sessions-password" fluid toggleMask
+                        :feedback="false" autocomplete="current-password" @keyup.enter="logoutOtherBrowserSessions" />
+                    <Message v-if="form.errors.password" severity="error" variant="simple" size="small">
+                        {{ form.errors.password }}
+                    </Message>
                 </div>
             </div>
-        </div>
-    </div>
-    
-    <Dialog v-model:visible="confirmingLogout" modal header="Cerrar Otras Sesiones" :style="{ width: '30rem' }" @hide="closeModal">
-        <p class="mb-4 text-gray-600 dark:text-gray-400">
-            Por favor, introduce tu contraseña para confirmar que deseas cerrar las sesiones en todos tus otros dispositivos.
-        </p>
-        <div>
-            <Password fluid ref="passwordInput" v-model="form.password" @keyup.enter="logoutOtherBrowserSessions" placeholder="Contraseña" toggleMask :feedback="false" />
-            <InputError :message="form.errors.password" class="mt-2" />
-        </div>
-        <template #footer>
-            <Button label="Cancelar" @click="closeModal" text severity="secondary" />
-            <Button label="Confirmar Cierre" @click="logoutOtherBrowserSessions" :loading="form.processing" />
-        </template>
-    </Dialog>
+
+            <template #footer>
+                <Button label="Cancelar" text severity="secondary" @click="closeModal" />
+                <Button label="Cerrar sesiones" icon="pi pi-sign-out" :loading="form.processing"
+                    @click="logoutOtherBrowserSessions" />
+            </template>
+        </Dialog>
+    </FormSectionCard>
 </template>

@@ -8,10 +8,13 @@ use App\Exports\FinancialReportExport;
 use App\Http\Requests\FinancialReports\ExportFinancialReportRequest;
 use App\Http\Requests\FinancialReports\FinancialReportIndexRequest;
 use App\Models\BankAccount;
+use App\Models\Customer;
 use App\Models\Expense;
 use App\Models\Transaction;
-use App\Services\FinancialReportService;
+use App\Services\FinancialReports\FinancialReportScopeService;
 use App\Services\FinancialReports\PeriodComparisonService;
+use App\Services\FinancialReports\SalesInsightsService;
+use App\Services\FinancialReportService;
 use Carbon\Carbon;
 use Illuminate\Routing\Controllers\HasMiddleware;
 use Illuminate\Routing\Controllers\Middleware;
@@ -25,8 +28,8 @@ class FinancialReportController extends Controller implements HasMiddleware
 {
     public function __construct(
         private readonly PeriodComparisonService $periodComparisonService,
-    ) {
-    }
+        private readonly FinancialReportScopeService $scopeService,
+    ) {}
 
     public static function middleware(): array
     {
@@ -38,21 +41,17 @@ class FinancialReportController extends Controller implements HasMiddleware
     public function index(FinancialReportIndexRequest $request): Response
     {
         $user = Auth::user();
-        $branchId = $user->branch_id;
         $validated = $request->validated();
-        $range = $validated['range'] ?? 'custom';
 
-        if (isset($validated['start_date'])) {
-            $startDate = Carbon::parse($validated['start_date'])->startOfDay();
-            $endDate = Carbon::parse($validated['end_date'])->endOfDay();
-        } else {
-            [$startDate, $endDate] = match ($range) {
-                'week' => [Carbon::today()->startOfWeek(Carbon::MONDAY), Carbon::today()->endOfWeek(Carbon::SUNDAY)],
-                'month' => [Carbon::today()->startOfMonth(), Carbon::today()->endOfMonth()],
-                'year' => [Carbon::today()->startOfYear(), Carbon::today()->endOfYear()],
-                default => [Carbon::today()->startOfDay(), Carbon::today()->endOfDay()],
-            };
-        }
+        $subscriptionId = $user->branch->subscription_id;
+        $availableBranches = $this->scopeService->availableBranches($user);
+        $branchId = $this->scopeService->resolveBranchId(
+            $validated['branch_id'] ?? null,
+            $availableBranches,
+            (int) $user->branch_id,
+        );
+
+        [$startDate, $endDate, $range] = $this->scopeService->resolvePeriod($validated);
 
         $comparison = $this->periodComparisonService->resolve($startDate, $endDate, $range);
 
@@ -150,6 +149,14 @@ class FinancialReportController extends Controller implements HasMiddleware
                 : ($averageTicketCurrent != 0 ? 100 : 0),
         ];
 
+        $reportData['kpis']['salesCount'] = [
+            'current' => $salesCountCurrent,
+            'previous' => $salesCountPrevious,
+            'monetary_change' => $salesCountCurrent - $salesCountPrevious,
+            'percentage_change' => $salesCountPrevious != 0
+                ? round((($salesCountCurrent - $salesCountPrevious) / abs($salesCountPrevious)) * 100, 2)
+                : ($salesCountCurrent > 0 ? 100 : 0),
+        ];
 
         // --- OPTIMIZACIÓN CRÍTICA: DATOS DETALLADOS ---
         $limitWeb = 1000;
@@ -169,7 +176,7 @@ class FinancialReportController extends Controller implements HasMiddleware
             ->whereBetween('created_at', [$startDate, $endDate])
             ->whereNotIn('status', [TransactionStatus::CANCELLED, TransactionStatus::REFUNDED, TransactionStatus::CHANGED])
             ->select('id', 'branch_id', 'customer_id', 'created_at', 'folio', 'channel', 'status', 'subtotal', 'total_discount', 'total_tax')
-            ->selectRaw('(subtotal - total_discount + total_tax) as total') 
+            ->selectRaw('(subtotal - total_discount + total_tax) as total')
             ->with(['customer:id,name'])
             ->orderBy('created_at', 'desc')
             ->limit($limitWeb)
@@ -180,14 +187,47 @@ class FinancialReportController extends Controller implements HasMiddleware
 
         // --- Fin Datos Detallados ---
 
-        $subscriptionId = $user->branch->subscription_id;
-
         // Cuentas Bancarias
         $reportData['bankAccounts'] = BankAccount::where('subscription_id', $subscriptionId)
-            ->whereHas('branches', fn($q) => $q->where('branch_id', $branchId))
+            ->whereHas('branches', fn ($q) => $q->where('branch_id', $branchId))
             ->get();
 
         $reportData['allBankAccounts'] = BankAccount::where('subscription_id', $subscriptionId)->get();
+
+        // Sales insights for the dashboard cards (trends, rankings, heatmap).
+        $insightsService = new SalesInsightsService($branchId, $startDate, $endDate);
+        $insights = $insightsService->generate();
+
+        $currentProfit = $insightsService->getGrossProfitFor($startDate, $endDate);
+        $previousProfit = $insightsService->getGrossProfitFor(
+            $comparison['previous']['start'],
+            $comparison['previous']['end'],
+        );
+        $profitChange = $currentProfit['profit'] - $previousProfit['profit'];
+
+        $insights['grossProfit'] = [
+            'current' => $currentProfit['profit'],
+            'previous' => $previousProfit['profit'],
+            'monetary_change' => round($profitChange, 2),
+            'percentage_change' => $previousProfit['profit'] != 0
+                ? round(($profitChange / abs($previousProfit['profit'])) * 100, 2)
+                : ($currentProfit['profit'] != 0 ? 100 : 0),
+            'margin' => $currentProfit['margin'],
+            'revenue' => $currentProfit['revenue'],
+        ];
+
+        $reportData['insights'] = $insights;
+        $reportData['branches'] = $availableBranches;
+        $reportData['selectedBranchId'] = $branchId;
+        $reportData['canViewCustomerDetails'] = $user->can('customers.see_details');
+
+        // Recent customers were moved here from the dashboard.
+        $reportData['recentCustomers'] = $user->can('customers.access')
+            ? Customer::where('branch_id', $branchId)
+                ->latest('id')
+                ->limit(5)
+                ->get(['id', 'name'])
+            : [];
 
         return Inertia::render('FinancialControl/Index', $reportData);
     }
@@ -195,12 +235,19 @@ class FinancialReportController extends Controller implements HasMiddleware
     public function export(ExportFinancialReportRequest $request): BinaryFileResponse
     {
         $validated = $request->validated();
+        $user = Auth::user();
 
         $startDate = Carbon::parse($validated['start_date'])->startOfDay();
         $endDate = Carbon::parse($validated['end_date'])->endOfDay();
-        $branchId = Auth::user()->branch_id;
 
-        $fileName = 'Reporte financiero ' . $startDate->format('d-m-Y') . ' al ' . $endDate->format('d-m-Y') . '.xlsx';
+        $branches = $this->scopeService->availableBranches($user);
+        $branchId = $this->scopeService->resolveBranchId(
+            $validated['branch_id'] ?? null,
+            $branches,
+            (int) $user->branch_id,
+        );
+
+        $fileName = 'Reporte financiero '.$startDate->format('d-m-Y').' al '.$endDate->format('d-m-Y').'.xlsx';
 
         return Excel::download(new FinancialReportExport($branchId, $startDate, $endDate), $fileName);
     }

@@ -40,14 +40,21 @@ class InventoryReportService
 
         $allMovedIds = array_unique(array_merge($movedProductIds, $movedVariantIds));
 
+        // Parent products whose variants were sold in the period must also be excluded.
+        $movedVariantParentIds = ProductAttribute::whereIn('id', $movedVariantIds)
+            ->pluck('product_id')
+            ->toArray();
+
+        $excludedProductIds = array_unique(array_merge($movedProductIds, $movedVariantParentIds));
+
         // Productos simples con stock > min que no están en la lista de movidos
         $query = Product::query()
             ->whereHas('branches', function ($q) use ($branchId, $minStock) {
                 $q->where('branch_id', $branchId)
                   ->where('current_stock', '>=', $minStock);
             })
-            ->whereNotIn('id', $movedProductIds)
-            ->with(['category', 'brand'])
+            ->whereNotIn('id', $excludedProductIds)
+            ->with(['category', 'brand', 'media'])
             ->withSum(['branches' => function ($q) use ($branchId) {
                 $q->where('branch_id', $branchId);
             }], 'branch_product.current_stock');
@@ -67,6 +74,7 @@ class InventoryReportService
                 'current_stock' => $stock,
                 'cost_price' => (float) $product->cost_price,
                 'total_value' => round($stock * (float) $product->cost_price, 2),
+                'image' => $product->getFirstMediaUrl('product-general-images') ?: null,
                 'last_sale_date' => $this->getLastSaleDate($product->id, Product::class, $branchId),
             ];
         })->sortByDesc('total_value')->values();
@@ -118,19 +126,28 @@ class InventoryReportService
             if (!$model) return null;
 
             if ($model instanceof ProductAttribute) {
-                $name = ($model->product?->name ?? 'Producto') . ' - ' . implode(' ', $model->attributes ?? []);
-                $sku = $model->sku_suffix ?: $model->product?->sku;
-                $costPrice = (float) ($model->product?->cost_price ?? 0);
+                // Variants show the parent product photo, they do not own media.
+                $parent = $model->product;
+                $parent?->loadMissing('media');
+
+                $name = ($parent?->name ?? 'Producto') . ' - ' . implode(' ', $model->attributes ?? []);
+                $sku = $model->sku_suffix ?: $parent?->sku;
+                $costPrice = (float) ($parent?->cost_price ?? 0);
+                $image = $parent?->getFirstMediaUrl('product-general-images') ?: null;
             } else {
+                $model->loadMissing('media');
+
                 $name = $model->name;
                 $sku = $model->sku;
                 $costPrice = (float) $model->cost_price;
+                $image = $model->getFirstMediaUrl('product-general-images') ?: null;
             }
 
             return [
                 'id' => $model->id,
                 'name' => $name,
                 'sku' => $sku,
+                'image' => $image,
                 'total_quantity' => (float) $item->total_quantity,
                 'transaction_count' => (int) $item->transaction_count,
                 'total_revenue' => round((float) $item->total_revenue, 2),
@@ -508,6 +525,99 @@ class InventoryReportService
                 'total_margin' => round($results->sum('margin'), 2),
                 'avg_margin_pct' => $results->isNotEmpty() ? round($results->avg('margin_pct'), 1) : 0,
             ],
+        ];
+    }
+
+    // ─── Overview (compact cards shown above the report selector) ───
+
+    /**
+     * Compact inventory snapshot: current valuation plus the products that
+     * generated no sales during the selected period.
+     */
+    public function overview(int $branchId, Carbon $startDate, Carbon $endDate, int $limit = 5): array
+    {
+        return [
+            'valuation' => $this->inventorySummary($branchId),
+            'slow_moving' => $this->slowMovingOverview($branchId, $startDate, $endDate, $limit),
+        ];
+    }
+
+    /**
+     * Consolidated valuation for simple products and variants of one branch.
+     */
+    private function inventorySummary(int $branchId): ?array
+    {
+        $simple = DB::table('branch_product as bp')
+            ->join('products as p', 'p.id', '=', 'bp.product_id')
+            ->where('bp.branch_id', $branchId)
+            // Parent products with variants are excluded so their empty pivot row is not counted.
+            ->whereNotExists(function ($query) {
+                $query->select(DB::raw(1))
+                    ->from('product_attributes as pa')
+                    ->whereColumn('pa.product_id', 'p.id');
+            })
+            ->selectRaw('COUNT(*) as total_items')
+            ->selectRaw('SUM(p.cost_price * bp.current_stock) as total_cost')
+            ->selectRaw('SUM(p.selling_price * bp.current_stock) as total_sale_value')
+            ->selectRaw('SUM(CASE WHEN bp.current_stock > COALESCE(bp.min_stock, 0) THEN 1 ELSE 0 END) as in_stock_count')
+            ->selectRaw('SUM(CASE WHEN bp.current_stock > 0 AND bp.current_stock <= COALESCE(bp.min_stock, 0) THEN 1 ELSE 0 END) as low_stock_count')
+            ->selectRaw('SUM(CASE WHEN bp.current_stock <= 0 THEN 1 ELSE 0 END) as out_of_stock_count')
+            ->first();
+
+        $variants = DB::table('branch_product_attribute as bpa')
+            ->join('product_attributes as pa', 'pa.id', '=', 'bpa.product_attribute_id')
+            ->join('products as p', 'p.id', '=', 'pa.product_id')
+            ->where('bpa.branch_id', $branchId)
+            ->selectRaw('COUNT(*) as total_items')
+            ->selectRaw('SUM(p.cost_price * bpa.current_stock) as total_cost')
+            ->selectRaw('SUM((p.selling_price + pa.selling_price_modifier) * bpa.current_stock) as total_sale_value')
+            ->selectRaw('SUM(CASE WHEN bpa.current_stock > COALESCE(bpa.min_stock, 0) THEN 1 ELSE 0 END) as in_stock_count')
+            ->selectRaw('SUM(CASE WHEN bpa.current_stock > 0 AND bpa.current_stock <= COALESCE(bpa.min_stock, 0) THEN 1 ELSE 0 END) as low_stock_count')
+            ->selectRaw('SUM(CASE WHEN bpa.current_stock <= 0 THEN 1 ELSE 0 END) as out_of_stock_count')
+            ->first();
+
+        $totalItems = (int) (($simple->total_items ?? 0) + ($variants->total_items ?? 0));
+
+        if ($totalItems === 0) {
+            return null;
+        }
+
+        return [
+            'total_cost' => round((float) (($simple->total_cost ?? 0) + ($variants->total_cost ?? 0)), 2),
+            'total_sale_value' => round((float) (($simple->total_sale_value ?? 0) + ($variants->total_sale_value ?? 0)), 2),
+            'total_products' => $totalItems,
+            'in_stock_count' => (int) (($simple->in_stock_count ?? 0) + ($variants->in_stock_count ?? 0)),
+            'low_stock_count' => (int) (($simple->low_stock_count ?? 0) + ($variants->low_stock_count ?? 0)),
+            'out_of_stock_count' => (int) (($simple->out_of_stock_count ?? 0) + ($variants->out_of_stock_count ?? 0)),
+        ];
+    }
+
+    /**
+     * Top capital-tied products with no sales in the period, reusing the
+     * dead stock query so the card always matches the full report.
+     */
+    private function slowMovingOverview(int $branchId, Carbon $startDate, Carbon $endDate, int $limit): array
+    {
+        $report = $this->deadStock($branchId, $startDate, $endDate);
+
+        $rows = collect($report['rows'])
+            ->take($limit)
+            ->map(fn ($row) => [
+                'id' => $row['id'],
+                'name' => $row['name'],
+                'sku' => $row['sku'],
+                'image' => $row['image'],
+                'current_stock' => $row['current_stock'],
+                'capital_tied' => $row['total_value'],
+                'last_sale_date' => $row['last_sale_date'],
+            ])
+            ->values();
+
+        return [
+            'rows' => $rows->toArray(),
+            'total_products' => $report['summary']['total_products'],
+            'total_capital_tied' => $report['summary']['total_value'],
+            'total_stock' => $report['summary']['total_stock'],
         ];
     }
 

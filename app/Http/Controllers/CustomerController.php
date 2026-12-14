@@ -4,12 +4,15 @@ namespace App\Http\Controllers;
 
 use App\Enums\TemplateContextType;
 use App\Enums\TemplateType;
+use App\Enums\TransactionStatus;
 use App\Http\Requests\StoreCustomerRequest;
 use App\Http\Requests\UpdateCustomerPhoneRequest;
 use App\Http\Requests\UpdateCustomerRequest;
 use App\Models\Billing\Invoice;
 use App\Models\CashRegister;
 use App\Models\Customer;
+use App\Models\ServiceOrder;
+use Illuminate\Database\Eloquent\Relations\MorphTo;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controllers\HasMiddleware;
 use Illuminate\Routing\Controllers\Middleware;
@@ -18,7 +21,6 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
-use Illuminate\Database\Eloquent\Relations\MorphTo;
 
 class CustomerController extends Controller implements HasMiddleware
 {
@@ -36,7 +38,7 @@ class CustomerController extends Controller implements HasMiddleware
     public function index(Request $request): Response
     {
         $user = Auth::user();
-        
+
         $query = Customer::query()
             ->where('branch_id', $user->branch_id)
             ->withSum('layawayItems as layaway_items_quantity_sum', 'quantity');
@@ -73,6 +75,7 @@ class CustomerController extends Controller implements HasMiddleware
 
         $customers->getCollection()->transform(function ($customer) {
             $customer->append('available_credit');
+
             return $customer;
         });
 
@@ -97,7 +100,7 @@ class CustomerController extends Controller implements HasMiddleware
         DB::transaction(function () use ($validated, $initialBalance, $request) {
             $customer = Customer::create(array_merge($validated, [
                 'branch_id' => Auth::user()->branch_id,
-                'balance' => 0, 
+                'balance' => 0,
                 'address' => $request->input('address', []),
                 'fiscal_address' => $request->input('fiscal_address'),
             ]));
@@ -116,13 +119,13 @@ class CustomerController extends Controller implements HasMiddleware
         $customer->load([
             'transactions' => function ($query) {
                 $query->with([
-                    'items', 
-                    'user', 
+                    'items',
+                    'user',
                     'transactionable' => function (MorphTo $morphTo) {
                         $morphTo->morphWith([
-                            \App\Models\ServiceOrder::class => ['items'],
+                            ServiceOrder::class => ['items'],
                         ]);
-                    }
+                    },
                 ])->orderBy('created_at', 'desc');
             },
             'layawayTransactions' => function ($query) {
@@ -151,7 +154,7 @@ class CustomerController extends Controller implements HasMiddleware
                 ->orderByDesc('created_at')
                 ->get();
         }
-        
+
         $availableTemplates = $user->branch->printTemplates()
             ->whereIn('type', [TemplateType::SALE_TICKET, TemplateType::LABEL])
             ->forContexts(TemplateContextType::CUSTOMER, TemplateContextType::GENERAL)
@@ -162,8 +165,8 @@ class CustomerController extends Controller implements HasMiddleware
             ->where('in_use', false)
             ->get(['id', 'name']);
 
-        $userBankAccounts = (!$user->roles()->exists()) 
-            ? $user->branch->bankAccounts()->get() 
+        $userBankAccounts = (! $user->roles()->exists())
+            ? $user->branch->bankAccounts()->get()
             : $user->bankAccounts()->get();
 
         // Aprovechamos que "Transaction" ya expone total_paid y remaining_due automáticamente
@@ -179,12 +182,31 @@ class CustomerController extends Controller implements HasMiddleware
             'items' => $transaction->items,
         ]);
 
+        $purchases = $customer->transactions->filter(
+            fn ($transaction) => ! in_array($transaction->status, [
+                TransactionStatus::CANCELLED,
+                TransactionStatus::REFUNDED,
+                TransactionStatus::CHANGED,
+            ], true),
+        );
+
+        $lastPurchase = $purchases->sortByDesc('created_at')->first();
+
+        $purchaseSummary = [
+            'count' => $purchases->count(),
+            'total' => round($purchases->sum(fn ($transaction) => (float) $transaction->total), 2),
+            'items' => round($purchases->sum(fn ($transaction) => $transaction->items->sum('quantity')), 3),
+            'last_purchase_at' => $lastPurchase?->created_at?->toDateTimeString(),
+            'last_purchase_total' => $lastPurchase ? round((float) $lastPurchase->total, 2) : 0,
+        ];
+
         return Inertia::render('Customer/Show', [
             'customer' => $customer,
+            'purchaseSummary' => $purchaseSummary,
             'historicalMovements' => $customer->historical_movements,
             'availableCashRegisters' => $availableCashRegisters,
             'userBankAccounts' => $userBankAccounts,
-            'activeLayaways' => $formattedLayaways, 
+            'activeLayaways' => $formattedLayaways,
             'availableTemplates' => $availableTemplates,
             'customerInvoices' => $customerInvoices,
         ]);
@@ -208,6 +230,7 @@ class CustomerController extends Controller implements HasMiddleware
         }
 
         $customer->update($data);
+
         return redirect()->route('customers.index')->with('success', 'Cliente actualizado con éxito.');
     }
 
@@ -238,7 +261,7 @@ class CustomerController extends Controller implements HasMiddleware
         DB::transaction(fn () => $customer->manualBalanceAdjustment(
             $validated['adjustment_type'],
             $validated['amount'],
-            "Ajuste manual: " . $validated['notes']
+            'Ajuste manual: '.$validated['notes']
         ));
 
         return redirect()->back()->with('success', 'Saldo del cliente ajustado con éxito.');
@@ -247,6 +270,7 @@ class CustomerController extends Controller implements HasMiddleware
     public function destroy(Customer $customer)
     {
         $customer->delete();
+
         return redirect()->route('customers.index')->with('success', 'Cliente eliminado con éxito.');
     }
 
@@ -254,6 +278,7 @@ class CustomerController extends Controller implements HasMiddleware
     {
         $request->validate(['ids' => 'required|array']);
         Customer::whereIn('id', $request->input('ids'))->delete();
+
         return redirect()->route('customers.index')->with('success', 'Clientes seleccionados eliminados.');
     }
 

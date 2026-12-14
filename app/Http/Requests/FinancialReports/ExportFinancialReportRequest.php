@@ -16,6 +16,7 @@ class ExportFinancialReportRequest extends FormRequest
         return [
             'start_date' => ['required', 'date_format:Y-m-d'],
             'end_date' => ['required', 'date_format:Y-m-d', 'after_or_equal:start_date'],
+            'branch_id' => ['nullable', 'integer', 'min:1'],
         ];
     }
 
@@ -27,6 +28,8 @@ class ExportFinancialReportRequest extends FormRequest
             'end_date.required' => 'Selecciona la fecha final del reporte.',
             'end_date.date_format' => 'La fecha final debe tener el formato AAAA-MM-DD.',
             'end_date.after_or_equal' => 'La fecha final debe ser igual o posterior a la fecha inicial.',
+            'branch_id.integer' => 'La sucursal seleccionada no es válida.',
+            'branch_id.min' => 'La sucursal seleccionada no es válida.',
         ];
     }
 }

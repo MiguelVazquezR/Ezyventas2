@@ -284,7 +284,9 @@ class ProductController extends Controller implements HasMiddleware
         $product->loadStockForBranch($user->branch_id);
 
         $promotions = $product->promotions->load(['rules.itemable', 'effects.itemable']);
-        $formattedActivities = $activityLogService->getFormattedActivities($product, $request, 'Product');
+
+        // The product detail page only shows inventory movements; product edits are not part of this history.
+        $formattedActivities = $activityLogService->getFormattedActivities($product, $request, 'Product', false, ['stock_update']);
 
         $formattedLayaways = $product->transactionItems()->whereHas('transaction', function ($q) {
             $q->whereIn('status', [\App\Enums\TransactionStatus::ON_LAYAWAY, \App\Enums\TransactionStatus::TO_DELIVER]);

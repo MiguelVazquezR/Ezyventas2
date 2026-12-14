@@ -55,8 +55,7 @@ Manages the product catalog: CRUD for products with variants (attributes), categ
 | `Pages/Product/Edit.vue` | Edit product form |
 | `Pages/Product/Show.vue` | Product detail |
 | `Pages/Product/BaseCatalog.vue` | Global product catalog browser |
-| `Pages/Product/Reports.vue` | Inventory/product reports |
-| `Pages/Product/Reports/PrintReport.vue` | Print report |
+| `Pages/FinancialControl/Inventory.vue` | Inventory reports, now hosted by the financial reports module (see `14-module-reports-analytics.md`) |
 | `Components/ManageCategoriesModal.vue` | Inline category management |
 | `Components/ManageBrandsModal.vue` | Inline brand management |
 | `Components/ManageProvidersModal.vue` | Inline provider management |

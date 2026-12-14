@@ -3,15 +3,17 @@
 namespace Tests\Feature\Controllers;
 
 use App\Enums\CustomerBalanceMovementType;
+use App\Enums\TransactionStatus;
 use App\Models\Branch;
 use App\Models\Customer;
+use App\Models\Role;
 use App\Models\SubscriptionVersion;
+use App\Models\Transaction;
 use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use PHPUnit\Framework\Attributes\Test;
 use Spatie\Permission\Models\Permission;
-use App\Models\Role;
 use Spatie\Permission\PermissionRegistrar;
 use Tests\TestCase;
 
@@ -20,6 +22,7 @@ class CustomerControllerTest extends TestCase
     use RefreshDatabase;
 
     private User $user;
+
     private Branch $branch;
 
     protected function setUp(): void
@@ -42,7 +45,7 @@ class CustomerControllerTest extends TestCase
 
         // 3. Permisos
         $this->app->make(PermissionRegistrar::class)->forgetCachedPermissions();
-        
+
         $permissions = [
             'customers.access',
             'customers.create',
@@ -100,7 +103,7 @@ class CustomerControllerTest extends TestCase
         $this->assertDatabaseHas('customers', [
             'name' => 'Nuevo Cliente Deudor',
             'balance' => -500.00,
-            'branch_id' => $this->branch->id
+            'branch_id' => $this->branch->id,
         ]);
 
         $customer = Customer::where('email', 'cliente@test.com')->first();
@@ -111,7 +114,7 @@ class CustomerControllerTest extends TestCase
             'type' => CustomerBalanceMovementType::MANUAL_ADJUSTMENT->value,
             'amount' => -500.00,
             'balance_after' => -500.00,
-            'notes' => 'Saldo Inicial registrado al crear cliente.'
+            'notes' => 'Saldo Inicial registrado al crear cliente.',
         ]);
     }
 
@@ -120,7 +123,7 @@ class CustomerControllerTest extends TestCase
     {
         $customer = Customer::factory()->create([
             'branch_id' => $this->branch->id,
-            'name' => 'Nombre Viejo'
+            'name' => 'Nombre Viejo',
         ]);
 
         $payload = [
@@ -134,7 +137,7 @@ class CustomerControllerTest extends TestCase
         $response = $this->put(route('customers.update', $customer), $payload);
 
         $response->assertRedirect(route('customers.index'));
-        
+
         $this->assertEquals('Nombre Actualizado', $customer->fresh()->name);
         $this->assertEquals(2000, $customer->fresh()->credit_limit);
     }
@@ -145,14 +148,14 @@ class CustomerControllerTest extends TestCase
         // Arrange: Cliente con saldo 100
         $customer = Customer::factory()->create([
             'branch_id' => $this->branch->id,
-            'balance' => 100.00
+            'balance' => 100.00,
         ]);
 
         // Act: Sumar -50 (un cargo o ajuste negativo)
         $payload = [
             'adjustment_type' => 'add',
             'amount' => -50.00,
-            'notes' => 'Corrección de error'
+            'notes' => 'Corrección de error',
         ];
 
         $response = $this->post(route('customers.adjustBalance', $customer), $payload);
@@ -170,7 +173,7 @@ class CustomerControllerTest extends TestCase
             'type' => CustomerBalanceMovementType::MANUAL_ADJUSTMENT->value,
             'amount' => -50.00,
             'balance_after' => 50.00,
-            'notes' => 'Ajuste manual: Corrección de error'
+            'notes' => 'Ajuste manual: Corrección de error',
         ]);
     }
 
@@ -180,14 +183,14 @@ class CustomerControllerTest extends TestCase
         // Arrange: Cliente con saldo 100
         $customer = Customer::factory()->create([
             'branch_id' => $this->branch->id,
-            'balance' => 100.00
+            'balance' => 100.00,
         ]);
 
         // Act: Establecer saldo final en 500 (La diferencia es +400)
         $payload = [
             'adjustment_type' => 'set_total',
             'amount' => 500.00,
-            'notes' => 'Reajuste total'
+            'notes' => 'Reajuste total',
         ];
 
         $response = $this->post(route('customers.adjustBalance', $customer), $payload);
@@ -211,13 +214,13 @@ class CustomerControllerTest extends TestCase
     public function it_shows_customer_details_with_historical_movements(): void
     {
         $customer = Customer::factory()->create(['branch_id' => $this->branch->id]);
-        
+
         // Crear un movimiento ficticio para verificar que se carga
         $customer->balanceMovements()->create([
             'type' => CustomerBalanceMovementType::PAYMENT,
             'amount' => 100,
             'balance_after' => 100,
-            'created_at' => now()
+            'created_at' => now(),
         ]);
 
         $response = $this->get(route('customers.show', $customer));
@@ -226,10 +229,38 @@ class CustomerControllerTest extends TestCase
             ->assertInertia(fn ($page) => $page
                 ->component('Customer/Show')
                 ->has('customer')
+                ->has('purchaseSummary')
+                ->where('purchaseSummary.count', 0)
+                ->where('purchaseSummary.total', 0)
                 ->has('historicalMovements', 1) // Verifica que se cargue el accessor
                 ->has('availableCashRegisters')
                 ->has('activeLayaways')
             );
+    }
+
+    #[Test]
+    public function it_summarizes_the_customer_purchases(): void
+    {
+        $customer = Customer::factory()->create(['branch_id' => $this->branch->id]);
+
+        Transaction::factory()->create([
+            'branch_id' => $this->branch->id,
+            'customer_id' => $customer->id,
+            'status' => TransactionStatus::COMPLETED,
+            'subtotal' => 300,
+            'total_discount' => 0,
+            'total_tax' => 0,
+            'created_at' => now(),
+        ]);
+
+        $response = $this->get(route('customers.show', $customer));
+
+        $response->assertOk()
+            ->assertInertia(fn ($page) => $page
+                ->component('Customer/Show')
+                ->where('purchaseSummary.count', 1)
+                ->where('purchaseSummary.total', 300)
+                ->where('purchaseSummary.last_purchase_total', 300));
     }
 
     #[Test]
@@ -291,11 +322,11 @@ class CustomerControllerTest extends TestCase
         $customer3 = Customer::factory()->create(['branch_id' => $this->branch->id]); // Este se quedará
 
         $response = $this->post(route('customers.batchDestroy'), [
-            'ids' => [$customer1->id, $customer2->id]
+            'ids' => [$customer1->id, $customer2->id],
         ]);
 
         $response->assertRedirect(route('customers.index'));
-        
+
         $this->assertDatabaseMissing('customers', ['id' => $customer1->id]);
         $this->assertDatabaseMissing('customers', ['id' => $customer2->id]);
         $this->assertDatabaseHas('customers', ['id' => $customer3->id]);
@@ -351,7 +382,7 @@ class CustomerControllerTest extends TestCase
 
         // El middleware (HasMiddleware implementado en Controller) debería interceptarlo
         $response = $this->get(route('customers.index'));
-        
+
         $response->assertForbidden(); // Debe devolver código de estado 403
     }
 }

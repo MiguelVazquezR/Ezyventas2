@@ -8,7 +8,7 @@ const model = ref([
         items: [
             { label: 'Inicio', icon: 'pi pi-home', to: route('dashboard'), routeName: 'dashboard' },
             { label: 'Punto de venta', icon: 'pi pi-shop', to: route('pos.index'), routeName: 'pos.*', permission: 'pos.access', tourId: 'pos-menu' },
-            { label: 'Reporte financiero', icon: 'pi pi-chart-bar', to: route('financial-control.index'), routeName: 'financial-control.*', permission: 'financial_reports.access' },
+            { label: 'Reportes financieros', icon: 'pi pi-chart-bar', to: route('financial-control.index'), routeName: 'financial-control.*', permission: 'financial_reports.access' },
             { label: 'Historial de ventas', icon: 'pi pi-history', to: route('transactions.index'), routeName: 'transactions.*', permission: 'transactions.access' },
             { label: 'Productos', icon: 'pi pi-barcode', to: route('products.index'), routeName: 'products.*', permission: 'products.access' },
             { label: 'Gastos', icon: 'pi pi-arrow-up-right', to: route('expenses.index'), routeName: 'expenses.*', permission: 'expenses.access' },
@@ -179,7 +179,7 @@ const filteredModel = computed(() => filterMenu(model.value));
 const SECTION_BY_LABEL = {
     Inicio: 'Operación',
     'Punto de venta': 'Operación',
-    'Reporte financiero': 'Operación',
+    'Reportes financieros': 'Operación',
     'Historial de ventas': 'Operación',
     Configuraciones: 'Ajustes',
 };

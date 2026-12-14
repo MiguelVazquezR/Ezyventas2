@@ -12,7 +12,6 @@ import BulkEditProductsModal from './Partials/BulkEditProductsModal.vue';
 import ProductVisibilityToggles from './Partials/ProductVisibilityToggles.vue';
 import PrintModal from '@/Components/PrintModal.vue';
 import BarcodeScannerModal from '@/Components/Scanner/BarcodeScannerModal.vue';
-import ReportsModal from './Partials/ReportsModal.vue';
 import PageHeader from '@/Components/Tables/PageHeader.vue';
 import TableToolbar from '@/Components/Tables/TableToolbar.vue';
 import FilterPanel from '@/Components/Tables/FilterPanel.vue';
@@ -112,7 +111,6 @@ const productsForStockModal = ref([]);
 const showImportModal = ref(false);
 const showExportModal = ref(false);
 const showBulkEditModal = ref(false);
-const showReportsModal = ref(false);
 
 const isPrintModalVisible = ref(false);
 const printDataSource = ref(null);
@@ -218,7 +216,8 @@ const toolbarMenu = ref();
 const toggleToolbarMenu = (event) => toolbarMenu.value.toggle(event);
 
 // "Más opciones": el inventario va siempre disponible y la importación /
-// exportación se agregan sólo cuando el usuario tiene el permiso.
+// exportación se agregan sólo cuando el usuario tiene el permiso. El reporte
+// de inventario vive ahora dentro de los reportes financieros.
 const toolbarMenuItems = computed(() => {
     const items = [
         {
@@ -226,12 +225,15 @@ const toolbarMenuItems = computed(() => {
             icon: 'pi pi-chart-pie',
             command: () => { showInventorySummary.value = true; },
         },
-        {
+    ];
+
+    if (hasPermission('financial_reports.access')) {
+        items.push({
             label: 'Reportes de inventario',
             icon: 'pi pi-file',
-            command: () => { showReportsModal.value = true; },
-        },
-    ];
+            command: () => { router.visit(route('financial-control.inventory')); },
+        });
+    }
 
     if (hasPermission('products.import_export')) {
         items.push(
@@ -536,7 +538,9 @@ const handleScannedCode = (code) => {
                                 <div @click.stop
                                     class="w-10 h-10 shrink-0 flex items-center justify-center bg-product-image dark:bg-[#1a1a1a] rounded-xl overflow-hidden border border-gray-200 dark:border-[#3a3a3a]">
                                     <Image v-if="data.media && data.media.length > 0" :src="data.media[0].original_url"
-                                        :alt="data.name" class="!h-full w-full object-cover" preview />
+                                        :alt="data.name" preview class="!w-full !h-full"
+                                        imageClass="!w-full !h-full object-cover"
+                                        :pt="{ root: { class: '!w-full !h-full flex items-center justify-center' } }" />
                                     <i v-else class="pi pi-image !text-sm text-gray-400"></i>
                                 </div>
 
@@ -648,7 +652,9 @@ const handleScannedCode = (code) => {
                             <div @click.stop
                                 class="w-14 h-14 shrink-0 flex items-center justify-center bg-product-image dark:bg-[#1a1a1a] rounded-2xl overflow-hidden border border-gray-200 dark:border-[#3a3a3a]">
                                 <Image v-if="product.media && product.media.length > 0" :src="product.media[0].original_url"
-                                    :alt="product.name" class="!h-full w-full object-cover" preview />
+                                    :alt="product.name" preview class="!w-full !h-full"
+                                    imageClass="!w-full !h-full object-cover"
+                                    :pt="{ root: { class: '!w-full !h-full flex items-center justify-center' } }" />
                                 <i v-else class="pi pi-image !text-lg text-gray-400"></i>
                             </div>
 
@@ -741,7 +747,7 @@ const handleScannedCode = (code) => {
                 />
             </Drawer>
 
-            <!-- Modales de inventario, importación y reportes -->
+            <!-- Modales de inventario e importación -->
             <ManageStockModal
                 :visible="showManageStockModal"
                 :products="productsForStockModal"
@@ -763,8 +769,6 @@ const handleScannedCode = (code) => {
                 :stock-by-category="stockByCategory"
                 :total-stock="totalStock"
             />
-
-            <ReportsModal v-model:visible="showReportsModal" :categories="reportCategories" />
 
             <BarcodeScannerModal v-model:visible="isScannerVisible" @detected="handleScannedCode" />
 

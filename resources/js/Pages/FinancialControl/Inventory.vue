@@ -1,12 +1,14 @@
 <script setup>
-import { ref, computed, watch } from 'vue';
-import { Head, Link, router } from '@inertiajs/vue3';
+import { ref, computed, nextTick } from 'vue';
+import { Head, router } from '@inertiajs/vue3';
 import AppLayout from '@/Layouts/AppLayout.vue';
+import ReportTabs from './Partials/ReportTabs.vue';
 
 const props = defineProps({
     categories: Array,
     report: Object,
     filters: Object,
+    overview: { type: Object, default: null },
 });
 
 // Report type definitions
@@ -92,8 +94,10 @@ const groupBy = ref(props.filters?.group_by || 'product');
 const minStock = ref(props.filters?.min_stock || 1);
 const limit = ref(props.filters?.limit || 50);
 const isLoading = ref(false);
-const showReportInline = ref(false);
+// Deep links (?report_type=...) already bring a report from the controller.
+const showReportInline = ref(Boolean(props.report));
 const generatedReport = ref(props.report || null);
+const reportSection = ref(null);
 
 const selectedReport = computed(() => {
     return reportTypes.find(r => r.value === selectedReportType.value) || null;
@@ -122,7 +126,7 @@ function generateReport() {
 
     isLoading.value = true;
 
-    router.get(route('products.reports'), {
+    router.get(route('financial-control.inventory'), {
         report_type: selectedReportType.value,
         start_date: formatDateForServer(startDate.value),
         end_date: formatDateForServer(endDate.value),
@@ -146,6 +150,71 @@ function generateReport() {
     });
 }
 
+/**
+ * The overview cards mirror the inventory reports, so "Ver detalle" opens the
+ * matching report right below the selector using the same period.
+ */
+function openOverviewReport(reportType) {
+    isLoading.value = true;
+    selectedReportType.value = reportType;
+
+    router.get(route('financial-control.inventory'), {
+        report_type: reportType,
+        start_date: formatDateForServer(startDate.value),
+        end_date: formatDateForServer(endDate.value),
+        min_stock: reportType === 'dead_stock' ? minStock.value : undefined,
+        limit: limit.value,
+    }, {
+        preserveState: true,
+        preserveScroll: true,
+        only: ['report', 'filters'],
+        onSuccess: (page) => {
+            generatedReport.value = page.props.report;
+            showReportInline.value = Boolean(page.props.report);
+            isLoading.value = false;
+
+            nextTick(() => {
+                reportSection.value?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            });
+        },
+        onError: () => {
+            isLoading.value = false;
+        },
+    });
+}
+
+function formatShortDate(value) {
+    if (!value) {
+        return '';
+    }
+
+    const [year, month, day] = String(value).split('-');
+
+    return `${day}/${month}/${year}`;
+}
+
+const overviewPeriodLabel = computed(() => {
+    const start = formatShortDate(formatDateForServer(startDate.value));
+    const end = formatShortDate(formatDateForServer(endDate.value));
+
+    if (!start || !end) {
+        return 'los últimos 30 días';
+    }
+
+    return `del ${start} al ${end}`;
+});
+
+// Inventory reports are a tab of the financial reports module, so both tabs
+// share the selected period when the user navigates between them.
+const inventoryTabUrl = computed(() => route('financial-control.inventory'));
+
+const salesTabUrl = computed(() => {
+    const start = formatDateForServer(startDate.value);
+    const end = formatDateForServer(endDate.value);
+
+    return route('financial-control.index', start && end ? { start_date: start, end_date: end } : {});
+});
+
 function openPrintableReport() {
     if (!selectedReportType.value) return;
 
@@ -160,7 +229,7 @@ function openPrintableReport() {
         limit: limit.value,
     });
 
-    window.open(route('products.reports.print') + '?' + params.toString(), '_blank');
+    window.open(route('financial-control.inventory.print') + '?' + params.toString(), '_blank');
 }
 
 const formatCurrency = (value) => {
@@ -231,20 +300,145 @@ function formatRowValue(row, header) {
 </script>
 
 <template>
-    <AppLayout title="Reportes de inventario">
+    <Head title="Reportes financieros" />
+
+    <AppLayout>
         <div class="p-4 md:p-6 lg:p-8 max-w-[1600px] mx-auto space-y-6">
 
-            <!-- Breadcrumb -->
-            <div class="flex items-center">
-                <Link :href="route('products.index')" class="inline-flex items-center gap-2 text-2xs uppercase tracking-widest font-bold text-gray-500 hover:text-gray-900 dark:hover:text-white transition-colors">
-                    <i class="pi pi-arrow-left !text-2xs"></i> Volver al catálogo de productos
-                </Link>
-            </div>
-
             <!-- Header -->
-            <div class="bg-white dark:bg-[#232323] p-6 lg:p-8 rounded-3xl border border-gray-100 dark:border-[#3a3a3a]">
-                <h1 class="text-3xl md:text-4xl font-light tracking-tight text-gray-900 dark:text-white m-0">Reportes de inventario</h1>
-                <p class="text-sm text-gray-500 dark:text-gray-400 mt-2 m-0">Selecciona el tipo de reporte, ajusta los filtros y genera un análisis detallado de tu inventario.</p>
+            <header class="flex flex-col gap-4">
+                <div class="min-w-0">
+                    <h1 class="text-3xl md:text-4xl font-light tracking-tight text-gray-900 dark:text-white m-0">
+                        Reportes financieros
+                    </h1>
+                    <p class="text-sm text-gray-500 dark:text-gray-400 m-0 mt-1">
+                        Valuación, rotación y movimiento de tu inventario en el periodo.
+                    </p>
+                </div>
+
+                <ReportTabs
+                    active-tab="inventory"
+                    :sales-url="salesTabUrl"
+                    :inventory-url="inventoryTabUrl"
+                />
+            </header>
+
+            <!-- Overview: inventory snapshot moved from the dashboard -->
+            <div v-if="overview" class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <section
+                    class="bg-white dark:bg-[#232323] p-6 lg:p-8 rounded-3xl border border-gray-100 dark:border-[#3a3a3a] flex flex-col">
+                    <header class="flex items-start justify-between gap-4">
+                        <div class="min-w-0">
+                            <h2 class="text-base font-semibold text-gray-900 dark:text-white m-0">Inventario disponible</h2>
+                            <p class="text-sm text-gray-500 dark:text-gray-400 m-0 mt-1">Valor del stock actual de tu sucursal</p>
+                        </div>
+                        <button v-if="overview.valuation" type="button"
+                            class="inline-flex items-center gap-1 text-sm font-medium text-accent-orange-strong dark:text-accent-orange bg-transparent border-0 p-0 cursor-pointer shrink-0"
+                            @click="openOverviewReport('inventory_valuation')">
+                            Ver detalle
+                            <i class="pi pi-arrow-right !text-2xs"></i>
+                        </button>
+                    </header>
+
+                    <template v-if="overview.valuation">
+                        <p class="text-3xl font-light tracking-tight text-gray-900 dark:text-white m-0 mt-5 tabular-nums">
+                            {{ formatCurrency(overview.valuation.total_cost) }}
+                        </p>
+                        <p class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0 mt-1">valor a costo</p>
+                        <p class="text-sm text-gray-500 dark:text-gray-400 m-0 mt-2">
+                            Valor a precio de venta:
+                            <span class="font-medium text-gray-700 dark:text-gray-300">
+                                {{ formatCurrency(overview.valuation.total_sale_value) }}
+                            </span>
+                        </p>
+
+                        <div class="grid grid-cols-3 gap-2 mt-5">
+                            <div class="rounded-2xl bg-gray-50 dark:bg-[#1a1a1a] border border-gray-100 dark:border-[#3a3a3a] p-3 text-center">
+                                <p class="text-lg font-light text-gray-900 dark:text-white m-0 tabular-nums">
+                                    {{ formatNumber(overview.valuation.in_stock_count) }}
+                                </p>
+                                <p class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0 mt-0.5">En stock</p>
+                            </div>
+                            <div class="rounded-2xl bg-gray-50 dark:bg-[#1a1a1a] border border-gray-100 dark:border-[#3a3a3a] p-3 text-center">
+                                <p class="text-lg font-light text-gray-900 dark:text-white m-0 tabular-nums">
+                                    {{ formatNumber(overview.valuation.low_stock_count) }}
+                                </p>
+                                <p class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0 mt-0.5">Stock bajo</p>
+                            </div>
+                            <div class="rounded-2xl bg-gray-50 dark:bg-[#1a1a1a] border border-gray-100 dark:border-[#3a3a3a] p-3 text-center">
+                                <p class="text-lg font-light text-gray-900 dark:text-white m-0 tabular-nums">
+                                    {{ formatNumber(overview.valuation.out_of_stock_count) }}
+                                </p>
+                                <p class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0 mt-0.5">Agotados</p>
+                            </div>
+                        </div>
+                    </template>
+
+                    <p v-else
+                        class="m-0 mt-5 rounded-2xl border border-dashed border-gray-200 dark:border-[#3a3a3a] p-4 text-center text-sm text-gray-500 dark:text-gray-400">
+                        Aún no hay inventario registrado en tu sucursal.
+                    </p>
+                </section>
+
+                <section
+                    class="bg-white dark:bg-[#232323] p-6 lg:p-8 rounded-3xl border border-gray-100 dark:border-[#3a3a3a] flex flex-col">
+                    <header class="flex items-start justify-between gap-4">
+                        <div class="min-w-0">
+                            <h2 class="text-base font-semibold text-gray-900 dark:text-white m-0">Mercancía sin movimiento</h2>
+                            <p class="text-sm text-gray-500 dark:text-gray-400 m-0 mt-1">
+                                Capital inmovilizado {{ overviewPeriodLabel }}
+                            </p>
+                        </div>
+                        <button v-if="overview.slow_moving?.rows?.length" type="button"
+                            class="inline-flex items-center gap-1 text-sm font-medium text-accent-orange-strong dark:text-accent-orange bg-transparent border-0 p-0 cursor-pointer shrink-0"
+                            @click="openOverviewReport('dead_stock')">
+                            Ver detalle
+                            <i class="pi pi-arrow-right !text-2xs"></i>
+                        </button>
+                    </header>
+
+                    <div class="flex items-end justify-between gap-4 mt-5">
+                        <div>
+                            <p class="text-3xl font-light tracking-tight text-gray-900 dark:text-white m-0 tabular-nums">
+                                {{ formatCurrency(overview.slow_moving.total_capital_tied) }}
+                            </p>
+                            <p class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0 mt-1">capital inmovilizado</p>
+                        </div>
+                        <p class="text-sm text-gray-500 dark:text-gray-400 m-0 text-right">
+                            {{ formatNumber(overview.slow_moving.total_products) }} productos ·
+                            {{ formatNumber(overview.slow_moving.total_stock) }} unidades
+                        </p>
+                    </div>
+
+                    <ul v-if="overview.slow_moving.rows.length"
+                        class="m-0 mt-5 p-0 list-none divide-y divide-gray-100 dark:divide-[#3a3a3a]">
+                        <li v-for="item in overview.slow_moving.rows" :key="item.id"
+                            class="flex items-center gap-3 py-2.5 first:pt-0 last:pb-0">
+                            <div class="w-10 h-10 rounded-2xl bg-product-image dark:bg-[#1a1a1a] border border-gray-200 dark:border-[#3a3a3a] flex items-center justify-center shrink-0 overflow-hidden">
+                                <img v-if="item.image" :src="item.image" :alt="item.name" loading="lazy"
+                                    class="h-full w-full object-contain p-1" />
+                                <i v-else class="pi pi-box !text-xs text-gray-400"></i>
+                            </div>
+
+                            <div class="min-w-0 flex-1">
+                                <p class="text-sm font-medium text-gray-900 dark:text-white m-0 truncate">{{ item.name }}</p>
+                                <p class="text-2xs text-gray-500 dark:text-gray-400 m-0 mt-0.5 truncate">
+                                    <span v-if="item.sku">{{ item.sku }} · </span>{{ formatNumber(item.current_stock) }} en stock
+                                </p>
+                            </div>
+
+                            <p class="text-sm font-semibold text-gray-900 dark:text-white m-0 tabular-nums">
+                                {{ formatCurrency(item.capital_tied) }}
+                            </p>
+                        </li>
+                    </ul>
+
+                    <p v-else
+                        class="m-0 mt-5 rounded-2xl border border-dashed border-gray-200 dark:border-[#3a3a3a] p-4 text-center text-sm text-gray-500 dark:text-gray-400">
+                        Todo tu inventario registró ventas {{ overviewPeriodLabel }}.
+                    </p>
+                </section>
+
             </div>
 
             <!-- Report Selector -->
@@ -343,7 +537,7 @@ function formatRowValue(row, header) {
             </div>
 
             <!-- Report Result (inline) -->
-            <div v-if="showReportInline && generatedReport" class="bg-white dark:bg-[#232323] p-6 lg:p-8 rounded-3xl border border-gray-100 dark:border-[#3a3a3a] print:shadow-none print:border-none">
+            <div v-if="showReportInline && generatedReport" ref="reportSection" class="bg-white dark:bg-[#232323] p-6 lg:p-8 rounded-3xl border border-gray-100 dark:border-[#3a3a3a] print:shadow-none print:border-none scroll-mt-6">
 
                 <!-- Report header -->
                 <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-6 pb-4 border-b border-gray-100 dark:border-[#3a3a3a]">
@@ -411,7 +605,15 @@ function formatRowValue(row, header) {
                                         'text-green-600 dark:text-green-400 font-medium':
                                             (header === 'Margen bruto' || header === 'Margen %') && getRowValue(row, header) > 0,
                                     }">
-                                    {{ formatRowValue(row, header) }}
+                                    <div v-if="hIdx === 0" class="flex items-center gap-2.5">
+                                        <div class="w-9 h-9 rounded-xl bg-product-image dark:bg-[#1a1a1a] border border-gray-200 dark:border-[#3a3a3a] flex items-center justify-center shrink-0 overflow-hidden print:hidden">
+                                            <img v-if="row.image" :src="row.image" :alt="row.name" loading="lazy"
+                                                class="h-full w-full object-contain p-1" />
+                                            <i v-else class="pi pi-box !text-2xs text-gray-400"></i>
+                                        </div>
+                                        <span>{{ formatRowValue(row, header) }}</span>
+                                    </div>
+                                    <template v-else>{{ formatRowValue(row, header) }}</template>
                                 </td>
                             </tr>
                         </tbody>

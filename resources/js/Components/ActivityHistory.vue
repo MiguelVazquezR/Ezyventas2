@@ -1,7 +1,19 @@
 <script setup>
 import { computed, ref, onMounted, watch } from 'vue';
 import { router, Link } from '@inertiajs/vue3';
-import DiffViewer from '@/Components/DiffViewer.vue';
+import {
+    formatDateTime,
+    formatMovementValue,
+    formatQty,
+    getMovement,
+    getMovementCellClass,
+    getMovementLabelClass,
+    getMovementLink,
+    getMovementRowIcon,
+    getMovementTextClass,
+    getReservationNote,
+    getStockRows,
+} from '@/Support/stockMovements';
 
 const props = defineProps({
     activities: {
@@ -132,256 +144,8 @@ const isThisMonth = computed(() => {
 });
 
 
-// --- LÓGICA PARA MOVIMIENTOS DE STOCK ---
-// Estilos por tono de movimiento: entrada (verde), salida (rojo), apartado (ámbar), informativo (azul).
-const toneStyles = {
-    entry: {
-        dot: 'bg-green-100 text-green-700 dark:bg-green-900/40 dark:text-green-400',
-        icon: 'pi-arrow-down-left',
-    },
-    exit: {
-        dot: 'bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-400',
-        icon: 'pi-arrow-up-right',
-    },
-    reserve: {
-        dot: 'bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-400',
-        icon: 'pi-box',
-    },
-    info: {
-        dot: 'bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-400',
-        icon: 'pi-info-circle',
-    },
-};
 
-const getFolio = (description) => {
-    if (!description) return null;
-    // Folios tipo V-001 / OS-001 / ABONO-001
-    const match = String(description).match(/#([A-Za-z0-9]+(?:-[A-Za-z0-9]+)*)/);
-    return match ? match[1] : null;
-};
 
-// Devuelve el destino (href) al que debe llevar el folio si el movimiento tiene origen.
-const getMovementLink = (activity) => {
-    const props = activity.properties || {};
-    if (props.transaction_id) {
-        return { href: route('transactions.show', props.transaction_id), tooltip: 'Ver transacción' };
-    }
-    if (props.service_order_id) {
-        return { href: route('service-orders.show', props.service_order_id), tooltip: 'Ver orden de servicio' };
-    }
-    return null;
-};
-
-const formatQty = (value) => Number(value ?? 0).toLocaleString('es-MX', { maximumFractionDigits: 2 });
-
-const formatSignedQty = (value) => {
-    const num = Number(value ?? 0);
-    return (num > 0 ? '+' : '') + num.toLocaleString('es-MX', { maximumFractionDigits: 2 });
-};
-
-// Para apartados el "movimiento" es la cantidad apartada/liberada: se muestra sin signo.
-const formatMovementValue = (row) => {
-    if (row.plain) return formatQty(Math.abs(row.change));
-    return formatSignedQty(row.change);
-};
-
-// Resuelve el concepto de un movimiento de stock a partir de su descripción y sus propiedades.
-const resolveMovement = (activity) => {
-    const props = activity.properties || {};
-    const rawDesc = String(activity.description || '');
-    const desc = rawDesc.toLowerCase();
-    const isStockUpdate = activity.event === 'stock_update'
-        || props.quantity_changed !== undefined
-        || props.stock_field !== undefined;
-
-    if (!isStockUpdate) return null;
-
-    let label = null;
-    let tone = null;
-
-    // Ventas de mostrador (contado o crédito)
-    if (desc.includes('venta a cr')) { label = 'Venta a crédito'; tone = 'exit'; }
-    else if (desc.includes('venta de contado')) { label = 'Venta de contado'; tone = 'exit'; }
-    else if (desc.includes('venta y baja de stock')) { label = 'Venta'; tone = 'exit'; }
-    // Pedidos y apartados (ciclo de vida)
-    else if (desc.includes('pedido cancelado')) { label = 'Pedido cancelado'; tone = 'info'; }
-    else if (desc.includes('pedido por entregar')) { label = 'Pedido por entregar'; tone = 'reserve'; }
-    else if (desc.includes('apartado liquidado') || desc.includes('baja de reserva por liquidaci')) { label = 'Apartado liquidado'; tone = 'exit'; }
-    else if (desc.includes('apartado modificado')) { label = 'Apartado modificado'; tone = 'reserve'; }
-    else if (desc.includes('apartado cancelado') || desc.includes('liberaci')) { label = 'Apartado cancelado'; tone = 'info'; }
-    else if (desc.includes('reserva de apartados') || desc.includes('reserva de stock')) { label = 'Apartado'; tone = 'reserve'; }
-    // Devoluciones y cancelaciones
-    else if (desc.includes('venta cambiada')) { label = 'Venta cambiada'; tone = 'info'; }
-    else if (desc.includes('venta cancelada')) { label = 'Venta cancelada'; tone = 'entry'; }
-    else if (desc.includes('retorno de stock')) { label = 'Venta cancelada / reembolso'; tone = 'entry'; }
-    else if (desc.includes('cancelaci')) { label = 'Cancelación / reembolso'; tone = 'entry'; }
-    else if (desc.includes('devoluci')) { label = 'Devolución de cliente'; tone = 'entry'; }
-    else if (desc.includes('cambio')) { label = 'Cambio de producto'; tone = 'info'; }
-    // Ajustes manuales, compras y otros orígenes
-    else if (desc.includes('entrada manual')) { label = 'Entrada manual de inventario'; tone = 'entry'; }
-    else if (desc.includes('salida manual')) { label = 'Salida manual de inventario'; tone = 'exit'; }
-    else if (desc.includes('ajuste manual de apartados')) { label = 'Ajuste de apartados'; tone = 'reserve'; }
-    else if (desc.includes('compra') || desc.includes('reabastecimiento')) { label = 'Compra / reabastecimiento'; tone = 'entry'; }
-    else if (desc.includes('orden de servicio')) { label = 'Orden de servicio'; tone = 'exit'; }
-    else if (desc.includes('(componente)')) { label = 'Componente de kit'; tone = 'info'; }
-
-    const isEntry = (Number(props.quantity_changed) || 0) > 0;
-
-    // Fallback por campo de stock (registros antiguos o notas sin clasificar)
-    if (!label) {
-        if (props.stock_field === 'layaway_adjustment') { label = 'Ajuste de apartados'; tone = 'reserve'; }
-        else if (props.stock_field === 'reserved_stock') { label = 'Apartado'; tone = 'reserve'; }
-        else { label = isEntry ? 'Entrada de stock' : 'Salida de stock'; tone = isEntry ? 'entry' : 'exit'; }
-    }
-
-    // Detalle extra (ej. la razón después de ":" en los ajustes manuales)
-    let detail = null;
-    if (props.stock_field !== 'layaway_adjustment') {
-        const colonIdx = rawDesc.indexOf(':');
-        if (colonIdx !== -1) {
-            detail = rawDesc.slice(colonIdx + 1).trim();
-        }
-    }
-
-    return {
-        label,
-        tone,
-        toneStyle: toneStyles[tone] || toneStyles.info,
-        folio: getFolio(rawDesc),
-        detail,
-    };
-};
-
-const movementCache = new WeakMap();
-const getMovement = (activity) => {
-    if (!movementCache.has(activity)) movementCache.set(activity, resolveMovement(activity));
-    return movementCache.get(activity);
-};
-
-// Desglose de stock en UNA sola fila por movimiento: stock anterior / movimiento / stock actual.
-// kind: 'stock' (físico) | 'available' (disponible) | 'reserved' (apartados, solo registros viejos).
-const getStockRows = (activity) => {
-    const props = activity.properties || {};
-    const rows = [];
-
-    // Ajuste manual de apartados/disponible: muestra solo el campo que realmente cambió.
-    if (props.stock_field === 'layaway_adjustment') {
-        const reservedChanged = props.reserved_before !== undefined && props.reserved_after !== undefined
-            && Number(props.reserved_before) !== Number(props.reserved_after);
-        const availableChanged = props.available_before !== undefined && props.available_after !== undefined
-            && Number(props.available_before) !== Number(props.available_after);
-
-        if (reservedChanged) {
-            rows.push({
-                label: 'Apartados', kind: 'reserved',
-                before: Number(props.reserved_before),
-                change: Number(props.reserved_after) - Number(props.reserved_before),
-                after: Number(props.reserved_after),
-            });
-        }
-        if (availableChanged) {
-            rows.push({
-                label: 'Disponible', kind: 'available',
-                before: Number(props.available_before),
-                change: Number(props.available_after) - Number(props.available_before),
-                after: Number(props.available_after),
-            });
-        }
-        return rows;
-    }
-
-    if (props.quantity_changed === undefined || props.stock_before === undefined || props.stock_after === undefined) {
-        return rows;
-    }
-
-    const qty = Number(props.quantity_changed);
-
-    // Apartado creado o liberado: el stock actual (físico) NO cambia.
-    // Mostramos el stock actual igual al anterior y en "movimiento" la cantidad apartada/liberada,
-    // para que cuadre con el inventario y las variantes.
-    if (props.stock_field === 'reserved_stock' && props.current_before !== undefined && props.current_after !== undefined) {
-        rows.push({
-            label: null, kind: 'reserved', plain: true,
-            before: Number(props.current_before),
-            change: qty, // cantidad apartada o liberada (sin signo en pantalla)
-            after: Number(props.current_after),
-        });
-        return rows;
-    }
-
-    // Registros viejos de apartados (sin "disponible" guardado) y movimientos de stock físico
-    // (ventas, devoluciones, ajustes manuales, liquidación de apartado...).
-    rows.push({
-        label: props.stock_field === 'reserved_stock' ? 'Apartados' : null,
-        kind: props.stock_field === 'reserved_stock' ? 'reserved' : 'stock',
-        before: Number(props.stock_before),
-        change: qty,
-        after: Number(props.stock_after),
-    });
-
-    return rows;
-};
-
-// --- Estilos por tipo de fila de stock ---
-const getMovementCellClass = (row) => {
-    if (row.kind === 'reserved') {
-        return 'bg-amber-50 border-amber-200 dark:bg-amber-900/20 dark:border-amber-800';
-    }
-    return row.change >= 0
-        ? 'bg-green-50 border-green-200 dark:bg-green-900/20 dark:border-green-800'
-        : 'bg-red-50 border-red-200 dark:bg-red-900/20 dark:border-red-800';
-};
-
-const getMovementLabelClass = (row) => {
-    if (row.kind === 'reserved') return 'text-amber-600 dark:text-amber-400';
-    return row.change >= 0 ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400';
-};
-
-const getMovementTextClass = (row) => {
-    if (row.kind === 'reserved') return 'text-amber-700 dark:text-amber-400';
-    return row.change >= 0 ? 'text-green-700 dark:text-green-400' : 'text-red-600 dark:text-red-400';
-};
-
-const getMovementRowIcon = (row) => {
-    if (row.kind === 'reserved') return 'pi pi-box';
-    return row.change >= 0 ? 'pi pi-arrow-down' : 'pi pi-arrow-up';
-};
-
-// Nota breve cuando un apartado NO toca el stock físico.
-const getReservationNote = (activity) => {
-    const props = activity.properties || {};
-    if (props.stock_field !== 'reserved_stock' || props.current_before === undefined) return null;
-    const qty = Number(props.quantity_changed) || 0;
-    if (qty === 0) return null;
-    const current = formatQty(props.current_before);
-    if (qty > 0) {
-        return `El stock actual no cambia (${current}): ${formatQty(qty)} quedó en apartado.`;
-    }
-    return `El stock actual no cambia (${current}): se liberó ${formatQty(Math.abs(qty))} del apartado.`;
-};
-
-const formatDateTime = (dateString) => {
-    if (!dateString) return '';
-    
-    if (typeof dateString === 'string' && !dateString.includes('-') && dateString.includes(' ')) return dateString;
-
-    const date = new Date(dateString);
-    if (isNaN(date.getTime())) return dateString;
-
-    const day = String(date.getDate()).padStart(2, '0');
-    const month = date.toLocaleString('es-MX', { month: 'long' });
-    const capitalizedMonth = month.charAt(0).toUpperCase() + month.slice(1);
-    const year = date.getFullYear();
-    
-    let hours = date.getHours();
-    const minutes = String(date.getMinutes()).padStart(2, '0');
-    const ampm = hours >= 12 ? 'pm' : 'am';
-    
-    hours = hours % 12;
-    hours = hours ? hours : 12; 
-    
-    return `${day} ${capitalizedMonth}, ${year} - ${hours}:${minutes}${ampm}`;
-};
 
 // --- DICCIONARIO DE TRADUCCIONES ---
 const fieldTranslations = {

@@ -61,7 +61,7 @@ class FinancialReportService
             ->whereBetween('created_at', [$this->startDate, $this->endDate])
             ->whereNotIn('status', [TransactionStatus::CANCELLED, TransactionStatus::REFUNDED, TransactionStatus::CHANGED])
             ->select(
-                DB::raw('HOUR(created_at) as hour'),
+                DB::raw($this->portableDateFormat('created_at', '%k') . ' as hour'),
                 DB::raw('SUM(subtotal - total_discount + total_tax) as total_sales'),
                 DB::raw('COUNT(*) as transaction_count')
             )
@@ -376,7 +376,7 @@ class FinancialReportService
                 ->whereBetween($dateColumn, [$this->startDate, $this->endDate])
                 ->whereNotIn('status', [TransactionStatus::CANCELLED, TransactionStatus::REFUNDED, TransactionStatus::CHANGED])
                 ->select(
-                    DB::raw("DATE_FORMAT({$dateColumn}, '{$sqlDateFormat}') as point"),
+                    DB::raw($this->portableDateFormat($dateColumn, $sqlDateFormat) . ' as point'),
                     DB::raw('SUM(subtotal) as total_subtotal'),
                     DB::raw('SUM(total_discount) as total_total_discount'),
                     DB::raw('SUM(total_tax) as total_total_tax')
@@ -408,7 +408,7 @@ class FinancialReportService
         }
 
         $results = $query->whereBetween($dateColumn, [$this->startDate, $this->endDate])
-            ->select(DB::raw("DATE_FORMAT({$dateColumn}, '{$sqlDateFormat}') as point"), DB::raw('SUM(amount) as total'))
+            ->select(DB::raw($this->portableDateFormat($dateColumn, $sqlDateFormat) . ' as point'), DB::raw('SUM(amount) as total'))
             ->groupBy('point')
             ->pluck('total', 'point');
 
@@ -419,6 +419,25 @@ class FinancialReportService
         }
 
         return $data;
+    }
+
+    /**
+     * SQL expression equivalent to MySQL DATE_FORMAT for the formats used by
+     * the charts. SQLite (used by the test suite) gets native strftime calls so
+     * the report can be exercised without a MySQL server.
+     */
+    private function portableDateFormat(string $column, string $format): string
+    {
+        $isSqlite = DB::connection()->getDriverName() === 'sqlite';
+
+        return match ($format) {
+            '%k' => $isSqlite ? "CAST(strftime('%H', {$column}) AS INTEGER)" : "HOUR({$column})",
+            '%w' => $isSqlite ? "CAST(strftime('%w', {$column}) AS INTEGER)" : "DATE_FORMAT({$column}, '%w')",
+            '%v' => $isSqlite ? "strftime('%W', {$column})" : "DATE_FORMAT({$column}, '%v')",
+            '%c' => $isSqlite ? "CAST(strftime('%m', {$column}) AS INTEGER)" : "MONTH({$column})",
+            '%Y-%m' => $isSqlite ? "strftime('%Y-%m', {$column})" : "DATE_FORMAT({$column}, '%Y-%m')",
+            default => "DATE({$column})",
+        };
     }
 
     private function getSqlKeyForLabel(string $sqlFormat, int $index, string $label): string
@@ -452,7 +471,7 @@ class FinancialReportService
             ->where('created_at', '>=', $start)
             ->whereNotIn('status', [TransactionStatus::CANCELLED, TransactionStatus::REFUNDED, TransactionStatus::CHANGED])
             ->select(
-                DB::raw("DATE_FORMAT(created_at, '%Y-%m') as month"),
+                DB::raw($this->portableDateFormat('created_at', '%Y-%m') . ' as month'),
                 DB::raw('SUM(subtotal - total_discount + total_tax) as total'),
                 DB::raw('COUNT(*) as transaction_count')
             )

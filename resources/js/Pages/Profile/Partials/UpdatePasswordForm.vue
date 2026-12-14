@@ -1,13 +1,6 @@
 <script setup>
-import { ref } from 'vue';
 import { useForm } from '@inertiajs/vue3';
-import Button from 'primevue/button';
-import Password from 'primevue/password';
-import InputError from '@/Components/InputError.vue';
-import InputLabel from '@/Components/InputLabel.vue';
-
-const passwordInput = ref(null);
-const currentPasswordInput = ref(null);
+import FormSectionCard from '@/Components/Forms/FormSectionCard.vue';
 
 const form = useForm({
     current_password: '',
@@ -23,13 +16,10 @@ const updatePassword = () => {
         onError: () => {
             if (form.errors.password) {
                 form.reset('password', 'password_confirmation');
-                // CAMBIO: Se accede al elemento '.input' del componente
-                //passwordInput.value.input.focus();
             }
+
             if (form.errors.current_password) {
                 form.reset('current_password');
-                // CAMBIO: Se accede al elemento '.input' del componente
-                //currentPasswordInput.value.input.focus();
             }
         },
     });
@@ -37,45 +27,53 @@ const updatePassword = () => {
 </script>
 
 <template>
-     <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <div class="md:col-span-1">
-            <h3 class="text-lg font-medium text-gray-900 dark:text-gray-100">Actualizar Contraseña</h3>
-            <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">
-                Asegúrate de que tu cuenta utiliza una contraseña larga y aleatoria para mantenerla segura.
-            </p>
-        </div>
+    <FormSectionCard title="Contraseña" description="Usa una contraseña larga y difícil de adivinar.">
+        <form class="flex flex-col gap-4" @submit.prevent="updatePassword">
+            <div class="flex flex-col gap-1.5">
+                <label for="profile-current-password"
+                    class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">
+                    Contraseña actual *
+                </label>
+                <Password v-model="form.current_password" inputId="profile-current-password" fluid toggleMask
+                    :feedback="false" autocomplete="current-password" />
+                <Message v-if="form.errors.current_password" severity="error" variant="simple" size="small">
+                    {{ form.errors.current_password }}
+                </Message>
+            </div>
 
-        <div class="md:col-span-2">
-            <form @submit.prevent="updatePassword">
-                <div class="p-6 bg-white dark:bg-gray-800 sm:rounded-lg">
-                    <div class="space-y-6">
-                        <div>
-                            <InputLabel for="current_password" value="Contraseña Actual" />
-                            <Password fluid id="current_password" ref="currentPasswordInput" v-model="form.current_password" class="mt-1 block w-full" autocomplete="current-password" toggleMask :feedback="false"/>
-                            <InputError :message="form.errors.current_password" class="mt-2" />
-                        </div>
-
-                        <div>
-                            <InputLabel for="password" value="Nueva Contraseña" />
-                            <Password fluid id="password" ref="passwordInput" v-model="form.password" class="mt-1 block w-full" autocomplete="new-password" toggleMask :feedback="false"/>
-                            <InputError :message="form.errors.password" class="mt-2" />
-                        </div>
-
-                        <div>
-                            <InputLabel for="password_confirmation" value="Confirmar Contraseña" />
-                            <Password fluid id="password_confirmation" v-model="form.password_confirmation" class="mt-1 block w-full" autocomplete="new-password" toggleMask :feedback="false"/>
-                            <InputError :message="form.errors.password_confirmation" class="mt-2" />
-                        </div>
-                    </div>
-
-                    <div class="flex items-center justify-end mt-6">
-                         <transition enter-active-class="transition ease-in-out" enter-from-class="opacity-0" leave-active-class="transition ease-in-out" leave-to-class="opacity-0">
-                            <p v-if="form.recentlySuccessful" class="text-sm text-gray-600 dark:text-gray-400 mr-3">Guardado.</p>
-                        </transition>
-                        <Button :class="{ 'opacity-25': form.processing }" :disabled="form.processing" type="submit" label="Guardar" />
-                    </div>
+            <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <div class="flex min-w-0 flex-col gap-1.5">
+                    <label for="profile-new-password"
+                        class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">
+                        Nueva contraseña *
+                    </label>
+                    <Password v-model="form.password" inputId="profile-new-password" fluid toggleMask :feedback="false"
+                        autocomplete="new-password" />
+                    <Message v-if="form.errors.password" severity="error" variant="simple" size="small">
+                        {{ form.errors.password }}
+                    </Message>
                 </div>
-            </form>
-        </div>
-    </div>
+
+                <div class="flex min-w-0 flex-col gap-1.5">
+                    <label for="profile-password-confirmation"
+                        class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">
+                        Confirmar contraseña *
+                    </label>
+                    <Password v-model="form.password_confirmation" inputId="profile-password-confirmation" fluid
+                        toggleMask :feedback="false" autocomplete="new-password" />
+                    <Message v-if="form.errors.password_confirmation" severity="error" variant="simple" size="small">
+                        {{ form.errors.password_confirmation }}
+                    </Message>
+                </div>
+            </div>
+
+            <div
+                class="mt-1 flex flex-col-reverse items-stretch justify-end gap-2 border-t border-gray-200 pt-4 sm:flex-row sm:items-center dark:border-[#3a3a3a]">
+                <span v-if="form.recentlySuccessful" class="text-sm text-gray-500 sm:mr-auto dark:text-gray-400">
+                    Contraseña actualizada.
+                </span>
+                <Button type="submit" label="Actualizar contraseña" icon="pi pi-check" :loading="form.processing" />
+            </div>
+        </form>
+    </FormSectionCard>
 </template>

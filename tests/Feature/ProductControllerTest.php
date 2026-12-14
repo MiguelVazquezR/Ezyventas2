@@ -471,6 +471,40 @@ class ProductControllerTest extends TestCase
     }
 
     #[Test]
+    public function it_only_exposes_stock_movements_in_the_product_history(): void
+    {
+        // Arrange
+        $product = Product::factory()->withStock($this->branch->id)->create([
+            'branch_id' => $this->branch->id,
+            'category_id' => $this->category->id,
+        ]);
+
+        activity()->performedOn($product)->event('created')->log('El producto ha sido creado');
+        activity()->performedOn($product)->event('updated')->log('El producto ha sido actualizado');
+        activity()->performedOn($product)
+            ->event('stock_update')
+            ->withProperties([
+                'quantity_changed' => -2,
+                'stock_before' => 10,
+                'stock_after' => 8,
+                'stock_field' => 'current_stock',
+            ])
+            ->log('Venta de contado #V-001');
+
+        // Act
+        $response = $this->get(route('products.show', $product));
+
+        // Assert
+        $response->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('Product/Show')
+                ->has('activities', 1)
+                ->where('activities.0.event', 'stock_update')
+                ->where('activities.0.description', 'Venta de contado #V-001')
+            );
+    }
+
+    #[Test]
     public function it_can_delete_a_product(): void
     {
         // Arrange

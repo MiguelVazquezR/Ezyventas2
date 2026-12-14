@@ -1,18 +1,41 @@
 <script setup>
-import { ref, onMounted, computed, watch, nextTick } from 'vue';
+import { computed, onMounted, ref } from 'vue';
 import { Head, router } from '@inertiajs/vue3';
 import AppLayout from '@/Layouts/AppLayout.vue';
-import { startOfWeek, endOfWeek, startOfMonth, endOfMonth, startOfYear, endOfYear, isSameDay, isToday, format } from 'date-fns';
+import {
+    addDays,
+    addMonths,
+    addWeeks,
+    addYears,
+    differenceInCalendarDays,
+    endOfMonth,
+    endOfWeek,
+    endOfYear,
+    format,
+    isSameDay,
+    startOfMonth,
+    startOfWeek,
+    startOfYear,
+} from 'date-fns';
 import axios from 'axios';
 
-// Partials
-import KpiCards from './Partials/KpiCards.vue';
+import ReportFilters from './Partials/ReportFilters.vue';
+import ReportTabs from './Partials/ReportTabs.vue';
+import MetricCard from './Partials/MetricCard.vue';
+import SecondaryMetrics from './Partials/SecondaryMetrics.vue';
+import TopProductsCard from './Partials/TopProductsCard.vue';
+import SalesByCategoryCard from './Partials/SalesByCategoryCard.vue';
+import TopCustomersCard from './Partials/TopCustomersCard.vue';
+import RecentCustomersCard from './Partials/RecentCustomersCard.vue';
+import SalesHeatmapCard from './Partials/SalesHeatmapCard.vue';
+import PaymentMethodsCard from './Partials/PaymentMethodsCard.vue';
+import ExpensesByCategoryCard from './Partials/ExpensesByCategoryCard.vue';
+import SalesByChannelCard from './Partials/SalesByChannelCard.vue';
 import BankAccountsPanel from './Partials/BankAccountsPanel.vue';
 import ReportModals from './Partials/ReportModals.vue';
 
 const props = defineProps({
     kpis: Object,
-    chartData: Object,
     paymentMethods: Array,
     salesByChannel: Array,
     expensesByCategory: Array,
@@ -24,328 +47,452 @@ const props = defineProps({
     allBankAccounts: Array,
     filters: Object,
     comparison: Object,
+    insights: Object,
+    branches: Array,
+    selectedBranchId: Number,
+    recentCustomers: { type: Array, default: () => [] },
+    canViewCustomerDetails: { type: Boolean, default: false },
 });
 
-// --- STATE ---
-const dates = ref();
-const selectedRange = ref('day');
-const isInitializing = ref(true);
-const mainChartOptions = ref();
+const dates = ref([]);
+const selectedRange = ref('month');
 const isExporting = ref(false);
 
-// --- Modales State ---
 const isSalesModalVisible = ref(false);
 const isPaymentsModalVisible = ref(false);
-const isAllExpensesModalVisible = ref(false);
+const isExpensesModalVisible = ref(false);
 const isHelpModalVisible = ref(false);
 
-// --- EXPORTACIÓN ---
-const exportUrl = computed(() => {
-    if (dates.value && dates.value[0] && dates.value[1]) {
-        const startDate = format(dates.value[0], 'yyyy-MM-dd');
-        const endDate = format(dates.value[1], 'yyyy-MM-dd');
-        return route('financial-control.export', { start_date: startDate, end_date: endDate });
+const safeInsights = computed(() => ({
+    trend: props.insights?.trend || { labels: [], sales: [], transactions: [], profit: [] },
+    topProducts: props.insights?.topProducts || [],
+    categories: props.insights?.categories || [],
+    customers: props.insights?.customers || [],
+    salesWithoutCustomer: props.insights?.salesWithoutCustomer || 0,
+    heatmap: props.insights?.heatmap || { days: [], hours: [], values: [], counts: [], max: 0, total: 0 },
+    grossProfit: props.insights?.grossProfit || {
+        current: 0,
+        previous: 0,
+        percentage_change: 0,
+        margin: 0,
+    },
+}));
+
+const rangeParams = computed(() => {
+    if (!dates.value?.[0] || !dates.value?.[1]) {
+        return {};
     }
-    return '#';
+
+    return {
+        start_date: format(dates.value[0], 'yyyy-MM-dd'),
+        end_date: format(dates.value[1], 'yyyy-MM-dd'),
+    };
 });
 
+const inventoryTabUrl = computed(() => {
+    return route('financial-control.inventory', rangeParams.value);
+});
+
+const topProductsReportUrl = computed(() => {
+    return route('financial-control.top-products', {
+        ...rangeParams.value,
+        branch_id: props.selectedBranchId,
+    });
+});
+
+const categoriesReportUrl = computed(() => {
+    return route('financial-control.inventory', {
+        ...rangeParams.value,
+        report_type: 'top_sellers',
+    });
+});
+
+const periodLabel = computed(() => {
+    if (!dates.value?.[0] || !dates.value?.[1]) {
+        return '';
+    }
+
+    const [start, end] = dates.value;
+    const shortDate = (date) => date.toLocaleDateString('es-MX', { day: 'numeric', month: 'short' });
+
+    if (selectedRange.value === 'month') {
+        const label = start.toLocaleDateString('es-MX', { month: 'long', year: 'numeric' });
+
+        return label.charAt(0).toUpperCase() + label.slice(1);
+    }
+
+    if (selectedRange.value === 'year') {
+        return String(start.getFullYear());
+    }
+
+    if (selectedRange.value === 'day') {
+        return start.toLocaleDateString('es-MX', { day: 'numeric', month: 'long', year: 'numeric' });
+    }
+
+    return `${shortDate(start)} – ${shortDate(end)}`;
+});
+
+const profitDescription = computed(() => {
+    return `Margen de ${safeInsights.value.grossProfit.margin} % sobre los productos vendidos`;
+});
+
+const detectRange = (start, end) => {
+    if (isSameDay(start, end)) {
+        return 'day';
+    }
+
+    if (
+        isSameDay(start, startOfWeek(start, { weekStartsOn: 1 }))
+        && isSameDay(end, endOfWeek(start, { weekStartsOn: 1 }))
+    ) {
+        return 'week';
+    }
+
+    if (isSameDay(start, startOfMonth(start)) && isSameDay(end, endOfMonth(start))) {
+        return 'month';
+    }
+
+    if (isSameDay(start, startOfYear(start)) && isSameDay(end, endOfYear(start))) {
+        return 'year';
+    }
+
+    return 'custom';
+};
+
+onMounted(() => {
+    const start = new Date(props.filters.startDate.replace(/-/g, '/'));
+    const end = new Date(props.filters.endDate.replace(/-/g, '/'));
+
+    dates.value = [start, end];
+    selectedRange.value = detectRange(start, end);
+});
+const periodFor = (preset, base = new Date()) => {
+    switch (preset) {
+        case 'day':
+            return [base, base];
+        case 'week':
+            return [startOfWeek(base, { weekStartsOn: 1 }), endOfWeek(base, { weekStartsOn: 1 })];
+        case 'year':
+            return [startOfYear(base), endOfYear(base)];
+        case 'month':
+        default:
+            return [startOfMonth(base), endOfMonth(base)];
+    }
+};
+
+const fetchData = (range = selectedRange.value, branchId = props.selectedBranchId) => {
+    if (!dates.value?.[0] || !dates.value?.[1]) {
+        return;
+    }
+
+    router.get(
+        route('financial-control.index'),
+        {
+            ...rangeParams.value,
+            range,
+            branch_id: branchId,
+        },
+        { preserveState: true, preserveScroll: true, replace: true },
+    );
+};
+
+const applyPreset = (preset) => {
+    selectedRange.value = preset;
+
+    if (preset === 'custom') {
+        return;
+    }
+
+    dates.value = periodFor(preset);
+    fetchData(preset);
+};
+
+const shiftPeriod = (direction) => {
+    if (!dates.value?.[0] || !dates.value?.[1]) {
+        return;
+    }
+
+    const [start, end] = dates.value;
+    let nextStart;
+    let nextEnd;
+
+    switch (selectedRange.value) {
+        case 'day':
+            nextStart = addDays(start, direction);
+            nextEnd = addDays(end, direction);
+            break;
+        case 'week':
+            nextStart = addWeeks(start, direction);
+            nextEnd = addWeeks(end, direction);
+            break;
+        case 'year':
+            nextStart = addYears(start, direction);
+            nextEnd = addYears(end, direction);
+            break;
+        case 'month': {
+            const shifted = addMonths(startOfMonth(start), direction);
+            nextStart = startOfMonth(shifted);
+            nextEnd = endOfMonth(shifted);
+            break;
+        }
+        default: {
+            const totalDays = Math.max(1, differenceInCalendarDays(end, start) + 1);
+            nextStart = addDays(start, totalDays * direction);
+            nextEnd = addDays(end, totalDays * direction);
+            break;
+        }
+    }
+
+    dates.value = [nextStart, nextEnd];
+    fetchData();
+};
+
+const applyCustomRange = (range) => {
+    if (!Array.isArray(range) || !range[0] || !range[1]) {
+        return;
+    }
+
+    selectedRange.value = 'custom';
+    dates.value = [range[0], range[1]];
+    fetchData('custom');
+};
+
+const applyBranch = (branchId) => {
+    fetchData(selectedRange.value, branchId);
+};
+
 const handleExport = async () => {
-    if (exportUrl.value === '#') return;
+    if (!dates.value?.[0] || !dates.value?.[1]) {
+        return;
+    }
+
     isExporting.value = true;
+
     try {
-        const response = await axios.get(exportUrl.value, { responseType: 'blob' });
+        const response = await axios.get(
+            route('financial-control.export', {
+                ...rangeParams.value,
+                branch_id: props.selectedBranchId,
+            }),
+            { responseType: 'blob' },
+        );
         const url = window.URL.createObjectURL(new Blob([response.data]));
         const link = document.createElement('a');
         link.href = url;
+
         let fileName = 'ReporteFinanciero.xlsx';
         const contentDisposition = response.headers['content-disposition'];
         if (contentDisposition) {
             const fileNameMatch = contentDisposition.match(/filename="(.+)"/);
-            if (fileNameMatch && fileNameMatch.length === 2) { fileName = fileNameMatch[1]; }
+            if (fileNameMatch && fileNameMatch.length === 2) {
+                fileName = fileNameMatch[1];
+            }
         }
+
         link.setAttribute('download', fileName);
         document.body.appendChild(link);
         link.click();
         link.remove();
         window.URL.revokeObjectURL(url);
-    } catch (error) { console.error("Error al exportar el reporte:", error); }
-    finally { isExporting.value = false; }
-};
-
-// --- RANGOS DE FECHA ---
-const rangeOptions = ref([
-    { label: 'Día (Hoy)', value: 'day' }, { label: 'Semana', value: 'week' },
-    { label: 'Mes', value: 'month' }, { label: 'Año', value: 'year' },
-    { label: 'Personalizado', value: 'custom' },
-]);
-
-const setDateRange = (period) => {
-    const today = new Date();
-    let startDate, endDate;
-    switch (period) {
-        case 'week': startDate = startOfWeek(today, { weekStartsOn: 1 }); endDate = endOfWeek(today, { weekStartsOn: 1 }); break;
-        case 'month': startDate = startOfMonth(today); endDate = endOfMonth(today); break;
-        case 'year': startDate = startOfYear(today); endDate = endOfYear(today); break;
-        case 'day': default: startDate = today; endDate = today; break;
-    }
-    dates.value = [startDate, endDate];
-};
-watch(selectedRange, (newPeriod) => {
-    if (!isInitializing.value && newPeriod !== 'custom') {
-        setDateRange(newPeriod);
-    }
-});
-
-// --- LÓGICA DE DATOS ---
-const fetchData = () => {
-    if (dates.value && dates.value[0] && dates.value[1]) {
-        router.get(route('financial-control.index'), {
-            start_date: format(dates.value[0], 'yyyy-MM-dd'),
-            end_date: format(dates.value[1], 'yyyy-MM-dd'),
-            range: selectedRange.value,
-        }, { preserveState: true, replace: true, });
+    } catch (error) {
+        console.error('Error al exportar el reporte:', error);
+    } finally {
+        isExporting.value = false;
     }
 };
-watch(dates, (newDates, oldDates) => {
-    if (isInitializing.value) { return; }
-    if (newDates && newDates[0] && newDates[1]) {
-        if (!oldDates || !isSameDay(newDates[0], oldDates[0]) || !isSameDay(newDates[1], oldDates[1])) { fetchData(); }
-    }
-}, { deep: true });
 
-// --- GRÁFICAS ---
-const barChartData = computed(() => ({
-    labels: props.chartData.labels,
-    datasets: [
-        { label: 'Ventas totales', data: props.chartData.sales, backgroundColor: '#a78bfa', borderRadius: 4 },
-        { label: 'Total de pagos', data: props.chartData.payments, backgroundColor: '#7dd3fc', borderRadius: 4 },
-        { label: 'Gastos del negocio', data: props.chartData.expenses, backgroundColor: '#fcd34d', borderRadius: 4 },
-        { label: 'Flujo del negocio', data: props.chartData.payments.map((payment, index) => payment - props.chartData.expenses[index]), backgroundColor: '#1FAE07', borderRadius: 4 },
-    ]
-}));
-
-// --- CONFIGURACIÓN (al montar) ---
-onMounted(() => {
-    const initialStartDate = new Date(props.filters.startDate.replace(/-/g, '/'));
-    const initialEndDate = new Date(props.filters.endDate.replace(/-/g, '/'));
-    dates.value = [initialStartDate, initialEndDate];
-    if (isSameDay(initialStartDate, initialEndDate) && isToday(initialStartDate)) { selectedRange.value = 'day'; }
-    else if (isSameDay(initialStartDate, startOfWeek(initialStartDate, { weekStartsOn: 1 })) && isSameDay(initialEndDate, endOfWeek(initialStartDate, { weekStartsOn: 1 }))) { selectedRange.value = 'week'; }
-    else if (isSameDay(initialStartDate, startOfMonth(initialStartDate)) && isSameDay(initialEndDate, endOfMonth(initialStartDate))) { selectedRange.value = 'month'; }
-    else if (isSameDay(initialStartDate, startOfYear(initialStartDate)) && isSameDay(initialEndDate, endOfYear(initialStartDate))) { selectedRange.value = 'year'; }
-    else { selectedRange.value = 'custom'; }
-
-    nextTick(() => { isInitializing.value = false; });
-
-    const textColor = '#6b7280';
-    const gridColor = '#3a3a3a'; // Adaptado al sistema oscuro Tesla UI
-
-    mainChartOptions.value = {
-        maintainAspectRatio: false, aspectRatio: 0.8,
-        plugins: { legend: { position: 'bottom', labels: { color: textColor, usePointStyle: true, boxWidth: 8, font: { size: 11, family: 'system-ui' } } } },
-        scales: { x: { ticks: { color: textColor, font: { size: 10 } }, grid: { display: false } }, y: { ticks: { color: textColor, font: { size: 10 } }, grid: { color: gridColor, drawBorder: false } } }
-    };
-});
-
-// --- HELPERS ESTATICOS LOCALES ---
-const formatCurrency = (value) => new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN' }).format(value);
-const formatHumanDate = (value) => format(new Date(value.replace(/-/g, '/')), 'dd/MM/yyyy');
-
-const getPaymentMethodDetails = (method) => {
-    const details = {
-        efectivo: { name: 'Efectivo', icon: 'pi pi-money-bill', color: 'bg-green-500', textColor: 'text-green-500' },
-        tarjeta: { name: 'Tarjeta', icon: 'pi pi-credit-card', color: 'bg-blue-500', textColor: 'text-blue-500' },
-        transferencia: { name: 'Transferencia', icon: 'pi pi-arrows-h', color: 'bg-orange-400', textColor: 'text-orange-400' },
-        saldo: { name: 'Saldo a favor', icon: 'pi pi-wallet', color: 'bg-purple-500', textColor: 'text-purple-500' },
-        intercambio: { name: 'Intercambio', icon: 'pi pi-refresh', color: 'bg-gray-500', textColor: 'text-gray-500' },
-        default: { name: method || 'Otro', icon: 'pi pi-question-circle', color: 'bg-gray-500', textColor: 'text-gray-500' }
-    };
-    return details[method] || details.default;
-};
-
-const getChannelDetails = (channel) => {
-    const details = {
-        punto_de_venta: { name: 'Punto de venta', icon: 'pi pi-shopping-cart', verb: 'Ventas realizadas' },
-        tienda_en_linea: { name: 'Tienda en línea', icon: 'pi pi-mobile', verb: 'Ventas realizadas' },
-        orden_de_servicio: { name: 'Orden de servicio', icon: 'pi pi-wrench', verb: 'Órdenes completadas' },
-        cotizacion: { name: 'Cotización', icon: 'pi pi-file', verb: 'Cotizaciones aceptadas' },
-        manual: { name: 'Manual', icon: 'pi pi-pencil', verb: 'Ventas registradas' },
-        abono_a_saldo: { name: 'Abono a saldo', icon: 'pi pi-wallet', verb: 'Abonos recibidos' }
-    };
-    return details[channel] || { name: channel || 'Desconocido', icon: 'pi pi-question-circle', verb: 'Transacciones' };
-};
-
-const getExpenseCategoryIcon = (categoryName) => {
-    if (!categoryName) return 'pi pi-tag'; const name = categoryName.toLowerCase();
-    if (name.includes('servicio')) return 'pi pi-file'; if (name.includes('proveedor')) return 'pi pi-calculator';
-    if (name.includes('renta')) return 'pi pi-shopping-bag'; if (name.includes('sueldo')) return 'pi pi-users';
-    if (name.includes('publicidad')) return 'pi pi-megaphone'; if (name.includes('administrativo')) return 'pi pi-cog';
-    if (name.includes('mantenimiento')) return 'pi pi-wrench'; if (name.includes('otro')) return 'pi pi-box';
-    return 'pi pi-tag';
-};
 </script>
 
 <template>
-    <Head title="Reporte Financiero" />
+    <Head title="Reportes financieros" />
+
     <AppLayout>
-        <div class="p-4 md:p-6 lg:p-8 space-y-6 max-w-[1600px] mx-auto">
+        <div class="p-4 md:p-6 lg:p-8 space-y-5 max-w-[1600px] mx-auto">
+            <header class="flex flex-col gap-4">
+                <div class="flex items-start justify-between gap-4">
+                    <div class="min-w-0">
+                        <div class="flex items-center gap-2">
+                            <h1 class="text-3xl md:text-4xl font-light tracking-tight text-gray-900 dark:text-white m-0">
+                                Reportes financieros
+                            </h1>
 
-            <!-- Encabezado estilo Tesla UI -->
-            <div class="flex flex-col md:flex-row justify-between items-start md:items-end gap-4 mb-8">
-                <div>
-                    <div class="flex items-center gap-3">
-                        <h1 class="text-4xl md:text-5xl font-light tracking-tight text-gray-900 dark:text-white m-0">Control financiero</h1>
-                        <Button icon="pi pi-question-circle" text rounded aria-label="Ayuda" @click="isHelpModalVisible = true" class="!w-10 !h-10" v-tooltip.top="'¿Qué significan estas métricas?'" />
+                            <Button
+                                icon="pi pi-question-circle"
+                                text
+                                rounded
+                                aria-label="Ayuda sobre las métricas"
+                                v-tooltip.top="'¿Qué significan estas métricas?'"
+                                class="!w-9 !h-9"
+                                @click="isHelpModalVisible = true"
+                            />
+                        </div>
+
+                        <p class="text-sm text-gray-500 dark:text-gray-400 m-0 mt-1">
+                            Ventas, ganancias y gastos de tu negocio en un solo lugar.
+                        </p>
+
+                        <p class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0 mt-2 flex items-center gap-2">
+                            <span class="w-1.5 h-1.5 rounded-full bg-green-500 shadow-[0_0_8px_rgba(34,197,94,0.8)] animate-pulse"></span>
+                            Comparado con {{ comparison.label }}
+                        </p>
                     </div>
-                    <p class="text-2xs uppercase tracking-widest font-bold text-gray-500 mt-2 m-0 flex items-center gap-2">
-                        <span class="w-1.5 h-1.5 rounded-full bg-green-500 shadow-[0_0_8px_rgba(34,197,94,0.8)] animate-pulse"></span>
-                        Métricas operativas y flujos
-                    </p>
-                    <p class="text-2xs uppercase tracking-widest text-gray-400 mt-1 m-0">
-                        Periodo: {{ formatHumanDate(filters.startDate) }} – {{ formatHumanDate(filters.endDate) }}
-                        · Comparación: {{ comparison.label }} ({{ formatHumanDate(comparison.start_date) }} – {{ formatHumanDate(comparison.end_date) }})
-                    </p>
                 </div>
 
-                <div class="flex items-center gap-3 flex-wrap bg-white dark:bg-[#232323] p-2 rounded-3xl border border-gray-100 dark:border-[#3a3a3a] shadow-sm">
-                    <SelectButton v-model="selectedRange" :options="rangeOptions" optionLabel="label" optionValue="value" />
+                <ReportTabs
+                    active-tab="sales"
+                    :sales-url="route('financial-control.index')"
+                    :inventory-url="inventoryTabUrl"
+                />
 
-                    <DatePicker v-if="selectedRange === 'custom'" v-model="dates" selectionMode="range"
-                        dateFormat="dd/mm/yy" class="!w-64" @update:modelValue="selectedRange = 'custom'"
-                        :pt="{
-                            input: { root: { class: 'transition-colors text-sm' } }
-                        }"
-                    />
+                <ReportFilters
+                    :selected-range="selectedRange"
+                    :dates="dates"
+                    :period-label="periodLabel"
+                    :branches="branches || []"
+                    :selected-branch-id="selectedBranchId"
+                    :is-exporting="isExporting"
+                    @preset-change="applyPreset"
+                    @shift="shiftPeriod"
+                    @custom-range-change="applyCustomRange"
+                    @branch-change="applyBranch"
+                    @export="handleExport"
+                />
+            </header>
+            <section class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+                <MetricCard
+                    title="Ventas"
+                    description="Monto total facturado en el periodo"
+                    :value="kpis.sales.current"
+                    :delta="kpis.sales.percentage_change"
+                    :comparison-value="kpis.sales.previous"
+                    :comparison-label="comparison.label"
+                    :labels="safeInsights.trend.labels"
+                    :series="safeInsights.trend.sales"
+                    color="#FE6A12"
+                    empty-message="Aún no hay ventas en este periodo"
+                    empty-description="Registra una venta en el punto de venta para ver la tendencia."
+                >
+                    <template #action>
+                        <button
+                            type="button"
+                            class="inline-flex items-center gap-1 text-sm font-medium text-accent-orange-strong dark:text-accent-orange bg-transparent border-0 p-0 cursor-pointer"
+                            @click="isSalesModalVisible = true"
+                        >
+                            Ver detalle
+                            <i class="pi pi-arrow-right !text-2xs"></i>
+                        </button>
+                    </template>
+                </MetricCard>
 
-                    <Button label="Exportar reporte" icon="pi pi-file-excel" severity="secondary"
-                        @click="handleExport" :loading="isExporting" class="!px-5 !text-xs !font-bold !uppercase !tracking-wider" />
-                </div>
-            </div>
+                <MetricCard
+                    title="Número de ventas"
+                    description="Tickets registrados en el periodo"
+                    :value="kpis.salesCount.current"
+                    format="number"
+                    :delta="kpis.salesCount.percentage_change"
+                    :comparison-value="kpis.salesCount.previous"
+                    :comparison-label="comparison.label"
+                    :labels="safeInsights.trend.labels"
+                    :series="safeInsights.trend.transactions"
+                    color="#3B82F6"
+                    empty-message="Aún no hay tickets en este periodo"
+                    empty-description="Cada venta cobrada en el punto de venta suma un ticket."
+                >
+                    <template #action>
+                        <button
+                            type="button"
+                            class="inline-flex items-center gap-1 text-sm font-medium text-accent-orange-strong dark:text-accent-orange bg-transparent border-0 p-0 cursor-pointer"
+                            @click="isSalesModalVisible = true"
+                        >
+                            Ver detalle
+                            <i class="pi pi-arrow-right !text-2xs"></i>
+                        </button>
+                    </template>
+                </MetricCard>
 
-            <!-- COMPONENTE: KPIs -->
-            <KpiCards
+                <MetricCard
+                    title="Ganancia"
+                    :description="profitDescription"
+                    :value="safeInsights.grossProfit.current"
+                    :delta="safeInsights.grossProfit.percentage_change"
+                    :comparison-value="safeInsights.grossProfit.previous"
+                    :comparison-label="comparison.label"
+                    :labels="safeInsights.trend.labels"
+                    :series="safeInsights.trend.profit"
+                    color="#1FAE07"
+                    empty-message="Aún no hay margen calculado"
+                    empty-description="Agrega el costo a tus productos para conocer tu ganancia real."
+                >
+                    <template #action>
+                        <button
+                            type="button"
+                            class="inline-flex items-center gap-1 text-sm font-medium text-accent-orange-strong dark:text-accent-orange bg-transparent border-0 p-0 cursor-pointer"
+                            @click="isSalesModalVisible = true"
+                        >
+                            Ver detalle
+                            <i class="pi pi-arrow-right !text-2xs"></i>
+                        </button>
+                    </template>
+                </MetricCard>
+            </section>
+
+            <SecondaryMetrics
                 :kpis="kpis"
                 :comparison-label="comparison.label"
-                @open-sales="isSalesModalVisible = true"
                 @open-payments="isPaymentsModalVisible = true"
-                @open-expenses="isAllExpensesModalVisible = true"
+                @open-expenses="isExpensesModalVisible = true"
             />
+            <section class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
+                <TopProductsCard
+                    :products="safeInsights.topProducts"
+                    :report-url="topProductsReportUrl"
+                />
 
-            <!-- Gráfica Principal -->
-            <div class="bg-white dark:bg-[#232323] p-6 rounded-3xl border border-gray-100 dark:border-[#3a3a3a]">
-                <div class="mb-6 flex justify-between items-center">
-                    <div>
-                        <h2 class="text-xs font-bold text-gray-400 dark:text-gray-500 tracking-widest uppercase m-0">Resumen comparativo de operaciones</h2>
-                        <p class="text-2xs text-gray-500 uppercase tracking-widest mt-1 m-0">Ventas, cobros y gastos del negocio. Los gastos externos no se incluyen.</p>
-                    </div>
-                    <i class="pi pi-chart-bar text-gray-400 !text-sm"></i>
-                </div>
-                <div class="h-[400px]">
-                    <Chart type="bar" :data="barChartData" :options="mainChartOptions" class="h-full" />
-                </div>
-            </div>
+                <SalesByCategoryCard
+                    :categories="safeInsights.categories"
+                    :report-url="categoriesReportUrl"
+                />
 
-            <!-- Paneles de Desglose -->
-            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                <div class="lg:col-span-2 space-y-6">
+                <TopCustomersCard
+                    :customers="safeInsights.customers"
+                    :sales-without-customer="safeInsights.salesWithoutCustomer"
+                    :can-view-details="canViewCustomerDetails"
+                />
 
-                    <!-- Métodos de Pago -->
-                    <div class="bg-white dark:bg-[#232323] p-6 lg:p-8 rounded-3xl border border-gray-100 dark:border-[#3a3a3a]">
-                        <div class="mb-6">
-                            <h2 class="text-xs font-bold text-gray-400 dark:text-gray-500 tracking-widest uppercase m-0">Métodos de pago</h2>
-                            <p class="text-2xs text-gray-500 uppercase tracking-widest mt-1 m-0">Distribución de ingresos por tipo. Incluye saldo a favor e intercambio.</p>
-                        </div>
+                <RecentCustomersCard :customers="recentCustomers" />
+            </section>
 
-                        <div v-if="paymentMethods.length > 0" class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                            <div v-for="pm in paymentMethods" :key="pm.method" class="bg-gray-50 dark:bg-[#1a1a1a] p-5 rounded-2xl border border-transparent hover:border-gray-200 dark:hover:border-[#3a3a3a] transition-all flex flex-col justify-center">
-                                <div class="flex items-center justify-between mb-3">
-                                    <div class="flex items-center gap-2">
-                                        <i :class="getPaymentMethodDetails(pm.method).icon" class="!text-sm text-gray-400"></i>
-                                        <span class="text-xs uppercase tracking-widest font-bold text-gray-600 dark:text-gray-300 m-0">{{ getPaymentMethodDetails(pm.method).name }}</span>
-                                    </div>
-                                    <span class="text-xl font-light tracking-tight text-gray-900 dark:text-white m-0">{{ pm.percentage }}%</span>
-                                </div>
-                                <div class="w-full bg-gray-200 dark:bg-[#2a2a2a] rounded-full h-1.5 overflow-hidden shadow-inner">
-                                    <div :class="getPaymentMethodDetails(pm.method).color" class="h-full rounded-full transition-all"
-                                        :style="{ width: pm.percentage + '%' }"></div>
-                                </div>
-                            </div>
-                        </div>
-                        <div v-else class="text-center py-10 bg-gray-50 dark:bg-[#1a1a1a] rounded-2xl border border-gray-100 dark:border-[#3a3a3a]">
-                            <i class="pi pi-wallet !text-2xl text-gray-400 mb-2"></i>
-                            <p class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Sin ingresos registrados</p>
-                        </div>
-                    </div>
+            <section class="grid grid-cols-1 xl:grid-cols-3 gap-4">
+                <SalesHeatmapCard
+                    :heatmap="safeInsights.heatmap"
+                    @view-detail="isSalesModalVisible = true"
+                />
 
-                    <!-- Gastos por Categoría -->
-                    <div class="bg-white dark:bg-[#232323] p-6 lg:p-8 rounded-3xl border border-gray-100 dark:border-[#3a3a3a]">
-                        <div class="mb-6">
-                            <h2 class="text-xs font-bold text-gray-400 dark:text-gray-500 tracking-widest uppercase m-0">Gastos por categoría</h2>
-                            <p class="text-2xs text-gray-500 uppercase tracking-widest mt-1 m-0">Análisis de egresos operativos</p>
-                        </div>
+                <PaymentMethodsCard
+                    :payment-methods="paymentMethods"
+                    @view-detail="isPaymentsModalVisible = true"
+                />
+            </section>
 
-                        <div v-if="expensesByCategory.length > 0" class="grid grid-cols-2 lg:grid-cols-3 gap-4">
-                            <div v-for="cat in expensesByCategory" :key="cat.category_name"
-                                class="p-4 bg-gray-50 dark:bg-[#1a1a1a] rounded-2xl border border-transparent hover:border-gray-200 dark:hover:border-[#3a3a3a] transition-all flex flex-col gap-3">
-                                <div class="w-8 h-8 rounded-full bg-gray-200 dark:bg-[#2a2a2a] flex items-center justify-center flex-shrink-0">
-                                    <i :class="getExpenseCategoryIcon(cat.category_name)" class="!text-xs text-gray-600 dark:text-gray-400"></i>
-                                </div>
-                                <div>
-                                    <p class="text-3xs uppercase tracking-widest font-bold text-gray-500 m-0 mb-1 line-clamp-1" :title="cat.category_name">{{ cat.category_name }}</p>
-                                    <p class="text-2xl font-light tracking-tight text-gray-900 dark:text-white m-0">{{ formatCurrency(cat.total) }}</p>
-                                </div>
-                            </div>
-                        </div>
-                        <div v-else class="text-center py-10 bg-gray-50 dark:bg-[#1a1a1a] rounded-2xl border border-gray-100 dark:border-[#3a3a3a]">
-                            <i class="pi pi-receipt !text-2xl text-gray-400 mb-2"></i>
-                            <p class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Sin egresos registrados</p>
-                        </div>
-                    </div>
+            <section class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+                <ExpensesByCategoryCard
+                    :expenses-by-category="expensesByCategory"
+                    @view-detail="isExpensesModalVisible = true"
+                />
 
-                    <!-- COMPONENTE: Panel de Cuentas Bancarias -->
-                    <BankAccountsPanel
-                        :bank-accounts="bankAccounts"
-                        :all-bank-accounts="allBankAccounts"
-                    />
-                </div>
+                <SalesByChannelCard :sales-by-channel="salesByChannel" />
 
-                <!-- Ventas por Módulo -->
-                <div class="lg:row-span-2 bg-white dark:bg-[#232323] p-6 lg:p-8 rounded-3xl border border-gray-100 dark:border-[#3a3a3a] flex flex-col">
-                    <div class="mb-6">
-                        <h2 class="text-xs font-bold text-gray-400 dark:text-gray-500 tracking-widest uppercase m-0">Ventas por módulo</h2>
-                        <p class="text-2xs text-gray-500 uppercase tracking-widest mt-1 m-0">Desglose de canales de origen</p>
-                    </div>
-
-                    <div v-if="salesByChannel.length > 0" class="space-y-4 flex-grow">
-                        <div v-for="sc in salesByChannel" :key="sc.channel" class="p-5 rounded-2xl bg-gray-50 dark:bg-[#1a1a1a] border border-transparent hover:border-gray-200 dark:hover:border-[#3a3a3a] transition-all">
-                            <div class="flex items-center gap-4">
-                                <div class="w-12 h-12 rounded-full bg-primary-50 dark:bg-primary-900/20 flex items-center justify-center flex-shrink-0 border border-primary-100 dark:border-primary-900/30">
-                                    <i :class="getChannelDetails(sc.channel).icon" class="!text-lg text-primary-500"></i>
-                                </div>
-                                <div class="flex-grow">
-                                    <p class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0 mb-0.5">{{ getChannelDetails(sc.channel).name }}</p>
-                                    <p class="text-3xl font-light tracking-tight text-gray-900 dark:text-white m-0">{{ formatCurrency(sc.total) }}</p>
-                                </div>
-                            </div>
-                            <div class="mt-4 pt-4 border-t border-gray-200 dark:border-[#3a3a3a] flex items-center justify-between">
-                                <p class="text-2xs font-bold uppercase tracking-widest text-gray-400 m-0">{{ getChannelDetails(sc.channel).verb }}</p>
-                                <span class="bg-gray-200 dark:bg-[#2a2a2a] text-gray-700 dark:text-gray-300 px-3 py-1 rounded-full text-xs font-bold">{{ sc.count }}</span>
-                            </div>
-                        </div>
-                    </div>
-                    <div v-else class="flex flex-col items-center justify-center flex-grow text-center py-10 bg-gray-50 dark:bg-[#1a1a1a] rounded-2xl border border-gray-100 dark:border-[#3a3a3a]">
-                        <i class="pi pi-inbox !text-3xl text-gray-400 mb-3"></i>
-                        <p class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Sin operaciones de venta</p>
-                    </div>
-                </div>
-            </div>
+                <BankAccountsPanel
+                    :bank-accounts="bankAccounts"
+                    :all-bank-accounts="allBankAccounts"
+                />
+            </section>
         </div>
 
-        <!-- COMPONENTE: Modales de Detalles y Ayuda -->
         <ReportModals
             v-model:isSalesVisible="isSalesModalVisible"
             v-model:isPaymentsVisible="isPaymentsModalVisible"
-            v-model:isExpensesVisible="isAllExpensesModalVisible"
+            v-model:isExpensesVisible="isExpensesModalVisible"
             v-model:isHelpVisible="isHelpModalVisible"
             :detailed-transactions="detailedTransactions"
             :detailed-payments="detailedPayments"
@@ -353,6 +500,5 @@ const getExpenseCategoryIcon = (categoryName) => {
             :payment-methods="paymentMethods"
             :expenses-by-method="expensesByMethod"
         />
-
     </AppLayout>
 </template>

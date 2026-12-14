@@ -9,18 +9,23 @@ use Illuminate\Support\Carbon;
 class ActivityLogService
 {
     /**
-     * Obtiene y formatea el historial de actividades de un modelo.
+     * Returns the formatted activity history of a model.
      *
-     * @param Model $model El modelo que utiliza Spatie Activitylog (Product, Quote, etc.)
-     * @param Request $request El request con los parámetros de filtrado (start_date, end_date, all_activities)
-     * @param string $translationKey La llave en config/log_translations.php (ej. 'Product', 'Quote')
-     * @param bool $strictChanges Si es true, limpia los "changes" vacíos y sincroniza "before" con "after" (Útil para Cotizaciones/Órdenes).
+     * @param Model $model The model using Spatie Activitylog (Product, Quote, etc.).
+     * @param Request $request The request with the filters (start_date, end_date, all_activities).
+     * @param string $translationKey The key in config/log_translations.php (e.g. 'Product', 'Quote').
+     * @param bool $strictChanges When true, empty "changes" are removed and "before" is synced with "after" (useful for quotes/service orders).
+     * @param array|null $events When provided, only activities with those event names are returned (e.g. ['stock_update']).
      * @return \Illuminate\Support\Collection
      */
-    public function getFormattedActivities(Model $model, Request $request, string $translationKey, bool $strictChanges = false)
+    public function getFormattedActivities(Model $model, Request $request, string $translationKey, bool $strictChanges = false, ?array $events = null)
     {
         $translations = config("log_translations.{$translationKey}", []);
         $activitiesQuery = $model->activities()->with('causer');
+
+        if (!empty($events)) {
+            $activitiesQuery->whereIn('event', $events);
+        }
 
         if ($request->has('all_activities')) {
             $rawActivities = $activitiesQuery->latest()->get();

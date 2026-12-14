@@ -5,7 +5,6 @@ import AppLayout from '@/Layouts/AppLayout.vue';
 import { useConfirm } from "primevue/useconfirm";
 import ManageStockModal from './Partials/ManageStockModal.vue';
 import AdjustLayawayStockModal from './Partials/AdjustLayawayStockModal.vue';
-import ActivityHistory from '@/Components/ActivityHistory.vue';
 import PrintModal from '@/Components/PrintModal.vue';
 import { usePermissions } from '@/Composables';
 
@@ -13,6 +12,7 @@ import { usePermissions } from '@/Composables';
 import ProductOverviewCard from './Partials/ProductOverviewCard.vue';
 import ProductInventoryCard from './Partials/ProductInventoryCard.vue';
 import ProductPromotionsCard from './Partials/ProductPromotionsCard.vue';
+import ProductStockHistoryCard from './Partials/ProductStockHistoryCard.vue';
 
 const props = defineProps({
     product: Object,
@@ -212,13 +212,8 @@ const deleteProduct = () => {
                     :hasManagePromosPermission="hasPermission('products.manage_promos')"
                 />
 
-                <!-- Sección: Historial de Actividad -->
-                <div class="bg-white dark:bg-[#232323] p-6 rounded-3xl border border-gray-100 dark:border-[#3a3a3a]">
-                    <h3 class="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2 m-0 flex items-center gap-2">
-                        <i class="pi pi-history text-gray-400"></i> Historial de movimientos
-                    </h3>
-                    <ActivityHistory :activities="activities" />
-                </div>
+                <!-- Sección: Historial de movimientos de stock -->
+                <ProductStockHistoryCard :activities="activities" />
 
             </div>
         </div>

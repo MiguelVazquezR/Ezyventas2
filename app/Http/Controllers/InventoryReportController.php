@@ -18,7 +18,7 @@ class InventoryReportController extends Controller implements HasMiddleware
     public static function middleware(): array
     {
         return [
-            new Middleware('can:products.access', only: ['index', 'generate', 'print']),
+            new Middleware('can:financial_reports.access', only: ['index', 'print']),
         ];
     }
 
@@ -27,7 +27,7 @@ class InventoryReportController extends Controller implements HasMiddleware
     ) {}
 
     /**
-     * Página de selección de reportes.
+     * Inventory tab of the financial reports module.
      */
     public function index(Request $request): Response
     {
@@ -44,9 +44,18 @@ class InventoryReportController extends Controller implements HasMiddleware
             $report = $this->generateReportData($request);
         }
 
-        return Inertia::render('Product/Reports', [
+        // Period used by the overview cards when no dates were selected yet.
+        $overviewStartDate = $request->input('start_date')
+            ? Carbon::parse($request->input('start_date'))->startOfDay()
+            : now()->subDays(30)->startOfDay();
+        $overviewEndDate = $request->input('end_date')
+            ? Carbon::parse($request->input('end_date'))->endOfDay()
+            : now()->endOfDay();
+
+        return Inertia::render('FinancialControl/Inventory', [
             'categories' => $categories,
             'report' => $report,
+            'overview' => $this->reportService->overview($user->branch_id, $overviewStartDate, $overviewEndDate),
             'filters' => $request->only([
                 'report_type', 'start_date', 'end_date', 'category_id',
                 'order_by', 'group_by', 'min_stock', 'limit',
@@ -61,26 +70,8 @@ class InventoryReportController extends Controller implements HasMiddleware
     {
         $report = $this->generateReportData($request);
 
-        return Inertia::render('Product/Reports/PrintReport', [
+        return Inertia::render('FinancialControl/Inventory/PrintReport', [
             'report' => $report,
-        ]);
-    }
-
-    /**
-     * Endpoint JSON para el modal de reportes desde el Index de productos.
-     */
-    public function generate(Request $request): \Illuminate\Http\JsonResponse
-    {
-        $report = $this->generateReportData($request);
-
-        $user = Auth::user();
-        $categories = Category::where('subscription_id', $user->branch->subscription_id)
-            ->where('type', 'product')
-            ->get(['id', 'name']);
-
-        return response()->json([
-            'report' => $report,
-            'categories' => $categories,
         ]);
     }
 

@@ -370,22 +370,23 @@ const tagPt = {
         <Accordion value="0" :pt="accordionPt">
 
             <AccordionPanel value="0">
-                <AccordionHeader>Ganancia neta</AccordionHeader>
+                <AccordionHeader>Ganancia</AccordionHeader>
                 <AccordionContent>
                     <div class="space-y-4 text-sm leading-relaxed">
-                        <p class="m-0 dark:text-gray-300"> Mide la <span class="font-bold text-gray-900 dark:text-white">rentabilidad</span> de tu negocio después de restar a tus ventas totales los gastos pagados con dinero del negocio. </p>
+                        <p class="m-0 dark:text-gray-300"> Mide la <span class="font-bold text-gray-900 dark:text-white">utilidad bruta</span> de los productos vendidos: lo que cobraste menos lo que te costó cada pieza. </p>
                         <div class="bg-white dark:bg-[#232323] border border-gray-100 dark:border-[#3a3a3a] rounded-2xl p-4 text-center">
                             <p class="font-mono text-sm tracking-tight text-teal-600 dark:text-teal-400 m-0">
-                                (Ventas totales) - (Gastos del negocio)
+                                (Venta de productos) - (Costo de productos)
                             </p>
                         </div>
                         <div>
                             <p class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0 mb-2">Utilidad para el negocio</p>
-                            <p class="m-0 mb-2">Responde a la pregunta: <span class="font-medium text-gray-900 dark:text-white">"¿Mi negocio es rentable?"</span>.</p>
+                            <p class="m-0 mb-2">Responde a la pregunta: <span class="font-medium text-gray-900 dark:text-white">"¿Cuánto me deja realmente lo que vendo?"</span>.</p>
                             <ul class="list-disc pl-5 m-0 space-y-1 dark:text-gray-400">
-                                <li> Te dice si tus precios de venta son suficientes para cubrir tus costos operativos y aún dejar un margen de ganancia. </li>
-                                <li> <span class="font-bold text-gray-900 dark:text-white">Importante:</span> Se basa en las <span class="text-2xs font-bold uppercase tracking-widest text-purple-500">Ventas</span>, no en los pagos. Una venta a crédito cuenta aquí, aunque no hayas recibido el dinero. </li>
-                                <li> La línea <span class="font-bold text-gray-900 dark:text-white">total</span> resta también los gastos pagados con dinero externo. Úsala para conocer la rentabilidad completa del propietario. </li>
+                                <li> Usa el costo registrado en cada producto para calcular el margen de las piezas vendidas. </li>
+                                <li> Los servicios no se incluyen porque no tienen costo de compra. </li>
+                                <li> Si un producto no tiene costo, se toma como cero y la ganancia se muestra más alta de lo real: actualiza sus costos en el catálogo. </li>
+                                <li> Los gastos operativos se muestran en la tarjeta de gastos y en el margen de utilidad del negocio. </li>
                             </ul>
                         </div>
                     </div>
@@ -405,30 +406,29 @@ const tagPt = {
                         <div>
                             <p class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0 mb-2">Ejemplo</p>
                             <p class="m-0 mb-2"> Si vendes $1,000 y gastas $800 con dinero del negocio, tu ganancia es $200. Tu margen es del <span class="font-bold text-gray-900 dark:text-white">20%</span>. Significa que de cada peso que vendes, te quedas con 20 centavos de ganancia. </p>
-                            <p class="m-0"> Si además pagaste $100 con dinero externo, la ganancia total es $100 y el margen total es del <span class="font-bold text-gray-900 dark:text-white">10%</span>. La tarjeta muestra el margen del negocio como número principal y el margen total debajo. </p>
+                            <p class="m-0"> Si además pagaste $100 con dinero externo, tu ganancia total baja, pero esta métrica se enfoca en los gastos pagados con dinero del negocio. La tarjeta secundaria muestra el margen actual y su comparación con el periodo anterior. </p>
                         </div>
                     </div>
                 </AccordionContent>
             </AccordionPanel>
 
             <AccordionPanel value="1">
-                <AccordionHeader>Flujo de dinero neto</AccordionHeader>
+                <AccordionHeader>Pagos recibidos y gastos del negocio</AccordionHeader>
                 <AccordionContent>
                     <div class="space-y-4 text-sm leading-relaxed">
-                        <p class="m-0 dark:text-gray-300"> Mide la <span class="font-bold text-gray-900 dark:text-white">liquidez</span> del negocio: el dinero que entró por pagos menos el dinero que salió por gastos del negocio. </p>
+                        <p class="m-0 dark:text-gray-300"> Compara el <span class="font-bold text-gray-900 dark:text-white">dinero que cobraste</span> contra el <span class="font-bold text-gray-900 dark:text-white">dinero que gastaste</span> para operar en el periodo. </p>
                         <div class="bg-white dark:bg-[#232323] border border-gray-100 dark:border-[#3a3a3a] rounded-2xl p-4 text-center">
                             <p class="font-mono text-sm tracking-tight text-green-600 dark:text-green-400 m-0">
-                                (Total de pagos recibidos) - (Gastos del negocio)
+                                (Pagos recibidos) - (Gastos del negocio)
                             </p>
                         </div>
                         <div>
                             <p class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0 mb-2">Utilidad para el negocio</p>
                             <p class="m-0 mb-2">Responde a la pregunta: <span class="font-medium text-gray-900 dark:text-white">"¿Tengo dinero para operar y pagar mis cuentas?"</span>.</p>
                             <ul class="list-disc pl-5 m-0 space-y-1 dark:text-gray-400">
-                                <li> Un negocio puede ser "rentable" (Ganancia neta positiva) pero quebrar por falta de liquidez (Flujo de dinero negativo) si los clientes no pagan a tiempo. </li>
-                                <li> Este indicador es vital para la operación diaria. Te aseguras de tener efectivo en tus cuentas bancarias. </li>
-                                <li> La línea <span class="font-bold text-gray-900 dark:text-white">total</span> resta también los gastos pagados con dinero externo. </li>
-                                <li> El total de pagos incluye pagos con saldo a favor e intercambio. No representan dinero nuevo, pero sí liquidan ventas del periodo. </li>
+                                <li> Los pagos recibidos incluyen saldo a favor e intercambio: liquidan ventas, aunque no representen dinero nuevo. </li>
+                                <li> Los gastos del negocio son los pagados desde caja o cuentas bancarias; los gastos con dinero externo se muestran aparte. </li>
+                                <li> Un negocio puede ser rentable y aun así quedarse sin liquidez si los clientes no pagan a tiempo. </li>
                             </ul>
                         </div>
                     </div>
@@ -486,6 +486,22 @@ const tagPt = {
                     </div>
                 </AccordionContent>
             </AccordionPanel>
+            <AccordionPanel value="6">
+                <AccordionHeader>Tendencias, listas y mapa de calor</AccordionHeader>
+                <AccordionContent>
+                    <div class="space-y-4 text-sm leading-relaxed">
+                        <ul class="list-disc pl-5 m-0 space-y-2 dark:text-gray-400">
+                            <li><span class="font-bold text-gray-900 dark:text-white">Gráficas de tendencia:</span> muestran el monto vendido, el número de tickets y la ganancia por día. Los periodos de un solo día se agrupan por hora y los mayores a un mes, por mes.</li>
+                            <li><span class="font-bold text-gray-900 dark:text-white">Lo más vendido:</span> suma las piezas de cada producto (incluidas sus variantes) y ordena de mayor a menor.</li>
+                            <li><span class="font-bold text-gray-900 dark:text-white">Ventas por categoría:</span> reparte el total vendido entre las categorías de tus productos; los productos sin categoría se agrupan como "Sin categoría".</li>
+                            <li><span class="font-bold text-gray-900 dark:text-white">Tus mejores clientes:</span> ordena a los clientes por monto comprado. Si cobras sin asignar cliente, verás cuántas ventas quedaron sin nombre.</li>
+                            <li><span class="font-bold text-gray-900 dark:text-white">Cuándo vendes más:</span> mapa de calor de lunes a domingo entre 8 a.m. y 8 p.m.; la intensidad del naranja representa el monto vendido.</li>
+                        </ul>
+                        <p class="m-0 dark:text-gray-400"> Todas las tarjetas usan ventas válidas del periodo (sin canceladas, reembolsadas ni cambiadas) y respetan la sucursal seleccionada. </p>
+                    </div>
+                </AccordionContent>
+            </AccordionPanel>
+
         </Accordion>
     </Dialog>
 </template>

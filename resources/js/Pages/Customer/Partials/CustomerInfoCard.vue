@@ -1,6 +1,7 @@
 <script setup>
 import { computed } from 'vue';
 import Button from 'primevue/button';
+import FormSectionCard from '@/Components/Forms/FormSectionCard.vue';
 
 const props = defineProps({
     customer: {
@@ -94,23 +95,29 @@ const hasFiscalData = computed(() => {
 </script>
 
 <template>
-    <div class="bg-white dark:bg-[#232323] p-6 lg:p-8 rounded-3xl border border-gray-100 dark:border-[#3a3a3a] flex flex-col gap-6">
+    <FormSectionCard
+        title="Información del cliente"
+        description="Contacto, domicilio y datos de facturación"
+        class="h-full"
+    >
 
         <!-- Contacto -->
         <div>
-            <h2 class="text-xs font-bold text-gray-400 dark:text-gray-500 tracking-widest uppercase m-0 mb-4 flex items-center gap-2">
-                <i class="pi pi-id-card !text-2xs"></i> Información de contacto
+            <h2 class="text-2xs font-bold text-gray-500 dark:text-gray-400 tracking-widest uppercase m-0 mb-4 flex items-center gap-2">
+                <i class="pi pi-id-card !text-2xs"></i> Contacto
             </h2>
 
             <ul class="m-0 p-0 list-none space-y-4">
-                <li v-if="customer.phone" class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-gray-100 dark:border-[#2a2a2a] pb-4">
+                <li class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-gray-100 dark:border-[#2a2a2a] pb-4">
                     <div class="flex items-center gap-3">
                         <div class="w-8 h-8 rounded-full bg-gray-50 dark:bg-[#1a1a1a] flex items-center justify-center flex-shrink-0 border border-gray-200 dark:border-[#3a3a3a]">
                             <i class="pi pi-phone !text-2xs text-gray-400"></i>
                         </div>
-                        <span class="font-medium text-sm text-gray-900 dark:text-white m-0">{{ customer.phone }}</span>
+                        <span class="font-medium text-sm text-gray-900 dark:text-white m-0">
+                            {{ customer.phone || 'Sin teléfono registrado' }}
+                        </span>
                     </div>
-                    <div class="flex gap-2 pl-11 sm:pl-0">
+                    <div v-if="customer.phone" class="flex gap-2 pl-11 sm:pl-0">
                         <a :href="`https://wa.me/${sanitizePhone(customer.phone)}`" target="_blank" rel="noopener noreferrer">
                             <Button icon="pi pi-whatsapp" rounded text class="!w-8 !h-8 !p-0" v-tooltip.top="'Enviar WhatsApp'" />
                         </a>
@@ -120,11 +127,13 @@ const hasFiscalData = computed(() => {
                     </div>
                 </li>
 
-                <li v-if="customer.email" class="flex items-center gap-3 border-b border-gray-100 dark:border-[#2a2a2a] pb-4">
+                <li class="flex items-center gap-3 border-b border-gray-100 dark:border-[#2a2a2a] pb-4">
                     <div class="w-8 h-8 rounded-full bg-gray-50 dark:bg-[#1a1a1a] flex items-center justify-center flex-shrink-0 border border-gray-200 dark:border-[#3a3a3a]">
                         <i class="pi pi-envelope !text-2xs text-gray-400"></i>
                     </div>
-                    <span class="font-medium text-sm text-gray-900 dark:text-white m-0 break-all">{{ customer.email }}</span>
+                    <span class="font-medium text-sm text-gray-900 dark:text-white m-0 break-all">
+                        {{ customer.email || 'Sin correo registrado' }}
+                    </span>
                 </li>
 
             </ul>
@@ -133,7 +142,7 @@ const hasFiscalData = computed(() => {
         <!-- Domicilio -->
         <div v-if="hasAddress" class="pt-6 border-t border-gray-100 dark:border-[#3a3a3a]">
             <div class="flex justify-between items-center mb-4">
-                <h2 class="text-xs font-bold text-gray-400 dark:text-gray-500 tracking-widest uppercase m-0 flex items-center gap-2">
+                <h2 class="text-2xs font-bold text-gray-500 dark:text-gray-400 tracking-widest uppercase m-0 flex items-center gap-2">
                     <i class="pi pi-map-marker !text-2xs"></i> Domicilio
                 </h2>
                 <a :href="googleMapsUrl" target="_blank" rel="noopener noreferrer">
@@ -155,7 +164,7 @@ const hasFiscalData = computed(() => {
 
         <!-- Datos de facturación -->
         <div v-if="hasFiscalData" class="pt-6 border-t border-gray-100 dark:border-[#3a3a3a]">
-            <h2 class="text-xs font-bold text-gray-400 dark:text-gray-500 tracking-widest uppercase m-0 mb-4 flex items-center gap-2">
+            <h2 class="text-2xs font-bold text-gray-500 dark:text-gray-400 tracking-widest uppercase m-0 mb-4 flex items-center gap-2">
                 <i class="pi pi-receipt !text-2xs"></i> Datos de facturación
             </h2>
 
@@ -201,5 +210,5 @@ const hasFiscalData = computed(() => {
                 </li>
             </ul>
         </div>
-    </div>
+    </FormSectionCard>
 </template>

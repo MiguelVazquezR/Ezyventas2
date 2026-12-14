@@ -29,7 +29,8 @@ Customer relationship management: CRUD for customer records, balance tracking wi
 | `Pages/Customer/Index.vue` | Customer list with search/filter |
 | `Pages/Customer/Create.vue` | Create customer form |
 | `Pages/Customer/Edit.vue` | Edit customer form |
-| `Pages/Customer/Show.vue` | Customer detail with transaction history |
+| `Pages/Customer/Show.vue` | Customer detail: summary KPIs, purchases, balance history, layaways and invoices |
+| `Pages/Customer/Partials/Show/` | Customer summary, purchases, balance history, layaways and invoice cards |
 | `Pages/Customer/PrintStatement.vue` | Printable account statement |
 | `Components/CustomerRelationship.vue` | Customer relationship display |
 | `Components/CreateCustomerModal.vue` | Quick-create from POS |
