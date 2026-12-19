@@ -7,8 +7,9 @@ use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
 /**
- * Categories of the subscription. Product categories feed the POS; service
- * categories feed the service orders form, hence both permissions are valid.
+ * Categories of the subscription. Product categories feed the POS and the
+ * product management screens; service categories feed the service orders form,
+ * hence all three permissions are valid.
  */
 class IndexCategoryRequest extends FormRequest
 {
@@ -16,7 +17,7 @@ class IndexCategoryRequest extends FormRequest
 
     public function authorize(): bool
     {
-        return $this->canAnyPermission(['pos.access', 'services.orders.access']);
+        return $this->canAnyPermission(['pos.access', 'services.orders.access', 'products.access']);
     }
 
     protected function prepareForValidation(): void

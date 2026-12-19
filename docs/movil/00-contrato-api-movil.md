@@ -75,7 +75,7 @@ Estado: ✅ endpoint listo · 🟡 parcial (lectura sí, escritura no) · ⬜ fa
 | 3 | `POS/Index.vue` + `POS/Partials/IndexMobile.vue` | `PointOfSaleScreen` | `POST /pos/checkout`, `/pos/layaway`, `/pos/store-order`; catálogo POS | ✅ |
 | 4 | `Transaction/Index.vue` + detalle | `SalesScreen` | `GET /transactions`, `GET /transactions/{id}`, pagos, cancelar, reembolsar | ✅ |
 | 5 | `Product/Index.vue` + vista rápida | `ProductsScreen` + hoja de detalle | `GET /products` (filtros, contadores, paginación y límite del plan) y `GET /products/{id}` (variantes/componentes) | ✅ listado y detalle |
-| 5b | `Product/Create.vue`, `Edit.vue`, `InventoryCount.vue`, `BaseCatalog.vue` | `ProductFormScreen` / `InventoryCountScreen` | CRUD de producto (variantes/kits), visibilidad, stock, apartados y conteo; faltan import/export y catálogo base | 🟡 |
+| 5b | `Product/Create.vue`, `Edit.vue`, `InventoryCount.vue`, `BaseCatalog.vue` | `ProductFormScreen` / `InventoryCountScreen` / `BaseCatalogScreen` | CRUD de producto (variantes/kits), visibilidad, stock, apartados, conteo, catálogo base e import/export | 🟡 API lista, falta app |
 | 6 | `Customer/Index.vue` + ficha | (pendiente) | `GET /customers` existe; falta alta/edición, saldo, historial | 🟡 |
 | 7 | `ServiceOrder/Index.vue` + formulario | `ServiceOrdersScreen` / `ServiceOrderFormScreen` | `/service-orders*`, `/service-orders/custom-fields` | ✅ |
 | 8 | `Service/Index.vue` | (pendiente) | `GET /catalog/services` existe; falta CRUD y categorías de servicio | 🟡 |
@@ -89,8 +89,8 @@ Estado: ✅ endpoint listo · 🟡 parcial (lectura sí, escritura no) · ⬜ fa
 | 16 | `Setting/*`, `Role/*`, `User/*`, `Template/*` | (pendiente) | Configuración general, usuarios, roles/permisos, plantillas | ⬜ |
 | 17 | `Profile/*`, `Subscription/*`, `HelpCenter/*` | `AccountScreen` y subpantallas | `/profile*`, `/subscription*`, `/support`, `/notifications`, `/branch/switch/{id}` | ✅ |
 | 18 | `Auth` + `AppTopbar` | Perfil, sucursal y apariencia en el menú lateral | `/auth/me`, `/notifications`, `PUT /branch/switch/{id}` | ✅ |
-| 19 | `base-catalog/*`, `products-reports/*`, `products-stock/*`, `import-export/*`, `Product/InventoryCount.vue` | (pendiente) | Catálogo base, reportes/stock de productos, import/export y conteo de inventario | ⬜ |
-| 20 | `Provider/*`, `Brand/*`, `Category/*` | (pendiente) | CRUD de proveedores, marcas y categorías (hoy solo `GET /catalog/categories`) | ⬜ |
+| 19 | `base-catalog/*`, `products-reports/*`, `products-stock/*`, `import-export/*`, `Product/InventoryCount.vue` | (pendiente) | Catálogo base, reportes/stock de productos, import/export y conteo de inventario (catálogo base, import/export y conteo ya en API) | 🟡 |
+| 20 | `Provider/*`, `Brand/*`, `Category/*` | (pendiente) | CRUD de proveedores, marcas y categorías (`GET/POST/PUT/DELETE` en `/catalog/brands`, `/catalog/providers` y `/catalog/categories`) | 🟡 API lista, falta app |
 | 21 | `CustomFieldDefinition/*` | (parcial en órdenes) | CRUD de definiciones de campos personalizados (hoy solo lectura en órdenes) | 🟡 |
 | 22 | `SmartCheckout/*`, `suggestions/*` | (pendiente) | Checkout inteligente, sugerencias y asistente | ⬜ |
 | 23 | `Referral/*`, `demo-mode/*`, `release-notes/*` | (pendiente) | Referidos, modo demo y notas de versión | ⬜ |
@@ -190,8 +190,53 @@ Estado: ✅ endpoint listo · 🟡 parcial (lectura sí, escritura no) · ⬜ fa
   186 aserciones. App: `test/features/products` (21 pruebas) y
   `flutter analyze` sin issues.
 
-**Pendiente de Productos (vista 5b restante):** import/export de productos,
-catálogo base (`BaseCatalog.vue`) y gestión de categorías/marcas/proveedores
-desde la app; después seguir con Clientes (vista 6) y el resto de la tabla en el
-orden acordado.
+**Vista 5b — catálogo base, import/export y catálogos auxiliares (API lista, app pendiente).**
+
+- Catálogo base (`BaseCatalog.vue`), permiso `products.manage_global_products`:
+  - `GET /products/base-catalog?search=&category_ids[]=&per_page=&page=` →
+    `{ products: { data[], current_page, last_page, per_page, total },
+    categories: [{id, name}], total_imported_count }`. Cada producto:
+    `{ id, name, sku, image_url, category, suggested_price, is_imported }`.
+  - `POST /products/base-catalog/import` con `{ products: [globalProductId, ...] }`
+    (mínimo 1, todos existentes en `global_products`) → `{ message,
+    imported_count, total_imported_count }`; los ya importados se omiten y el
+    alta crea el producto de sucursal con su pivote `branch_product` y copia la
+    imagen.
+  - `POST /products/base-catalog/unlink` con `{ products: [globalProductId, ...] }`
+    → `{ message, unlinked_count, total_imported_count }`; borra solo los
+    productos locales importados (nunca los creados a mano) y conserva el
+    producto global. 422 con `errors["products.0"]` si algún id no existe.
+- Import/export, permiso `products.import_export`:
+  - `GET /products/export-info` → `{ own_products, catalog_products }`.
+  - `GET /products/export` → descarga `productos.xlsx` (`ProductsExport`).
+  - `POST /products/import` (`multipart/form-data`, campo `file`, `.xlsx/.xls`
+    hasta 10 MB) → `{ message, imported_count }`. Columnas del libro:
+    `nombre`, `sku`, `descripcion`, `precio_de_venta`, `precio_de_compra`,
+    `categoria`, `marca`, `stock_actual`, `stock_minimo`, `stock_maximo`; las
+    filas sin `nombre` se ignoran y categoría/marca desconocidas quedan vacías.
+- Catálogos auxiliares (`routes/api/v1/catalog.php`), lectura con
+  `products.access` y escritura con `products.create` o `products.edit`:
+  - `/catalog/brands`: `GET` lista plana `[{id, name}]`; `POST { name }` → 201
+    `{ message, brand }`; `PUT /{brandId} { name }`; `DELETE /{brandId}`. Nombre
+    único por suscripción y 422
+    `No se puede eliminar la marca "{name}" porque ya está asignada a uno o más productos.`
+  - `/catalog/providers`: `GET` lista `[{id, name, contact_name,
+    contact_email, contact_phone, address}]`; `POST`/`PUT` con `name` (único
+    por suscripción), `contact_name`, `contact_email`, `contact_phone`,
+    `address` (objeto libre); `DELETE` bloqueado con 422
+    `Este proveedor está siendo utilizado por uno o más productos y no puede ser eliminado.`
+  - `/catalog/categories`: `GET` (con `type=product|service`) devuelve
+    suscripción + globales; `POST`/`PUT`/`DELETE` solo sobre categorías de la
+    suscripción (`type` obligatorio `product|service`, nombre único por
+    suscripción y tipo); las globales y ajenas responden 404. `DELETE` en uso →
+    422 `No se puede eliminar la categoría porque está en uso.`
+  - Todos los `POST/PUT` responden `{ message, brand|provider|category }`; los
+    recursos de otra suscripción responden 404.
+- Pruebas backend: `BaseCatalogApiTest` (5), `ProductTransferApiTest` (4) y
+  `CatalogWriteApiTest` (4), 160 aserciones.
+
+**Pendiente de Productos (vista 5b restante):** pantallas Flutter de import/
+export de productos, catálogo base (`BaseCatalog.vue`) y gestión de categorías/
+marcas/proveedores desde la app; después seguir con Clientes (vista 6) y el
+resto de la tabla en el orden acordado.
 

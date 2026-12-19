@@ -1,0 +1,25 @@
+<?php
+
+namespace App\Http\Requests\Api\V1\Catalog;
+
+use App\Http\Requests\Api\V1\Concerns\AuthorizesAnyPermission;
+use Illuminate\Foundation\Http\FormRequest;
+
+/**
+ * Providers of the subscription, used by the product form and the product
+ * catalog management screen.
+ */
+class IndexProviderRequest extends FormRequest
+{
+    use AuthorizesAnyPermission;
+
+    public function authorize(): bool
+    {
+        return $this->canAnyPermission(['products.access', 'products.create', 'products.edit']);
+    }
+
+    public function rules(): array
+    {
+        return [];
+    }
+}

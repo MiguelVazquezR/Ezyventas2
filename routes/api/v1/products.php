@@ -1,9 +1,11 @@
 <?php
 
+use App\Http\Controllers\Api\V1\Products\BaseCatalogController;
 use App\Http\Controllers\Api\V1\Products\ProductController;
 use App\Http\Controllers\Api\V1\Products\ProductInventoryCountController;
 use App\Http\Controllers\Api\V1\Products\ProductLayawayStockController;
 use App\Http\Controllers\Api\V1\Products\ProductStockController;
+use App\Http\Controllers\Api\V1\Products\ProductTransferController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -13,11 +15,30 @@ use Illuminate\Support\Facades\Route;
 |
 | Management listing of the branch (not the POS catalog): search, stock
 | pills, reserved filter, sorting, product detail and the write side of the
-| module (CRUD, visibility, stock adjustments and inventory count).
+| module (CRUD, visibility, stock adjustments and inventory count). It also
+| hosts the base catalog of global products and the import/export of products.
 |
 */
 
 // Static routes live before /products/{productId} so none is captured as an id.
+Route::get('/products/base-catalog', [BaseCatalogController::class, 'index'])
+    ->name('products.base-catalog.index');
+
+Route::post('/products/base-catalog/import', [BaseCatalogController::class, 'import'])
+    ->name('products.base-catalog.import');
+
+Route::post('/products/base-catalog/unlink', [BaseCatalogController::class, 'unlink'])
+    ->name('products.base-catalog.unlink');
+
+Route::get('/products/export-info', [ProductTransferController::class, 'exportInfo'])
+    ->name('products.export-info');
+
+Route::get('/products/export', [ProductTransferController::class, 'export'])
+    ->name('products.export');
+
+Route::post('/products/import', [ProductTransferController::class, 'import'])
+    ->name('products.import');
+
 Route::get('/products/form-options', [ProductController::class, 'formOptions'])
     ->name('products.form-options');
 
