@@ -68,7 +68,10 @@ class AdjustLayawayStockAction
 
         $pivotQuery->update($changes);
 
-        $after = $pivotQuery->first();
+        $after = DB::table('branch_product')
+            ->where('product_id', $product->id)
+            ->where('branch_id', $branchId)
+            ->first();
         $afterReserved = $after ? (float) $after->reserved_stock : 0;
         $afterCurrent = $after ? (float) $after->current_stock : 0;
         $afterAvailable = max(0, $afterCurrent - $afterReserved);
@@ -136,7 +139,10 @@ class AdjustLayawayStockAction
         // Sincronizar el total en el producto padre
         $this->syncParentTotals($variant->product_id, $branchId);
 
-        $after = $variantQuery->first();
+        $after = DB::table('branch_product_attribute')
+            ->where('product_attribute_id', $variant->id)
+            ->where('branch_id', $branchId)
+            ->first();
         $afterReserved = $after ? (float) $after->reserved_stock : 0;
         $afterCurrent = $after ? (float) $after->current_stock : 0;
         $afterAvailable = max(0, $afterCurrent - $afterReserved);

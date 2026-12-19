@@ -33,6 +33,7 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
     // Every other module needs a valid token and an active subscription.
     Route::middleware(['auth:sanctum', EnsureApiSubscriptionIsActive::class])->group(function () {
         require __DIR__ . '/api/v1/catalog.php';
+        require __DIR__ . '/api/v1/products.php';
         require __DIR__ . '/api/v1/customers.php';
         require __DIR__ . '/api/v1/cash-registers.php';
         require __DIR__ . '/api/v1/bank-accounts.php';
