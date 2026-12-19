@@ -45,7 +45,7 @@ const fileUploadPt = {
 </script>
 
 <template>
-    <div class="bg-white dark:bg-[#232323] p-4 sm:p-6 lg:p-8 rounded-3xl border border-gray-100 dark:border-[#3a3a3a] flex flex-col">
+    <div class="bg-white dark:bg-[#232323] p-5 md:p-6 rounded-3xl border border-gray-200 dark:border-[#3a3a3a] flex flex-col">
 
         <!-- Header -->
         <div class="mb-6 flex items-center gap-3">
@@ -53,8 +53,8 @@ const fileUploadPt = {
                 <i class="pi pi-file-pdf !text-sm text-red-500"></i>
             </div>
             <div>
-                <h2 class="text-xs font-bold text-gray-400 dark:text-gray-500 tracking-widest uppercase m-0">Información fiscal</h2>
-                <p class="text-2xs text-gray-500 uppercase tracking-widest mt-1 m-0">Documentos y facturación</p>
+                <h2 class="text-2xs font-bold text-gray-500 dark:text-gray-400 tracking-widest uppercase m-0">Información fiscal</h2>
+                <p class="text-sm text-gray-500 dark:text-gray-400 mt-1 m-0">Documentos y facturación</p>
             </div>
         </div>
 
@@ -62,7 +62,7 @@ const fileUploadPt = {
         <div class="flex-grow flex flex-col">
 
             <!-- Estado: Documento Registrado -->
-            <div v-if="fiscalDocumentUrl" class="bg-gray-50 dark:bg-[#1a1a1a] p-5 rounded-2xl border border-gray-100 dark:border-[#3a3a3a] text-center mb-6">
+            <div v-if="fiscalDocumentUrl" class="bg-gray-50 dark:bg-[#1a1a1a] p-5 rounded-2xl border border-gray-200 dark:border-[#3a3a3a] text-center mb-6">
                 <i class="pi pi-check-circle !text-3xl text-green-500 mb-3"></i>
                 <p class="text-sm font-medium text-gray-900 dark:text-white m-0 mb-1 tracking-tight">Constancia registrada</p>
                 <p class="text-2xs uppercase tracking-widest text-gray-500 m-0 mb-4">Tu documento fiscal está activo.</p>
@@ -91,7 +91,7 @@ const fileUploadPt = {
 
             <!-- Zona de Actualización / Subida -->
             <div class="relative group mt-1">
-                <span v-if="fiscalDocumentUrl" class="text-2xs uppercase tracking-widest font-bold text-gray-400 dark:text-gray-500 block mb-3 border-t border-gray-100 dark:border-[#3a3a3a] pt-6">
+                <span v-if="fiscalDocumentUrl" class="text-2xs uppercase tracking-widest font-bold text-gray-500 dark:text-gray-400 block mb-3 border-t border-gray-100 dark:border-[#3a3a3a] pt-6">
                     Actualizar documento
                 </span>
 
@@ -111,8 +111,8 @@ const fileUploadPt = {
                     <template #empty>
                         <div class="w-full flex flex-col items-center justify-center border-2 border-dashed border-gray-200 dark:border-[#3a3a3a] bg-gray-50/50 dark:bg-[#1a1a1a] rounded-2xl p-8 transition-colors hover:border-primary-400 hover:bg-primary-50 dark:hover:bg-primary-900/10 cursor-pointer">
                             <i class="pi pi-cloud-upload !text-3xl text-gray-400 dark:text-gray-600 mb-3 group-hover:text-primary-500 transition-colors"></i>
-                            <p class="text-xs font-medium text-gray-600 dark:text-gray-300 m-0 text-center">Arrastra tu archivo aquí</p>
-                            <p class="text-2xs uppercase tracking-widest text-gray-400 mt-1 m-0 text-center">o haz clic para explorar</p>
+                            <p class="text-sm font-medium text-gray-600 dark:text-gray-300 m-0 text-center">Arrastra tu archivo aquí</p>
+                            <p class="text-2xs uppercase tracking-widest text-gray-500 dark:text-gray-400 mt-1 m-0 text-center">o haz clic para explorar</p>
                         </div>
                     </template>
                 </FileUpload>

@@ -8,6 +8,7 @@ use App\Models\Customer;
 use App\Models\ReleaseNote;
 use App\Models\ServiceOrder;
 use App\Models\Transaction;
+use App\Services\Dashboard\WorkspaceOverviewService;
 use App\Services\SalesDashboardService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -19,6 +20,11 @@ use Illuminate\Support\Str;
 
 class DashboardController extends Controller
 {
+    public function __construct(
+        private readonly WorkspaceOverviewService $workspaceOverviewService,
+        private readonly SalesDashboardService $salesDashboardService,
+    ) {}
+
     public function __invoke(Request $request)
     {
         $user = Auth::user();
@@ -31,8 +37,7 @@ class DashboardController extends Controller
 
         // --- 1. Ventas y Transacciones ---
         if ($isAdmin || $user->can('transactions.access')) {
-            $dashService = app(SalesDashboardService::class);
-            $todayData = $dashService->getTodaySales($branchId);
+            $todayData = $this->salesDashboardService->getTodaySales($branchId);
 
             $stats['today_sales'] = $todayData['total_sales'];
 
@@ -40,9 +45,9 @@ class DashboardController extends Controller
                 return $this->getSalesTotalForPeriod($branchId, today()->subDay(), today()->subDay());
             });
 
-            $stats['weekly_sales_trend'] = Cache::remember("{$cacheKey}_weekly_trend", 3600, function () use ($branchId) {
-                return $this->getWeeklySalesTrend($branchId);
-            });
+            // El trend se calcula en cada carga: un solo agregado por día y así una
+            // venta recién registrada aparece de inmediato (sin caché de una hora).
+            $stats['weekly_sales_trend'] = $this->salesDashboardService->getWeeklyTrend($branchId);
 
             $stats['expiring_debts_count'] = Transaction::where('branch_id', $branchId)
                 ->whereIn('status', [TransactionStatus::ON_LAYAWAY, TransactionStatus::PENDING])
@@ -103,8 +108,17 @@ class DashboardController extends Controller
             ];
         }
 
+        // Workspace pulse is management information: only the owner or a role
+        // with any settings permission receives it.
+        $canSeeWorkspace = $isAdmin
+            || $user->can('settings.generals.access')
+            || $user->can('settings.users.access')
+            || $user->can('settings.roles_permissions.access')
+            || $user->can('settings.templates.access');
+
         return Inertia::render('Dashboard', [
             'stats'        => $stats,
+            'overview'     => $canSeeWorkspace ? $this->workspaceOverviewService->forBranch($branchId) : null,
             'activeBanner' => $bannerData,
         ]);
     }
@@ -182,48 +196,4 @@ class DashboardController extends Controller
             ->sum(DB::raw('subtotal - total_discount + total_tax'));
     }
 
-    private function getWeeklySalesTrend($branchId): array
-    {
-        $startOfWeek = now()->startOfWeek(Carbon::MONDAY);
-        $endOfWeek = now()->endOfWeek(Carbon::SUNDAY);
-
-        $trendData = Transaction::where('branch_id', $branchId)
-            ->whereBetween('created_at', [$startOfWeek, $endOfWeek])
-            ->whereNotIn('status', [TransactionStatus::CANCELLED, TransactionStatus::CHANGED])
-            ->select(
-                DB::raw('DATE(created_at) as date'),
-                DB::raw('SUM(subtotal) as total_subtotal'),
-                DB::raw('SUM(total_discount) as total_discount'),
-                DB::raw('SUM(total_tax) as total_tax')
-            )
-            ->groupBy('date')
-            ->orderBy('date', 'asc')
-            ->get()
-            ->keyBy('date');
-
-        $weekSales = [];
-
-        for ($i = 0; $i < 7; $i++) {
-            $date = $startOfWeek->copy()->addDays($i);
-            $dateString = $date->format('Y-m-d');
-
-            $dayData = $trendData->get($dateString);
-
-            $total = 0;
-            if ($dayData) {
-                $subtotal = $dayData->total_subtotal ?? 0;
-                $discount = $dayData->total_discount ?? 0;
-                $tax = $dayData->total_tax ?? 0;
-
-                $total = ($subtotal - $discount) + $tax;
-            }
-
-            $weekSales[] = [
-                'day' => $date->translatedFormat('D'),
-                'total' => (float) $total
-            ];
-        }
-
-        return $weekSales;
-    }
 }

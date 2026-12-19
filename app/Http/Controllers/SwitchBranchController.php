@@ -25,7 +25,32 @@ class SwitchBranchController extends Controller
         $user->branch_id = $branch->id;
         $user->save();
 
-        // Se redirige al dashboard para que toda la aplicación se actualice con el nuevo contexto.
-        return redirect()->route('dashboard')->with('success', "Cambiado a la sucursal: {$branch->name}");
+        // Keep the user on the current module so it reloads with the new branch context.
+        $previousUrl = url()->previous();
+        $isSwitchEndpoint = $previousUrl && str_contains($previousUrl, '/switch-branch/');
+        $target = $previousUrl && ! $isSwitchEndpoint
+            ? $this->withoutBranchFilter($previousUrl)
+            : route('dashboard');
+
+        return redirect()->to($target)->with('success', "Cambiado a la sucursal: {$branch->name}");
+    }
+
+    /**
+     * Remove any branch_id query filter so the new active branch is respected.
+     */
+    private function withoutBranchFilter(string $url): string
+    {
+        $parts = parse_url($url);
+        $query = [];
+
+        if (isset($parts['query'])) {
+            parse_str($parts['query'], $query);
+        }
+
+        unset($query['branch_id']);
+
+        $baseUrl = explode('?', $url, 2)[0];
+
+        return $query === [] ? $baseUrl : $baseUrl.'?'.http_build_query($query);
     }
 }

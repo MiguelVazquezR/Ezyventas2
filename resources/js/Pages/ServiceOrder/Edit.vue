@@ -27,7 +27,8 @@ const form = useForm({
     customer_phone: props.serviceOrder.customer_phone,
     customer_email: props.serviceOrder.customer_email,
     create_customer: false,
-    credit_limit: 0,
+    // Blank shows the "$0.00" placeholder; an empty value counts as zero.
+    credit_limit: null,
     item_description: props.serviceOrder.item_description,
     reported_problems: props.serviceOrder.reported_problems,
     promised_at: props.serviceOrder.promised_at ? new Date(props.serviceOrder.promised_at) : null,

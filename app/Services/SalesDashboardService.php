@@ -9,6 +9,7 @@ use App\Models\Promotion;
 use App\Models\Transaction;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 class SalesDashboardService
 {
@@ -62,8 +63,10 @@ class SalesDashboardService
             }
 
             $weekSales[] = [
-                'day'   => $date->translatedFormat('D'),
-                'total' => (float) $total,
+                'date'     => $dateString,
+                'day'      => Str::ucfirst(rtrim($date->translatedFormat('D'), '.')),
+                'total'    => (float) $total,
+                'is_today' => $date->isToday(),
             ];
         }
 

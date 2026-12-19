@@ -3,6 +3,7 @@ import { computed, ref, nextTick, watch } from 'vue';
 import { router, usePage } from '@inertiajs/vue3';
 import { useConfirm } from 'primevue/useconfirm';
 import { useAiChat } from '@/composables/useAiChat';
+import { useAiAssistant } from '@/Composables/useAiAssistant';
 import { useSupportWhatsApp } from '@/Composables';
 
 const props = defineProps({
@@ -119,6 +120,27 @@ function startNewChat() {
     showClearConfirm.value = false;
     createNewChat();
 }
+
+// Accesos directos (por ejemplo la barra de Inicio) abren el drawer con un
+// prompt listo para enviarse: se consume una sola vez al abrir.
+const { pendingPrompt, consumePrompt } = useAiAssistant();
+
+watch(
+    () => [props.visible, pendingPrompt.value],
+    async ([isVisible, prompt]) => {
+        if (!isVisible || !prompt) return;
+
+        const text = consumePrompt();
+        if (!text) return;
+
+        showHistoryView.value = false;
+        showClearConfirm.value = false;
+
+        if (isThinking.value) return;
+
+        await sendMessage(text);
+    }
+);
 
 async function openHistoryView() {
     showClearConfirm.value = false;

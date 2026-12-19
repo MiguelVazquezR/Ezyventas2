@@ -49,7 +49,8 @@ export const popoverPt = {
 };
 
 export const drawerPt = {
-    header: { class: 'px-6 py-5' },
+    // Mobile gets tighter padding so a full width drawer does not waste space.
+    header: { class: 'px-4 py-4 md:px-6 md:py-5' },
     title: { class: 'text-lg font-medium tracking-tight m-0' },
     content: { class: 'p-0 custom-scrollbar' },
     closeButton: { class: 'transition-colors w-8 h-8 flex items-center justify-center' },

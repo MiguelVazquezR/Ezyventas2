@@ -94,7 +94,7 @@ const priceTiers = computed(() => {
 <template>
     <div class="space-y-6">
         <!-- Galería Limpia -->
-        <div class="bg-white dark:bg-[#232323] rounded-3xl border border-gray-100 dark:border-[#3a3a3a] p-4">
+        <div class="bg-white dark:bg-[#232323] rounded-3xl border border-gray-200 dark:border-[#3a3a3a] p-4">
             <div v-if="generalImages.length > 0">
                 <div class="flex justify-center mb-3 bg-product-image dark:bg-[#1a1a1a] rounded-2xl overflow-hidden">
                     <Image :src="currentGeneralImage?.original_url" :alt="product.name" preview 
@@ -112,7 +112,7 @@ const priceTiers = computed(() => {
                 </div>
             </div>
             
-            <div v-else class="text-center text-gray-400 dark:text-gray-500 py-12 flex flex-col items-center bg-product-image dark:bg-[#1a1a1a] rounded-2xl">
+            <div v-else class="text-center text-gray-500 dark:text-gray-400 py-12 flex flex-col items-center bg-product-image dark:bg-[#1a1a1a] rounded-2xl">
                 <i class="pi pi-image !text-4xl mb-3 opacity-50"></i>
                 <span class="text-sm font-medium">Sin imagen general</span>
             </div>
@@ -120,13 +120,13 @@ const priceTiers = computed(() => {
 
         <!-- Tarjetas de Información Rápida (Grid) -->
         <div class="grid grid-cols-2 gap-3">
-            <div class="bg-white dark:bg-[#232323] p-4 rounded-2xl border border-gray-100 dark:border-[#3a3a3a]">
+            <div class="bg-white dark:bg-[#232323] p-4 rounded-2xl border border-gray-200 dark:border-[#3a3a3a]">
                 <span class="text-2xs block text-gray-500 uppercase font-bold tracking-wider mb-1">Fecha de creación</span>
                 <div class="font-medium text-gray-900 dark:text-gray-100 text-sm truncate" :title="formatDateTime(product.created_at)">
                     {{ formatDateTime(product.created_at) }}
                 </div>
             </div>
-            <div class="bg-white dark:bg-[#232323] p-4 rounded-2xl border border-gray-100 dark:border-[#3a3a3a]">
+            <div class="bg-white dark:bg-[#232323] p-4 rounded-2xl border border-gray-200 dark:border-[#3a3a3a]">
                 <div class="flex justify-between items-start mb-1">
                     <span class="text-2xs text-gray-500 uppercase font-bold tracking-wider">SKU</span>
                     <div class="flex gap-1">
@@ -165,7 +165,7 @@ const priceTiers = computed(() => {
         </div>
 
         <!-- Detalles de Precios Avanzados -->
-        <div class="bg-white dark:bg-[#232323] p-5 rounded-2xl border border-gray-100 dark:border-[#3a3a3a]">
+        <div class="bg-white dark:bg-[#232323] p-5 rounded-2xl border border-gray-200 dark:border-[#3a3a3a]">
             <h3 class="text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-widest mb-4 m-0 flex items-center gap-2">
                 <i class="pi pi-tag text-primary-500"></i> Estructura de precios
             </h3>
@@ -183,19 +183,19 @@ const priceTiers = computed(() => {
             </div>
 
             <!-- Online price -->
-            <div v-if="hasOnlineStore && product.show_online && product.online_price" class="flex justify-between items-center py-2 border-t border-gray-100 dark:border-[#3a3a3a] mt-1">
+            <div v-if="hasOnlineStore && product.show_online && product.online_price" class="flex justify-between items-center py-2 border-t border-gray-200 dark:border-[#3a3a3a] mt-1">
                 <span class="text-sm text-emerald-600 dark:text-emerald-400 flex items-center gap-1.5">
                     <i class="pi pi-globe !text-xs" /> Precio en línea
                 </span>
                 <span class="text-sm font-semibold text-emerald-600 dark:text-emerald-400">{{ formatCurrency(product.online_price) }}</span>
             </div>
 
-            <div v-if="canSeeCostPrice" class="flex justify-between items-center py-2 border-t border-gray-100 dark:border-[#3a3a3a] mt-1">
+            <div v-if="canSeeCostPrice" class="flex justify-between items-center py-2 border-t border-gray-200 dark:border-[#3a3a3a] mt-1">
                 <span class="text-sm text-gray-600 dark:text-gray-400">Precio de compra</span>
                 <span class="text-sm font-semibold text-gray-700 dark:text-gray-300">{{ formatCurrency(product.cost_price) }}</span>
             </div>
 
-            <div v-if="priceTiers.length > 0" class="mt-4 pt-4 border-t border-gray-100 dark:border-[#3a3a3a]">
+            <div v-if="priceTiers.length > 0" class="mt-4 pt-4 border-t border-gray-200 dark:border-[#3a3a3a]">
                 <span class="text-2xs text-gray-500 dark:text-gray-400 block mb-3 uppercase tracking-widest font-bold">Precios por volumen:</span>
                 <div class="space-y-2">
                     <div v-for="(tier, index) in priceTiers" :key="index" class="flex justify-between items-center text-sm bg-gray-50 dark:bg-[#1a1a1a] px-3 py-2 rounded-xl">

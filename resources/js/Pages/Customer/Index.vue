@@ -10,6 +10,7 @@ import TableToolbar from '@/Components/Tables/TableToolbar.vue';
 import FilterPanel from '@/Components/Tables/FilterPanel.vue';
 import TableCardList from '@/Components/Tables/TableCardList.vue';
 import EmptyState from '@/Components/Tables/EmptyState.vue';
+import QuickViewHeader from '@/Components/Drawers/QuickViewHeader.vue';
 import { dataTablePt, drawerPt, menuPt, tagPt } from '@/Components/Tables/pt';
 import { usePermissions } from '@/Composables';
 import { useTableQuery } from '@/Composables/useTableQuery';
@@ -477,14 +478,9 @@ const formatCurrency = (value) => new Intl.NumberFormat('es-MX', {
         </div>
 
         <!-- Detalles rápidos del cliente -->
-        <Drawer v-model:visible="isDrawerVisible" position="right" class="w-full md:!w-[30rem]" :pt="drawerPt">
+        <Drawer v-model:visible="isDrawerVisible" position="right" class="!w-full sm:!w-[30rem] lg:!w-[34rem]" :pt="drawerPt">
             <template #header>
-                <div class="flex items-center gap-2">
-                    <div class="w-8 h-8 rounded-full bg-accent-blue-soft flex items-center justify-center shrink-0">
-                        <i class="pi pi-user text-accent-blue-strong !text-sm"></i>
-                    </div>
-                    <span class="text-lg font-medium text-gray-900 dark:text-white tracking-tight m-0">Detalles rápidos</span>
-                </div>
+                <QuickViewHeader icon="pi pi-user" title="Cliente" />
             </template>
 
             <CustomerDrawerDetails

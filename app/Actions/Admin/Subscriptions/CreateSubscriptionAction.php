@@ -2,6 +2,7 @@
 
 namespace App\Actions\Admin\Subscriptions;
 
+use App\Actions\Roles\CreateDefaultRolesAction;
 use App\Enums\BillingPeriod;
 use App\Enums\PlanItemType;
 use App\Models\PlanItem;
@@ -13,6 +14,10 @@ use Illuminate\Support\Facades\Hash;
 
 class CreateSubscriptionAction
 {
+    public function __construct(
+        private readonly CreateDefaultRolesAction $createDefaultRolesAction,
+    ) {}
+
     /**
      * Crea una nueva suscripción con sucursal principal, usuario administrador
      * y versión inicial con los plan items seleccionados.
@@ -42,6 +47,9 @@ class CreateSubscriptionAction
                 'is_main'  => true,
                 'timezone' => 'America/Mexico_City',
             ]);
+
+            // 2.1 Base roles of the account: cashier and manager, ready to assign.
+            $this->createDefaultRolesAction->execute($branch);
 
             // 3. Crear el usuario administrador
             $emailVerifiedAt = ($data['verify_email'] ?? false) ? now() : null;

@@ -129,7 +129,7 @@ const getVariantImage = (variant) => {
 </script>
 
 <template>
-    <div class="bg-white dark:bg-[#232323] p-6 rounded-3xl border border-gray-100 dark:border-[#3a3a3a]">
+    <div class="bg-white dark:bg-[#232323] p-5 md:p-6 rounded-3xl border border-gray-200 dark:border-[#3a3a3a]">
         <div class="flex justify-between items-center mb-5">
             <h3 class="text-sm font-semibold text-gray-700 dark:text-gray-300 m-0 flex items-center gap-2">
                 <i v-if="isComposite" class="pi pi-link text-blue-500"></i>
@@ -145,7 +145,7 @@ const getVariantImage = (variant) => {
         <!-- SI ES PRODUCTO COMPUESTO: Mostrar Componentes en vez de Stock Físico -->
         <div v-if="isComposite">
             <p class="text-sm text-gray-500 dark:text-gray-400 mb-4">Este producto es dinámico. Al venderse en caja, se descontará el stock de los siguientes artículos de forma proporcional:</p>
-            <div class="border border-gray-100 dark:border-[#3a3a3a] rounded-2xl overflow-hidden">
+            <div class="border border-gray-200 dark:border-[#3a3a3a] rounded-2xl overflow-hidden">
                 <DataTable :value="product.components" class="p-datatable-sm" stripedRows>
                     <Column header="Componente">
                         <template #body="{ data }">
@@ -179,7 +179,7 @@ const getVariantImage = (variant) => {
         <template v-else>
             <!-- Indicadores (Cards) -->
             <div class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-6">
-                <div class="relative group bg-gray-50 dark:bg-[#1a1a1a] p-4 rounded-2xl border border-gray-100 dark:border-[#3a3a3a] flex flex-col justify-center items-center text-center transition-colors hover:bg-gray-100 dark:hover:bg-[#232323] cursor-help">
+                <div class="relative group bg-gray-50 dark:bg-[#1a1a1a] p-4 rounded-2xl border border-gray-200 dark:border-[#3a3a3a] flex flex-col justify-center items-center text-center transition-colors hover:bg-gray-100 dark:hover:bg-[#232323] cursor-help">
                     <span class="text-xs font-bold text-gray-500 uppercase tracking-wider mb-1 flex items-center gap-1">
                         Stock físico
                         <i class="pi pi-question-circle !text-2xs text-gray-400"></i>
@@ -189,14 +189,14 @@ const getVariantImage = (variant) => {
                     <!-- Tooltip: disponible = stock actual − apartados -->
                     <div class="absolute left-1/2 bottom-full mb-2 -translate-x-1/2 z-30 hidden group-hover:block pointer-events-none">
                         <div class="w-max bg-gray-900 dark:bg-[#232323] text-left rounded-xl border border-gray-700 dark:border-[#3a3a3a] shadow-xl px-3 py-2.5">
-                            <div class="text-3xs uppercase tracking-widest font-bold text-gray-400 dark:text-gray-500 mb-1.5 m-0">Stock actual vs disponible</div>
+                            <div class="text-3xs uppercase tracking-widest font-bold text-gray-500 dark:text-gray-400 mb-1.5 m-0">Stock actual vs disponible</div>
                             <div class="flex flex-col gap-1 text-xs">
                                 <div class="flex items-center justify-between gap-5">
-                                    <span class="text-gray-300 dark:text-gray-400">Stock actual</span>
+                                    <span class="text-gray-500 dark:text-gray-400">Stock actual</span>
                                     <span class="font-bold text-white dark:text-white tabular-nums">{{ totalStock }}</span>
                                 </div>
                                 <div class="flex items-center justify-between gap-5">
-                                    <span class="text-gray-300 dark:text-gray-400">Apartados</span>
+                                    <span class="text-gray-500 dark:text-gray-400">Apartados</span>
                                     <span class="font-bold text-indigo-400 tabular-nums">−{{ totalReserved }}</span>
                                 </div>
                                 <div class="h-px bg-gray-700 dark:bg-[#3a3a3a] my-0.5"></div>
@@ -216,14 +216,14 @@ const getVariantImage = (variant) => {
                     <span class="text-xs font-bold text-indigo-600 dark:text-indigo-500 uppercase tracking-wider mb-1">Apartados</span>
                     <span class="text-2xl font-black text-indigo-600 dark:text-indigo-400">{{ totalReserved }}</span>
                 </div>
-                <div class="bg-gray-50 dark:bg-[#1a1a1a] p-4 rounded-2xl border border-gray-100 dark:border-[#3a3a3a] flex flex-col justify-center items-center text-center transition-colors hover:bg-gray-100 dark:hover:bg-[#232323]">
+                <div class="bg-gray-50 dark:bg-[#1a1a1a] p-4 rounded-2xl border border-gray-200 dark:border-[#3a3a3a] flex flex-col justify-center items-center text-center transition-colors hover:bg-gray-100 dark:hover:bg-[#232323]">
                     <span class="text-xs font-bold text-gray-500 uppercase tracking-wider mb-1">Stock mínimo</span>
-                    <span class="text-2xl font-black text-gray-400 dark:text-gray-500">{{ totalMinStock }}</span>
+                    <span class="text-2xl font-black text-gray-500 dark:text-gray-400">{{ totalMinStock }}</span>
                 </div>
             </div>
 
             <!-- Tabla de Variantes (Solo si existen) -->
-            <div v-if="isVariantProduct" class="overflow-hidden rounded-2xl border border-gray-100 dark:border-[#3a3a3a]">
+            <div v-if="isVariantProduct" class="overflow-hidden rounded-2xl border border-gray-200 dark:border-[#3a3a3a]">
                 <DataTable :value="product.product_attributes" class="p-datatable-sm" stripedRows>
                     <Column headerStyle="width: 4rem" bodyStyle="padding: 0.5rem">
                     <template #body="{ data }">
@@ -232,7 +232,7 @@ const getVariantImage = (variant) => {
                                 preview
                                 imageClass="w-10 h-10 object-cover cursor-pointer bg-product-image" />
                             <div v-else
-                                class="w-10 h-10 rounded-lg bg-product-image dark:bg-[#1a1a1a] flex items-center justify-center border border-gray-100 dark:border-[#3a3a3a]">
+                                class="w-10 h-10 rounded-lg bg-product-image dark:bg-[#1a1a1a] flex items-center justify-center border border-gray-200 dark:border-[#3a3a3a]">
                                 <i class="pi pi-image text-gray-400 text-sm"></i>
                             </div>
                         </template>
@@ -276,7 +276,7 @@ const getVariantImage = (variant) => {
             <h4 class="text-xs font-bold text-gray-500 uppercase tracking-wider mb-3 flex items-center gap-2">
                 <i class="pi pi-clock text-indigo-400"></i> Detalle de apartados activos
             </h4>
-            <div class="border border-gray-100 dark:border-[#3a3a3a] rounded-2xl overflow-hidden">
+            <div class="border border-gray-200 dark:border-[#3a3a3a] rounded-2xl overflow-hidden">
                 <DataTable :value="activeLayaways" class="p-datatable-sm" responsiveLayout="scroll" sortField="date" :sortOrder="-1">
                     <Column field="date" header="Fecha" sortable class="text-xs">
                         <template #body="{ data }">{{ formatDateOnly(data.date) }}</template>

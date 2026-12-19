@@ -2,6 +2,7 @@
 import { ref, computed, watch } from 'vue';
 import FormSectionCard from '@/Components/Forms/FormSectionCard.vue';
 import SelectVariantModal from '@/Components/SelectVariantModal.vue';
+import { menuPt } from '@/Components/Tables/pt';
 import { useConfirm } from "primevue/useconfirm";
 
 const props = defineProps({
@@ -14,13 +15,61 @@ const confirm = useConfirm();
 
 const manualSubtotalMode = ref(props.form.id ? false : true); // Edit viene con info, Create por defecto true
 const itemTypeOptions = ref([
-    { label: 'Refacción', value: 'App\\Models\\Product' },
-    { label: 'Servicio', value: 'App\\Models\\Service' },
+    { label: 'Refacción', value: 'App\\Models\\Product', icon: 'pi pi-box' },
+    { label: 'Servicio', value: 'App\\Models\\Service', icon: 'pi pi-wrench' },
 ]);
 const discountTypeOptions = ref([
     { label: 'Fijo ($)', value: 'fixed' },
     { label: 'Porcentaje (%)', value: 'percentage' }
 ]);
+
+// The type lives in a popup menu instead of a segmented track to keep the
+// concept table narrow; the trigger already shows the current value.
+const itemTypeMenu = ref(null);
+const itemTypeMenuIndex = ref(null);
+
+const normalizeItemType = (itemableType) => {
+    if (['App\\Models\\Product', 'App\\Models\\ProductAttribute'].includes(itemableType)) {
+        return 'App\\Models\\Product';
+    }
+
+    if (['App\\Models\\Service', 'App\\Models\\ServiceVariant'].includes(itemableType)) {
+        return 'App\\Models\\Service';
+    }
+
+    return itemableType;
+};
+
+const selectedTypeOption = (item) => itemTypeOptions.value.find((option) => option.value === normalizeItemType(item?.itemable_type))
+    || itemTypeOptions.value[0];
+
+const activeTypeValue = computed(() => {
+    const item = itemTypeMenuIndex.value === null ? null : props.form.items[itemTypeMenuIndex.value];
+
+    return item ? normalizeItemType(item.itemable_type) : null;
+});
+
+const itemTypeMenuItems = computed(() =>
+    itemTypeOptions.value.map((option) => ({
+        label: option.label,
+        icon: option.icon,
+        selected: option.value === activeTypeValue.value,
+        command: () => {
+            const item = itemTypeMenuIndex.value === null ? null : props.form.items[itemTypeMenuIndex.value];
+
+            if (item) {
+                item.itemable_type = option.value;
+            }
+        },
+    })),
+);
+
+const toggleItemTypeMenu = (event, index) => {
+    itemTypeMenuIndex.value = index;
+    itemTypeMenu.value.toggle(event);
+};
+
+const formatCurrency = (value) => new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN' }).format(value);
 
 const recalculateSubtotal = () => {
     let subtotal = 0;
@@ -134,6 +183,10 @@ const canSelectVariant = (item) => {
     return false;
 };
 
+const variantActionLabel = (item) => ['App\\Models\\ProductAttribute', 'App\\Models\\ServiceVariant'].includes(item.itemable_type)
+    ? 'Cambiar variante'
+    : 'Seleccionar variante';
+
 const availableItems = computed(() => [
     ...props.products.map(p => ({ ...p, type: 'Producto', price: p.selling_price, itemable_type: 'App\\Models\\Product' })),
     ...props.services.map(s => ({ ...s, type: 'Servicio', price: s.base_price, itemable_type: 'App\\Models\\Service' }))
@@ -240,14 +293,15 @@ const checkUnitPrice = (index) => {
             <template #empty>
                 <div class="text-center p-4">No se han agregado refacciones o servicios.</div>
             </template>
-            <Column header="Tipo" style="width: 15rem">
+            <Column header="Tipo" style="width: 9rem">
                 <template #body="{ data, index }">
-                    <SelectButton
-                        :model-value="['App\\Models\\Product', 'App\\Models\\ProductAttribute'].includes(form.items[index].itemable_type) ? 'App\\Models\\Product' : (['App\\Models\\Service', 'App\\Models\\ServiceVariant'].includes(form.items[index].itemable_type) ? 'App\\Models\\Service' : form.items[index].itemable_type)"
-                        @update:model-value="(val) => form.items[index].itemable_type = val"
-                        :options="itemTypeOptions"
-                        optionLabel="label" optionValue="value" :allowEmpty="false"
-                        :disabled="data.itemable_id !== 0 && data.itemable_id !== null" class="w-full" />
+                    <!-- Product/Service variants keep showing their parent type in the label. -->
+                    <Button type="button" :label="selectedTypeOption(form.items[index]).label"
+                        :icon="selectedTypeOption(form.items[index]).icon" iconPos="left" severity="secondary"
+                        text size="small" class="!px-0 !whitespace-nowrap"
+                        :disabled="data.itemable_id !== 0 && data.itemable_id !== null"
+                        aria-haspopup="true" aria-controls="service-order-item-type-menu"
+                        @click="toggleItemTypeMenu($event, index)" />
                     <div v-if="['App\\Models\\Product', 'App\\Models\\ProductAttribute'].includes(form.items[index].itemable_type) && form.items[index].itemable_id && form.items[index].itemable_id !== 0"
                         class="mt-1 text-xs text-gray-500 dark:text-gray-400">
                         Se descontarán {{ form.items[index].quantity || 0 }} unidad(es) del stock
@@ -255,34 +309,35 @@ const checkUnitPrice = (index) => {
                 </template>
             </Column>
             <Column field="description" header="Descripción">
-                <template #body="{ data, index }">
+                <template #body="{ index }">
                     <InputText v-model="form.items[index].description" fluid class="w-full" />
-                    <div v-if="canSelectVariant(data)" class="text-xs text-gray-500 mt-1">
-                        <Button
-                            @click="openVariantSelector(index)"
-                            :label="['App\\Models\\ProductAttribute', 'App\\Models\\ServiceVariant'].includes(data.itemable_type) ? 'Cambiar variante' : 'Seleccionar variante'"
-                            text size="small" class="!p-0"
-                        />
-                    </div>
                 </template>
             </Column>
-            <Column field="quantity" header="Cantidad" style="width: 9.5rem"><template #body="{ index }">
+            <Column header="Variante" style="width: 4.5rem">
+                <template #body="{ data, index }">
+                    <!-- Icon-only trigger keeps the column narrow; the tooltip carries the label. -->
+                    <Button v-if="canSelectVariant(data)" @click="openVariantSelector(index)" icon="pi pi-sitemap"
+                        text rounded size="small" severity="secondary" :aria-label="variantActionLabel(data)"
+                        v-tooltip.top="variantActionLabel(data)" />
+                </template>
+            </Column>
+            <Column field="quantity" header="Cantidad" style="width: 9.5rem">
+                <template #body="{ index }">
                     <InputNumber v-model="form.items[index].quantity" fluid class="w-full" showButtons
                         buttonLayout="horizontal" :step="1" :min="1" />
                 </template>
             </Column>
-            <Column field="unit_price" header="Precio unit." style="width: 9.5rem"><template #body="{ index }">
+            <Column field="unit_price" header="Precio unit." style="width: 9.5rem">
+                <template #body="{ index }">
                     <InputNumber placeholder="$0.00" v-model="form.items[index].unit_price" @blur="checkUnitPrice(index)"
                         mode="currency" currency="MXN" locale="es-MX" fluid class="w-full" />
                 </template>
             </Column>
             <Column field="line_total" header="Total">
-                <template #body="{ data }">
-                    {{ new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN' }).format(data.line_total) }}
-                </template>
+                <template #body="{ data }">{{ formatCurrency(data.line_total) }}</template>
             </Column>
             <Column style="width: 4rem">
-                <template #body="{ index, event }">
+                <template #body="{ index }">
                     <Button @click="confirmRemoveItem($event, index)" icon="pi pi-trash" text rounded size="small" severity="danger" />
                 </template>
             </Column>
@@ -317,18 +372,29 @@ const checkUnitPrice = (index) => {
                 </div>
                 <div v-if="form.discount_amount > 0"
                     class="flex items-center justify-end pr-1 text-xs text-red-600 dark:text-red-400">
-                    <span>- {{ new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN' }).format(form.discount_amount) }}</span>
+                    <span>- {{ formatCurrency(form.discount_amount) }}</span>
                 </div>
                 <Divider class="!my-2" />
                 <div class="flex items-baseline justify-between gap-3">
                     <span class="text-2xs uppercase tracking-widest font-bold text-gray-500">Total</span>
                     <span class="text-3xl font-light tracking-tight text-gray-900 dark:text-white">
-                        {{ new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN' }).format(form.final_total) }}
+                        {{ formatCurrency(form.final_total) }}
                     </span>
                 </div>
             </div>
         </div>
     </FormSectionCard>
+
+    <Menu id="service-order-item-type-menu" ref="itemTypeMenu" :model="itemTypeMenuItems" :popup="true"
+        :pt="menuPt">
+        <template #item="{ item }">
+            <div class="flex w-full items-center gap-2">
+                <i :class="[item.icon, '!text-sm']" aria-hidden="true"></i>
+                <span class="flex-1 text-sm">{{ item.label }}</span>
+                <i v-if="item.selected" class="pi pi-check !text-xs text-accent-green-strong" aria-hidden="true"></i>
+            </div>
+        </template>
+    </Menu>
 
     <SelectVariantModal
         v-model:visible="showVariantModal"

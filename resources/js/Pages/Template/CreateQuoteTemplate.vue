@@ -5,6 +5,7 @@ import { v4 as uuidv4 } from 'uuid';
 import AppLayout from '@/Layouts/AppLayout.vue';
 import FormActionBar from '@/Components/Forms/FormActionBar.vue';
 import DocumentPaperPreview from '@/Components/Printing/DocumentPaperPreview.vue';
+import SampleDataTag from '@/Components/Printing/SampleDataTag.vue';
 import {
     DOCUMENT_ZOOM_STEP,
     fitDocumentScale,
@@ -345,7 +346,10 @@ const cancel = () => router.visit(route('print-templates.index'));
                             class="flex flex-col gap-3 rounded-3xl border border-gray-200 bg-white p-4 dark:border-[#3a3a3a] dark:bg-[#232323]">
                             <header class="flex items-start justify-between gap-3">
                                 <div class="min-w-0">
-                                    <h2 class="m-0 text-base font-semibold text-gray-900 dark:text-white">Vista previa</h2>
+                                    <div class="flex flex-wrap items-center gap-2">
+                                        <h2 class="m-0 text-base font-semibold text-gray-900 dark:text-white">Vista previa</h2>
+                                        <SampleDataTag />
+                                    </div>
                                     <p class="m-0 mt-1 text-xs text-gray-500 dark:text-gray-400">{{ sheetSummary }}</p>
                                 </div>
 

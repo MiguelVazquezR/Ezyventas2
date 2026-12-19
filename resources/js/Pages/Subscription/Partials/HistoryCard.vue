@@ -85,7 +85,7 @@ const dialogPt = {
 </script>
 
 <template>
-    <div class="bg-white dark:bg-[#232323] p-4 sm:p-6 lg:p-8 rounded-3xl border border-gray-100 dark:border-[#3a3a3a] flex flex-col">
+    <div class="bg-white dark:bg-[#232323] p-5 md:p-6 rounded-3xl border border-gray-200 dark:border-[#3a3a3a] flex flex-col">
 
         <!-- Header -->
         <div class="mb-6 flex items-center gap-3">
@@ -93,8 +93,8 @@ const dialogPt = {
                 <i class="pi pi-history !text-sm text-blue-500"></i>
             </div>
             <div>
-                <h2 class="text-xs font-bold text-gray-400 dark:text-gray-500 tracking-widest uppercase m-0">Historial de versiones y pagos</h2>
-                <p class="text-2xs text-gray-500 uppercase tracking-widest mt-1 m-0">Auditoría de tu suscripción</p>
+                <h2 class="text-2xs font-bold text-gray-500 dark:text-gray-400 tracking-widest uppercase m-0">Historial de versiones y pagos</h2>
+                <p class="text-sm text-gray-500 dark:text-gray-400 mt-1 m-0">Auditoría de tu suscripción</p>
             </div>
         </div>
 
@@ -118,7 +118,7 @@ const dialogPt = {
                             <!-- Conceptos (móvil) -->
                             <div class="md:hidden space-y-2">
                                 <div v-for="item in version.processed_items" :key="item.name + '-' + item.billing_period"
-                                    class="bg-white dark:bg-[#232323] rounded-2xl border border-gray-100 dark:border-[#3a3a3a] p-3">
+                                    class="bg-white dark:bg-[#232323] rounded-2xl border border-gray-200 dark:border-[#3a3a3a] p-3">
 
                                     <div class="flex items-start justify-between gap-2">
                                         <span class="text-sm font-medium text-gray-900 dark:text-white min-w-0">{{ item.name }}</span>
@@ -202,7 +202,7 @@ const dialogPt = {
                             <!-- Pagos (móvil) -->
                             <div class="md:hidden space-y-2">
                                 <div v-for="payment in version.payments" :key="payment.id"
-                                    class="bg-white dark:bg-[#232323] rounded-2xl border border-gray-100 dark:border-[#3a3a3a] p-3">
+                                    class="bg-white dark:bg-[#232323] rounded-2xl border border-gray-200 dark:border-[#3a3a3a] p-3">
 
                                     <div class="flex items-start justify-between gap-2">
                                         <div class="min-w-0">

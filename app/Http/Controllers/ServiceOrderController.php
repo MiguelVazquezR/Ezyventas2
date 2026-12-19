@@ -168,15 +168,9 @@ class ServiceOrderController extends Controller implements HasMiddleware
 
     public function store(StoreServiceOrderRequest $request, CreateServiceOrderAction $action)
     {
-        $validated = array_merge($request->validated(), $request->validate([
-            'create_customer' => 'required|boolean',
-            'credit_limit' => 'required_if:create_customer,true|numeric|min:0',
-            'cash_register_session_id' => 'required|exists:cash_register_sessions,id,status,abierta',
-        ]));
-
         $newServiceOrder = $action->execute(
-            $validated, 
-            Auth::user(), 
+            $request->validated(),
+            Auth::user(),
             $request->file('initial_evidence_images')
         );
 

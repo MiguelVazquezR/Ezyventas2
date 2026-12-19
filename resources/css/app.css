@@ -154,3 +154,15 @@
     outline: none;
     box-shadow: none;
 }
+
+/* ==========================================================================
+   TOGGLE SWITCH — NEVER SHRINK
+   --------------------------------------------------------------------------
+   PrimeVue positions the knob with the design-token width, not the rendered
+   box. Inside a flex row the switch is a shrinkable item, so a long label
+   squeezes the track while the knob keeps travelling the full distance and
+   leaves the component. Keeping the track at its intrinsic width stops that.
+   ========================================================================== */
+.p-toggleswitch {
+    flex-shrink: 0;
+}

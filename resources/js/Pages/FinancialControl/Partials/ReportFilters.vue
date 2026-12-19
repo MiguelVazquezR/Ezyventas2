@@ -39,10 +39,11 @@ const presets = [
                     option-label="label"
                     option-value="value"
                     aria-label="Periodo del reporte"
-                    class="!w-44"
+                    class="!w-auto !min-w-28"
                     :pt="{
                         root: { class: '!bg-transparent !border-0 !shadow-none !rounded-full' },
-                        label: { class: '!text-sm !font-medium !pl-2' },
+                        label: { class: '!text-sm !font-medium !pl-2 !pr-1' },
+                        panel: { class: '!min-w-44' },
                     }"
                     @update:modelValue="emit('preset-change', $event)"
                 >

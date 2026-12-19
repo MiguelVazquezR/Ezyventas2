@@ -6,7 +6,6 @@ import ManageStockModal from './Partials/ManageStockModal.vue';
 import ImportProductsModal from './Partials/ImportProductsModal.vue';
 import ExportProductsModal from './Partials/ExportProductsModal.vue';
 import ProductNavigation from './Partials/ProductNavigation.vue';
-import InventorySummaryModal from './Partials/InventorySummaryModal.vue';
 import ProductDrawerDetails from './Partials/ProductDrawerDetails.vue';
 import BulkEditProductsModal from './Partials/BulkEditProductsModal.vue';
 import ProductVisibilityToggles from './Partials/ProductVisibilityToggles.vue';
@@ -18,6 +17,7 @@ import FilterPanel from '@/Components/Tables/FilterPanel.vue';
 import TableCardList from '@/Components/Tables/TableCardList.vue';
 import EmptyState from '@/Components/Tables/EmptyState.vue';
 import ColumnFilterMenu from '@/Components/Tables/ColumnFilterMenu.vue';
+import QuickViewHeader from '@/Components/Drawers/QuickViewHeader.vue';
 import { dataTablePt, drawerPt, menuPt, selectPt, tagPt } from '@/Components/Tables/pt';
 import { useConfirm } from 'primevue/useconfirm';
 import { usePermissions } from '@/Composables';
@@ -29,7 +29,6 @@ const props = defineProps({
     productLimit: Number,
     productUsage: Number,
     availableTemplates: Array,
-    stockByCategory: Array,
     userBankAccounts: Array,
     reportCategories: { type: Array, default: () => [] },
     productCounts: { type: Object, default: () => ({ all: 0, low: 0, out: 0 }) },
@@ -95,15 +94,6 @@ const limitReached = computed(() => {
     return props.productUsage >= props.productLimit;
 });
 
-const totalStock = computed(() => {
-    if (!props.stockByCategory || props.stockByCategory.length === 0) {
-        return 0;
-    }
-    return props.stockByCategory.reduce((total, category) => {
-        return total + (Number(category.products_sum_current_stock) || 0);
-    }, 0);
-});
-
 // --- ESTADO DE SELECCIÓN Y MODALES ---
 const selectedProducts = ref([]);
 const showManageStockModal = ref(false);
@@ -117,7 +107,6 @@ const printDataSource = ref(null);
 
 const isDrawerVisible = ref(false);
 const selectedProductDetails = ref(null);
-const showInventorySummary = ref(false);
 const isScannerVisible = ref(false);
 
 // --- HELPERS DE STOCK Y VARIANTES ---
@@ -215,17 +204,10 @@ const openPrintModal = (product) => {
 const toolbarMenu = ref();
 const toggleToolbarMenu = (event) => toolbarMenu.value.toggle(event);
 
-// "Más opciones": el inventario va siempre disponible y la importación /
-// exportación se agregan sólo cuando el usuario tiene el permiso. El reporte
-// de inventario vive ahora dentro de los reportes financieros.
+// "Más opciones": el inventario vive en los reportes financieros y la
+// importación / exportación se agregan sólo cuando el usuario tiene el permiso.
 const toolbarMenuItems = computed(() => {
-    const items = [
-        {
-            label: 'Resumen de inventario',
-            icon: 'pi pi-chart-pie',
-            command: () => { showInventorySummary.value = true; },
-        },
-    ];
+    const items = [];
 
     if (hasPermission('financial_reports.access')) {
         items.push({
@@ -236,8 +218,11 @@ const toolbarMenuItems = computed(() => {
     }
 
     if (hasPermission('products.import_export')) {
+        if (items.length > 0) {
+            items.push({ separator: true });
+        }
+
         items.push(
-            { separator: true },
             {
                 label: 'Importar productos',
                 icon: 'pi pi-upload',
@@ -403,6 +388,7 @@ const handleScannedCode = (code) => {
                         @click="router.get(route('products.create'))"
                     />
                     <Button
+                        v-if="toolbarMenuItems.length"
                         icon="pi pi-chevron-down"
                         severity="warning"
                         v-tooltip.top="'Más opciones'"
@@ -729,14 +715,9 @@ const handleScannedCode = (code) => {
             <Menu ref="menu" id="product-overlay-menu" :model="menuItems" :popup="true" :pt="menuPt" />
 
             <!-- Vista rápida del producto -->
-            <Drawer v-model:visible="isDrawerVisible" position="right" class="w-full md:!w-[32rem]" :pt="drawerPt">
+            <Drawer v-model:visible="isDrawerVisible" position="right" class="!w-full sm:!w-[32rem] lg:!w-[36rem]" :pt="drawerPt">
                 <template #header>
-                    <div class="flex items-center gap-2">
-                        <div class="w-8 h-8 shrink-0 flex items-center justify-center bg-accent-blue-soft rounded-full">
-                            <i class="pi pi-box !text-sm text-accent-blue-strong"></i>
-                        </div>
-                        <span class="text-lg font-medium text-gray-900 dark:text-white tracking-tight m-0">Vista rápida</span>
-                    </div>
+                    <QuickViewHeader icon="pi pi-box" title="Producto" />
                 </template>
 
                 <ProductDrawerDetails
@@ -763,12 +744,6 @@ const handleScannedCode = (code) => {
             <ImportProductsModal :visible="showImportModal" @update:visible="showImportModal = false" />
 
             <ExportProductsModal v-model:visible="showExportModal" />
-
-            <InventorySummaryModal
-                v-model:visible="showInventorySummary"
-                :stock-by-category="stockByCategory"
-                :total-stock="totalStock"
-            />
 
             <BarcodeScannerModal v-model:visible="isScannerVisible" @detected="handleScannedCode" />
 

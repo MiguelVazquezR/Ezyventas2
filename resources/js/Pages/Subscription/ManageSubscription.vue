@@ -1,11 +1,11 @@
 <script setup>
 import { ref, computed, onMounted, watch } from 'vue';
-import { useForm, router } from '@inertiajs/vue3';
+import { Link, router, useForm } from '@inertiajs/vue3';
 import AppLayout from '@/Layouts/AppLayout.vue';
 import { useConfirm } from 'primevue/useconfirm';
 import InputError from '@/Components/InputError.vue';
+import FormSectionCard from '@/Components/Forms/FormSectionCard.vue';
 
-// --- Props ---
 const props = defineProps({
     subscription: Object,
     currentVersion: Object,
@@ -18,16 +18,15 @@ const props = defineProps({
     hasPendingPayment: Boolean,
     isFirstPayment: Boolean,
     referrerActiveDiscountPct: Number,
-    userBankAccounts: Array, // Cuentas del suscriptor
-    expenseCategories: Array, // Categorías de gasto del suscriptor
+    userBankAccounts: Array,
+    expenseCategories: Array,
     pendingReferralCode: String,
     pendingReferralDiscountPct: { type: Number, default: 0 },
 });
 
-// --- Estado Básico ---
 const confirm = useConfirm();
 
-// --- Estado del Formulario ---
+// --- Form state ---
 const billingPeriod = ref(props.currentBillingPeriod || 'anual');
 const selectedModules = ref([]);
 const limitValues = ref({});
@@ -44,12 +43,12 @@ const form = useForm({
     referral_code: '',
 });
 
-// --- Lógica de Versión de Comparación ---
+// --- Version used as comparison baseline ---
 const versionToCompare = computed(() =>
     props.isRetry ? props.previousVersion : props.currentVersion
 );
 
-// --- Listas de Items ---
+// --- Item lists ---
 const activeItemKeys = computed(() =>
     new Set(versionToCompare.value?.items.map(item => item.item_key) || [])
 );
@@ -60,7 +59,7 @@ const allLimitItems = computed(() =>
     props.allPlanItems.filter(item => item.type === 'limit')
 );
 
-// Separar módulos incluidos (module_pos + precio $0) de los de pago
+// Split modules included for free (module_pos + price 0) from paid ones.
 const includedModules = computed(() =>
     availableModules.value.filter(m => m.key === 'module_pos' || parseFloat(m.monthly_price) === 0)
 );
@@ -69,23 +68,22 @@ const paidModules = computed(() =>
     availableModules.value.filter(m => m.key !== 'module_pos' && parseFloat(m.monthly_price) > 0)
 );
 
-// --- Lógica de Límites Mínimos Inteligente ---
+// --- Smart minimum limits ---
 const getMinLimit = (limitKey) => {
-    // Valores mínimos base por defecto del sistema
     const baseMins = {
         'limit_branches': 1,
         'limit_users': 1,
         'limit_products': 100,
-        'limit_services': 100 // NUEVO MÍNIMO
+        'limit_services': 100
     };
     const baseMin = baseMins[limitKey] || 0;
 
-    // Si estamos en modo renovación, permitimos bajar al mínimo absoluto permitido
+    // On renewals the absolute minimum is allowed.
     if (props.mode === 'renew') {
         return baseMin;
     }
 
-    // Si es modo 'upgrade', no se puede bajar de la cantidad actual contratada.
+    // On upgrades the current contracted quantity is the floor.
     const baseVersion = versionToCompare.value;
     if (!baseVersion) {
         return baseMin;
@@ -97,7 +95,7 @@ const getMinLimit = (limitKey) => {
     return Math.max(baseMin, currentQuantity);
 };
 
-// --- Inicialización del Estado ---
+// --- Initial state ---
 onMounted(() => {
     if (props.currentVersion) {
         const currentModules = props.currentVersion.items
@@ -107,7 +105,6 @@ onMounted(() => {
 
         allLimitItems.value.forEach(limit => {
             const currentItem = props.currentVersion.items.find(item => item.item_key === limit.key);
-            // Aseguramos que respete el mínimo siempre
             limitValues.value[limit.key] = currentItem
                 ? Math.max(currentItem.quantity, getMinLimit(limit.key))
                 : getMinLimit(limit.key);
@@ -119,19 +116,19 @@ onMounted(() => {
         selectedModules.value = [
             'module_pos', 'module_financial_reports', 'module_transactions',
             'module_products', 'module_expenses', 'module_customers',
-            'module_services', 'module_cash_registers', 'module_settings', 'module_billing' // Módulos default
+            'module_services', 'module_cash_registers', 'module_settings', 'module_billing'
         ];
     }
 });
 
-// --- Lógica de Precios ---
+// --- Pricing helpers ---
 const getPrice = (item) => {
     if (!item) return 0;
     const basePrice = parseFloat(item.monthly_price) || 0;
     return billingPeriod.value === 'anual' ? basePrice * 10 : basePrice;
 };
 
-// --- Lógica de Costos (Upgrade vs Renew) ---
+// --- Proration helpers (upgrade vs renew) ---
 const remainingDays = computed(() => {
     if (props.mode !== 'upgrade' || !versionToCompare.value) return 0;
     const endDate = new Date(versionToCompare.value.end_date);
@@ -144,11 +141,11 @@ const totalDaysInPeriod = computed(() => {
     return props.currentBillingPeriod === 'anual' ? 365 : 30;
 });
 
-// --- Sincronización de Formulario y UI ---
+// --- Form and UI synchronization ---
 watch([selectedModules, limitValues, billingPeriod], () => {
     form.billing_period = billingPeriod.value;
 
-    // Asegurar que los módulos incluidos siempre estén seleccionados
+    // Included modules must always stay selected.
     const includedKeys = includedModules.value.map(m => m.key);
     includedKeys.forEach(key => {
         if (!selectedModules.value.includes(key)) {
@@ -159,7 +156,7 @@ watch([selectedModules, limitValues, billingPeriod], () => {
     const newItems = [];
     let totalCost = 0;
 
-    // 1. Calcular Módulos
+    // 1. Modules
     selectedModules.value.forEach(key => {
         const planItem = props.allPlanItems.find(item => item.key === key);
         if (!planItem) return;
@@ -177,9 +174,9 @@ watch([selectedModules, limitValues, billingPeriod], () => {
         }
     });
 
-    // 2. Calcular Límites
+    // 2. Limits
     allLimitItems.value.forEach(limitItem => {
-        // Saltar límites que dependen de un módulo que no está activo
+        // Skip limits that depend on an inactive module.
         if (limitItem.key === 'limit_services' && !selectedModules.value.includes('module_services')) {
             limitValues.value[limitItem.key] = getMinLimit(limitItem.key);
             return;
@@ -211,7 +208,6 @@ watch([selectedModules, limitValues, billingPeriod], () => {
 
     form.items = newItems;
     form.total_amount = totalCost;
-
 }, { deep: true, immediate: true });
 
 watch(() => form.bank_account_id, (newVal) => {
@@ -220,7 +216,7 @@ watch(() => form.bank_account_id, (newVal) => {
     }
 });
 
-// Resumen de items con subtotales
+// Summary items with subtotals.
 const itemsForSummary = computed(() => {
     const summary = [];
     const currentItemsMap = new Map(versionToCompare.value?.items.map(i => [i.item_key, i.quantity]) || []);
@@ -261,7 +257,7 @@ const itemsForSummary = computed(() => {
 const confirmRevert = () => {
     confirm.require({
         message: '¿Estás seguro de que quieres cancelar esta actualización y volver a tu plan anterior? Se eliminará este intento de pago.',
-        header: 'Confirmar Cancelación',
+        header: 'Confirmar cancelación',
         icon: 'pi pi-exclamation-triangle',
         acceptLabel: 'Sí, cancelar',
         rejectLabel: 'No',
@@ -276,7 +272,9 @@ const confirmRevert = () => {
 
 const formatCurrency = (value) => new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN' }).format(value);
 
-// --- Cálculos de descuento por referido ---
+const pageTitle = computed(() => (props.mode === 'upgrade' ? 'Mejorar suscripción' : 'Renovar suscripción'));
+
+// --- Referral discount calculations ---
 const referrerDiscountAmount = computed(() => {
     if (!props.referrerActiveDiscountPct || props.referrerActiveDiscountPct <= 0) return 0;
     return form.total_amount * (props.referrerActiveDiscountPct / 100);
@@ -302,11 +300,11 @@ const onFileRemove = () => {
     form.proof_of_payment = null;
 };
 
-// --- Validación de código de referido en tiempo real ---
+// --- Real-time referral code validation ---
 const validatingCode = ref(false);
-const codeValidation = ref(null); // { valid: bool, message: string, discount_pct: number }
+const codeValidation = ref(null);
 
-// Cupón guardado al registrarse: se aplica solo en el primer pago.
+// Coupon saved at registration: applied on the first payment only.
 const hasSavedReferral = computed(() => !!props.pendingReferralCode);
 if (props.pendingReferralCode && props.pendingReferralDiscountPct) {
     codeValidation.value = {
@@ -342,6 +340,21 @@ watch(() => form.referral_code, (newCode) => {
     }, 500);
 });
 
+const canSubmit = computed(() =>
+    form.items.length > 0
+    && !form.processing
+    && form.total_amount > 0
+    && !(form.payment_method === 'transferencia' && !form.proof_of_payment)
+    && !props.hasPendingPayment
+    && !(form.bank_account_id && !form.expense_category_id)
+);
+
+const submitBlockedReason = computed(() =>
+    form.bank_account_id && !form.expense_category_id
+        ? 'Debes seleccionar una categoría de gasto si seleccionaste una cuenta'
+        : ''
+);
+
 const submit = () => {
     form.post(route('subscription.manage.store'), {
         onError: (errors) => {
@@ -350,373 +363,434 @@ const submit = () => {
     });
 };
 </script>
-
 <template>
-    <AppLayout :title="mode === 'upgrade' ? 'Mejorar suscripción' : 'Renovar suscripción'">
-        <div class="p-4 md:p-6 lg:p-8">
-            <header class="mb-6 flex justify-between items-center">
-                <div>
-                    <h1 class="text-3xl font-bold text-gray-800 dark:text-gray-200">
-                        {{ mode === 'upgrade' ? 'Mejorar suscripción' : 'Renovar suscripción' }}
-                    </h1>
-                    <p v-if="mode === 'upgrade'" class="text-gray-500 dark:text-gray-400 mt-1">
-                        Añade módulos o incrementa los límites de tu plan actual.
-                    </p>
-                    <p v-else class="text-gray-500 dark:text-gray-400 mt-1">
-                        Tu plan ha vencido o está por vencer. Selecciona tus módulos y límites para el nuevo periodo.
-                    </p>
+    <AppLayout :title="pageTitle">
+        <div class="mx-auto max-w-6xl space-y-4 p-4 md:space-y-5 md:p-6 lg:p-8">
+            <header
+                class="flex flex-col gap-5 rounded-3xl border border-gray-200 bg-white p-5 md:flex-row md:items-center md:justify-between md:p-6 dark:border-[#3a3a3a] dark:bg-[#232323]">
+                <div class="flex min-w-0 items-center gap-4">
+                    <div
+                        class="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-accent-orange-soft text-accent-orange-strong">
+                        <i class="pi pi-arrow-up-right !text-xl" aria-hidden="true"></i>
+                    </div>
+
+                    <div class="min-w-0">
+                        <h1 class="m-0 text-3xl font-light tracking-tight text-gray-900 md:text-4xl dark:text-white">
+                            {{ pageTitle }}
+                        </h1>
+                        <p class="m-0 mt-1 text-sm text-gray-500 dark:text-gray-400">
+                            {{ mode === 'upgrade'
+                                ? 'Añade módulos o incrementa los límites de tu plan actual.'
+                                : 'Tu plan ha vencido o está por vencer. Selecciona tus módulos y límites para el nuevo periodo.' }}
+                        </p>
+                    </div>
                 </div>
+
+                <Link :href="route('subscription.show')"
+                    class="flex shrink-0 items-center gap-2 text-sm font-semibold text-gray-600 no-underline transition-colors hover:text-accent-orange-strong dark:text-gray-400">
+                    <i class="pi pi-arrow-left !text-xs" aria-hidden="true"></i>
+                    Mi suscripción
+                </Link>
             </header>
 
-             <Message v-if="isRetry" severity="warn" :closable="false" class="mb-6">
+            <Message v-if="isRetry" severity="warn" :closable="false" class="!rounded-2xl">
                 Tu pago anterior fue rechazado. Por favor, verifica tus items y vuelve a enviar el comprobante de pago.
             </Message>
-             <Message v-if="hasPendingPayment" severity="info" :closable="false" class="mb-6">
+            <Message v-if="hasPendingPayment" severity="info" :closable="false" class="!rounded-2xl">
                 Ya tienes un pago pendiente de aprobación. No puedes realizar una nueva solicitud hasta que se procese.
             </Message>
 
-            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                <!-- Columna de Selección -->
-                <div class="lg:col-span-2 space-y-6">
+            <div class="grid grid-cols-1 items-start gap-4 lg:grid-cols-3 lg:gap-5">
+                <div class="space-y-4 lg:col-span-2 lg:space-y-5">
+                    <FormSectionCard title="Periodo de facturación"
+                        description="Elige cómo quieres pagar tu suscripción.">
+                        <SelectButton v-model="billingPeriod"
+                            :options="[{ label: 'Mensual', value: 'mensual' }, { label: 'Anual (2 meses gratis)', value: 'anual' }]"
+                            optionLabel="label" optionValue="value" aria-labelledby="billing-period" class="w-full"
+                            :disabled="mode === 'upgrade'" />
+                        <p v-if="mode === 'upgrade'" class="m-0 mt-2 text-sm text-gray-500 dark:text-gray-400">
+                            El periodo se alinea con tu ciclo de facturación actual ({{ currentBillingPeriod }}).
+                        </p>
+                    </FormSectionCard>
 
-                    <Card>
-                        <template #title>Periodo de facturación</template>
-                        <template #content>
-                            <SelectButton v-model="billingPeriod"
-                                :options="[{ label: 'Mensual', value: 'mensual' }, { label: 'Anual (2 meses gratis)', value: 'anual' }]"
-                                optionLabel="label" optionValue="value" aria-labelledby="billing-period" class="w-full"
-                                :disabled="mode === 'upgrade'" />
-                            <small v-if="mode === 'upgrade'" class="text-gray-500 mt-2 block">
-                                El periodo se alinea con tu ciclo de facturación actual ({{ currentBillingPeriod }}).
-                            </small>
-                        </template>
-                    </Card>
-
-                    <Card>
-                        <template #title>Módulos</template>
-                        <template #content>
-                            <!-- Módulos incluidos (siempre activos, sin checkbox) -->
-                            <div v-if="includedModules.length > 0" class="mb-6">
-                                <h4 class="text-2xs uppercase tracking-widest font-bold text-gray-400 dark:text-gray-500 m-0 mb-3">Incluidos en plan básico</h4>
-                                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
-                                    <div v-for="module in includedModules" :key="module.key"
-                                        class="bg-gray-50 dark:bg-[#1a1a1a] border border-gray-100 dark:border-[#3a3a3a] rounded-xl p-3 flex items-center gap-3 opacity-70">
-                                        <div class="w-8 h-8 rounded-full bg-green-50 dark:bg-green-900/20 flex items-center justify-center flex-shrink-0 border border-green-100 dark:border-green-900/30">
-                                            <i :class="module.meta?.icon" class="!text-sm text-green-600"></i>
-                                        </div>
-                                        <div>
-                                            <p class="text-sm font-medium text-gray-900 dark:text-white m-0">{{ module.name }}</p>
-                                            <p class="text-3xs font-bold text-green-600 uppercase tracking-widest m-0 mt-0.5">Incluido</p>
-                                        </div>
+                    <FormSectionCard title="Módulos"
+                        description="Contrata los módulos adicionales que necesitas para tu operación.">
+                        <!-- Included modules (always active, no checkbox) -->
+                        <div v-if="includedModules.length > 0" class="mb-6">
+                            <h3 class="m-0 mb-3 text-2xs font-bold uppercase tracking-widest text-gray-500">
+                                Incluidos en plan básico
+                            </h3>
+                            <div class="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
+                                <div v-for="module in includedModules" :key="module.key"
+                                    class="flex items-center gap-3 rounded-2xl border border-gray-200 bg-gray-50 p-3 opacity-70 dark:border-[#3a3a3a] dark:bg-[#1a1a1a]">
+                                    <div
+                                        class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-accent-green-soft text-accent-green-strong">
+                                        <i :class="`pi ${module.meta?.icon} !text-sm`" aria-hidden="true"></i>
                                     </div>
-                                </div>
-                            </div>
-
-                            <!-- Módulos adicionales (con checkbox para contratar) -->
-                            <div v-if="paidModules.length > 0">
-                                <h4 class="text-2xs uppercase tracking-widest font-bold text-gray-400 dark:text-gray-500 m-0 mb-3">Módulos adicionales</h4>
-                                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                                    <div v-for="module in paidModules" :key="module.key"
-                                        class="border dark:border-gray-700 rounded-lg p-4 flex items-center gap-4 transition-all"
-                                        :class="{ 'bg-gray-50 dark:bg-gray-700/30': selectedModules.includes(module.key) }">
-                                        <Checkbox v-model="selectedModules" :inputId="module.key" :value="module.key"
-                                            :disabled="(mode === 'upgrade' && activeItemKeys.has(module.key)) || hasPendingPayment" />
-                                        <label :for="module.key" class="flex-grow cursor-pointer">
-                                            <div class="flex items-center gap-2">
-                                                <i :class="module.meta?.icon" class="text-orange-500"></i>
-                                                <span class="font-semibold">{{ module.name }}</span>
-                                            </div>
-                                            <p class="text-xs text-gray-500">{{ formatCurrency(getPrice(module)) }}/{{
-                                                billingPeriod === 'anual' ? 'año' : 'mes' }}</p>
-                                        </label>
-                                    </div>
-                                </div>
-                            </div>
-                        </template>
-                    </Card>
-
-                    <Card>
-                        <template #title>Límites</template>
-                        <template #content>
-                            <div class="space-y-4">
-                                <div v-for="limit in allLimitItems" :key="limit.key"
-                                    class="flex items-center justify-between">
-                                    <div>
-                                        <p class="font-semibold m-0">{{ limit.name }}</p>
-                                        <!-- NUEVA LÓGICA DE TEXTO DE PRECIOS: Se lee mucho mejor -->
-                                        <p class="text-xs text-gray-500 m-0">
-                                            {{ formatCurrency(getPrice(limit)) }} por {{ (limit.meta && limit.meta.quantity > 1) ? `cada ${limit.meta.quantity}` : 'c/u' }} / {{ billingPeriod === 'anual' ? 'año' : 'mes' }}
+                                    <div class="min-w-0">
+                                        <p class="m-0 truncate text-sm font-medium text-gray-900 dark:text-white">
+                                            {{ module.name }}
+                                        </p>
+                                        <p class="m-0 mt-0.5 text-2xs font-bold uppercase tracking-widest text-accent-green-strong">
+                                            Incluido
                                         </p>
                                     </div>
-                                    <!-- APLICANDO EL STEP CORRESPONDIENTE A PRODUCTOS (100) Y SERVICIOS (100) -->
-                                    <InputNumber v-if="limit.key !== 'limit_services' || (limit.key === 'limit_services' && selectedModules.includes('module_services'))" v-model="limitValues[limit.key]"
-                                        :min="getMinLimit(limit.key)"
-                                        :step="limit.key === 'limit_products' ? 100 : (limit.key === 'limit_services' ? 100 : 1)"
-                                        showButtons
-                                        buttonLayout="horizontal" decrementButtonClass="p-button-secondary"
-                                        incrementButtonClass="p-button-secondary" incrementIcon="pi pi-plus"
-                                        decrementIcon="pi pi-minus"
-                                        :inputStyle="{width: '5rem', textAlign: 'center'}"
-                                        :disabled="hasPendingPayment"
-                                        />
                                 </div>
                             </div>
-                        </template>
-                    </Card>
-                </div>
+                        </div>
 
-                <!-- Columna de Resumen -->
-                <div class="lg:col-span-1">
-                    <Card class="sticky top-24">
-                        <template #title>Resumen de pago</template>
-                        <template #content>
-                            <div class="space-y-4">
-                                <p v-if="mode === 'upgrade'" class="text-sm text-gray-600 dark:text-gray-300">
-                                    Se te cobrará un monto prorrateado por los <b>{{ remainingDays }} días</b> restantes
-                                    de tu ciclo ({{ currentBillingPeriod }}).
-                                </p>
-                                <p v-else class="text-sm text-gray-600 dark:text-gray-300">
-                                    Total de tu nuevo periodo <b>{{ billingPeriod === 'anual' ? 'anual' : 'mes' }}</b>.
-                                </p>
-
-                                <Divider />
-
-                                <div v-if="itemsForSummary.length > 0"
-                                    class="space-y-2 text-sm max-h-48 overflow-y-auto p-1">
-                                    <div v-for="item in itemsForSummary" :key="item.key" class="flex justify-between items-center">
-                                        <div class="flex flex-col min-w-0">
-                                            <span class="truncate font-medium text-gray-900 dark:text-white">
-                                                {{ item.name }}
-                                                <span v-if="item.quantity > 1 && allLimitItems.some(l => l.key === item.key)" class="text-gray-500 font-normal">
-                                                    (x{{ item.quantity }})
-                                                </span>
-                                            </span>
-                                            <span v-if="parseFloat(item.planItem.monthly_price) === 0" class="text-2xs text-green-600 font-medium">Incluido</span>
-                                        </div>
-                                        <span class="font-mono text-xs text-gray-600 dark:text-gray-400 ml-2 shrink-0">{{ formatCurrency(item.subtotal) }}</span>
-                                    </div>
+                        <!-- Paid modules (checkbox) -->
+                        <div v-if="paidModules.length > 0">
+                            <h3 class="m-0 mb-3 text-2xs font-bold uppercase tracking-widest text-gray-500">
+                                Módulos adicionales
+                            </h3>
+                            <div class="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
+                                <div v-for="module in paidModules" :key="module.key"
+                                    class="flex items-center gap-3 rounded-2xl border p-4 transition-colors"
+                                    :class="selectedModules.includes(module.key)
+                                        ? 'border-accent-orange bg-accent-orange-soft dark:border-accent-orange'
+                                        : 'border-gray-200 dark:border-[#3a3a3a]'">
+                                    <Checkbox v-model="selectedModules" :inputId="module.key" :value="module.key"
+                                        :disabled="(mode === 'upgrade' && activeItemKeys.has(module.key)) || hasPendingPayment" />
+                                    <label :for="module.key" class="min-w-0 flex-grow cursor-pointer">
+                                        <span class="flex items-center gap-2 text-sm font-semibold text-gray-900 dark:text-white">
+                                            <i :class="`pi ${module.meta?.icon} !text-sm text-accent-orange-strong`"
+                                                aria-hidden="true"></i>
+                                            {{ module.name }}
+                                        </span>
+                                        <span class="mt-0.5 block text-sm text-gray-500 dark:text-gray-400">
+                                            {{ formatCurrency(getPrice(module)) }}/{{ billingPeriod === 'anual' ? 'año' : 'mes' }}
+                                        </span>
+                                    </label>
                                 </div>
-                                <p v-else class="text-sm text-center text-gray-500 py-4">
-                                    {{ mode === 'upgrade' ? 'No has añadido items nuevos.' : 'Selecciona tus items.' }}
-                                </p>
+                            </div>
+                        </div>
+                    </FormSectionCard>
 
-                                <Divider />
-                                <div class="flex justify-between items-center font-bold text-lg">
-                                    <span>{{ mode === 'upgrade' ? 'Total a pagar hoy' : 'Total del periodo' }}:</span>
-                                    <span :class="{ 'line-through text-gray-400 text-base font-normal': (billingPeriod === 'mensual' && referrerDiscountAmount > 0) || codeValidation?.valid }">{{ formatCurrency(form.total_amount) }}</span>
-                                </div>
-
-                                <!-- Desglose de descuento continuo por ser referidor -->
-                                <div v-if="billingPeriod === 'mensual' && referrerDiscountAmount > 0" class="bg-purple-50 dark:bg-purple-900/10 border border-purple-100 dark:border-purple-900/30 rounded-2xl p-4 space-y-2">
-                                    <div class="flex justify-between items-center text-sm">
-                                        <span class="text-purple-700 dark:text-purple-300">Descuento por referidos activos ({{ referrerActiveDiscountPct }}%)</span>
-                                        <span class="text-purple-700 dark:text-purple-300 font-medium">-{{ formatCurrency(referrerDiscountAmount) }}</span>
-                                    </div>
-                                    <Divider class="!my-2" v-if="!codeValidation?.valid" />
-                                    <div v-if="!codeValidation?.valid" class="flex justify-between items-center font-bold text-lg">
-                                        <span class="text-purple-800 dark:text-purple-200">Total con descuento</span>
-                                        <span class="text-purple-800 dark:text-purple-200">{{ formatCurrency(totalAfterReferrerDiscount) }}</span>
-                                    </div>
-                                </div>
-
-                                <!-- Mensaje informativo: descuento solo en mensual -->
-                                <div v-if="billingPeriod === 'anual' && referrerActiveDiscountPct > 0" class="bg-purple-50 dark:bg-purple-900/10 border border-purple-100 dark:border-purple-900/30 rounded-2xl p-4">
-                                    <div class="flex items-start gap-3">
-                                        <i class="pi pi-info-circle mt-0.5 !text-sm text-purple-500"></i>
-                                        <div>
-                                            <p class="text-xs font-medium text-purple-800 dark:text-purple-200 m-0">Descuento por referido no aplica en pago anual</p>
-                                            <p class="text-xs text-purple-600 dark:text-purple-400 m-0 mt-1 leading-relaxed">
-                                                Tienes un {{ referrerActiveDiscountPct }}% de descuento por tus referidos activos, pero solo está disponible en pagos mensuales, ya que tus referidos podrían no renovar mes con mes y perderías el beneficio. Cambia a pago mensual para aprovecharlo.
-                                            </p>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <!-- Desglose de descuento por referido -->
-                                <div v-if="codeValidation?.valid && referralDiscountAmount > 0" class="bg-green-50 dark:bg-green-900/10 border border-green-100 dark:border-green-900/30 rounded-2xl p-4 space-y-2">
-                                    <div class="flex justify-between items-center text-sm">
-                                        <span class="text-green-700 dark:text-green-300">Descuento por referido ({{ codeValidation.discount_pct }}%)</span>
-                                        <span class="text-green-700 dark:text-green-300 font-medium">-{{ formatCurrency(referralDiscountAmount) }}</span>
-                                    </div>
-                                    <Divider class="!my-2" />
-                                    <div class="flex justify-between items-center font-bold text-lg">
-                                        <span class="text-green-800 dark:text-green-200">Total con descuento</span>
-                                        <span class="text-green-800 dark:text-green-200">{{ formatCurrency(finalAmountWithReferral) }}</span>
-                                    </div>
-                                </div>
-
-                                <!-- --- CAMPO DE CÓDIGO DE REFERIDO --- -->
-                                <div v-if="isFirstPayment && !hasSavedReferral" class="mt-4 space-y-2">
-                                    <Divider />
-                                    <div class="flex flex-col gap-1.5">
-                                        <label class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">¿Tienes un código de referido?</label>
-                                        <div class="relative">
-                                            <InputText
-                                                v-model="form.referral_code"
-                                                placeholder="EZY-XXXXXX"
-                                                maxlength="12"
-                                                class="w-full"
-                                                :disabled="hasPendingPayment"
-                                                />
-                                            <i v-if="validatingCode" class="pi pi-spin pi-spinner !text-sm text-gray-400 absolute right-3 top-1/2 -translate-y-1/2"></i>
-                                        </div>
-                                        <!-- Feedback de validación -->
-                                        <div v-if="validatingCode" class="flex items-center gap-2 text-xs text-gray-500">
-                                            <i class="pi pi-spin pi-spinner !text-xs"></i>
-                                            <span>Verificando código...</span>
-                                        </div>
-                                        <div v-else-if="codeValidation" class="flex items-center gap-2 text-xs" :class="codeValidation.valid ? 'text-green-600 dark:text-green-400' : 'text-red-500 dark:text-red-400'">
-                                            <i :class="codeValidation.valid ? 'pi pi-check-circle !text-xs' : 'pi pi-times-circle !text-xs'"></i>
-                                            <span>{{ codeValidation.message }}</span>
-                                        </div>
-                                        <InputError :message="form.errors.referral_code" />
-                                    </div>
-                                </div>
-
-                                <!-- Cupón guardado en el registro (se aplica solo) -->
-                                <div v-else-if="isFirstPayment && hasSavedReferral" class="mt-4">
-                                    <Divider />
-                                    <div class="flex items-start gap-3 bg-green-50 dark:bg-green-900/10 border border-green-100 dark:border-green-900/30 rounded-2xl p-4">
-                                        <i class="pi pi-gift !text-base text-green-600 dark:text-green-400 mt-0.5"></i>
-                                        <div>
-                                            <p class="text-sm font-medium text-green-800 dark:text-green-200 m-0">Cupón de referido {{ pendingReferralCode }}</p>
-                                            <p class="text-xs text-green-700 dark:text-green-300 m-0 mt-1">
-                                                Lo guardaste al crear tu cuenta y se aplicará automáticamente en este pago
-                                                ({{ pendingReferralDiscountPct }}% de descuento).
-                                            </p>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <!-- --- INICIO SECCIÓN DE PAGO --- -->
-                                <Divider />
-                                <h5 class="font-semibold text-gray-800 dark:text-gray-200 pt-2">Método de pago</h5>
-
-                                <SelectButton v-model="form.payment_method"
-                                    :options="[
-                                        { label: 'Mercado Pago', value: 'mercadopago' },
-                                        { label: 'Transferencia Bancaria', value: 'transferencia' },
-                                    ]"
-                                    optionLabel="label" optionValue="value" aria-labelledby="payment-method"
-                                    class="w-full" />
-
-                                <!-- Detalles para Mercado Pago -->
-                                <div v-if="form.payment_method === 'mercadopago'" class="mt-4">
-                                    <Message severity="info" :closable="false">
-                                        <div class="flex items-center gap-3">
-                                            <img src="/images/Mercado_Pago_logo.webp" alt="Mercado Pago" class="h-14 w-auto">
-                                            <span>Serás redirigido a Mercado Pago para completar tu pago de forma segura con tarjeta de crédito, débito o efectivo en tiendas de conveniencia.</span>
-                                        </div>
-                                    </Message>
-                                    <p class="text-xs text-gray-500 dark:text-gray-400 mt-2">
-                                        Tu suscripción se activará automáticamente una vez que el pago sea confirmado por Mercado Pago.
+                    <FormSectionCard title="Límites" description="Ajusta cuántos registros puede manejar tu cuenta.">
+                        <div class="flex flex-col gap-4">
+                            <div v-for="limit in allLimitItems" :key="limit.key"
+                                class="flex flex-col gap-3 border-b border-gray-200 pb-4 last:border-b-0 last:pb-0 sm:flex-row sm:items-center sm:justify-between dark:border-[#3a3a3a]">
+                                <div class="min-w-0">
+                                    <p class="m-0 text-sm font-semibold text-gray-900 dark:text-white">{{ limit.name }}</p>
+                                    <p class="m-0 mt-0.5 text-sm text-gray-500 dark:text-gray-400">
+                                        {{ formatCurrency(getPrice(limit)) }} por
+                                        {{ (limit.meta && limit.meta.quantity > 1) ? `cada ${limit.meta.quantity}` : 'c/u' }}
+                                        / {{ billingPeriod === 'anual' ? 'año' : 'mes' }}
                                     </p>
                                 </div>
 
-                                <!-- Detalles para Transferencia -->
-                                <div v-if="form.payment_method === 'transferencia'" class="mt-4 space-y-4">
-                                    <Message severity="info" :closable="false">
-                                        Realiza tu pago a cualquiera de las siguientes cuentas y sube tu comprobante.
-                                    </Message>
+                                <InputNumber
+                                    v-if="limit.key !== 'limit_services' || (limit.key === 'limit_services' && selectedModules.includes('module_services'))"
+                                    v-model="limitValues[limit.key]" :min="getMinLimit(limit.key)"
+                                    :step="limit.key === 'limit_products' ? 100 : (limit.key === 'limit_services' ? 100 : 1)"
+                                    showButtons buttonLayout="horizontal" decrementButtonClass="p-button-secondary"
+                                    incrementButtonClass="p-button-secondary" incrementIcon="pi pi-plus"
+                                    decrementIcon="pi pi-minus" :inputStyle="{ width: '5rem', textAlign: 'center' }"
+                                    :disabled="hasPendingPayment" />
+                            </div>
+                        </div>
+                    </FormSectionCard>
+                </div>
+                <div class="space-y-4 lg:col-span-1 lg:space-y-5">
+                    <div class="space-y-4 lg:sticky lg:top-24 lg:space-y-5">
+                        <FormSectionCard title="Resumen de pago"
+                            description="Revisa los conceptos que se cobrarán en este periodo.">
+                            <p v-if="mode === 'upgrade'" class="m-0 text-sm text-gray-700 dark:text-gray-300">
+                                Se te cobrará un monto prorrateado por los
+                                <strong class="font-semibold text-gray-900 dark:text-white">{{ remainingDays }} días</strong>
+                                restantes de tu ciclo ({{ currentBillingPeriod }}).
+                            </p>
+                            <p v-else class="m-0 text-sm text-gray-700 dark:text-gray-300">
+                                Total de tu nuevo periodo
+                                <strong class="font-semibold text-gray-900 dark:text-white">
+                                    {{ billingPeriod === 'anual' ? 'anual' : 'mensual' }}
+                                </strong>.
+                            </p>
 
-                                    <!-- Cuentas Bancarias del Admin -->
-                                    <Accordion :activeIndex="0">
-                                        <AccordionPanel v-for="account in ourBankAccounts" :key="account.id" :value="account.id">
-                                            <AccordionHeader>
-                                                <span class="flex items-center gap-2 w-full">
-                                                    <i class="pi pi-building-columns"></i>
-                                                    <span>{{ account.bank_name }}</span>
-                                                </span>
-                                            </AccordionHeader>
-                                            <AccordionContent>
-                                                <ul class="space-y-2 text-sm text-gray-700 dark:text-gray-300">
-                                                    <li><strong>Titular:</strong> {{ account.owner_name }}</li>
-                                                    <li><strong>No. Cuenta:</strong> {{ account.account_number }}</li>
-                                                    <li v-if="account.clabe"><strong>CLABE:</strong> {{ account.clabe }}
-                                                    </li>
-                                                    <li v-if="account.card_number"><strong>No. Tarjeta:</strong> {{
-                                                        account.card_number }}</li>
-                                                </ul>
-                                            </AccordionContent>
-                                        </AccordionPanel>
-                                    </Accordion>
+                            <Divider />
 
-                                    <!-- --- INICIO: REGISTRO DE GASTO --- -->
-                                    <div class="space-y-4 border-t dark:border-gray-700 pt-4">
-                                        <h5 class="font-semibold text-sm">Registrar Gasto (Opcional)</h5>
-                                        <p class="text-xs text-gray-500 -mt-3">
+                            <div v-if="itemsForSummary.length > 0"
+                                class="flex max-h-52 flex-col gap-2 overflow-y-auto pr-1">
+                                <div v-for="item in itemsForSummary" :key="item.key"
+                                    class="flex items-center justify-between gap-3">
+                                    <div class="flex min-w-0 flex-col">
+                                        <span class="truncate text-sm font-medium text-gray-900 dark:text-white">
+                                            {{ item.name }}
+                                            <span
+                                                v-if="item.quantity > 1 && allLimitItems.some(l => l.key === item.key)"
+                                                class="font-normal text-gray-500">
+                                                (x{{ item.quantity }})
+                                            </span>
+                                        </span>
+                                        <span v-if="parseFloat(item.planItem.monthly_price) === 0"
+                                            class="text-2xs font-bold uppercase tracking-widest text-accent-green-strong">
+                                            Incluido
+                                        </span>
+                                    </div>
+                                    <span class="shrink-0 font-mono text-sm text-gray-600 dark:text-gray-400">
+                                        {{ formatCurrency(item.subtotal) }}
+                                    </span>
+                                </div>
+                            </div>
+                            <p v-else class="m-0 py-4 text-center text-sm text-gray-500 dark:text-gray-400">
+                                {{ mode === 'upgrade' ? 'No has añadido items nuevos.' : 'Selecciona tus items.' }}
+                            </p>
+
+                            <Divider />
+
+                            <div class="flex items-center justify-between gap-3">
+                                <span class="m-0 text-sm text-gray-500 dark:text-gray-400">
+                                    {{ mode === 'upgrade' ? 'Total a pagar hoy' : 'Total del periodo' }}
+                                </span>
+                                <span class="text-2xl font-light tracking-tight text-gray-900 dark:text-white"
+                                    :class="{ 'text-base font-normal text-gray-500 line-through': (billingPeriod === 'mensual' && referrerDiscountAmount > 0) || codeValidation?.valid }">
+                                    {{ formatCurrency(form.total_amount) }}
+                                </span>
+                            </div>
+
+                            <!-- Ongoing referral discount -->
+                            <div v-if="billingPeriod === 'mensual' && referrerDiscountAmount > 0"
+                                class="mt-3 space-y-2 rounded-2xl border border-accent-purple-soft bg-accent-purple-soft p-4 dark:border-purple-900/30 dark:bg-purple-900/10">
+                                <div class="flex items-center justify-between gap-3 text-sm">
+                                    <span class="text-accent-purple-strong">
+                                        Descuento por referidos activos ({{ referrerActiveDiscountPct }}%)
+                                    </span>
+                                    <span class="font-semibold text-accent-purple-strong">
+                                        -{{ formatCurrency(referrerDiscountAmount) }}
+                                    </span>
+                                </div>
+                                <template v-if="!codeValidation?.valid">
+                                    <Divider class="!my-2" />
+                                    <div class="flex items-center justify-between gap-3">
+                                        <span class="text-sm font-semibold text-accent-purple-strong">
+                                            Total con descuento
+                                        </span>
+                                        <span class="text-lg font-light tracking-tight text-accent-purple-strong">
+                                            {{ formatCurrency(totalAfterReferrerDiscount) }}
+                                        </span>
+                                    </div>
+                                </template>
+                            </div>
+
+                            <!-- Referral discount only applies to monthly billing -->
+                            <div v-if="billingPeriod === 'anual' && referrerActiveDiscountPct > 0"
+                                class="mt-3 flex items-start gap-3 rounded-2xl border border-accent-purple-soft bg-accent-purple-soft p-4 dark:border-purple-900/30 dark:bg-purple-900/10">
+                                <i class="pi pi-info-circle mt-0.5 !text-sm text-accent-purple-strong" aria-hidden="true"></i>
+                                <div>
+                                    <p class="m-0 text-sm font-semibold text-accent-purple-strong">
+                                        Descuento por referido no aplica en pago anual
+                                    </p>
+                                    <p class="m-0 mt-1 text-sm leading-relaxed text-accent-purple-strong">
+                                        Tienes un {{ referrerActiveDiscountPct }}% de descuento por tus referidos activos,
+                                        pero solo está disponible en pagos mensuales, ya que tus referidos podrían no
+                                        renovar mes con mes y perderías el beneficio. Cambia a pago mensual para
+                                        aprovecharlo.
+                                    </p>
+                                </div>
+                            </div>
+
+                            <!-- Referral code discount -->
+                            <div v-if="codeValidation?.valid && referralDiscountAmount > 0"
+                                class="mt-3 space-y-2 rounded-2xl border border-accent-green-soft bg-accent-green-soft p-4 dark:border-green-900/30 dark:bg-green-900/10">
+                                <div class="flex items-center justify-between gap-3 text-sm">
+                                    <span class="text-accent-green-strong">
+                                        Descuento por referido ({{ codeValidation.discount_pct }}%)
+                                    </span>
+                                    <span class="font-semibold text-accent-green-strong">
+                                        -{{ formatCurrency(referralDiscountAmount) }}
+                                    </span>
+                                </div>
+                                <Divider class="!my-2" />
+                                <div class="flex items-center justify-between gap-3">
+                                    <span class="text-sm font-semibold text-accent-green-strong">Total con descuento</span>
+                                    <span class="text-lg font-light tracking-tight text-accent-green-strong">
+                                        {{ formatCurrency(finalAmountWithReferral) }}
+                                    </span>
+                                </div>
+                            </div>
+
+                            <!-- Referral code field (first payment only) -->
+                            <div v-if="isFirstPayment && !hasSavedReferral" class="mt-4">
+                                <Divider />
+                                <div class="flex flex-col gap-1.5">
+                                    <label class="m-0 text-2xs font-bold uppercase tracking-widest text-gray-500">
+                                        ¿Tienes un código de referido?
+                                    </label>
+                                    <div class="relative">
+                                        <InputText v-model="form.referral_code" placeholder="EZY-XXXXXX" maxlength="12"
+                                            class="w-full" :disabled="hasPendingPayment" />
+                                        <i v-if="validatingCode"
+                                            class="pi pi-spin pi-spinner absolute right-3 top-1/2 -translate-y-1/2 !text-sm text-gray-400"
+                                            aria-hidden="true"></i>
+                                    </div>
+                                    <div v-if="validatingCode" class="flex items-center gap-2 text-sm text-gray-500">
+                                        <i class="pi pi-spin pi-spinner !text-xs" aria-hidden="true"></i>
+                                        <span>Verificando código...</span>
+                                    </div>
+                                    <div v-else-if="codeValidation" class="flex items-center gap-2 text-sm"
+                                        :class="codeValidation.valid ? 'text-accent-green-strong' : 'text-red-600'">
+                                        <i :class="codeValidation.valid ? 'pi pi-check-circle' : 'pi pi-times-circle'"
+                                            class="!text-xs" aria-hidden="true"></i>
+                                        <span>{{ codeValidation.message }}</span>
+                                    </div>
+                                    <InputError :message="form.errors.referral_code" />
+                                </div>
+                            </div>
+
+                            <!-- Saved coupon applied automatically -->
+                            <div v-else-if="isFirstPayment && hasSavedReferral" class="mt-4">
+                                <Divider />
+                                <div
+                                    class="flex items-start gap-3 rounded-2xl border border-accent-green-soft bg-accent-green-soft p-4 dark:border-green-900/30 dark:bg-green-900/10">
+                                    <i class="pi pi-gift mt-0.5 !text-base text-accent-green-strong" aria-hidden="true"></i>
+                                    <div>
+                                        <p class="m-0 text-sm font-semibold text-accent-green-strong">
+                                            Cupón de referido {{ pendingReferralCode }}
+                                        </p>
+                                        <p class="m-0 mt-1 text-sm text-accent-green-strong">
+                                            Lo guardaste al crear tu cuenta y se aplicará automáticamente en este pago
+                                            ({{ pendingReferralDiscountPct }}% de descuento).
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+                        </FormSectionCard>
+                        <FormSectionCard title="Método de pago"
+                            description="Elige cómo quieres cubrir el monto de tu suscripción.">
+                            <SelectButton v-model="form.payment_method"
+                                :options="[
+                                    { label: 'Mercado Pago', value: 'mercadopago' },
+                                    { label: 'Transferencia bancaria', value: 'transferencia' },
+                                ]"
+                                optionLabel="label" optionValue="value" aria-labelledby="payment-method"
+                                class="w-full" />
+
+                            <!-- Mercado Pago -->
+                            <div v-if="form.payment_method === 'mercadopago'" class="mt-4 flex flex-col gap-3">
+                                <Message severity="info" :closable="false" class="!rounded-2xl">
+                                    <div class="flex items-center gap-3">
+                                        <img src="/images/Mercado_Pago_logo.webp" alt="Mercado Pago" class="h-12 w-auto">
+                                        <span class="text-sm">
+                                            Serás redirigido a Mercado Pago para completar tu pago de forma segura con
+                                            tarjeta de crédito, débito o efectivo en tiendas de conveniencia.
+                                        </span>
+                                    </div>
+                                </Message>
+                                <p class="m-0 text-sm text-gray-500 dark:text-gray-400">
+                                    Tu suscripción se activará automáticamente una vez que el pago sea confirmado
+                                    por Mercado Pago.
+                                </p>
+                            </div>
+
+                            <!-- Bank transfer -->
+                            <div v-if="form.payment_method === 'transferencia'" class="mt-4 flex flex-col gap-4">
+                                <Message severity="info" :closable="false" class="!rounded-2xl">
+                                    Realiza tu pago a cualquiera de las siguientes cuentas y sube tu comprobante.
+                                </Message>
+
+                                <Accordion :activeIndex="0">
+                                    <AccordionPanel v-for="account in ourBankAccounts" :key="account.id"
+                                        :value="account.id">
+                                        <AccordionHeader>
+                                            <span class="flex w-full items-center gap-2">
+                                                <i class="pi pi-building-columns !text-sm" aria-hidden="true"></i>
+                                                <span class="text-sm font-semibold">{{ account.bank_name }}</span>
+                                            </span>
+                                        </AccordionHeader>
+                                        <AccordionContent>
+                                            <ul class="m-0 list-none space-y-2 p-0 text-sm text-gray-700 dark:text-gray-300">
+                                                <li><strong class="font-semibold">Titular:</strong> {{ account.owner_name }}</li>
+                                                <li><strong class="font-semibold">No. de cuenta:</strong> {{ account.account_number }}</li>
+                                                <li v-if="account.clabe">
+                                                    <strong class="font-semibold">CLABE:</strong> {{ account.clabe }}
+                                                </li>
+                                                <li v-if="account.card_number">
+                                                    <strong class="font-semibold">No. de tarjeta:</strong> {{ account.card_number }}
+                                                </li>
+                                            </ul>
+                                        </AccordionContent>
+                                    </AccordionPanel>
+                                </Accordion>
+
+                                <!-- Optional expense registration -->
+                                <div class="flex flex-col gap-4 border-t border-gray-200 pt-4 dark:border-[#3a3a3a]">
+                                    <div>
+                                        <h3 class="m-0 text-sm font-semibold text-gray-900 dark:text-white">
+                                            Registrar gasto (opcional)
+                                        </h3>
+                                        <p class="m-0 mt-1 text-sm text-gray-500 dark:text-gray-400">
                                             Selecciona la cuenta de la que transferiste para registrar el gasto
                                             automáticamente.
                                         </p>
-
-                                        <!-- Selector de Cuenta Bancaria del Usuario -->
-                                        <div class="flex flex-col gap-2">
-                                            <label for="bank_account_id" class="text-sm font-medium">Cuenta de
-                                                origen</label>
-                                            <Select v-model="form.bank_account_id" :options="userBankAccounts"
-                                                optionLabel="account_name" optionValue="id"
-                                                placeholder="Selecciona una cuenta" class="w-full" showClear
-                                                :invalid="!!form.errors.bank_account_id"
-                                                :disabled="hasPendingPayment">
-                                                <template #option="{ option }">
-                                                    <div class="flex flex-col">
-                                                        <span>{{ option.account_name }}</span>
-                                                        <small class="text-gray-500">{{ option.bank_name }}</small>
-                                                    </div>
-                                                </template>
-                                            </Select>
-                                            <InputError :message="form.errors.bank_account_id" />
-                                        </div>
-
-                                        <!-- Selector de Categoría de Gasto (condicional) -->
-                                        <div v-if="form.bank_account_id" class="flex flex-col gap-2">
-                                            <label for="expense_category_id" class="text-sm font-medium">Categoría del
-                                                gasto *</label>
-                                            <Select v-model="form.expense_category_id" :options="expenseCategories"
-                                                optionLabel="name" optionValue="id"
-                                                placeholder="Selecciona una categoría" class="w-full"
-                                                :invalid="!!form.errors.expense_category_id"
-                                                :disabled="hasPendingPayment" />
-                                            <InputError :message="form.errors.expense_category_id" />
-                                        </div>
                                     </div>
 
-                                    <!-- Subida de Comprobante -->
-                                    <div class="border-t dark:border-gray-700 pt-4">
-                                        <h5 class="font-semibold mb-2 text-sm">Sube tu comprobante*</h5>
-                                        <FileUpload name="proof_of_payment" @select="onFileSelect"
-                                            @remove="onFileRemove" :showUploadButton="false" :showCancelButton="false"
-                                            :multiple="false" accept="image/*,application/pdf" :maxFileSize="10000000"
-                                            :disabled="hasPendingPayment">
-                                            <template #empty>
-                                                <p class="text-sm text-center text-gray-500 p-4">Arrastra y suelta tu
-                                                    archivo (PDF, JPG, PNG).</p>
+                                    <div class="flex flex-col gap-1.5">
+                                        <label for="bank_account_id"
+                                            class="m-0 text-2xs font-bold uppercase tracking-widest text-gray-500">
+                                            Cuenta de origen
+                                        </label>
+                                        <Select v-model="form.bank_account_id" :options="userBankAccounts"
+                                            optionLabel="account_name" optionValue="id"
+                                            placeholder="Selecciona una cuenta" class="w-full" showClear
+                                            :invalid="!!form.errors.bank_account_id" :disabled="hasPendingPayment">
+                                            <template #option="{ option }">
+                                                <div class="flex flex-col">
+                                                    <span>{{ option.account_name }}</span>
+                                                    <small class="text-gray-500">{{ option.bank_name }}</small>
+                                                </div>
                                             </template>
-                                        </FileUpload>
-                                        <InputError :message="form.errors.proof_of_payment" />
+                                        </Select>
+                                        <InputError :message="form.errors.bank_account_id" />
+                                    </div>
+
+                                    <div v-if="form.bank_account_id" class="flex flex-col gap-1.5">
+                                        <label for="expense_category_id"
+                                            class="m-0 text-2xs font-bold uppercase tracking-widest text-gray-500">
+                                            Categoría del gasto *
+                                        </label>
+                                        <Select v-model="form.expense_category_id" :options="expenseCategories"
+                                            optionLabel="name" optionValue="id"
+                                            placeholder="Selecciona una categoría" class="w-full"
+                                            :invalid="!!form.errors.expense_category_id" :disabled="hasPendingPayment" />
+                                        <InputError :message="form.errors.expense_category_id" />
                                     </div>
                                 </div>
-                                <!-- --- FIN SECCIÓN DE PAGO --- -->
 
-                                <Button v-if="isRetry && !hasPendingPayment" @click="confirmRevert" label="Cancelar y volver al plan anterior"
-                                    severity="danger" outlined class="w-full mt-2" />
-
-                                <Button @click="submit"
-                                    :disabled="form.items.length === 0 || form.processing || form.total_amount <= 0 || (form.payment_method === 'transferencia' && !form.proof_of_payment) || hasPendingPayment || (form.bank_account_id && !form.expense_category_id)"
-                                    :loading="form.processing"
-                                    class="w-full mt-2"
-                                    v-tooltip.bottom="(form.bank_account_id && !form.expense_category_id) ? 'Debes seleccionar una categoría de gasto si seleccionaste una cuenta' : ''"
-                                    >
-                                    <template v-if="form.payment_method === 'mercadopago'">
-                                        <span class="ml-2">Pagar con Mercado Pago</span>
-                                    </template>
-                                    <template v-else>
-                                        {{ isRetry ? 'Reintentar pago' : (mode === 'renew' ? 'Confirmar y pagar' : 'Enviar comprobante') }}
-                                    </template>
-                                </Button>
+                                <!-- Payment proof upload -->
+                                <div class="flex flex-col gap-3 border-t border-gray-200 pt-4 dark:border-[#3a3a3a]">
+                                    <label class="m-0 text-2xs font-bold uppercase tracking-widest text-gray-500">
+                                        Comprobante de pago *
+                                    </label>
+                                    <FileUpload name="proof_of_payment" @select="onFileSelect" @remove="onFileRemove"
+                                        :showUploadButton="false" :showCancelButton="false" :multiple="false"
+                                        accept="image/*,application/pdf" :maxFileSize="10000000"
+                                        :disabled="hasPendingPayment">
+                                        <template #empty>
+                                            <p class="m-0 p-4 text-center text-sm text-gray-500 dark:text-gray-400">
+                                                Arrastra y suelta tu archivo (PDF, JPG, PNG).
+                                            </p>
+                                        </template>
+                                    </FileUpload>
+                                    <InputError :message="form.errors.proof_of_payment" />
+                                </div>
                             </div>
-                        </template>
-                    </Card>
+
+                            <Button v-if="isRetry && !hasPendingPayment" @click="confirmRevert"
+                                label="Cancelar y volver al plan anterior" icon="pi pi-times" severity="danger"
+                                outlined class="mt-4 w-full !rounded-full" />
+
+                            <Button @click="submit" :disabled="!canSubmit" :loading="form.processing"
+                                v-tooltip.bottom="submitBlockedReason" class="mt-4 w-full !rounded-full">
+                                <template v-if="form.payment_method === 'mercadopago'">
+                                    <span>Pagar con Mercado Pago</span>
+                                </template>
+                                <template v-else>
+                                    {{ isRetry ? 'Reintentar pago' : (mode === 'renew' ? 'Confirmar y pagar' : 'Enviar comprobante') }}
+                                </template>
+                            </Button>
+                        </FormSectionCard>
+                    </div>
                 </div>
             </div>
         </div>

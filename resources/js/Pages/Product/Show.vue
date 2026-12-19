@@ -2,13 +2,13 @@
 import { ref, computed } from 'vue';
 import { Head, router, Link, usePage } from '@inertiajs/vue3';
 import AppLayout from '@/Layouts/AppLayout.vue';
-import { useConfirm } from "primevue/useconfirm";
+import { useConfirm } from 'primevue/useconfirm';
 import ManageStockModal from './Partials/ManageStockModal.vue';
 import AdjustLayawayStockModal from './Partials/AdjustLayawayStockModal.vue';
 import PrintModal from '@/Components/PrintModal.vue';
+import FormSectionCard from '@/Components/Forms/FormSectionCard.vue';
 import { usePermissions } from '@/Composables';
 
-// --- Importación de Nuevos Componentes Parciales ---
 import ProductOverviewCard from './Partials/ProductOverviewCard.vue';
 import ProductInventoryCard from './Partials/ProductInventoryCard.vue';
 import ProductPromotionsCard from './Partials/ProductPromotionsCard.vue';
@@ -30,7 +30,7 @@ const hasOnlineStore = computed(() => usePage().props.auth.active_modules?.inclu
 const showManageStockModal = ref(false);
 const showAdjustLayawayModal = ref(false);
 
-// --- Lógica del Modal de Impresión ---
+// --- Label printing modal ---
 const isPrintModalVisible = ref(false);
 const printDataSource = ref(null);
 
@@ -41,13 +41,12 @@ const openPrintModal = () => {
     };
     isPrintModalVisible.value = true;
 };
-// --- Fin de la lógica de impresión ---
 
-// --- Helpers para Tipo de Producto ---
+// --- Product type helpers ---
 const isVariantProduct = computed(() => props.product.product_attributes && props.product.product_attributes.length > 0);
 const isComposite = computed(() => props.product.components && props.product.components.length > 0);
 
-// --- Lógica para Menú de Acciones ---
+// --- Action menu ---
 const actionMenu = ref(null);
 
 const actionItems = ref([
@@ -79,162 +78,140 @@ const deleteProduct = () => {
         }
     });
 };
+
+const formatCurrency = (value) => new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN' }).format(value);
 </script>
 
 <template>
     <Head :title="`Producto: ${product.name}`" />
     <AppLayout>
-        <div class="p-4 md:p-6 lg:p-8 max-w-[1600px] mx-auto space-y-6">
+        <div class="mx-auto max-w-6xl space-y-5 p-4 md:p-6 lg:p-8">
+            <header
+                class="flex flex-col gap-5 rounded-3xl border border-gray-200 bg-white p-5 md:flex-row md:items-center md:justify-between md:p-6 dark:border-[#3a3a3a] dark:bg-[#232323]">
+                <div class="flex min-w-0 items-center gap-4">
+                    <div
+                        class="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-accent-orange-soft text-accent-orange-strong">
+                        <i class="pi pi-box !text-xl" aria-hidden="true"></i>
+                    </div>
 
-            <!-- Breadcrumb / Botón de regreso -->
-            <div class="flex items-center">
-                <Link :href="route('products.index')" class="inline-flex items-center gap-2 text-2xs uppercase tracking-widest font-bold text-gray-500 hover:text-gray-900 dark:hover:text-white transition-colors">
-                    <i class="pi pi-arrow-left !text-2xs"></i> Volver al catálogo de productos
-                </Link>
-            </div>
+                    <div class="min-w-0">
+                        <h1 class="m-0 truncate text-3xl font-light tracking-tight text-gray-900 md:text-4xl dark:text-white">
+                            {{ product.name }}
+                        </h1>
 
-            <!-- Header de la página al estilo Tesla UI -->
-            <div class="bg-white dark:bg-[#232323] p-6 lg:p-8 rounded-3xl border border-gray-100 dark:border-[#3a3a3a] flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
-                <div>
-                    <h1 class="text-3xl md:text-4xl font-light tracking-tight text-gray-900 dark:text-white m-0">{{ product.name }}</h1>
-                    <div class="flex items-center gap-4 mt-3 flex-wrap">
-                        <p class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0 flex items-center gap-2">
-                            <span class="w-1.5 h-1.5 rounded-full" :class="product.show_in_pos ? 'bg-blue-500 shadow-[0_0_8px_rgba(59,130,246,0.8)] animate-pulse' : 'bg-gray-400 dark:bg-gray-600'"></span>
-                            {{ product.show_in_pos ? 'Visible en POS' : 'Insumo interno' }}
-                        </p>
+                        <div class="mt-2 flex flex-wrap items-center gap-x-4 gap-y-2">
+                            <p class="m-0 flex items-center gap-2 text-2xs font-bold uppercase tracking-widest text-gray-500">
+                                <span class="h-1.5 w-1.5 rounded-full"
+                                    :class="product.show_in_pos ? 'animate-pulse bg-accent-green-strong' : 'bg-gray-400 dark:bg-gray-600'"></span>
+                                {{ product.show_in_pos ? 'Visible en POS' : 'Insumo interno' }}
+                            </p>
 
-                        <span class="text-gray-300 dark:text-gray-700 hidden sm:block">|</span>
+                            <div class="flex items-center gap-2">
+                                <span class="text-2xs font-bold uppercase tracking-widest text-gray-500">Categoría</span>
+                                <span class="text-sm font-medium text-gray-900 dark:text-gray-100">
+                                    {{ product.category?.name || 'Sin categoría' }}
+                                </span>
+                            </div>
 
-                        <div class="flex items-center gap-2">
-                            <span class="text-2xs uppercase tracking-widest font-bold text-gray-400 m-0">Categoría:</span>
-                            <span class="text-xs font-medium text-gray-900 dark:text-gray-100">{{ product.category?.name || 'Sin categoría' }}</span>
-                        </div>
+                            <div v-if="hasOnlineStore && product.show_online" class="flex items-center gap-2">
+                                <span class="text-2xs font-bold uppercase tracking-widest text-gray-500">Tienda en línea</span>
+                                <span class="flex items-center gap-1 text-sm font-medium text-accent-green-strong">
+                                    <span class="h-1.5 w-1.5 rounded-full bg-accent-green-strong" />
+                                    Visible
+                                </span>
+                            </div>
 
-                        <span class="text-gray-300 dark:text-gray-700 hidden sm:block">|</span>
-
-                        <div v-if="hasOnlineStore && product.show_online" class="flex items-center gap-2">
-                            <span class="text-2xs uppercase tracking-widest font-bold text-gray-400 m-0">Tienda en línea:</span>
-                            <span class="text-xs font-medium text-green-600 dark:text-green-400 flex items-center gap-1">
-                                <span class="w-1.5 h-1.5 rounded-full bg-green-500" />
-                                Visible
-                            </span>
-                        </div>
-
-                        <span v-if="hasOnlineStore && product.show_online" class="text-gray-300 dark:text-gray-700 hidden sm:block">|</span>
-
-                        <div v-if="hasOnlineStore && product.is_featured" class="flex items-center gap-2">
-                            <i class="pi pi-star-fill text-yellow-500 !text-xs" />
-                            <span class="text-xs font-medium text-yellow-600 dark:text-yellow-400">Destacado</span>
+                            <div v-if="hasOnlineStore && product.is_featured" class="flex items-center gap-2">
+                                <i class="pi pi-star-fill !text-xs text-yellow-500" aria-hidden="true"></i>
+                                <span class="text-sm font-medium text-gray-700 dark:text-gray-300">Destacado</span>
+                            </div>
                         </div>
                     </div>
                 </div>
 
-                <div class="w-full md:w-auto shrink-0">
-                    <Button label="Opciones" icon="pi pi-chevron-down" iconPos="right" @click="toggleActionMenu" severity="secondary" outlined class="!uppercase !tracking-widest !text-xs !font-bold w-full md:w-auto" />
+                <div class="flex flex-col gap-2 sm:flex-row md:shrink-0">
+                    <Link :href="route('products.index')"
+                        class="flex items-center justify-center gap-2 rounded-full px-4 py-2 text-sm font-semibold text-gray-600 no-underline transition-colors hover:text-accent-orange-strong dark:text-gray-400">
+                        <i class="pi pi-arrow-left !text-xs" aria-hidden="true"></i>
+                        Volver al catálogo
+                    </Link>
+
+                    <Button label="Opciones" icon="pi pi-chevron-down" iconPos="right" severity="secondary"
+                        outlined @click="toggleActionMenu" class="w-full !rounded-full sm:w-auto" />
                     <Menu ref="actionMenu" :model="actionItems" :popup="true" />
                 </div>
-            </div>
+            </header>
 
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-
-            <!-- COLUMNA IZQUIERDA: Galería e Info Rápida -->
-            <div class="lg:col-span-3">
-                <ProductOverviewCard
-                    :product="product"
-                    :isComposite="isComposite"
-                    :isVariantProduct="isVariantProduct"
-                    :hasPosAccess="hasPermission('pos.access')"
-                    :canSeeCostPrice="hasPermission('products.see_cost_price')"
-                    @print="openPrintModal"
-                />
-            </div>
-
-            <!-- COLUMNA DERECHA: Inventario, Descripción, Promociones y Layouts -->
-            <div class="lg:col-span-9 space-y-6">
-
-                <!-- Sección: Descripción (Minimalista) -->
-                <div v-if="product.description" class="bg-white dark:bg-[#232323] p-6 rounded-3xl border border-gray-100 dark:border-[#3a3a3a]">
-                    <h3 class="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-3 m-0 flex items-center gap-2">
-                        <i class="pi pi-align-left text-gray-400"></i> Descripción del producto
-                    </h3>
-                    <div class="prose prose-sm prose-gray dark:prose-invert max-w-none text-gray-600 dark:text-gray-400 leading-relaxed" v-html="product.description"></div>
+            <div class="grid grid-cols-1 items-start gap-4 lg:grid-cols-12 lg:gap-5">
+                <div class="lg:col-span-4 xl:col-span-3">
+                    <ProductOverviewCard :product="product" :isComposite="isComposite" :isVariantProduct="isVariantProduct"
+                        :hasPosAccess="hasPermission('pos.access')"
+                        :canSeeCostPrice="hasPermission('products.see_cost_price')" @print="openPrintModal" />
                 </div>
 
-                <!-- Online store info (if applicable) -->
-                <div v-if="hasOnlineStore && product.show_online" class="bg-emerald-50 dark:bg-emerald-900/10 p-6 rounded-3xl border border-emerald-100 dark:border-emerald-900/30">
-                    <h3 class="text-sm font-semibold text-emerald-800 dark:text-emerald-300 mb-4 m-0 flex items-center gap-2">
-                        <i class="pi pi-globe"></i> Información en tienda en línea
-                    </h3>
-                    <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
-                        <div class="flex flex-col gap-1">
-                            <span class="text-2xs uppercase tracking-widest font-bold text-emerald-600 dark:text-emerald-400 m-0">Estado</span>
-                            <span class="text-sm font-medium text-emerald-800 dark:text-emerald-200 flex items-center gap-1.5">
-                                <span class="w-1.5 h-1.5 rounded-full bg-green-500 shadow-[0_0_6px_rgba(34,197,94,0.6)] animate-pulse" />
-                                Visible
-                            </span>
+                <div class="space-y-4 lg:col-span-8 lg:space-y-5 xl:col-span-9">
+                    <FormSectionCard v-if="product.description" title="Descripción del producto"
+                        description="Texto visible para el cliente en el punto de venta y la tienda en línea.">
+                        <div class="prose prose-sm prose-gray max-w-none leading-relaxed text-gray-700 dark:prose-invert dark:text-gray-300"
+                            v-html="product.description"></div>
+                    </FormSectionCard>
+
+                    <FormSectionCard v-if="hasOnlineStore && product.show_online" title="Tienda en línea"
+                        description="Ajustes con los que este producto se publica en tu tienda en línea.">
+                        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                            <div class="flex flex-col gap-1">
+                                <span class="text-2xs font-bold uppercase tracking-widest text-gray-500">Estado</span>
+                                <span class="flex items-center gap-1.5 text-sm font-medium text-gray-900 dark:text-white">
+                                    <span class="h-1.5 w-1.5 animate-pulse rounded-full bg-accent-green-strong" />
+                                    Visible
+                                </span>
+                            </div>
+
+                            <div class="flex flex-col gap-1">
+                                <span class="text-2xs font-bold uppercase tracking-widest text-gray-500">Precio en línea</span>
+                                <span class="text-sm font-semibold text-gray-900 dark:text-white">
+                                    {{ product.online_price ? formatCurrency(product.online_price) : 'Igual que POS' }}
+                                </span>
+                            </div>
+
+                            <div class="flex flex-col gap-1">
+                                <span class="text-2xs font-bold uppercase tracking-widest text-gray-500">Destacado</span>
+                                <span class="flex items-center gap-1.5 text-sm font-medium text-gray-900 dark:text-white">
+                                    <i :class="product.is_featured ? 'pi pi-star-fill text-yellow-500' : 'pi pi-star text-gray-400'"
+                                        class="!text-xs" aria-hidden="true"></i>
+                                    {{ product.is_featured ? 'Sí' : 'No' }}
+                                </span>
+                            </div>
+
+                            <div class="flex flex-col gap-1">
+                                <span class="text-2xs font-bold uppercase tracking-widest text-gray-500">Slug</span>
+                                <span class="font-mono text-sm text-gray-900 dark:text-white">{{ product.slug || '—' }}</span>
+                            </div>
                         </div>
-                        <div class="flex flex-col gap-1">
-                            <span class="text-2xs uppercase tracking-widest font-bold text-emerald-600 dark:text-emerald-400 m-0">Precio en línea</span>
-                            <span class="text-sm font-semibold text-emerald-800 dark:text-emerald-200">
-                                {{ product.online_price
-                                    ? new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN' }).format(product.online_price)
-                                    : 'Igual que POS' }}
-                            </span>
-                        </div>
-                        <div class="flex flex-col gap-1">
-                            <span class="text-2xs uppercase tracking-widest font-bold text-emerald-600 dark:text-emerald-400 m-0">Destacado</span>
-                            <span class="text-sm font-medium text-emerald-800 dark:text-emerald-200 flex items-center gap-1.5">
-                                <i :class="product.is_featured ? 'pi pi-star-fill text-yellow-500' : 'pi pi-star text-gray-400'" />
-                                {{ product.is_featured ? 'Sí' : 'No' }}
-                            </span>
-                        </div>
-                        <div class="flex flex-col gap-1">
-                            <span class="text-2xs uppercase tracking-widest font-bold text-emerald-600 dark:text-emerald-400 m-0">Slug</span>
-                            <span class="text-sm font-mono text-emerald-800 dark:text-emerald-200">{{ product.slug || '—' }}</span>
-                        </div>
-                    </div>
+                    </FormSectionCard>
+
+                    <ProductInventoryCard :product="product" :isComposite="isComposite" :isVariantProduct="isVariantProduct"
+                        :activeLayaways="activeLayaways"
+                        :hasManageStockPermission="hasPermission('products.manage_stock')"
+                        @adjust-stock="showManageStockModal = true"
+                        @adjust-layaways="showAdjustLayawayModal = true" />
+
+                    <ProductPromotionsCard :promotions="promotions"
+                        :hasManagePromosPermission="hasPermission('products.manage_promos')" />
+
+                    <ProductStockHistoryCard :activities="activities" />
                 </div>
-
-                <!-- Sección: Inventario y Variantes / Componentes -->
-                <ProductInventoryCard
-                    :product="product"
-                    :isComposite="isComposite"
-                    :isVariantProduct="isVariantProduct"
-                    :activeLayaways="activeLayaways"
-                    :hasManageStockPermission="hasPermission('products.manage_stock')"
-                    @adjust-stock="showManageStockModal = true"
-                    @adjust-layaways="showAdjustLayawayModal = true"
-                />
-
-                <!-- Sección: Promociones -->
-                <ProductPromotionsCard
-                    :promotions="promotions"
-                    :hasManagePromosPermission="hasPermission('products.manage_promos')"
-                />
-
-                <!-- Sección: Historial de movimientos de stock -->
-                <ProductStockHistoryCard :activities="activities" />
-
             </div>
         </div>
-        </div>
 
-        <!-- Modales de la Vista -->
+        <!-- Page modals -->
         <ManageStockModal v-if="product" :visible="showManageStockModal" :products="[product]"
             @update:visible="showManageStockModal = false" />
 
         <AdjustLayawayStockModal v-if="product" :visible="showAdjustLayawayModal" :product="product"
             @update:visible="showAdjustLayawayModal = false" />
 
-        <PrintModal
-            v-if="printDataSource"
-            v-model:visible="isPrintModalVisible"
-            :data-source="printDataSource"
-            :available-templates="availableTemplates"
-        />
+        <PrintModal v-if="printDataSource" v-model:visible="isPrintModalVisible" :data-source="printDataSource"
+            :available-templates="availableTemplates" />
     </AppLayout>
 </template>
-
-<style scoped>
-.prose { max-width: 100%; }
-</style>

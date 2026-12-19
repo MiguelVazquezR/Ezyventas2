@@ -161,34 +161,6 @@ class ProductController extends Controller implements HasMiddleware
             ->forContexts(TemplateContextType::PRODUCT, TemplateContextType::GENERAL)
             ->get();
 
-        $stockByCategory = Category::query()
-            ->where('type', 'product')
-            ->where('subscription_id', $subscription->id)
-            ->select('categories.*')
-            ->selectRaw('(
-                SELECT COALESCE(SUM(bp.current_stock), 0)
-                FROM products p
-                JOIN branch_product bp ON bp.product_id = p.id
-                WHERE p.category_id = categories.id
-                AND bp.branch_id = ?
-            ) as simple_stock', [$branchId])
-            ->selectRaw('(
-                SELECT COALESCE(SUM(bpa.current_stock), 0)
-                FROM products p
-                JOIN product_attributes pa ON pa.product_id = p.id
-                JOIN branch_product_attribute bpa ON bpa.product_attribute_id = pa.id
-                WHERE p.category_id = categories.id
-                AND bpa.branch_id = ?
-            ) as variant_stock', [$branchId])
-            ->get()
-            ->map(function ($cat) {
-                $cat->products_sum_current_stock = (float)$cat->simple_stock + (float)$cat->variant_stock;
-                return $cat;
-            })
-            ->filter(fn($category) => $category->products_sum_current_stock > 0)
-            ->sortByDesc('products_sum_current_stock')
-            ->values();
-
         $isOwner = !$user->roles()->exists();
         $userBankAccounts = $isOwner ? $user->branch->bankAccounts()->get() : $user->bankAccounts()->get();
 
@@ -204,7 +176,6 @@ class ProductController extends Controller implements HasMiddleware
             'productUsage' => (int) $productsCount,
             'productLimitReached' => $productLimitReached,
             'availableTemplates' => $availableTemplates,
-            'stockByCategory' => $stockByCategory,
             'userBankAccounts' => $userBankAccounts,
             'reportCategories' => $reportCategories,
         ]);

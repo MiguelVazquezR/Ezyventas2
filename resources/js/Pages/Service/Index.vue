@@ -11,6 +11,7 @@ import FilterPanel from '@/Components/Tables/FilterPanel.vue';
 import TableCardList from '@/Components/Tables/TableCardList.vue';
 import EmptyState from '@/Components/Tables/EmptyState.vue';
 import ColumnFilterMenu from '@/Components/Tables/ColumnFilterMenu.vue';
+import QuickViewHeader from '@/Components/Drawers/QuickViewHeader.vue';
 import { dataTablePt, drawerPt, menuPt, selectPt, tagPt } from '@/Components/Tables/pt';
 import { usePermissions } from '@/Composables';
 import { useTableQuery } from '@/Composables/useTableQuery';
@@ -476,14 +477,9 @@ const variantCount = (service) => (service.variants ? service.variants.length : 
         </div>
 
         <!-- Detalles rápidos del servicio -->
-        <Drawer v-model:visible="isDrawerVisible" position="right" class="w-full md:!w-[30rem]" :pt="drawerPt">
+        <Drawer v-model:visible="isDrawerVisible" position="right" class="!w-full sm:!w-[32rem] lg:!w-[36rem]" :pt="drawerPt">
             <template #header>
-                <div class="flex items-center gap-2">
-                    <div class="w-8 h-8 shrink-0 flex items-center justify-center bg-accent-blue-soft rounded-full">
-                        <i class="pi pi-wrench !text-sm text-accent-blue-strong"></i>
-                    </div>
-                    <span class="text-lg font-medium text-gray-900 dark:text-white tracking-tight m-0">Detalles rápidos</span>
-                </div>
+                <QuickViewHeader icon="pi pi-wrench" title="Servicio" />
             </template>
 
             <ServiceDrawerDetails

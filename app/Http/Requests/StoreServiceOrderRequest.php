@@ -24,6 +24,9 @@ class StoreServiceOrderRequest extends FormRequest
     {
         return [
             'customer_id' => ['nullable', 'exists:customers,id'],
+            'create_customer' => ['required', 'boolean'],
+            // Blank is a valid value for the credit limit: it is stored as 0.
+            'credit_limit' => ['nullable', 'numeric', 'min:0'],
             'customer_name' => ['required', 'string', 'max:255'],
             'customer_email' => ['nullable', 'email', 'max:255'],
             'customer_phone' => ['nullable', 'string', 'max:20'],
@@ -34,6 +37,7 @@ class StoreServiceOrderRequest extends FormRequest
             'reported_problems' => 'required|string',
             'promised_at' => 'nullable|date',
             'custom_fields' => 'nullable|array',
+            'cash_register_session_id' => 'required|exists:cash_register_sessions,id,status,abierta',
             'initial_evidence_images' => 'nullable|array|max:5',
             'initial_evidence_images.*' => 'image|max:2048',
             'items' => 'nullable|array',

@@ -9,8 +9,20 @@ import { onBeforeUnmount, onMounted, ref } from 'vue';
  */
 const visible = ref(false);
 
-export function openAiAssistant() {
+// Prompt que llega desde un acceso directo (por ejemplo la barra de Inicio).
+// El drawer lo consume al abrirse y lo envía como primer mensaje.
+const pendingPrompt = ref(null);
+
+export function openAiAssistant(prompt = null) {
+    pendingPrompt.value = prompt || null;
     visible.value = true;
+}
+
+export function consumeAiAssistantPrompt() {
+    const prompt = pendingPrompt.value;
+    pendingPrompt.value = null;
+
+    return prompt;
 }
 
 export function closeAiAssistant() {
@@ -24,9 +36,11 @@ export function toggleAiAssistant() {
 export function useAiAssistant() {
     return {
         visible,
+        pendingPrompt,
         open: openAiAssistant,
         close: closeAiAssistant,
         toggle: toggleAiAssistant,
+        consumePrompt: consumeAiAssistantPrompt,
     };
 }
 

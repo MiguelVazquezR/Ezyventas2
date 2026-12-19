@@ -201,7 +201,7 @@ const confirmRemoveVariant = (event, variant) => {
             </div>
 
             <div class="flex items-start gap-3 rounded-2xl bg-gray-50 dark:bg-[#1a1a1a] p-3 sm:col-span-2">
-                <ToggleSwitch v-model="form.has_variants" inputId="service-has-variants" />
+                <ToggleSwitch v-model="form.has_variants" inputId="service-has-variants" class="shrink-0" />
                 <div class="min-w-0">
                     <label for="service-has-variants"
                         class="text-sm font-semibold text-gray-900 dark:text-white cursor-pointer select-none m-0">

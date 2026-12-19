@@ -48,13 +48,13 @@ watch(() => props.form.customer_name, (newValue) => {
     if (!selectedCustomer || selectedCustomer.name !== newValue) {
         props.form.customer_id = '';
         props.form.create_customer = true;
-        props.form.credit_limit = 0;
+        props.form.credit_limit = null;
     }
 });
 
 watch(() => props.form.create_customer, (newValue) => {
     if (!newValue) {
-        props.form.credit_limit = 0;
+        props.form.credit_limit = null;
     }
 });
 </script>
@@ -111,7 +111,7 @@ watch(() => props.form.create_customer, (newValue) => {
                             Actívalo para guardarlo junto con la orden y no capturarlo otra vez.
                         </p>
                     </div>
-                    <ToggleSwitch v-model="form.create_customer" inputId="create_customer" />
+                    <ToggleSwitch v-model="form.create_customer" inputId="create_customer" class="shrink-0" />
                 </div>
 
                 <div v-if="form.create_customer" class="flex min-w-0 flex-col gap-1.5 sm:max-w-xs">

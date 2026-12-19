@@ -91,7 +91,7 @@ const tagPt = {
 </script>
 
 <template>
-    <div class="bg-white dark:bg-[#232323] p-4 sm:p-6 lg:p-8 rounded-3xl border border-gray-100 dark:border-[#3a3a3a] flex flex-col">
+    <div class="bg-white dark:bg-[#232323] p-5 md:p-6 rounded-3xl border border-gray-200 dark:border-[#3a3a3a] flex flex-col">
 
         <!-- Header -->
         <div class="mb-6 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
@@ -100,8 +100,8 @@ const tagPt = {
                     <i class="pi pi-wallet !text-sm text-emerald-500"></i>
                 </div>
                 <div>
-                    <h2 class="text-xs font-bold text-gray-400 dark:text-gray-500 tracking-widest uppercase m-0">Cuentas bancarias</h2>
-                    <p class="text-2xs text-gray-500 uppercase tracking-widest mt-1 m-0">
+                    <h2 class="text-2xs font-bold text-gray-500 dark:text-gray-400 tracking-widest uppercase m-0">Cuentas bancarias</h2>
+                    <p class="text-sm text-gray-500 dark:text-gray-400 mt-1 m-0">
                         {{ subscription.bank_accounts?.length || 0 }} activas · gestión de saldos
                     </p>
                 </div>
@@ -116,7 +116,7 @@ const tagPt = {
         <!-- Cuentas (móvil) -->
         <div class="md:hidden space-y-3">
             <article v-for="account in subscription.bank_accounts" :key="account.id"
-                class="bg-gray-50 dark:bg-[#1a1a1a] rounded-2xl border border-gray-100 dark:border-[#3a3a3a] p-4">
+                class="bg-gray-50 dark:bg-[#1a1a1a] rounded-2xl border border-gray-200 dark:border-[#3a3a3a] p-4">
 
                 <div class="flex items-start justify-between gap-2">
                     <div class="min-w-0">
@@ -137,7 +137,7 @@ const tagPt = {
                                 v-tooltip.bottom="'Favorita para esta sucursal'"></i>
                         </div>
                     </Tag>
-                    <span v-if="!account.branches || account.branches.length === 0" class="text-xs text-gray-400 italic m-0">Sin sucursales asignadas</span>
+                    <span v-if="!account.branches || account.branches.length === 0" class="text-sm text-gray-500 italic m-0">Sin sucursales asignadas</span>
                 </div>
 
                 <div class="mt-3 pt-3 border-t border-gray-200 dark:border-[#2a2a2a] flex items-end justify-between gap-3">
@@ -147,10 +147,10 @@ const tagPt = {
             </article>
 
             <div v-if="!subscription.bank_accounts || subscription.bank_accounts.length === 0"
-                class="flex flex-col items-center justify-center text-center py-10 bg-gray-50 dark:bg-[#1a1a1a] rounded-2xl border border-gray-100 dark:border-[#3a3a3a]">
+                class="flex flex-col items-center justify-center text-center py-10 bg-gray-50 dark:bg-[#1a1a1a] rounded-2xl border border-gray-200 dark:border-[#3a3a3a]">
                 <i class="pi pi-wallet !text-3xl text-gray-400 mb-3"></i>
                 <p class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Sin cuentas asignadas</p>
-                <p class="text-xs text-gray-400 mt-1 px-6">No has registrado ninguna cuenta bancaria.</p>
+                <p class="text-sm text-gray-500 mt-1 px-6">No has registrado ninguna cuenta bancaria.</p>
             </div>
         </div>
 
@@ -162,7 +162,7 @@ const tagPt = {
                     <template #body="{ data }">
                         <div class="flex flex-col">
                             <span class="font-medium text-gray-900 dark:text-gray-100 m-0">{{ data.account_name }}</span>
-                            <span class="text-2xs text-gray-500 uppercase tracking-widest m-0 mt-0.5">{{ data.bank_name }}</span>
+                            <span class="text-sm text-gray-500 dark:text-gray-400 m-0 mt-0.5">{{ data.bank_name }}</span>
                         </div>
                     </template>
                 </Column>
@@ -178,7 +178,7 @@ const tagPt = {
                                         v-tooltip.bottom="'Favorita para esta sucursal'"></i>
                                 </div>
                             </Tag>
-                            <span v-if="!data.branches || data.branches.length === 0" class="text-xs text-gray-400 italic m-0">Ninguna</span>
+                            <span v-if="!data.branches || data.branches.length === 0" class="text-sm text-gray-500 italic m-0">Ninguna</span>
                         </div>
                     </template>
                 </Column>
@@ -207,7 +207,7 @@ const tagPt = {
                     <div class="flex flex-col items-center justify-center text-center py-8 opacity-60">
                         <i class="pi pi-wallet !text-3xl text-gray-400 mb-3"></i>
                         <p class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Sin cuentas asignadas</p>
-                        <p class="text-xs text-gray-400 mt-1">No has registrado ninguna cuenta bancaria.</p>
+                        <p class="text-sm text-gray-500 mt-1">No has registrado ninguna cuenta bancaria.</p>
                     </div>
                 </template>
             </DataTable>

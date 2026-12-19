@@ -169,16 +169,20 @@ watch(() => props.visible, (val) => {
 
 <template>
     <!-- Modal Principal -->
-    <Dialog :visible="visible" @update:visible="closeModal" modal header="Categorías de Gastos" :style="{ width: '35rem' }">
+    <Dialog :visible="visible" @update:visible="closeModal" modal header="Categorías de gastos"
+        :style="{ width: 'calc(100vw - 2rem)', maxWidth: '35rem' }">
         
         <!-- Formulario Crear -->
         <form @submit.prevent="submitNewCategory" class="mb-4">
             <div class="flex flex-col gap-2">
                 <InputLabel for="new-cat" value="Nueva categoría" />
-                <div class="flex gap-2">
-                    <InputText id="new-cat" ref="firstInputRef" v-model="newCategoryName" placeholder="Nombre" class="flex-1" />
-                    <InputText v-model="newCategoryDescription" placeholder="Descripción (opcional)" class="flex-1" />
-                    <Button type="submit" icon="pi pi-plus" :loading="newCategoryProcessing" :disabled="!newCategoryName" />
+                <div class="flex flex-col gap-2 sm:flex-row">
+                    <InputText id="new-cat" ref="firstInputRef" v-model="newCategoryName" placeholder="Nombre"
+                        fluid class="min-w-0 sm:flex-1" />
+                    <InputText v-model="newCategoryDescription" placeholder="Descripción (opcional)"
+                        fluid class="min-w-0 sm:flex-1" />
+                    <Button type="submit" icon="pi pi-plus" :loading="newCategoryProcessing"
+                        :disabled="!newCategoryName" class="shrink-0" />
                 </div>
             </div>
         </form>
@@ -186,7 +190,7 @@ watch(() => props.visible, (val) => {
         <Divider />
 
         <!-- Tabla -->
-        <div style="height: 300px; overflow-y: auto;">
+        <div class="h-[300px] overflow-auto">
             <DataTable :value="categories" v-model:editingRows="editingRows" editMode="row" dataKey="id"
                 @row-edit-save="onRowEditSave" :loading="loading" size="small" stripedRows>
                 
@@ -216,7 +220,8 @@ watch(() => props.visible, (val) => {
     </Dialog>
 
     <!-- Modal de Migración (Secundario) -->
-    <Dialog v-model:visible="migrationDialogVisible" modal header="⚠ Gastos asociados detectados" :style="{ width: '30rem' }">
+    <Dialog v-model:visible="migrationDialogVisible" modal header="Gastos asociados detectados"
+        :style="{ width: 'calc(100vw - 2rem)', maxWidth: '30rem' }">
         <div class="p-2">
             <div class="flex items-start gap-3 mb-4 text-gray-700 dark:text-gray-300">
                 <i class="pi pi-exclamation-circle text-orange-500 text-2xl mt-1"></i>
@@ -248,7 +253,7 @@ watch(() => props.visible, (val) => {
 
         <template #footer>
             <Button label="Cancelar" severity="secondary" text @click="migrationDialogVisible = false" />
-            <Button label="Mover y Eliminar" icon="pi pi-arrow-right-arrow-left" severity="danger" 
+            <Button label="Mover y eliminar" icon="pi pi-arrow-right-arrow-left" severity="danger" 
                 @click="handleMigration" 
                 :loading="isMigrating"
                 :disabled="!targetCategoryId" />

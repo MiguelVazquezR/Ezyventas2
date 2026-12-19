@@ -98,7 +98,7 @@ const tagPt = {
 </script>
 
 <template>
-    <div class="bg-white dark:bg-[#232323] p-4 sm:p-6 lg:p-8 rounded-3xl border border-gray-100 dark:border-[#3a3a3a] flex flex-col">
+    <div class="bg-white dark:bg-[#232323] p-5 md:p-6 rounded-3xl border border-gray-200 dark:border-[#3a3a3a] flex flex-col">
 
         <!-- Header -->
         <div class="mb-6 flex justify-between items-start gap-4">
@@ -107,8 +107,8 @@ const tagPt = {
                     <i class="pi pi-building !text-sm text-blue-500"></i>
                 </div>
                 <div>
-                    <h2 class="text-xs font-bold text-gray-400 dark:text-gray-500 tracking-widest uppercase m-0">Información general</h2>
-                    <p class="text-2xs text-gray-500 uppercase tracking-widest mt-1 m-0">Datos de la empresa y sucursal principal</p>
+                    <h2 class="text-2xs font-bold text-gray-500 dark:text-gray-400 tracking-widest uppercase m-0">Información general</h2>
+                    <p class="text-sm text-gray-500 dark:text-gray-400 mt-1 m-0">Datos de la empresa y sucursal principal</p>
                 </div>
             </div>
             <Button icon="pi pi-pencil" text rounded @click="openEditInfoModal"
@@ -177,31 +177,31 @@ const tagPt = {
 
         <form @submit.prevent="submitInfoForm" class="flex flex-col gap-5 pt-2">
             <div>
-                <span class="text-2xs uppercase tracking-widest font-bold text-gray-400 dark:text-gray-500 block mb-2">Nombre comercial *</span>
+                <span class="text-2xs uppercase tracking-widest font-bold text-gray-500 dark:text-gray-400 block mb-2">Nombre comercial *</span>
                 <InputText id="commercial_name" v-model="infoForm.commercial_name" :pt="inputPt" />
                 <InputError :message="infoForm.errors.commercial_name" class="mt-1" />
             </div>
 
             <div>
-                <span class="text-2xs uppercase tracking-widest font-bold text-gray-400 dark:text-gray-500 block mb-2">Razón social (opcional)</span>
+                <span class="text-2xs uppercase tracking-widest font-bold text-gray-500 dark:text-gray-400 block mb-2">Razón social (opcional)</span>
                 <InputText id="business_name" v-model="infoForm.business_name" :pt="inputPt" />
                 <InputError :message="infoForm.errors.business_name" class="mt-1" />
             </div>
 
             <div>
-                <span class="text-2xs uppercase tracking-widest font-bold text-gray-400 dark:text-gray-500 block mb-2">Teléfono principal</span>
+                <span class="text-2xs uppercase tracking-widest font-bold text-gray-500 dark:text-gray-400 block mb-2">Teléfono principal</span>
                 <InputText id="contact_phone" v-model="infoForm.contact_phone" :pt="inputPt" />
                 <InputError :message="infoForm.errors.contact_phone" class="mt-1" />
             </div>
 
             <div>
-                <span class="text-2xs uppercase tracking-widest font-bold text-gray-400 dark:text-gray-500 block mb-2">Dirección Fiscal / Matriz</span>
+                <span class="text-2xs uppercase tracking-widest font-bold text-gray-500 dark:text-gray-400 block mb-2">Dirección Fiscal / Matriz</span>
                 <Textarea id="address" v-model="infoForm.address" rows="2" :pt="textareaPt" />
                 <InputError :message="infoForm.errors.address" class="mt-1" />
             </div>
 
-            <div class="bg-gray-50 dark:bg-[#1a1a1a] p-4 rounded-2xl border border-gray-100 dark:border-[#3a3a3a]">
-                <span class="text-2xs uppercase tracking-widest font-bold text-gray-400 dark:text-gray-500 block mb-3">Horario de atención</span>
+            <div class="bg-gray-50 dark:bg-[#1a1a1a] p-4 rounded-2xl border border-gray-200 dark:border-[#3a3a3a]">
+                <span class="text-2xs uppercase tracking-widest font-bold text-gray-500 dark:text-gray-400 block mb-3">Horario de atención</span>
                 <Button type="button" label="Configurar Horario Semanal" icon="pi pi-clock" severity="secondary" outlined class="w-full !text-xs !uppercase !tracking-widest !font-bold" @click="hoursModalVisible = true" />
                 <p class="text-xs text-gray-500 dark:text-gray-400 mt-3 m-0 italic text-center">Esto actualizará el horario de tu sucursal principal.</p>
             </div>

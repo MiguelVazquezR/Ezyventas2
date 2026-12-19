@@ -35,7 +35,8 @@ const form = useForm({
     customer_phone: '',
     customer_email: '',
     create_customer: false,
-    credit_limit: 0,
+    // Blank shows the "$0.00" placeholder; an empty value counts as zero.
+    credit_limit: null,
     item_description: '',
     reported_problems: '',
     promised_at: null,

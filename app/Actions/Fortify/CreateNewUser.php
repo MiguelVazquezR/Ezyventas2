@@ -3,6 +3,7 @@
 namespace App\Actions\Fortify;
 
 use App\Actions\Demo\SeedDemoDataAction;
+use App\Actions\Roles\CreateDefaultRolesAction;
 use App\Enums\BillingPeriod;
 use App\Enums\PlanItemType;
 use App\Models\PlanItem;
@@ -37,6 +38,7 @@ class CreateNewUser implements CreatesNewUsers
 
     public function __construct(
         private readonly SeedDemoDataAction $seedDemoDataAction,
+        private readonly CreateDefaultRolesAction $createDefaultRolesAction,
     ) {}
 
     /**
@@ -89,6 +91,9 @@ class CreateNewUser implements CreatesNewUsers
                 'is_main' => true,
                 'timezone' => 'America/Mexico_City', // Default timezone
             ]);
+
+            // 2.1 Base roles of the account: cashier and manager, ready to assign.
+            $this->createDefaultRolesAction->execute($branch);
 
             // 3. Crear el Usuario administrador y asociarlo a la sucursal
             // ¡ESTA ES LA CORRECCIÓN IMPORTANTE!
