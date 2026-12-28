@@ -1,5 +1,5 @@
 /**
- * Pure scale math for the Smart Checkout scale.
+ * Pure scale math for the bulk scale.
  *
  * Deliberately framework free: no Vue, no DOM, no timers and no side effects on
  * import, so it is safe for Vite and for `node:test`.

@@ -14,13 +14,13 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Bulk scale of the POS ("Modo Caja Inteligente", Phase 1).
+ * Bulk scale of the POS.
  *
  * JSON endpoints:
  *  - `GET  /pos/smart-checkout/scale/settings`            the stored configuration,
  *  - `PUT  /pos/smart-checkout/scale/settings`            its update,
  *  - `GET  /pos/smart-checkout/scale/weighable-products`  the products that can be weighed,
- *  - `PUT  /pos/smart-checkout/preferences`               the on/off switches of the module.
+ *  - `PUT  /pos/smart-checkout/preferences`               the on/off switch of the scale.
  *
  * The business preference (`smartpos_settings.scale_enabled`) is re-validated on
  * every request: the ON/OFF the cashier keeps in `localStorage` authorises
@@ -84,7 +84,7 @@ class ScaleController extends Controller
     /**
      * PUT /pos/smart-checkout/preferences
      *
-     * The on/off switches of the module (decision D2).
+     * The on/off switch of the scale (decision D2).
      *
      * This is the switch itself, so it is deliberately **not** gated by
      * `scale_enabled`: it must work both to enable and to disable.
@@ -95,7 +95,7 @@ class ScaleController extends Controller
 
         // The subscription always comes from the authenticated user, never from
         // the payload: a tenant can only write its own row.
-        $settings = $this->smartPosSettings->updateFlags(
+        $settings = $this->smartPosSettings->updatePreferences(
             (int) $user->branch->subscription_id,
             $request->validated(),
         );
@@ -103,7 +103,6 @@ class ScaleController extends Controller
         return response()->json([
             'message' => 'Preferencias actualizadas.',
             'scale_enabled' => (bool) $settings->scale_enabled,
-            'smart_checkout_enabled' => (bool) $settings->smart_checkout_enabled,
         ]);
     }
 

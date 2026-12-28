@@ -28,6 +28,7 @@ describe('POS shortcuts resolution', () => {
     assert.equal(alt('s'), 'togglePosMode');
     assert.equal(alt('t'), 'toggleNumpad');
     assert.equal(alt('k'), 'openScale');
+    assert.equal(alt('m'), 'voiceInput');
     assert.equal(alt('v'), 'toggleProductView');
     assert.equal(alt('x'), 'closeSession');
   });
@@ -101,7 +102,7 @@ describe('POS shortcuts catalogue', () => {
       [...combos].sort(),
       [
         'Escape', 'F10', 'F11', 'F12', 'F2', 'F3', 'F4', 'F8',
-        'alt+c', 'alt+k', 'alt+l', 'alt+p', 'alt+s', 'alt+t', 'alt+v', 'alt+x',
+        'alt+c', 'alt+k', 'alt+l', 'alt+m', 'alt+p', 'alt+s', 'alt+t', 'alt+v', 'alt+x',
       ]
     );
   });
@@ -127,7 +128,7 @@ describe('POS shortcuts catalogue', () => {
     );
     assert.deepEqual(
       groups.toolbar.map((shortcut) => shortcut.display),
-      ['Alt + L', 'Alt + P', 'Alt + C', 'Alt + S', 'Alt + T', 'Alt + K', 'Alt + V', 'Alt + X']
+      ['Alt + L', 'Alt + P', 'Alt + C', 'Alt + S', 'Alt + T', 'Alt + K', 'Alt + M', 'Alt + V', 'Alt + X']
     );
     assert.deepEqual(
       groups.system.map((shortcut) => shortcut.display),

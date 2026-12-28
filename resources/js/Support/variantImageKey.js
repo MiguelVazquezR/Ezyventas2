@@ -4,8 +4,7 @@
  *
  * The key is the contract between the product form, which uploads each photo
  * under this name, and every reader that looks it up again (the product detail
- * card, the POS/store catalog, the smart checkout gallery and the ticket
- * renderer):
+ * card, the POS/store catalog and the ticket renderer):
  *
  *   { Color: 'Rojo', Talla: 'M' }  ->  'color-rojo--talla-m'
  *

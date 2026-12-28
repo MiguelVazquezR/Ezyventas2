@@ -10,9 +10,7 @@ import { usePermissions } from '@/Composables';
 
 import KpiOverview from '@/Pages/Dashboard/Partials/KpiOverview.vue';
 import AskEzyBar from '@/Pages/Dashboard/Partials/AskEzyBar.vue';
-import QuickActionsRow from '@/Pages/Dashboard/Partials/QuickActionsRow.vue';
-import WeeklySalesCard from '@/Pages/Dashboard/Partials/WeeklySalesCard.vue';
-import WorkspacePulse from '@/Pages/Dashboard/Partials/WorkspacePulse.vue';
+import SubscriptionFeatures from '@/Pages/Dashboard/Partials/SubscriptionFeatures.vue';
 import UpcomingActivityDialog from '@/Pages/Dashboard/Partials/UpcomingActivityDialog.vue';
 
 const props = defineProps({
@@ -123,14 +121,11 @@ const openActivity = (type) => {
     activityVisible.value = true;
 };
 
-// --- Section visibility ---
-// Each block is hidden when its payload is missing (role without the module),
-// and the rows drop to a single column when only one side is visible.
-const showSalesTrend = computed(() => Boolean(props.stats.weekly_sales_trend) && hasPermission('dashboard.see_sales'));
-
-// The KPI detail cards that used to live here now belong to the reports, so the
-// header offers a direct way into them.
-const canSeeFinancialReports = computed(() => hasPermission('financial_reports.access'));
+// --- Cash register shortcut ---
+// The pill in the header is the way into the point of sale: it opens the cash
+// register when it is closed and resumes selling when it is already open.
+const activeModules = computed(() => page.props.auth?.active_modules || []);
+const canUsePos = computed(() => activeModules.value.includes('module_pos') && hasPermission('pos.access'));
 </script>
 
 <template>
@@ -165,25 +160,35 @@ const canSeeFinancialReports = computed(() => hasPermission('financial_reports.a
                     </span>
                 </div>
 
-                <div class="flex items-center gap-2 rounded-full border border-gray-200 bg-white px-3 py-1.5 dark:border-[#3a3a3a] dark:bg-[#232323]">
-                    <span class="h-1.5 w-1.5 rounded-full"
-                        :class="hasActiveSession ? 'bg-accent-green animate-pulse' : 'bg-gray-400'"></span>
-                    <span class="text-2xs font-bold uppercase tracking-widest text-gray-500 dark:text-gray-400">
-                        {{ hasActiveSession ? 'Caja abierta' : 'Caja cerrada' }}
+                <component :is="canUsePos ? Link : 'div'" :href="canUsePos ? route('pos.index') : undefined"
+                    class="group flex items-center gap-3 rounded-2xl border px-4 py-2 transition-all"
+                    :class="[
+                        hasActiveSession
+                            ? 'border-accent-green/40 bg-accent-green-soft dark:bg-accent-green-soft'
+                            : 'border-primary/40 bg-primarylight dark:border-accent-orange/40 dark:bg-accent-orange-soft',
+                        canUsePos ? 'hover:shadow-sm' : '',
+                    ]">
+                    <span class="relative flex h-2.5 w-2.5 shrink-0">
+                        <span class="absolute inline-flex h-full w-full rounded-full animate-ping"
+                            :class="hasActiveSession ? 'bg-accent-green/60' : 'bg-primary/50'"></span>
+                        <span class="relative inline-flex h-2.5 w-2.5 rounded-full"
+                            :class="hasActiveSession ? 'bg-accent-green' : 'bg-primary'"></span>
                     </span>
-                </div>
 
-                <Link v-if="canSeeFinancialReports" :href="route('financial-control.index')"
-                    class="inline-flex items-center gap-2 rounded-full border border-gray-200 bg-white px-3 py-1.5 text-sm font-medium text-gray-700 transition-colors hover:border-gray-300 dark:border-[#3a3a3a] dark:bg-[#232323] dark:text-gray-300 dark:hover:border-gray-600">
-                    <i class="pi pi-chart-line !text-xs text-accent-orange" aria-hidden="true"></i>
-                    Reportes financieros
-                </Link>
+                    <span class="flex flex-col leading-tight">
+                        <span class="text-2xs font-bold uppercase tracking-widest"
+                            :class="hasActiveSession ? 'text-accent-green-strong' : 'text-accent-orange-strong'">
+                            {{ hasActiveSession ? 'Caja abierta' : 'Caja cerrada' }}
+                        </span>
+                        <span class="text-sm font-semibold text-gray-900 dark:text-white">
+                            {{ hasActiveSession ? 'Ir a registrar ventas' : 'Abrir caja y vender' }}
+                        </span>
+                    </span>
 
-                <Link v-if="canSeeFinancialReports" :href="route('financial-control.inventory')"
-                    class="inline-flex items-center gap-2 rounded-full border border-gray-200 bg-white px-3 py-1.5 text-sm font-medium text-gray-700 transition-colors hover:border-gray-300 dark:border-[#3a3a3a] dark:bg-[#232323] dark:text-gray-300 dark:hover:border-gray-600">
-                    <i class="pi pi-box !text-xs text-accent-orange" aria-hidden="true"></i>
-                    Reportes de inventario
-                </Link>
+                    <i v-if="canUsePos"
+                        class="pi pi-arrow-right !text-xs text-gray-600 transition-transform group-hover:translate-x-0.5 dark:text-gray-300"
+                        aria-hidden="true"></i>
+                </component>
             </div>
         </header>
 
@@ -192,14 +197,7 @@ const canSeeFinancialReports = computed(() => hasPermission('financial_reports.a
         <div v-if="hasStatsToShow" class="mx-auto flex w-full max-w-7xl flex-col gap-5 pb-12">
             <KpiOverview :stats="stats" @select="openActivity" />
 
-            <QuickActionsRow />
-
-            <div v-if="showSalesTrend || overview" class="grid gap-4" :class="overview ? 'lg:grid-cols-3' : ''">
-                <WeeklySalesCard v-if="showSalesTrend" :trend="stats.weekly_sales_trend"
-                    :class="overview ? 'lg:col-span-2' : ''" />
-
-                <WorkspacePulse v-if="overview" :overview="overview" :stats="stats" />
-            </div>
+            <SubscriptionFeatures v-if="overview" :overview="overview" />
         </div>
 
         <div v-else

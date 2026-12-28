@@ -7,19 +7,18 @@ use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Http\Exceptions\HttpResponseException;
 
 /**
- * On/off switches of the "Modo Caja Inteligente" module, changed from the Point
- * of Sale itself (decision D2: the business can enable or disable them at any
- * time from the POS).
+ * On/off switch of the bulk scale, changed from the Point of Sale itself
+ * (decision D2: the business can enable or disable it at any time from the POS).
  *
- * Body (at least one of the two):
+ * Body:
  *
  * ```json
- * { "scale_enabled": true, "smart_checkout_enabled": false }
+ * { "scale_enabled": true }
  * ```
  *
- * These features carry no permission of their own: every user who can open the
+ * This feature carries no permission of its own: every user who can open the
  * Point of Sale (`pos.access`, enforced by the route middleware) can use and
- * configure them. The route and this request deliberately check nothing else.
+ * configure it. The route and this request deliberately check nothing else.
  */
 class UpdatePreferencesRequest extends FormRequest
 {
@@ -31,20 +30,15 @@ class UpdatePreferencesRequest extends FormRequest
     public function rules(): array
     {
         return [
-            // `required_without` is an implicit rule, so it also answers 422 on an
-            // empty body (a `sometimes` here would skip it). Only the first flag
-            // carries it, to avoid duplicating the error.
-            'scale_enabled' => ['boolean', 'required_without:smart_checkout_enabled'],
-            'smart_checkout_enabled' => ['sometimes', 'boolean'],
+            'scale_enabled' => ['required', 'boolean'],
         ];
     }
 
     public function messages(): array
     {
         return [
-            'scale_enabled.required_without' => 'Indica al menos una preferencia: báscula o Modo Caja Inteligente.',
+            'scale_enabled.required' => 'Indica si la báscula está habilitada.',
             'scale_enabled.boolean' => 'La preferencia de la báscula debe ser verdadera o falsa.',
-            'smart_checkout_enabled.boolean' => 'La preferencia del Modo Caja Inteligente debe ser verdadera o falsa.',
         ];
     }
 

@@ -1,19 +1,19 @@
 import { onUnmounted, ref } from 'vue';
-import { BarcodeReader } from '@/Composables/smartCheckout/inference/barcode.js';
+import { BarcodeReader } from '@/Composables/camera/barcode.js';
 import {
     describeCameraError,
     isCameraSupported,
     isSecureContextForCamera,
-} from '@/Composables/smartCheckout/inference/cameraSource.js';
+} from '@/Composables/camera/cameraSource.js';
 
 /**
  * Camera barcode/QR scanning for terminals that have no hardware scanner
  * (phones and tablets).
  *
- * It reuses the backends already shipped with the smart checkout module:
+ * It uses two pieces of the `camera` module:
  *  1. `BarcodeReader` — native `BarcodeDetector` first, `zxing-wasm` on demand.
- *  2. `describeCameraError` / `isSecureContextForCamera` — the same cashier
- *     friendly messages the recognition engine shows.
+ *  2. `describeCameraError` / `isSecureContextForCamera` — the cashier friendly
+ *     messages shown when the camera cannot be opened.
  *
  * The composable owns the stream, the preview element and the decode loop; the
  * component only renders them.

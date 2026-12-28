@@ -8,7 +8,8 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
- * "Modo Caja Inteligente" preferences of one subscription (tenant).
+ * Smart checkout preferences of one subscription (tenant): the bulk scale and
+ * the voice product entry.
  *
  * Business level: one row per subscription. A missing row must always be read as
  * "every feature disabled", so consumers go through SmartPosSettingsService
@@ -22,23 +23,17 @@ class SmartPosSetting extends Model
 
     protected $fillable = [
         'subscription_id',
-        'smart_checkout_enabled',
         'scale_enabled',
         'scale_settings',
-        'smart_checkout_settings',
-        'retention_days',
-        'save_crops',
+        'voice_enabled',
     ];
 
     protected function casts(): array
     {
         return [
-            'smart_checkout_enabled' => 'boolean',
             'scale_enabled' => 'boolean',
             'scale_settings' => 'array',
-            'smart_checkout_settings' => 'array',
-            'retention_days' => 'integer',
-            'save_crops' => 'boolean',
+            'voice_enabled' => 'boolean',
         ];
     }
 
@@ -76,10 +71,10 @@ class SmartPosSetting extends Model
     }
 
     /**
-     * Smart checkout enabled for this business (Phase 2).
+     * Voice product entry (hands-free dictation) enabled for this business.
      */
-    public function hasSmartCheckoutEnabled(): bool
+    public function hasVoiceEnabled(): bool
     {
-        return (bool) $this->smart_checkout_enabled;
+        return (bool) $this->voice_enabled;
     }
 }

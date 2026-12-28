@@ -75,7 +75,6 @@ rendered by `Pages/POS/Partials/KeyboardShortcutsModal.vue` (the "Atajos de tecl
 | Alt + C | Session summary popup |
 | Alt + S | Switch between retail and comandas |
 | Alt + T | Toggle the on-screen keyboard |
-| Alt + I | Toggle the smart checkout mode |
 | Alt + K | Open "Productos a granel" |
 | Alt + V | Switch the catalogue between grid and list |
 | Alt + X | Close the cash session (corte de turno) |
@@ -194,15 +193,15 @@ count badge), fullscreen (desktop only), **"Más opciones"** and "Cerrar caja".
   The dialog posts to `session-cash-movements.store` with the selected `type` (`ingreso|egreso`).
 - **"Más opciones"** (`pi pi-ellipsis-v`) groups the actions a cashier changes once per shift, so the
   bar never grows: switch between retail and comandas, switch the catalogue between grid and list,
-  turn the on-screen keyboard on/off, turn the smart checkout mode on/off, open "Productos a granel"
-  and open "Atajos de teclado". Every item is always rendered; there is no "Preferencias de caja"
+  turn the on-screen keyboard on/off, open "Productos a granel" and open "Atajos de teclado".
+  Every item is always rendered; there is no "Preferencias de caja"
   button anymore. Each row prints the key that runs it, taken from `posShortcuts.js`.
 - The buttons of the bar carry the same keys in their tooltips ("Resumen de sesión (Alt + C)"), so the
   cashier discovers the shortcut without opening the help modal.
 
-The scale and the smart checkout mode are always reachable from the toolbar. The business-level flags
-(`scale_enabled`, `smart_checkout_enabled` in `smart_pos_settings`) still gate the API, so a business
-with a flag off gets a 403 on those endpoints.
+The scale is always reachable from the toolbar. The business-level flag
+(`scale_enabled` in `smartpos_settings`) still gates the API, so a business with the scale off gets a
+403 on those endpoints.
 
 ---
 

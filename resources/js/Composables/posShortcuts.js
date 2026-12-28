@@ -32,6 +32,7 @@ export const POS_SHORTCUTS = Object.freeze([
     { group: 'toolbar', action: 'togglePosMode', key: 's', alt: true, display: 'Alt + S', label: 'Cambiar entre retail y comandas' },
     { group: 'toolbar', action: 'toggleNumpad', key: 't', alt: true, display: 'Alt + T', label: 'Activar o desactivar el teclado virtual' },
     { group: 'toolbar', action: 'openScale', key: 'k', alt: true, display: 'Alt + K', label: 'Abrir los productos a granel' },
+    { group: 'toolbar', action: 'voiceInput', key: 'm', alt: true, display: 'Alt + M', label: 'Dictar productos con la voz' },
     { group: 'toolbar', action: 'toggleProductView', key: 'v', alt: true, display: 'Alt + V', label: 'Cambiar entre cuadrícula y lista' },
     { group: 'toolbar', action: 'closeSession', key: 'x', alt: true, display: 'Alt + X', label: 'Cerrar la caja y hacer el corte de turno' },
     { group: 'system', action: 'closeOverlay', key: 'Escape', alt: false, display: 'Esc', label: 'Cerrar el modal o la ventana abierta' },

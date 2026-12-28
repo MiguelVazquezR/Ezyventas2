@@ -1,8 +1,8 @@
 <script setup>
 import { computed, ref, watch } from 'vue';
-import { useVirtualNumpad } from '@/Composables/useVirtualNumpad';
 import { ADDRESS_MAX_LENGTH, formatAddress } from '@/Composables/orderAddress';
 import { MEXICAN_STATES } from '@/constants/mexicanStates';
+import OrderSummaryCard from './OrderSummaryCard.vue';
 
 // The wizard owns the reactive state; this step only edits the fields it renders.
 const props = defineProps({
@@ -12,24 +12,14 @@ const props = defineProps({
     canSaveCustomerAddress: Boolean,
 });
 
-const { isEnabled: numpadEnabled, open: openNumpad, close: closeNumpad } = useVirtualNumpad();
-
-const numpadInputProps = computed(() => {
-    if (!numpadEnabled.value) return {};
-
-    return { readonly: true, inputmode: 'none' };
-});
-
 const isDelivery = computed(() => props.form.fulfillment === 'delivery');
 
 // The cashier decides here whether the money is collected now or on delivery.
 // "Pago inmediato" opens the payment modal as soon as the order is confirmed.
 const paymentTypeOptions = [
-    { label: 'Contra entrega', value: 'on_delivery' },
+    { label: 'Pago contra entrega', value: 'on_delivery' },
     { label: 'Pago inmediato', value: 'immediate' },
 ];
-
-const isImmediatePayment = computed(() => props.form.payment_type === 'immediate');
 
 const addressPreview = computed(() => formatAddress(props.form.address));
 
@@ -37,10 +27,7 @@ const shippingCost = computed(() => (isDelivery.value ? Math.max(Number(props.fo
 
 const grandTotal = computed(() => (Number(props.cartTotal) || 0) + shippingCost.value);
 
-const formatCurrency = (value) => new Intl.NumberFormat('es-MX', {
-    style: 'currency',
-    currency: 'MXN',
-}).format(Number(value) || 0);
+const setShippingCost = (value) => { props.form.shipping_cost = value; };
 
 // A customer that already has an address arrives with the form filled, so the
 // panel stays collapsed; a customer without one needs it open to be typed.
@@ -59,18 +46,20 @@ const stateOptions = computed(() => {
 
     return [current, ...MEXICAN_STATES];
 });
-
-const openShippingCostNumpad = (event) => openNumpad({
-    get: () => props.form.shipping_cost,
-    set: (value) => { props.form.shipping_cost = value; },
-    mode: 'currency',
-    label: 'Cargo por envío',
-    element: event.target,
-});
 </script>
 
 <template>
     <div class="flex flex-col gap-6">
+        <OrderSummaryCard :cart-total="cartTotal" :shipping-cost="shippingCost" :grand-total="grandTotal"
+            :is-delivery="isDelivery" :payment-type="form.payment_type" @update:shipping-cost="setShippingCost" />
+
+        <!-- The selector sits right below the breakdown so the note it changes stays in view. -->
+        <div class="flex flex-col gap-2">
+            <label class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Forma de pago *</label>
+            <SelectButton v-model="form.payment_type" :options="paymentTypeOptions" optionLabel="label"
+                optionValue="value" :allowEmpty="false" fluid size="large" />
+        </div>
+
         <div class="flex flex-col gap-4">
             <div v-if="isDelivery"
                 class="rounded-3xl border border-gray-100 dark:border-[#3a3a3a] overflow-hidden [--p-accordion-panel-border-width:0px] [--p-accordion-header-border-width:0px] [--p-accordion-header-first-border-width:0px] [--p-accordion-header-background:transparent] [--p-accordion-header-hover-background:transparent] [--p-accordion-header-active-background:transparent] [--p-accordion-header-active-hover-background:transparent] [--p-accordion-header-padding:1rem] [--p-accordion-content-border-width:0px] [--p-accordion-content-background:transparent] [--p-accordion-content-padding:0_1rem_1rem_1rem]">
@@ -179,25 +168,15 @@ const openShippingCostNumpad = (event) => openNumpad({
                 </Accordion>
             </div>
 
-            <div class="grid grid-cols-1 gap-4" :class="isDelivery ? 'md:grid-cols-2' : ''">
-                <div class="flex flex-col gap-2">
-                    <label class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">
-                        {{ isDelivery ? 'Fecha y hora de entrega *' : 'Fecha y hora de recolección *' }}
-                    </label>
-                    <DatePicker v-model="form.delivery_date" showTime hourFormat="12" dateFormat="dd/mm/yy"
-                        placeholder="Selecciona fecha y hora" class="w-full"
-                        :pt="{
-                            input: { root: { class: 'w-full transition-colors !py-3' } }
-                        }" />
-                </div>
-
-                <div v-if="isDelivery" class="flex flex-col gap-2">
-                    <label class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Cargo por envío</label>
-                    <InputNumber v-model="form.shipping_cost" mode="currency" currency="MXN" locale="es-MX"
-                        :min="0" placeholder="$0.00" class="w-full"
-                        :pt="{ input: { root: { class: 'w-full transition-colors !py-3', ...numpadInputProps } } }"
-                        @focus="openShippingCostNumpad" @blur="closeNumpad" />
-                </div>
+            <div class="flex flex-col gap-2">
+                <label class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">
+                    {{ isDelivery ? 'Fecha y hora de entrega *' : 'Fecha y hora de recolección *' }}
+                </label>
+                <DatePicker v-model="form.delivery_date" showTime hourFormat="12" dateFormat="dd/mm/yy"
+                    placeholder="Selecciona fecha y hora" class="w-full"
+                    :pt="{
+                        input: { root: { class: 'w-full transition-colors !py-3' } }
+                    }" />
             </div>
         </div>
 
@@ -218,46 +197,6 @@ const openShippingCostNumpad = (event) => openNumpad({
             <label class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Notas internas</label>
             <Textarea v-model="form.notes" rows="2" autoResize placeholder="Ej. Empacar en caja de regalo..."
                 class="w-full transition-colors resize-none" />
-        </div>
-
-        <div class="flex flex-col gap-3">
-            <div class="flex flex-col gap-1">
-                <label class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Forma de pago *</label>
-                <span class="text-xs text-gray-500 dark:text-gray-400 leading-relaxed">
-                    {{ isImmediatePayment
-                        ? 'El cobro se registra al confirmar el pedido y queda pendiente de entrega.'
-                        : 'El cobro se registra cuando el cliente recibe o recoge el pedido.' }}
-                </span>
-            </div>
-
-            <SelectButton v-model="form.payment_type" :options="paymentTypeOptions" optionLabel="label"
-                optionValue="value" :allowEmpty="false" fluid size="large" />
-
-            <div v-if="isImmediatePayment"
-                class="flex items-start gap-3 p-4 rounded-2xl border border-gray-100 dark:border-[#3a3a3a] bg-gray-50 dark:bg-[#1a1a1a]">
-                <div class="w-8 h-8 rounded-full bg-white dark:bg-[#232323] border border-gray-100 dark:border-[#3a3a3a] flex items-center justify-center text-gray-500 flex-shrink-0">
-                    <i class="pi pi-wallet !text-sm"></i>
-                </div>
-                <div class="flex flex-col gap-1">
-                    <span class="text-sm font-medium text-gray-900 dark:text-white m-0">
-                        Se cobrarán {{ formatCurrency(grandTotal) }}
-                    </span>
-                    <span class="text-xs text-gray-500 dark:text-gray-400 leading-relaxed">
-                        Al confirmar se abre el cobro; el pedido se guarda pagado y sigue en la lista de pendientes de entrega.
-                    </span>
-                </div>
-            </div>
-        </div>
-
-        <div class="flex flex-col gap-3 p-5 rounded-3xl border border-gray-100 dark:border-[#3a3a3a]">
-            <div class="flex items-center justify-between gap-4">
-                <span class="text-2xs uppercase tracking-widest font-bold text-gray-500">Productos</span>
-                <span class="text-sm text-gray-700 dark:text-gray-300">{{ formatCurrency(cartTotal) }}</span>
-            </div>
-            <div v-if="isDelivery" class="flex items-center justify-between gap-4">
-                <span class="text-2xs uppercase tracking-widest font-bold text-gray-500">Envío</span>
-                <span class="text-sm text-gray-700 dark:text-gray-300">{{ formatCurrency(shippingCost) }}</span>
-            </div>
         </div>
     </div>
 </template>

@@ -12,6 +12,10 @@ const props = defineProps({
 const emit = defineEmits(['update:modelValue', 'create']);
 
 const suggestions = ref([]);
+const isSearching = ref(false);
+// Con la caja vacía el endpoint devuelve a los clientes con más ventas: la
+// cabecera de la lista explica por qué están arriba.
+const isListingTopCustomers = ref(false);
 
 // AutoComplete escribe el texto libre en el modelo mientras el cajero teclea:
 // solo se propaga al padre un cliente real seleccionado (o el vaciado del campo).
@@ -32,6 +36,8 @@ const formatCurrency = (value) => {
     return new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN' }).format(value ?? 0);
 };
 
+const salesLabel = (count) => `${count} ${Number(count) === 1 ? 'venta' : 'ventas'}`;
+
 // El saldo es negativo cuando el cliente debe dinero y positivo cuando tiene
 // saldo a favor: la etiqueta y el color cambian con el signo.
 const customerBalance = (customer) => {
@@ -49,11 +55,19 @@ const customerBalance = (customer) => {
 };
 
 const search = async (event) => {
+    const query = String(event?.query ?? '').trim();
+
+    isListingTopCustomers.value = query === '';
+    isSearching.value = true;
+
     try {
-        const response = await axios.get(route('pos.customers.search'), { params: { query: event.query } });
+        const response = await axios.get(route('pos.customers.search'), { params: { query } });
         suggestions.value = response.data;
     } catch (error) {
         console.error('Error buscando clientes:', error);
+        suggestions.value = [];
+    } finally {
+        isSearching.value = false;
     }
 };
 </script>
@@ -61,10 +75,21 @@ const search = async (event) => {
 <template>
     <div class="flex w-full items-start gap-2">
         <IconField iconPosition="left" class="w-full">
-            <InputIcon class="pi pi-user-plus"></InputIcon>
+            <InputIcon v-if="!isSearching" class="pi pi-user-plus"></InputIcon>
+            <InputIcon v-else class="pi pi-spin pi-spinner font-bold"></InputIcon>
+
             <AutoComplete v-model="selectedCustomer" :suggestions="suggestions" @complete="search"
                 optionLabel="name" forceSelection :placeholder="placeholder" class="w-full" :delay="400"
-                emptyMessage="No se encontraron clientes" fluid>
+                :emptyMessage="isSearching ? 'Cargando clientes…' : 'No se encontraron clientes'"
+                showEmptyMessage completeOnFocus fluid
+                :pt="{ input: { root: { class: 'transition-colors !py-2 !pl-10 !text-sm' } } }">
+                <template #header>
+                    <p v-if="isListingTopCustomers && suggestions.length > 0"
+                        class="m-0 px-3 pt-2 pb-1 text-2xs font-bold uppercase tracking-widest text-gray-500">
+                        Clientes con más ventas
+                    </p>
+                </template>
+
                 <template #option="slotProps">
                     <div class="flex w-full items-center justify-between gap-4">
                         <div class="flex min-w-0 flex-col">
@@ -73,6 +98,9 @@ const search = async (event) => {
                             </span>
                             <span class="truncate text-xs text-gray-500 dark:text-gray-400">
                                 {{ slotProps.option.phone }}
+                                <template v-if="Number(slotProps.option.sales_count) > 0">
+                                    · {{ salesLabel(slotProps.option.sales_count) }}
+                                </template>
                             </span>
                         </div>
                         <div class="flex shrink-0 flex-col items-end gap-0.5">

@@ -40,12 +40,6 @@ export default defineConfig({
             ]
         })
     ],
-    // The inference Web Worker imports ONNX Runtime Web and zxing-wasm, so it is
-    // built as an ES module (code splitting is required for that). Nothing else
-    // in the app changes: the main bundle stays an ES module as before.
-    worker: {
-        format: 'es',
-    },
     // Discovering dependencies on demand is slow here (esbuild needs several
     // seconds to bundle them, and Vite reloads the page once every time it finds
     // a new one), so every package the app imports is listed here and bundled
@@ -174,9 +168,8 @@ export default defineConfig({
         allowedHosts: ['ezyventas2.test', '.ezyventas2.test'],
         // Chokidar walks every directory of this project unless it is told not
         // to, and this repository is huge: node_modules (~8 300 directories),
-        // tools/ml (~6 400, it holds a Python virtualenv and the model
-        // pipeline), vendor (~2 250) and .git add up to more than 17 000
-        // directories. Each one becomes an fs.watch handle, and on Windows every
+        // vendor (~2 250) and .git add up to more than 11 000 directories. Each
+        // one becomes an fs.watch handle, and on Windows every
         // new handle takes close to two seconds once thousands are already open:
         // the event loop stalls while the Sass dependencies of the first page are
         // registered, so the first load froze for half a minute. Only the paths
@@ -193,7 +186,6 @@ export default defineConfig({
                 '**/bootstrap/cache/**',
                 '**/public/build/**',
                 '**/public/hot',
-                '**/tools/**',
             ],
         },
     },

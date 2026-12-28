@@ -28,12 +28,22 @@ const LAST_STEP = 3;
 const currentStep = ref(1);
 const stepErrors = ref([]);
 
+// Most orders are prepared right away, so one hour from now is the usual
+// starting point; the cashier only moves it when the customer asks otherwise.
+const defaultDeliveryDate = () => {
+    const date = new Date();
+    date.setSeconds(0, 0);
+    date.setHours(date.getHours() + 1);
+
+    return date;
+};
+
 const form = reactive({
     fulfillment: 'delivery',
     contact_name: '',
     contact_phone: '',
     address: createEmptyAddress(),
-    delivery_date: null,
+    delivery_date: defaultDeliveryDate(),
     // Starts blank so the placeholder "$0.00" shows and the cashier types
     // without clearing a zero first. A blank value means 0.
     shipping_cost: null,
@@ -128,7 +138,7 @@ const resetForm = () => {
     form.contact_name = '';
     form.contact_phone = '';
     form.address = createEmptyAddress();
-    form.delivery_date = null;
+    form.delivery_date = defaultDeliveryDate();
     form.shipping_cost = null;
     form.notes = '';
     form.save_customer_address = true;

@@ -1,7 +1,7 @@
 /**
  * Base class for every scale driver.
  *
- * Public contract (see the Smart Checkout spec):
+ * Public contract:
  *   connect(): Promise<void>
  *   disconnect(): Promise<void>
  *   onReading(cb): () => void

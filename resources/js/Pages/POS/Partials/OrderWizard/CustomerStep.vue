@@ -1,9 +1,9 @@
 <script setup>
-import { ref, watch } from 'vue';
-import axios from 'axios';
+import { ref } from 'vue';
 import CreateCustomerModal from '@/Components/CreateCustomerModal.vue';
+import CustomerSearchSelect from '@/Components/PaymentModalPartials/CustomerSearchSelect.vue';
 
-const props = defineProps({
+defineProps({
     client: { type: Object, default: null },
     contactName: { type: String, default: '' },
     contactPhone: { type: String, default: '' },
@@ -11,34 +11,9 @@ const props = defineProps({
 
 const emit = defineEmits(['update:contactName', 'update:contactPhone', 'select-customer', 'customer-created']);
 
-const selectedCustomer = ref(props.client);
-const customerSuggestions = ref([]);
-const isSearching = ref(false);
 const isCreateCustomerModalVisible = ref(false);
 
-watch(() => props.client, (client) => {
-    selectedCustomer.value = client;
-});
-
-const searchCustomers = async (event) => {
-    isSearching.value = true;
-    try {
-        const response = await axios.get(route('pos.customers.search'), { params: { query: event.query } });
-        customerSuggestions.value = response.data;
-    } catch (error) {
-        console.error('Error searching customers:', error);
-        customerSuggestions.value = [];
-    } finally {
-        isSearching.value = false;
-    }
-};
-
-const selectCustomer = (event) => emit('select-customer', event.value);
-
-const clearCustomer = () => {
-    selectedCustomer.value = null;
-    emit('select-customer', null);
-};
+const clearCustomer = () => emit('select-customer', null);
 
 const handleCustomerCreated = (customer) => emit('customer-created', customer);
 </script>
@@ -47,34 +22,9 @@ const handleCustomerCreated = (customer) => emit('customer-created', customer);
     <div class="flex flex-col gap-5">
         <div class="flex flex-col gap-2">
             <label class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Cliente</label>
-            <div class="flex items-center gap-2">
-                <IconField class="flex-1">
-                    <InputIcon>
-                        <i v-if="isSearching" class="pi pi-spin pi-spinner"></i>
-                        <i v-else class="pi pi-user-plus"></i>
-                    </InputIcon>
-                    <AutoComplete v-model="selectedCustomer" :suggestions="customerSuggestions" optionLabel="name"
-                        forceSelection fluid :delay="400" emptyMessage="No se encontraron clientes"
-                        placeholder="Buscar por nombre o teléfono" class="w-full"
-                        @complete="searchCustomers" @option-select="selectCustomer"
-                        :pt="{
-                            input: { root: { class: 'transition-colors !py-3' } }
-                        }">
-                        <template #option="slotProps">
-                            <div class="flex flex-col py-1">
-                                <span class="font-medium text-sm text-gray-900 dark:text-gray-100 m-0">
-                                    {{ slotProps.option.name }}
-                                </span>
-                                <span class="text-2xs text-gray-500 font-mono mt-0.5">{{ slotProps.option.phone }}</span>
-                            </div>
-                        </template>
-                    </AutoComplete>
-                </IconField>
-
-                <Button icon="pi pi-plus" rounded severity="secondary" aria-label="Nuevo cliente"
-                    v-tooltip.bottom="'Nuevo cliente'" @click="isCreateCustomerModalVisible = true"
-                    class="flex-shrink-0" />
-            </div>
+            <CustomerSearchSelect :model-value="client" show-create placeholder="Buscar por nombre o teléfono"
+                @update:model-value="(customer) => emit('select-customer', customer)"
+                @create="isCreateCustomerModalVisible = true" />
         </div>
 
         <div v-if="client"

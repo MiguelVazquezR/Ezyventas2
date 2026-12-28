@@ -137,11 +137,12 @@ class PointOfSaleController extends Controller implements HasMiddleware
             ->forContexts(TemplateContextType::POS, TemplateContextType::GENERAL)
             ->get();
 
-        // Bulk scale ("Modo Caja Inteligente"): the business preference decides
-        // whether the cashier can weigh at all; the permissions only refine it.
-        // One read of the row feeds the whole prop (flags + settings).
+        // Bulk scale and voice product entry: the business preference decides
+        // whether the cashier can use them at all; the permissions only refine
+        // it. One read of the row feeds every flag of the module.
         $smartPosRow = $this->smartPosSettings->forSubscription((int) $user->branch->subscription_id);
         $scaleEnabled = (bool) $smartPosRow->scale_enabled;
+        $voiceEnabled = (bool) $smartPosRow->voice_enabled;
 
         // Online store channel of the business: without the module there is
         // nothing to announce and no board to merge.
@@ -176,12 +177,12 @@ class PointOfSaleController extends Controller implements HasMiddleware
                 'settings' => $scaleEnabled
                     ? $this->smartPosSettings->normalizeScaleSettings($smartPosRow->scale_settings)
                     : null,
-                // The switches themselves, so the panel can render them even
-                // while the feature is off.
-                'preferences' => [
-                    'scale' => (bool) $smartPosRow->scale_enabled,
-                    'smart_checkout' => (bool) $smartPosRow->smart_checkout_enabled,
-                ],
+            ],
+            // Hands-free dictation of products. Off by default: the microphone
+            // only dictates when the business turned the feature on; the panel
+            // still offers the switch so the merchant can enable it in place.
+            'voice' => [
+                'enabled' => $voiceEnabled,
             ],
         ];
 

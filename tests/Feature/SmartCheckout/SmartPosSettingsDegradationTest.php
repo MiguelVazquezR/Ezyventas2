@@ -22,7 +22,7 @@ use Spatie\Permission\PermissionRegistrar;
 use Tests\TestCase;
 
 /**
- * Degradation of the smart POS when `smartpos_settings` is not migrated yet.
+ * Degradation of the bulk scale when `smartpos_settings` is not migrated yet.
  *
  * The table is created by a migration that may still be pending on an already
  * deployed installation: the POS must keep rendering with the scale off instead
@@ -61,7 +61,6 @@ class SmartPosSettingsDegradationTest extends TestCase
         // Defaults, everything off, and nothing was silently persisted.
         $this->assertFalse($settings->exists);
         $this->assertFalse($settings->scale_enabled);
-        $this->assertFalse($settings->smart_checkout_enabled);
         $this->assertSame(5, $settings->scale_settings['stability']['readings']);
         $this->assertSame(3, $settings->scale_settings['stability']['tolerance_g']);
         $this->assertSame('kg', $settings->scale_settings['unit']);
@@ -70,9 +69,6 @@ class SmartPosSettingsDegradationTest extends TestCase
 
         $this->assertFalse(
             $this->app->make(SmartPosSettingsService::class)->scaleEnabledFor($user),
-        );
-        $this->assertFalse(
-            $this->app->make(SmartPosSettingsService::class)->smartCheckoutEnabledFor($user),
         );
 
         // The Point of Sale still responds, with the scale prop off. The

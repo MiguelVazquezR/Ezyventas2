@@ -18,6 +18,7 @@ import OrderCreatedModal from './Partials/OrderCreatedModal.vue';
 import VirtualNumpad from '@/Components/VirtualNumpad.vue';
 import ProductTour from '@/Components/Onboarding/ProductTour.vue';
 import { consumePosTourPending } from '@/Composables/posTour';
+import { usePosVoice } from '@/Composables/voice/usePosVoice';
 import { v4 as uuidv4 } from 'uuid';
 
 const props = defineProps({
@@ -39,6 +40,8 @@ const props = defineProps({
     onlineOrdersChannel: { type: String, default: null },
     // Weighing (bulk products). Null when the scale is disabled for the business.
     scale: Object,
+    // Voice product entry: the business preference (off by default).
+    voice: Object,
 });
 
 const page = usePage();
@@ -544,6 +547,39 @@ const openScaleSettings = () => {
     isScaleSettingsVisible.value = true;
 };
 
+// --- Dictado por voz de productos -------------------------------------------
+// Same flow as the desktop terminal; the panel is imported on demand so the
+// speech code stays out of the initial bundle of the phone.
+const VoiceReviewPanel = defineAsyncComponent(() => import('./Voice/VoiceReviewPanel.vue'));
+
+const {
+    isPanelVisible: voicePanelVisible,
+    isSupported: voiceSupported,
+    isListening: voiceListening,
+    isResolving: voiceResolving,
+    isSavingPreference: voiceSavingPreference,
+    interim: voiceInterim,
+    transcript: voiceTranscript,
+    rows: voiceRows,
+    errorMessage: voiceError,
+    buttonState: voiceButtonState,
+    toggle: voiceToggle,
+    stop: voiceStop,
+    retry: voiceRetry,
+    choose: voiceChoose,
+    reopen: voiceReopen,
+    chooseVariant: voiceChooseVariant,
+    dismiss: voiceDismiss,
+    confirm: voiceConfirm,
+    close: voiceClose,
+    setEnabled: voiceSetEnabled,
+} = usePosVoice({
+    enabled: () => Boolean(props.voice?.enabled),
+    onAdd: (payload) => handleAddToCart(payload),
+    // A product sold by variants is completed in its product sheet.
+    onVariant: (payload) => posLeftPanel.value?.openProductDetails(payload.product),
+});
+
 const localCustomers = ref([...props.customers]);
 const handleSelectCustomer = (customer) => selectedClient.value = customer;
 watch(() => props.customers, (newCustomers) => { localCustomers.value = [...newCustomers]; });
@@ -876,6 +912,7 @@ const orderableCartTotal = computed(() => Math.max(currentCartTotal.value - cart
                     @refresh-session-data="handleRefreshSessionData" @open-history-modal="isHistoryModalVisible = true"
                     @open-close-session-modal="isCloseSessionModalVisible = true"
                     @open-scale="openScalePanel()"
+                    :voice-state="voiceButtonState" @voice-toggle="voiceToggle"
                     @update:posMode="posMode = $event" @catalog-drawer-toggled="isCatalogDrawerOpen = $event" class="h-full">
                     <!-- El carrito ocupa el lugar que en escritorio tiene el catálogo -->
                     <template #cart>
@@ -1027,6 +1064,17 @@ const orderableCartTotal = computed(() => Math.max(currentCartTotal.value - cart
             @add="handleScaleAdd" @open-settings="openScaleSettings" @search="loadWeighableProducts" />
         <component v-if="canConfigureScale" :is="ScaleSettingsModal" v-model:visible="isScaleSettingsVisible"
             :can-configure="canConfigureScale" />
+
+        <!-- Dictado por voz: se monta (y descarga su código) la primera vez que se abre -->
+        <component :is="VoiceReviewPanel" v-model:visible="voicePanelVisible" :enabled="Boolean(voice?.enabled)"
+            :supported="voiceSupported" :listening="voiceListening" :resolving="voiceResolving"
+            :saving-preference="voiceSavingPreference" :interim="voiceInterim" :transcript="voiceTranscript"
+            :rows="voiceRows" :error-message="voiceError"
+            @stop="voiceStop" @retry="voiceRetry" @confirm="voiceConfirm"
+            @choose="({ row, product }) => voiceChoose(row, product)"
+            @reopen="voiceReopen" @choose-variant="voiceChooseVariant" @dismiss="voiceDismiss"
+            @enable="voiceSetEnabled(true)" @disable="voiceSetEnabled(false)"
+            @hide="voiceClose" />
 
         <VirtualNumpad />
 

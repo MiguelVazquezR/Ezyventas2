@@ -22,13 +22,13 @@ use Spatie\Permission\PermissionRegistrar;
 use Tests\TestCase;
 
 /**
- * On/off switches of the "Modo Caja Inteligente" (decision D2): the business can
- * enable or disable the scale from the Point of Sale at any time, so the
- * preferences endpoint must work while the feature is off and keep the saved
- * scale settings untouched.
+ * On/off switch of the bulk scale (decision D2): the business can enable or
+ * disable the scale from the Point of Sale at any time, so the preferences
+ * endpoint must work while the feature is off and keep the saved scale settings
+ * untouched.
  *
  * The scale carries no permission of its own: only the POS access rule protects
- * the routes, so any employee of the branch can flip the switches.
+ * the routes, so any employee of the branch can flip the switch.
  */
 class ScalePreferencesTest extends TestCase
 {
@@ -76,13 +76,11 @@ class ScalePreferencesTest extends TestCase
         $this->putJson(route('pos.smart-checkout.preferences.update'), ['scale_enabled' => true])
             ->assertOk()
             ->assertJsonPath('message', 'Preferencias actualizadas.')
-            ->assertJsonPath('scale_enabled', true)
-            ->assertJsonPath('smart_checkout_enabled', false);
+            ->assertJsonPath('scale_enabled', true);
 
         $this->assertDatabaseHas('smartpos_settings', [
             'subscription_id' => $this->branch->subscription_id,
             'scale_enabled' => true,
-            'smart_checkout_enabled' => false,
         ]);
 
         $this->getJson(route('pos.smart-checkout.scale.settings'))
@@ -98,8 +96,7 @@ class ScalePreferencesTest extends TestCase
 
         $this->putJson(route('pos.smart-checkout.preferences.update'), ['scale_enabled' => false])
             ->assertOk()
-            ->assertJsonPath('scale_enabled', false)
-            ->assertJsonPath('smart_checkout_enabled', false);
+            ->assertJsonPath('scale_enabled', false);
 
         $this->assertDatabaseHas('smartpos_settings', [
             'subscription_id' => $this->branch->subscription_id,
@@ -114,7 +111,7 @@ class ScalePreferencesTest extends TestCase
     }
 
     #[Test]
-    public function an_employee_with_pos_access_can_flip_the_switches(): void
+    public function an_employee_with_pos_access_can_flip_the_switch(): void
     {
         $role = Role::create(['name' => 'Cajero', 'branch_id' => $this->branch->id]);
         $role->givePermissionTo(Permission::where('name', 'pos.access')->firstOrFail());
@@ -146,26 +143,20 @@ class ScalePreferencesTest extends TestCase
         $otherUser = User::factory()->create(['branch_id' => $otherBranch->id]);
 
         $this->actingAs($otherUser)
-            ->putJson(route('pos.smart-checkout.preferences.update'), [
-                'scale_enabled' => false,
-                'smart_checkout_enabled' => true,
-            ])
+            ->putJson(route('pos.smart-checkout.preferences.update'), ['scale_enabled' => false])
             ->assertOk()
-            ->assertJsonPath('scale_enabled', false)
-            ->assertJsonPath('smart_checkout_enabled', true);
+            ->assertJsonPath('scale_enabled', false);
 
-        // A keeps its own flags...
+        // A keeps its own flag...
         $this->assertDatabaseHas('smartpos_settings', [
             'subscription_id' => $this->branch->subscription_id,
             'scale_enabled' => true,
-            'smart_checkout_enabled' => false,
         ]);
 
         // ...and B has its own row.
         $this->assertDatabaseHas('smartpos_settings', [
             'subscription_id' => $otherBranch->subscription_id,
             'scale_enabled' => false,
-            'smart_checkout_enabled' => true,
         ]);
 
         $this->actingAs($this->user)
@@ -180,15 +171,11 @@ class ScalePreferencesTest extends TestCase
         $this->putJson(route('pos.smart-checkout.preferences.update'), [])
             ->assertStatus(422)
             ->assertJsonValidationErrors(['scale_enabled'])
-            ->assertJsonPath('message', 'Indica al menos una preferencia: báscula o Modo Caja Inteligente.');
+            ->assertJsonPath('message', 'Indica si la báscula está habilitada.');
 
         $this->putJson(route('pos.smart-checkout.preferences.update'), ['scale_enabled' => 'sí'])
             ->assertStatus(422)
             ->assertJsonValidationErrors(['scale_enabled']);
-
-        $this->putJson(route('pos.smart-checkout.preferences.update'), ['smart_checkout_enabled' => 'depende'])
-            ->assertStatus(422)
-            ->assertJsonValidationErrors(['smart_checkout_enabled']);
 
         $this->assertDatabaseCount('smartpos_settings', 0);
     }
@@ -223,16 +210,14 @@ class ScalePreferencesTest extends TestCase
     }
 
     #[Test]
-    public function the_pos_scale_prop_exposes_the_preference_flags(): void
+    public function the_pos_scale_prop_follows_the_preference(): void
     {
-        // Off by default: the panel still learns that both switches exist.
+        // Off by default: the panel receives the prop but no settings.
         $this->get(route('pos.index'))
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page
                 ->where('scale.enabled', false)
                 ->where('scale.settings', null)
-                ->where('scale.preferences.scale', false)
-                ->where('scale.preferences.smart_checkout', false)
             );
 
         $this->putJson(route('pos.smart-checkout.preferences.update'), ['scale_enabled' => true])
@@ -242,8 +227,6 @@ class ScalePreferencesTest extends TestCase
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page
                 ->where('scale.enabled', true)
-                ->where('scale.preferences.scale', true)
-                ->where('scale.preferences.smart_checkout', false)
                 ->where('scale.settings.unit', 'kg')
             );
     }

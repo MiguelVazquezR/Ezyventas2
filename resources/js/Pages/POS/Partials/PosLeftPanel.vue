@@ -18,6 +18,7 @@ import OrdersModal from './OrdersModal.vue';
 import TutorialHelp from '@/Components/Tutorial/TutorialHelp.vue';
 import KeyboardShortcutsModal from './KeyboardShortcutsModal.vue';
 import BarcodeScannerModal from '@/Components/Scanner/BarcodeScannerModal.vue';
+import VoiceButton from '../Voice/VoiceButton.vue';
 
 const props = defineProps({
     products: { type: Object, required: true },
@@ -42,9 +43,12 @@ const props = defineProps({
     // Mobile / tablet terminal: the catalogue moves into a bottom drawer and the
     // cart takes its place through the `cart` slot.
     mobileLayout: { type: Boolean, default: false },
+    // State of the voice product entry (off | idle | listening | resolving), owned
+    // by the POS page: the microphone button only renders it.
+    voiceState: { type: String, default: 'off' },
 });
 
-const emit = defineEmits(['addToCart', 'resumeCart', 'deleteCart', 'productCreatedAndAddToCart', 'refreshSessionData', 'openCloseSessionModal', 'openHistoryModal', 'update:posMode', 'openScale', 'toggleFullscreen', 'catalogDrawerToggled']);
+const emit = defineEmits(['addToCart', 'resumeCart', 'deleteCart', 'productCreatedAndAddToCart', 'refreshSessionData', 'openCloseSessionModal', 'openHistoryModal', 'update:posMode', 'openScale', 'toggleFullscreen', 'catalogDrawerToggled', 'voiceToggle']);
 const confirm = useConfirm();
 const toast = useToast();
 const { isEnabled: numpadEnabled, toggle: toggleNumpad } = useVirtualNumpad();
@@ -624,6 +628,7 @@ defineExpose({
     togglePosMode,
     toggleVirtualNumpad: toggleNumpad,
     openBulkProducts,
+    openProductDetails: showProductDetails,
     toggleProductView,
     openCloseSessionModal,
 });
@@ -831,6 +836,9 @@ defineExpose({
                     <Button v-if="isTouchTerminal" @click="isScannerVisible = true" icon="pi pi-camera" rounded
                         aria-label="Escanear con la cámara" v-tooltip.bottom="'Escanear con la cámara'"
                         class="!w-11 !h-11 !shrink-0 transition-colors" />
+
+                    <!-- Dictado por voz: la misma entrada que el atajo Alt + M -->
+                    <VoiceButton :state="voiceState" @toggle="emit('voiceToggle')" />
                 </div>
 
                 <Button label="Búsqueda inteligente" severity="secondary" icon="pi pi-sparkles"
@@ -839,13 +847,18 @@ defineExpose({
             </div>
 
             <!-- DISPARADOR DE BÚSQUEDA (móvil): abre el catálogo en un cajón inferior -->
-            <button v-else type="button" data-tour="pos-mobile-search" @click="openCatalogDrawer" aria-label="Buscar productos"
-                class="mb-2 flex w-full items-center gap-2 rounded-full border border-gray-100 bg-gray-50 px-3 py-2 text-left transition-colors active:bg-gray-100 dark:border-[#3a3a3a] dark:bg-[#1a1a1a] dark:active:bg-[#2a2a2a]">
-                <i class="pi pi-search !text-sm text-gray-500"></i>
-                <span class="min-w-0 flex-grow truncate text-sm text-gray-500 dark:text-gray-400">
-                    {{ searchTerm || 'Buscar o escanear producto' }}
-                </span>
-            </button>
+            <div v-else class="mb-2 flex items-center gap-2">
+                <button type="button" data-tour="pos-mobile-search" @click="openCatalogDrawer" aria-label="Buscar productos"
+                    class="flex min-w-0 flex-grow items-center gap-2 rounded-full border border-gray-100 bg-gray-50 px-3 py-2 text-left transition-colors active:bg-gray-100 dark:border-[#3a3a3a] dark:bg-[#1a1a1a] dark:active:bg-[#2a2a2a]">
+                    <i class="pi pi-search !text-sm text-gray-500"></i>
+                    <span class="min-w-0 flex-grow truncate text-sm text-gray-500 dark:text-gray-400">
+                        {{ searchTerm || 'Buscar o escanear producto' }}
+                    </span>
+                </button>
+
+                <!-- Dictado por voz: la misma entrada que el atajo Alt + M -->
+                <VoiceButton :state="voiceState" @toggle="emit('voiceToggle')" />
+            </div>
 
             <!-- FILTROS DE CATEGORÍA -->
             <CategoryFilters v-if="!mobileLayout" :categories="categories" :active-category-id="selectedCategoryId"

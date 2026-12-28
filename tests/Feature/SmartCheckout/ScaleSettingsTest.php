@@ -22,7 +22,7 @@ use Spatie\Permission\PermissionRegistrar;
 use Tests\TestCase;
 
 /**
- * Scale configuration endpoints of the POS (Phase 1 of "Modo Caja Inteligente").
+ * Bulk scale configuration endpoints of the POS.
  *
  * The scale carries no permission of its own: every user who can open the Point
  * of Sale (`pos.access`) may use and configure it. Only the business preference
@@ -82,8 +82,6 @@ class ScaleSettingsTest extends TestCase
                 ->where('scale.settings.stability.tolerance_g', 3)
                 ->where('scale.settings.profiles', [])
                 ->where('scale.settings.active_profile_id', null)
-                ->where('scale.preferences.scale', true)
-                ->where('scale.preferences.smart_checkout', false)
             );
     }
 

@@ -18,6 +18,7 @@ import VirtualNumpad from '@/Components/VirtualNumpad.vue';
 import { useVirtualNumpad } from '@/Composables/useVirtualNumpad';
 import { usePosShortcuts } from '@/Composables/usePosShortcuts';
 import { usePosFocusMode } from '@/Composables/usePosFocusMode';
+import { usePosVoice } from '@/Composables/voice/usePosVoice';
 import { v4 as uuidv4 } from 'uuid';
 import ProductTour from '@/Components/Onboarding/ProductTour.vue';
 import { consumePosTourPending } from '@/Composables/posTour';
@@ -41,6 +42,8 @@ const props = defineProps({
     onlineOrdersChannel: { type: String, default: null },
     // Weighing (bulk products). Null when the scale is disabled for the business.
     scale: Object,
+    // Voice product entry: the business preference (off by default).
+    voice: Object,
 });
 
 const page = usePage();
@@ -813,6 +816,41 @@ const orderableCartTotal = computed(() => Math.max(currentCartTotal.value - cart
 const posLeftPanel = ref(null);
 const shoppingCart = ref(null);
 
+// --- Dictado por voz de productos -------------------------------------------
+// The panel and its speech code are imported on demand, so the voice feature
+// stays out of the initial POS bundle until the microphone is used.
+const VoiceReviewPanel = defineAsyncComponent(() => import('./Voice/VoiceReviewPanel.vue'));
+
+const {
+    isPanelVisible: voicePanelVisible,
+    isSupported: voiceSupported,
+    isListening: voiceListening,
+    isResolving: voiceResolving,
+    isSavingPreference: voiceSavingPreference,
+    interim: voiceInterim,
+    transcript: voiceTranscript,
+    rows: voiceRows,
+    errorMessage: voiceError,
+    buttonState: voiceButtonState,
+    toggle: voiceToggle,
+    stop: voiceStop,
+    retry: voiceRetry,
+    choose: voiceChoose,
+    reopen: voiceReopen,
+    chooseVariant: voiceChooseVariant,
+    dismiss: voiceDismiss,
+    confirm: voiceConfirm,
+    close: voiceClose,
+    setEnabled: voiceSetEnabled,
+} = usePosVoice({
+    enabled: () => Boolean(props.voice?.enabled),
+    // Same cart entry the product cards use, so prices, tiers and promos are
+    // calculated in a single place.
+    onAdd: (payload) => handleAddToCart(payload),
+    // A product sold by variants is completed in its product sheet.
+    onVariant: (payload) => posLeftPanel.value?.openProductDetails(payload.product),
+});
+
 // The terminal hides the sidebar to gain room; fullscreen stays manual (the
 // toolbar button or F11), so the POS never takes over the screen on entry.
 const { isFullscreen, isFullscreenSupported, toggleFullscreen } = usePosFocusMode({ autoFullscreen: false });
@@ -851,6 +889,7 @@ usePosShortcuts({
     // first would turn the shortcut into a no-op.
     toggleNumpad: () => posLeftPanel.value?.toggleVirtualNumpad(),
     openScale: runShortcut(() => posLeftPanel.value?.openBulkProducts()),
+    voiceInput: runShortcut(() => voiceToggle()),
     toggleProductView: runShortcut(() => posLeftPanel.value?.toggleProductView()),
     closeSession: runShortcut(() => posLeftPanel.value?.openCloseSessionModal()),
     closeOverlay: () => {
@@ -883,6 +922,7 @@ usePosShortcuts({
                         @open-close-session-modal="isCloseSessionModalVisible = true"
                         @open-scale="openScalePanel()"
                         @toggle-fullscreen="toggleFullscreen"
+                        :voice-state="voiceButtonState" @voice-toggle="voiceToggle"
                         @update:posMode="posMode = $event" class="h-full" />
                 </div>
                 <div class="lg:w-1/3 xl:w-1/4 h-full overflow-hidden rounded-3xl">
@@ -987,6 +1027,17 @@ usePosShortcuts({
             @add="handleScaleAdd" @open-settings="openScaleSettings" @search="loadWeighableProducts" />
         <component v-if="canConfigureScale" :is="ScaleSettingsModal" v-model:visible="isScaleSettingsVisible"
             :can-configure="canConfigureScale" />
+
+        <!-- Dictado por voz: se monta (y descarga su código) la primera vez que se abre -->
+        <component :is="VoiceReviewPanel" v-model:visible="voicePanelVisible" :enabled="Boolean(voice?.enabled)"
+            :supported="voiceSupported" :listening="voiceListening" :resolving="voiceResolving"
+            :saving-preference="voiceSavingPreference" :interim="voiceInterim" :transcript="voiceTranscript"
+            :rows="voiceRows" :error-message="voiceError"
+            @stop="voiceStop" @retry="voiceRetry" @confirm="voiceConfirm"
+            @choose="({ row, product }) => voiceChoose(row, product)"
+            @reopen="voiceReopen" @choose-variant="voiceChooseVariant" @dismiss="voiceDismiss"
+            @enable="voiceSetEnabled(true)" @disable="voiceSetEnabled(false)"
+            @hide="voiceClose" />
 
         <VirtualNumpad />
 

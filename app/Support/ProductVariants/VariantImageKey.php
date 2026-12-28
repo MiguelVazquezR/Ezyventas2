@@ -11,7 +11,7 @@ use Normalizer;
  * under this name because a multipart field cannot carry accents, spaces or
  * dots — and every reader that resolves it: the sellable combinations of the
  * catalog (`ProductCatalogService::variantCombinations()`, used by the POS, the
- * public API and the scale) and the smart checkout gallery.
+ * public API and the scale).
  *
  *   ['Color' => 'Rojo', 'Talla' => 'M']  ->  'color-rojo--talla-m'
  *

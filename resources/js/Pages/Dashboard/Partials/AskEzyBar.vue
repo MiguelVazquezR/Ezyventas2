@@ -11,82 +11,62 @@ const firstName = computed(() => (page.props.auth?.user?.name || '').split(' ')[
 // Mismos prompts que ya conoce el drawer: abren el asistente con el mensaje
 // listo para enviarse.
 const quickPrompts = [
-    {
-        label: 'Revisar mi negocio',
-        prompt: 'Revisar mi negocio',
-        icon: 'pi pi-search',
-        tone: '!bg-accent-blue-soft !text-accent-blue-strong',
-    },
-    {
-        label: 'Ventas de hoy',
-        prompt: '¿Cuánto he vendido hoy?',
-        icon: 'pi pi-chart-line',
-        tone: '!bg-accent-green-soft !text-accent-green-strong',
-    },
-    {
-        label: 'Nuevo producto',
-        prompt: 'Crear un nuevo producto',
-        icon: 'pi pi-box',
-        tone: '!bg-accent-purple-soft !text-accent-purple-strong',
-    },
+    { label: 'Revisar mi negocio', prompt: 'Revisar mi negocio', icon: 'pi pi-search' },
+    { label: 'Ventas de hoy', prompt: '¿Cuánto he vendido hoy?', icon: 'pi pi-chart-line' },
+    { label: 'Nuevo producto', prompt: 'Crear un nuevo producto', icon: 'pi pi-box' },
 ];
 </script>
 
 <template>
     <section
-        class="relative rounded-3xl bg-gradient-to-r from-accent-orange/70 via-accent-purple/60 to-accent-blue/70 p-[1.5px] shadow-sm">
-        <div
-            class="relative flex flex-col gap-4 overflow-hidden rounded-[calc(1.5rem-1.5px)] bg-white px-5 py-5 dark:bg-[#232323] md:px-6 md:py-6">
+        class="relative overflow-hidden rounded-3xl bg-gradient-to-r from-primary via-primary to-primarylight shadow-sm dark:to-accent-orange-soft">
+        <!-- Halos decorativos: dan profundidad de banner sin ensuciar el contenido -->
+        <span aria-hidden="true"
+            class="pointer-events-none absolute -right-12 -top-28 h-64 w-64 rounded-full bg-white/25 blur-3xl"></span>
+        <span aria-hidden="true"
+            class="pointer-events-none absolute -bottom-28 left-1/4 h-56 w-56 rounded-full bg-white/15 blur-3xl"></span>
 
-            <!-- Halos decorativos: dan color sin ensuciar el contenido -->
-            <span aria-hidden="true"
-                class="pointer-events-none absolute -right-16 -top-24 h-52 w-52 rounded-full bg-accent-orange/25 blur-3xl">
-            </span>
-            <span aria-hidden="true"
-                class="pointer-events-none absolute -bottom-24 left-1/3 h-44 w-44 rounded-full bg-accent-purple/20 blur-3xl">
-            </span>
-
-            <div class="relative flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-                <div class="flex items-start gap-3.5 sm:items-center">
+        <div class="relative flex flex-col gap-5 px-6 py-7 md:px-8 md:py-9">
+            <div class="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
+                <div class="flex items-start gap-4 sm:items-center">
                     <span
-                        class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-accent-orange to-accent-purple text-white shadow-sm">
-                        <i class="pi pi-sparkles animate-sparkle !text-base" aria-hidden="true"></i>
+                        class="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-white/20 ring-1 ring-white/40 backdrop-blur-sm">
+                        <i class="pi pi-sparkles animate-sparkle !text-xl text-white" aria-hidden="true"></i>
                     </span>
 
                     <div class="min-w-0">
-                        <h2 class="m-0 text-lg font-semibold tracking-tight text-gray-900 dark:text-white">
+                        <h2 class="m-0 text-xl font-semibold tracking-tight text-white">
                             {{ firstName ? `¿Qué revisamos hoy, ${firstName}?` : '¿Qué revisamos hoy?' }}
                         </h2>
-                        <p class="m-0 mt-1 text-sm text-gray-600 dark:text-gray-400">
+                        <p class="m-0 mt-1.5 max-w-xl text-sm text-white/90">
                             Tu agente de IA conoce tus ventas, tu inventario y tus clientes. Pregúntale lo que necesites.
                         </p>
                     </div>
                 </div>
 
                 <Button label="Preguntar a mi agente" icon="pi pi-comments" iconPos="right"
-                    class="w-full shrink-0 !rounded-full !px-5 !py-2.5 !text-sm !font-semibold hover:!opacity-95 sm:w-auto"
-                    :pt="{ root: { class: '!border-0 !bg-gradient-to-r !from-accent-orange !to-accent-purple !text-white' } }"
+                    class="w-full shrink-0 !rounded-full !px-5 !py-3 !text-sm !font-semibold sm:w-auto"
+                    :pt="{ root: { class: '!border-0 !bg-white !text-primary hover:!bg-gray-50' } }"
                     @click="open()" />
             </div>
 
             <div class="relative flex flex-wrap items-center gap-2">
-                <span class="m-0 text-2xs font-bold uppercase tracking-widest text-gray-500 dark:text-gray-400">
+                <span class="m-0 text-2xs font-bold uppercase tracking-widest text-white/80">
                     Prueba con
                 </span>
 
                 <Button v-for="item in quickPrompts" :key="item.label" :label="item.label" :icon="item.icon"
-                    severity="secondary" text size="small" :class="item.tone"
-                    class="!rounded-full !border-0 !px-3.5 !py-1.5 !text-xs !font-semibold hover:!opacity-80"
+                    severity="secondary" text size="small"
+                    class="!rounded-full !border-0 !bg-white/20 !px-3.5 !py-1.5 !text-xs !font-semibold !text-white backdrop-blur-sm hover:!bg-white/30"
                     @click="open(item.prompt)" />
 
-                <span
-                    class="ml-auto hidden items-center gap-1.5 text-2xs text-gray-500 dark:text-gray-400 lg:inline-flex">
+                <span class="ml-auto hidden items-center gap-1.5 text-2xs text-white/80 lg:inline-flex">
                     También puedes abrirlo con
                     <kbd
-                        class="rounded-md border border-gray-200 bg-gray-50 px-1.5 py-0.5 font-sans text-3xs font-semibold text-gray-600 dark:border-[#3a3a3a] dark:bg-[#1a1a1a] dark:text-gray-300">Ctrl</kbd>
+                        class="rounded-md border border-white/30 bg-white/20 px-1.5 py-0.5 font-sans text-3xs font-semibold text-white">Ctrl</kbd>
                     +
                     <kbd
-                        class="rounded-md border border-gray-200 bg-gray-50 px-1.5 py-0.5 font-sans text-3xs font-semibold text-gray-600 dark:border-[#3a3a3a] dark:bg-[#1a1a1a] dark:text-gray-300">K</kbd>
+                        class="rounded-md border border-white/30 bg-white/20 px-1.5 py-0.5 font-sans text-3xs font-semibold text-white">K</kbd>
                 </span>
             </div>
         </div>
