@@ -6,12 +6,19 @@ import {
     DEFAULT_QR_MODULE_DOTS,
     LINE_HEIGHT_MM,
     separatorLine,
-    wrapToWidth,
+    wrapRunsToWidth,
 } from '@/Support/printing/paperMetrics';
 import { buildSalesTableLines } from '@/Support/printing/salesTable';
-import { SAMPLE_SALE_ITEMS, resolveSampleText } from '@/Support/printing/ticketSamples';
+import { SAMPLE_SALE_ITEMS } from '@/Support/printing/ticketSamples';
+import {
+    plainRuns,
+    resolvePreviewText,
+    SAMPLE_BLOCK_CLASS,
+    sampleRuns,
+} from '@/Support/printing/sampleData';
 import { monochromeImageUrl } from '@/Support/printing/monochromeImage';
 import PrintSymbol from './PrintSymbol.vue';
+import SampleText from './SampleText.vue';
 
 /**
  * Draws one template element the way the thermal printer prints it.
@@ -20,6 +27,11 @@ import PrintSymbol from './PrintSymbol.vue';
  * paper (a printer breaks mid-word, never by word), the separator is a real row
  * of dashes, the sales table is the fixed-width text the encoder builds and the
  * codes are the actual symbols at their real millimetres.
+ *
+ * In the preview of the editor the variables print with the records of the
+ * branch —the latest sale, the latest product, the customer of the sale— and
+ * what the branch has no record for prints with the sample data, painted so the
+ * merchant sees what is still an example.
  */
 const props = defineProps({
     element: { type: Object, required: true },
@@ -27,9 +39,37 @@ const props = defineProps({
     profile: { type: Object, required: true },
     /** Preview zoom: every millimetre of the paper is multiplied by it. */
     scale: { type: Number, default: 1.4 },
+    /** Rows of the sales table; the sample sale when nothing is given. */
+    items: { type: Array, default: null },
+    /**
+     * Real document: the variables were already resolved by the server and the
+     * items are the ones of the sale, so nothing is replaced by sample data.
+     */
+    live: { type: Boolean, default: false },
+    /** Real values of the variables of the branch, keyed without braces. */
+    values: { type: Object, default: () => ({}) },
 });
 
 const data = computed(() => props.element?.data ?? {});
+
+/**
+ * Text of a variable: the value of the document, or the real values of the
+ * branch and the sample document in the preview of the editor.
+ */
+const resolveText = (text) => (props.live ? String(text ?? '') : resolvePreviewText(text, props.values));
+
+/**
+ * Variables of the template that this document cannot provide: the server
+ * resolved the text without them and listed them here, so the sheet flags the
+ * gap instead of showing an empty line that reads like a mistake.
+ */
+const missing = computed(() => (props.live && Array.isArray(data.value.missing) ? data.value.missing : []));
+
+const hasMissing = computed(() => missing.value.length > 0);
+
+const missingHint = computed(
+    () => `Este documento no tiene: ${missing.value.map((key) => `{{${key}}}`).join(', ')}`,
+);
 
 const textStyle = computed(() => ({
     fontFamily: "'Courier New', Courier, monospace",
@@ -41,12 +81,34 @@ const alignStyle = computed(() => ({
     textAlign: ['center', 'right'].includes(data.value.align) ? data.value.align : 'left',
 }));
 
-/** Lines of a text element, cut at the character limit of the paper. */
-const textLines = computed(() => wrapToWidth(resolveSampleText(data.value.text), props.profile.chars));
+/**
+ * Lines of a text element, cut at the character limit of the paper. Each line
+ * comes as runs so the sample values can be painted where they land.
+ */
+const textLines = computed(() => wrapRunsToWidth(
+    props.live ? plainRuns(data.value.text) : sampleRuns(data.value.text, props.values),
+    props.profile.chars,
+));
 
 const separator = computed(() => separatorLine(props.profile.chars));
 
-const salesTableLines = computed(() => buildSalesTableLines(SAMPLE_SALE_ITEMS, props.profile.chars).lines);
+/**
+ * Rows of the sales table: the ones of the document and, in the editor, the
+ * ones the server read from the branch. The sample sale only draws when there
+ * is nothing else, and then the block is marked as example data.
+ */
+const tableItems = computed(() => {
+    if (props.items?.length) {
+        return props.items;
+    }
+
+    return props.live ? [] : SAMPLE_SALE_ITEMS;
+});
+
+/** The sample sale of the editor reads as example data, so the block is marked. */
+const salesTableIsSample = computed(() => !props.live && !props.items?.length);
+
+const salesTableLines = computed(() => buildSalesTableLines(tableItems.value, props.profile.chars).lines);
 
 const qrModuleDots = computed(() => Number(data.value.size) || DEFAULT_QR_MODULE_DOTS);
 
@@ -78,7 +140,7 @@ const imageStyle = computed(() => ({
     <div class="w-full">
         <!-- Text: the lines were already cut at the width of the paper -->
         <div v-if="element.type === 'text'" :style="[textStyle, alignStyle]">
-            <div v-for="(line, index) in textLines" :key="index" class="whitespace-pre">{{ line }}</div>
+            <div v-for="(line, index) in textLines" :key="index" class="whitespace-pre"><SampleText :runs="line" /></div>
         </div>
 
         <!-- Separator: the same row of dashes the printer types out -->
@@ -98,21 +160,36 @@ const imageStyle = computed(() => ({
             </span>
         </div>
 
-        <!-- Sales table: fixed width text, exactly as the ticket carries it -->
-        <div v-else-if="element.type === 'sales_table'" :style="[textStyle, alignStyle]">
+        <!-- Sales table: fixed width text, exactly as the ticket carries it. In the
+             editor it draws the rows of the branch; without rows it draws the sample
+             sale and the whole block is marked. -->
+        <div v-else-if="element.type === 'sales_table'" :style="[textStyle, alignStyle]"
+            :class="salesTableIsSample ? SAMPLE_BLOCK_CLASS : ''">
             <div v-for="(line, index) in salesTableLines" :key="index" class="whitespace-pre"
                 :class="line.bold ? 'font-bold' : ''">{{ line.text }}</div>
         </div>
 
-        <!-- Codes: real symbols at the size of the paper -->
-        <div v-else-if="element.type === 'barcode'" :style="alignStyle">
-            <PrintSymbol kind="barcode" :value="resolveSampleText(data.value)" :barcode-type="data.type"
+        <!-- Codes: real symbols at the size of the paper. A symbol whose content
+             the document does not carry is never drawn: it would encode nothing. -->
+        <div v-else-if="element.type === 'barcode' && !hasMissing" :style="alignStyle">
+            <PrintSymbol kind="barcode" :value="resolveText(data.value)" :barcode-type="data.type"
                 :module-dots="BARCODE_MODULE_DOTS" :height-dots="Number(data.height) || 80" :scale="scale" />
         </div>
 
-        <div v-else-if="element.type === 'qr'" :style="alignStyle">
-            <PrintSymbol kind="qr" :value="resolveSampleText(data.value)" :module-dots="qrModuleDots"
+        <div v-else-if="element.type === 'qr' && !hasMissing" :style="alignStyle">
+            <PrintSymbol kind="qr" :value="resolveText(data.value)" :module-dots="qrModuleDots"
                 :scale="scale" />
+        </div>
+
+        <!-- The template asks for data this document does not have -->
+        <div v-if="hasMissing" :style="alignStyle" class="mt-0.5">
+            <span
+                v-tooltip.top="missingHint"
+                class="inline-flex items-center gap-1 rounded-sm border border-red-200 bg-red-50 px-1.5 py-0.5 text-3xs font-bold text-red-600"
+            >
+                <i class="pi pi-exclamation-triangle !text-3xs" aria-hidden="true" />
+                No se tiene esta información
+            </span>
         </div>
     </div>
 </template>

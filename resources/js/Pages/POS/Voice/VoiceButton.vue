@@ -5,31 +5,28 @@ import { shortcutDisplay } from '@/Composables/posShortcuts';
 /**
  * Microphone button of the POS search bar.
  *
- * It only renders the state of the dictation (`usePosVoice` owns the flow):
- * when the business has not enabled the feature the button still shows, so the
- * merchant can open the panel and turn the dictation on in place.
+ * It only renders the state of the dictation (`usePosVoice` owns the flow). The
+ * dictation is always available, so the button is always live.
  */
 const props = defineProps({
-    // off | idle | listening | resolving
-    state: { type: String, default: 'off' },
+    // idle | listening | resolving
+    state: { type: String, default: 'idle' },
 });
 
 const emit = defineEmits(['toggle']);
 
 const isListening = computed(() => props.state === 'listening');
 const isResolving = computed(() => props.state === 'resolving');
-const isOff = computed(() => props.state === 'off');
 
 const icon = computed(() => (isResolving.value ? 'pi pi-spin pi-spinner' : 'pi pi-microphone'));
 
-const ariaLabel = computed(() => (isListening.value ? 'Detener el dictado' : 'Dictar productos'));
+const ariaLabel = computed(() => (isListening.value ? 'Pausar el dictado' : 'Dictar productos'));
 
 const tooltip = computed(() => {
     const shortcut = shortcutDisplay('voiceInput');
-    const prefix = isListening.value ? 'Detener el dictado' : 'Dictar productos';
-    const suffix = isOff.value ? ' (desactivado)' : '';
+    const prefix = isListening.value ? 'Pausar el dictado' : 'Dictar productos';
 
-    return shortcut ? `${prefix} (${shortcut})${suffix}` : `${prefix}${suffix}`;
+    return shortcut ? `${prefix} (${shortcut})` : prefix;
 });
 </script>
 

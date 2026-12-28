@@ -180,6 +180,9 @@ class PointOfSaleControllerTest extends TestCase
                 ->where('products.data.0.variant_combinations.0.price', 165)
                 ->has('categories')
                 ->has('activePromotions')
+                // The gift card the cashier sells previews the identity of the business.
+                ->where('business.name', $this->branch->subscription->commercial_name)
+                ->where('business.logo_url', null)
             );
     }
 

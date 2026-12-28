@@ -22,6 +22,7 @@ use App\Models\Transaction;
 use App\Services\Catalog\ProductCatalogService;
 use App\Services\Customers\CustomerReadService;
 use App\Services\SmartCheckout\SmartPosSettingsService;
+use App\Services\Subscriptions\SubscriptionBrandingService;
 use App\Services\TransactionPaymentService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -61,6 +62,7 @@ class PointOfSaleController extends Controller implements HasMiddleware
         private readonly SmartPosSettingsService $smartPosSettings,
         private readonly CustomerReadService $customerReadService,
         private readonly DeliverCounterOrderAction $deliverCounterOrderAction,
+        private readonly SubscriptionBrandingService $branding,
     ) {}
 
     public function index(Request $request): Response
@@ -137,12 +139,11 @@ class PointOfSaleController extends Controller implements HasMiddleware
             ->forContexts(TemplateContextType::POS, TemplateContextType::GENERAL)
             ->get();
 
-        // Bulk scale and voice product entry: the business preference decides
-        // whether the cashier can use them at all; the permissions only refine
-        // it. One read of the row feeds every flag of the module.
+        // Bulk scale: the business preference decides whether the cashier can
+        // use it at all; the permissions only refine it. The voice dictation has
+        // no preference of its own, so it needs no flag here.
         $smartPosRow = $this->smartPosSettings->forSubscription((int) $user->branch->subscription_id);
         $scaleEnabled = (bool) $smartPosRow->scale_enabled;
-        $voiceEnabled = (bool) $smartPosRow->voice_enabled;
 
         // Online store channel of the business: without the module there is
         // nothing to announce and no board to merge.
@@ -168,6 +169,15 @@ class PointOfSaleController extends Controller implements HasMiddleware
             'pendingOnlineOrders' => $hasOnlineStore ? Order::pendingReviewCount($subscriptionId) : 0,
             // Private channel the terminal listens to for the new online orders.
             'onlineOrdersChannel' => $hasOnlineStore ? 'online-orders.' . $subscriptionId : null,
+            // Gift cards: the terminal hides both entry points without permission.
+            'canSellGiftCards' => $user->can('pos.sell_gift_cards'),
+            'canRedeemGiftCards' => $user->can('pos.redeem_gift_cards'),
+            // Identity of the business for the gift card the cashier is about to
+            // sell: the terminal previews it before charging.
+            'business' => [
+                'name' => $this->branding->name($user->branch->subscription),
+                'logo_url' => $this->branding->logoUrl($user->branch->subscription),
+            ],
             'scale' => [
                 'enabled' => $scaleEnabled,
                 // The scale has no permission of its own: every POS user may use
@@ -177,12 +187,6 @@ class PointOfSaleController extends Controller implements HasMiddleware
                 'settings' => $scaleEnabled
                     ? $this->smartPosSettings->normalizeScaleSettings($smartPosRow->scale_settings)
                     : null,
-            ],
-            // Hands-free dictation of products. Off by default: the microphone
-            // only dictates when the business turned the feature on; the panel
-            // still offers the switch so the merchant can enable it in place.
-            'voice' => [
-                'enabled' => $voiceEnabled,
             ],
         ];
 
@@ -333,6 +337,8 @@ class PointOfSaleController extends Controller implements HasMiddleware
             'payments.*.notes' => 'nullable|string|max:255',
             'use_balance' => 'required|boolean',
             'layaway_expiration_date' => 'nullable|date',
+            // Gift card the cart is spending as a discount (null when none).
+            'gift_card_code' => 'nullable|string|max:40',
         ]);
 
         $user = Auth::user();

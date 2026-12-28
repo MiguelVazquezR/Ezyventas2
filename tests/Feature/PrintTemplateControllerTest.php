@@ -5,8 +5,15 @@ namespace Tests\Feature;
 use App\Enums\TemplateContextType;
 use App\Enums\TemplateType;
 use App\Models\Branch;
+use App\Models\Customer;
 use App\Models\PrintTemplate;
+use App\Models\Product;
+use App\Models\Quote;
+use App\Models\QuoteItem;
+use App\Models\ServiceOrder;
 use App\Models\SubscriptionVersion;
+use App\Models\Transaction;
+use App\Models\TransactionItem;
 use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -327,6 +334,196 @@ class PrintTemplateControllerTest extends TestCase
             ->assertInertia(fn (Assert $page) => $page
                 ->component('Template/CreateTicket') // Para Sale Ticket redirige a CreateTicket
                 ->has('template')
+            );
+    }
+
+    #[Test]
+    public function it_previews_the_variables_of_the_business_with_its_real_data(): void
+    {
+        $this->subscription->update([
+            'commercial_name' => 'Abarrotes Don Pepe',
+            'business_name' => 'Comercial Don Pepe SA de CV',
+            'contact_phone' => '477 000 1111',
+            'address' => ['street' => 'Calle Hidalgo 12', 'city' => 'León'],
+        ]);
+
+        $this->branch->update([
+            'name' => 'Sucursal Norte',
+            'contact_phone' => '477 000 2222',
+            'address' => ['street' => 'Av. Norte 5', 'city' => 'León'],
+        ]);
+
+        $response = $this->get(route('print-templates.create', ['type' => 'cotizacion']));
+
+        $response->assertOk()->assertInertia(fn (Assert $page) => $page
+            ->component('Template/CreateQuoteTemplate')
+            // The keys are the placeholders without braces, so they are read as one map.
+            ->where('previewData.values', fn ($values) => $values['negocio.nombre'] === 'Abarrotes Don Pepe'
+                && $values['negocio.razon_social'] === 'Comercial Don Pepe SA de CV'
+                && $values['negocio.direccion'] === 'Calle Hidalgo 12, León'
+                && $values['negocio.telefono'] === '477 000 1111'
+                && $values['empresa.nombre'] === 'Abarrotes Don Pepe'
+                && $values['sucursal.nombre'] === 'Sucursal Norte'
+                && $values['sucursal.direccion'] === 'Av. Norte 5, León'
+                && $values['sucursal.telefono'] === '477 000 2222')
+            // The branch has no quote yet, so the preview falls back to its sample table.
+            ->where('previewData.items', [])
+        );
+    }
+
+    #[Test]
+    public function it_previews_the_last_sale_of_the_branch_with_its_customer_and_products(): void
+    {
+        $customer = Customer::factory()->create([
+            'branch_id' => $this->branch->id,
+            'name' => 'Juan Pérez',
+            'phone' => '477 555 0000',
+        ]);
+        Product::factory()->create([
+            'branch_id' => $this->branch->id,
+            'name' => 'Coca-Cola 600 ml',
+            'selling_price' => 18,
+        ]);
+        $sale = Transaction::factory()->create([
+            'branch_id' => $this->branch->id,
+            'customer_id' => $customer->id,
+            'user_id' => $this->user->id,
+            'cash_register_session_id' => null,
+            'folio' => 'TK-000184',
+            'subtotal' => 36,
+            'total_discount' => 0,
+            'total_tax' => 0,
+        ]);
+        TransactionItem::create([
+            'transaction_id' => $sale->id,
+            'description' => 'Coca-Cola 600 ml',
+            'quantity' => 2,
+            'unit_price' => 18,
+            'line_total' => 36,
+        ]);
+
+        $response = $this->get(route('print-templates.create', ['type' => 'ticket_venta']));
+
+        $response->assertOk()->assertInertia(fn (Assert $page) => $page
+            ->component('Template/CreateTicket')
+            ->where('previewData.values', fn ($values) => $values['v.folio'] === 'TK-000184'
+                && $values['cliente.nombre'] === 'Juan Pérez'
+                && $values['vendedor.nombre'] === $this->user->name
+                && $values['p.nombre'] === 'Coca-Cola 600 ml'
+                && $values['p.precio'] === '18.00')
+            ->where('previewData.items', [
+                ['quantity' => 2, 'description' => 'Coca-Cola 600 ml', 'lineTotal' => 36],
+            ])
+        );
+    }
+
+    #[Test]
+    public function it_previews_the_last_product_of_the_branch_when_it_has_no_sale(): void
+    {
+        Product::factory()->create([
+            'branch_id' => $this->branch->id,
+            'name' => 'Sabritas Original 45 g',
+            'selling_price' => 18.5,
+        ]);
+
+        $response = $this->get(route('print-templates.create', ['type' => 'etiqueta']));
+
+        $response->assertOk()->assertInertia(fn (Assert $page) => $page
+            ->component('Template/CreateLabel')
+            ->where('previewData.values', fn ($values) => $values['p.nombre'] === 'Sabritas Original 45 g')
+            ->where('previewData.items', [
+                ['quantity' => 1, 'description' => 'Sabritas Original 45 g', 'lineTotal' => 18.5],
+            ])
+        );
+    }
+
+    #[Test]
+    public function it_previews_the_last_quote_with_the_format_of_the_html_view(): void
+    {
+        $customer = Customer::factory()->create([
+            'branch_id' => $this->branch->id,
+            'name' => 'María López',
+        ]);
+        $product = Product::factory()->create([
+            'branch_id' => $this->branch->id,
+            'name' => 'Coca-Cola 600 ml',
+        ]);
+        $quote = Quote::factory()->create([
+            'branch_id' => $this->branch->id,
+            'customer_id' => $customer->id,
+            'user_id' => $this->user->id,
+            'folio' => 'COT-000245',
+            'subtotal' => 184.5,
+            'total_discount' => 0,
+            'total_tax' => 29.52,
+            'total_amount' => 214.02,
+            'expiry_date' => Carbon::parse('2026-12-22'),
+            'created_at' => Carbon::parse('2026-12-08 16:05:00'),
+        ]);
+        QuoteItem::create([
+            'quote_id' => $quote->id,
+            'itemable_type' => Product::class,
+            'itemable_id' => $product->id,
+            'description' => 'Coca-Cola 600 ml',
+            'quantity' => 2,
+            'unit_price' => 92.25,
+            'line_total' => 184.5,
+        ]);
+
+        $response = $this->get(route('print-templates.create', ['type' => 'cotizacion']));
+
+        $response->assertOk()->assertInertia(fn (Assert $page) => $page
+            ->component('Template/CreateQuoteTemplate')
+            ->where('previewData.values', fn ($values) => $values['cotizacion.folio'] === 'COT-000245'
+                && $values['cotizacion.fecha_creacion'] === '8 de diciembre de 2026'
+                && $values['cotizacion.fecha_vencimiento'] === '22 de diciembre de 2026'
+                && $values['cotizacion.subtotal'] === '$184.50'
+                && $values['cotizacion.impuestos'] === '$29.52'
+                && $values['cotizacion.total'] === '$214.02'
+                && $values['cliente.nombre'] === 'María López')
+            ->where('previewData.items', [
+                ['quantity' => 2, 'description' => 'Coca-Cola 600 ml', 'lineTotal' => 184.5],
+            ])
+        );
+    }
+
+    #[Test]
+    public function it_previews_the_last_service_order_with_the_format_of_each_document(): void
+    {
+        ServiceOrder::factory()->create([
+            'branch_id' => $this->branch->id,
+            'user_id' => $this->user->id,
+            'folio' => 'OS-000912',
+            'received_at' => Carbon::parse('2026-12-05 10:20:00'),
+            'promised_at' => Carbon::parse('2026-12-12 12:00:00'),
+            'item_description' => 'Laptop Lenovo IdeaPad 3',
+            'technician_diagnosis' => 'Fuente de poder dañada.',
+            'subtotal' => 850,
+            'discount_amount' => 0,
+            'final_total' => 986,
+        ]);
+
+        // The HTML view of the service receipt writes $1,234.00 and long dates.
+        $this->get(route('print-templates.create', ['type' => 'recibo_servicio']))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('Template/CreateQuoteTemplate')
+                ->where('previewData.values', fn ($values) => $values['os.folio'] === 'OS-000912'
+                    && $values['os.fecha_recepcion'] === '5 de diciembre de 2026'
+                    && $values['os.hora_recepcion'] === '10:20'
+                    && $values['os.total'] === '$986.00'
+                    && $values['os.diagnostico'] === 'Fuente de poder dañada.')
+            );
+
+        // The thermal ticket writes the format of the encoder.
+        $this->get(route('print-templates.create', ['type' => 'ticket_venta']))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('Template/CreateTicket')
+                ->where('previewData.values', fn ($values) => $values['os.folio'] === 'OS-000912'
+                    && $values['os.fecha_recepcion'] === '05/12/2026'
+                    && $values['os.total'] === '986.00'
+                    && $values['os.diagnostico'] === 'Fuente de poder dañada.')
             );
     }
 

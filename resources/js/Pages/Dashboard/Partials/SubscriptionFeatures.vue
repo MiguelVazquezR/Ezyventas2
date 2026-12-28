@@ -19,6 +19,13 @@ const planName = computed(() => page.props.auth?.subscription?.commercial_name |
 const chips = computed(() => {
     const users = props.overview.users || {};
     const registers = props.overview.cash_registers || {};
+    const templates = props.overview.print_templates || {};
+
+    // Registers are counted against the plan quota: `limit = -1` means unlimited.
+    const registerUsage = registers.usage ?? registers.total ?? 0;
+    const registerValue = registers.limit > 0
+        ? `${registerUsage}/${registers.limit}`
+        : String(registerUsage);
 
     return [
         {
@@ -53,9 +60,18 @@ const chips = computed(() => {
         },
         {
             label: 'Cajas',
-            value: `${registers.available ?? 0}/${registers.total ?? 0}`,
+            title: 'Cajas registradas y límite de tu plan',
+            value: registerValue,
             icon: 'pi pi-desktop',
             href: hasPermission('cash_registers.access') ? route('cash-registers.index') : null,
+        },
+        {
+            label: 'Plantillas',
+            title: 'Plantillas personalizadas',
+            value: String(templates.total ?? 0),
+            icon: 'pi pi-palette',
+            tone: 'orange',
+            href: hasPermission('settings.templates.access') ? route('print-templates.index') : null,
         },
     ];
 });
@@ -63,39 +79,42 @@ const chips = computed(() => {
 
 <template>
     <section
-        class="flex flex-col gap-3 rounded-3xl border border-gray-200 bg-white px-4 py-3.5 dark:border-[#3a3a3a] dark:bg-[#232323] lg:flex-row lg:items-center lg:gap-5 lg:px-5">
-        <div class="flex shrink-0 items-center gap-3">
+        class="flex flex-col gap-4 rounded-3xl border border-gray-200 bg-white px-5 py-4 dark:border-[#3a3a3a] dark:bg-[#232323] lg:flex-row lg:items-stretch lg:gap-0 lg:px-6 lg:py-5">
+        <div class="flex shrink-0 items-center gap-3 lg:pr-6">
             <span
-                class="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-accent-orange-soft text-accent-orange-strong">
-                <i class="pi pi-sparkles !text-sm" aria-hidden="true"></i>
+                class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-accent-orange-soft text-accent-orange-strong">
+                <i class="pi pi-sparkles !text-xl" aria-hidden="true"></i>
             </span>
 
             <div class="min-w-0">
                 <h2 class="m-0 text-2xs font-bold uppercase tracking-widest text-gray-500 dark:text-gray-400">
                     Características de tu suscripción
                 </h2>
-                <p v-if="planName" class="m-0 mt-0.5 truncate text-sm font-semibold text-gray-900 dark:text-white">
+                <p v-if="planName" class="m-0 mt-0.5 truncate text-2xl font-bold tracking-tight text-gray-900 dark:text-white">
                     {{ planName }}
                 </p>
             </div>
         </div>
 
         <div
-            class="flex items-stretch gap-2 overflow-x-auto border-t border-gray-200 pt-3 dark:border-[#3a3a3a] lg:flex-1 lg:justify-end lg:border-l lg:border-t-0 lg:pl-5 lg:pt-0">
+            class="flex items-stretch overflow-x-auto border-t border-gray-200 pt-4 dark:border-[#3a3a3a] lg:flex-1 lg:flex-nowrap lg:border-l lg:border-t-0 lg:pt-0">
             <component :is="chip.href ? Link : 'div'" v-for="chip in chips" :key="chip.label"
-                :href="chip.href ?? undefined"
-                class="flex min-w-fit shrink-0 items-center gap-2 rounded-2xl px-3 py-2 transition-colors"
+                :href="chip.href ?? undefined" :title="chip.title"
+                class="flex min-w-fit shrink-0 flex-col items-center gap-1.5 border-l border-gray-200 px-3 text-center transition-colors first:border-l-0 sm:px-4 dark:border-[#3a3a3a] lg:min-w-0 lg:flex-1 lg:justify-center"
                 :class="chip.href
-                    ? 'hover:bg-gray-50 dark:hover:bg-[#1a1a1a]'
+                    ? 'rounded-2xl hover:bg-gray-50 dark:hover:bg-[#1a1a1a]'
                     : ''">
-                <i :class="chip.icon" class="!text-xs text-gray-400" aria-hidden="true"></i>
-                <span class="flex flex-col leading-tight">
-                    <span class="text-base font-light tracking-tight text-gray-900 dark:text-white">
-                        {{ chip.value }}
-                    </span>
-                    <span class="text-3xs uppercase tracking-wider text-gray-500 dark:text-gray-400">
-                        {{ chip.label }}
-                    </span>
+                <i class="!text-lg"
+                    :class="[
+                        chip.icon,
+                        chip.tone === 'orange' ? 'text-accent-orange' : 'text-gray-700 dark:text-gray-300',
+                    ]"
+                    aria-hidden="true"></i>
+                <span class="text-2xl font-bold leading-none tracking-tight text-gray-900 dark:text-white">
+                    {{ chip.value }}
+                </span>
+                <span class="text-3xs uppercase tracking-wider text-gray-500 dark:text-gray-400">
+                    {{ chip.label }}
                 </span>
             </component>
         </div>

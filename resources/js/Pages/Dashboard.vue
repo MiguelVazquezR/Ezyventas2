@@ -147,19 +147,17 @@ const canUsePos = computed(() => activeModules.value.includes('module_pos') && h
                     {{ todayLabel }}
                 </p>
                 <h1 class="m-0 mt-1 text-2xl font-semibold tracking-tight text-gray-900 dark:text-white">
-                    {{ greeting }}, {{ userName }}
+                    <span class="flex flex-wrap items-baseline gap-x-2">
+                        <span>{{ greeting }}, {{ userName }}</span>
+                        <span v-if="branchName" class="flex items-baseline gap-x-2">
+                            <span class="text-gray-500 dark:text-gray-400" aria-hidden="true">&middot;</span>
+                            <span class="text-lg font-normal text-gray-500 dark:text-gray-400">{{ branchName }}</span>
+                        </span>
+                    </span>
                 </h1>
             </div>
 
             <div class="flex flex-wrap items-center gap-2 self-start">
-                <div v-if="branchName"
-                    class="flex items-center gap-2 rounded-full border border-gray-200 bg-white px-3 py-1.5 dark:border-[#3a3a3a] dark:bg-[#232323]">
-                    <i class="pi pi-building !text-xs text-gray-500" aria-hidden="true"></i>
-                    <span class="text-2xs font-bold uppercase tracking-widest text-gray-500 dark:text-gray-400">
-                        {{ branchName }}
-                    </span>
-                </div>
-
                 <component :is="canUsePos ? Link : 'div'" :href="canUsePos ? route('pos.index') : undefined"
                     class="group flex items-center gap-3 rounded-2xl border px-4 py-2 transition-all"
                     :class="[

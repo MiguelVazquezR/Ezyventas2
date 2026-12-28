@@ -73,6 +73,9 @@ require __DIR__ . '/web/email-verification.php';
 // Public store routes (no auth required)
 require __DIR__ . '/tienda.php';
 
+// Public gift card page (no auth required)
+require __DIR__ . '/web/gift-cards.php';
+
 require __DIR__ . '/web/POS.php';
 require __DIR__ . '/web/smart-checkout.php';
 require __DIR__ . '/web/pos-voice.php';

@@ -14,9 +14,6 @@ use Illuminate\Support\Str;
  */
 class VoiceTextNormalizer
 {
-    /** Units accepted in a dicted line (`lines.*.unidad`). */
-    public const UNITS = ['kg', 'g', 'l', 'ml', 'pza', 'paquete', 'caja'];
-
     /**
      * Presentation units: "coca 600" and "coca 600 ml" are the same product, so
      * these tokens never take part in the comparison.

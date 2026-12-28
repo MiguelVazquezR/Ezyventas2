@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 
 import {
   VOICE_ERROR_MESSAGES,
+  isFatalVoiceError,
   isSilentVoiceError,
   voiceErrorMessage,
 } from '../../../resources/js/Support/voice/voiceSpeechErrors.js';
@@ -37,5 +38,16 @@ describe('voice speech errors', () => {
     assert.equal(isSilentVoiceError('aborted'), true);
     assert.equal(isSilentVoiceError('not-allowed'), false);
     assert.equal(isSilentVoiceError('network'), false);
+  });
+
+  test('marks the errors that end the dictation session as fatal', () => {
+    for (const code of ['not-allowed', 'service-not-allowed', 'audio-capture', 'network']) {
+      assert.equal(isFatalVoiceError(code), true);
+    }
+
+    // Silence only closes the utterance: the session keeps listening.
+    assert.equal(isFatalVoiceError('no-speech'), false);
+    assert.equal(isFatalVoiceError('aborted'), false);
+    assert.equal(isFatalVoiceError('unknown-code'), false);
   });
 });

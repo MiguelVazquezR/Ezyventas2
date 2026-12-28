@@ -1,6 +1,7 @@
 <script setup>
 import { computed, ref } from 'vue';
 import { LABEL_DRAG_SNAP_MM, labelProfile, snapLabelMm } from '@/Support/printing/labelMetrics';
+import { labelElementUsesSampleData } from '@/Support/printing/sampleData';
 import LabelElementView from './LabelElementView.vue';
 
 /**
@@ -23,6 +24,8 @@ const props = defineProps({
     scale: { type: Number, default: 1.2 },
     /** Element highlighted in the editor. */
     selectedId: { type: String, default: null },
+    /** Real values of the variables of the branch, keyed without braces. */
+    values: { type: Object, default: () => ({}) },
 });
 
 const emit = defineEmits(['select', 'move']);
@@ -36,6 +39,9 @@ const draggingId = ref(null);
 let drag = null;
 
 const profile = computed(() => labelProfile(props.config));
+
+/** What the editor resolved with the records of the branch. */
+const preview = computed(() => ({ values: props.values }));
 
 const paperStyle = computed(() => ({
     width: `${profile.value.widthMm * props.scale}mm`,
@@ -52,6 +58,26 @@ const elementStyle = (element) => {
         transform: `rotate(${Number(data.rotation) || 0}deg)`,
         transformOrigin: 'top left',
     };
+};
+
+/**
+ * Box of a block of the label.
+ *
+ * A block that prints example data —the name, the SKU or the code of a
+ * product— is outlined in the violet of the sample data instead of the brand
+ * orange, so the merchant reads at a glance what changes on every label.
+ */
+const elementBoxClass = (element) => {
+    const sample = labelElementUsesSampleData(element, preview.value);
+
+    return [
+        draggingId.value === element.id ? 'z-30 cursor-grabbing' : 'z-10 cursor-grab',
+        props.selectedId === element.id
+            ? ['outline outline-2 outline-offset-1', sample ? 'outline-accent-purple' : 'outline-accent-orange']
+            : sample
+                ? 'outline outline-1 outline-dashed outline-offset-1 outline-accent-purple/40 hover:outline-accent-purple/70'
+                : 'outline outline-1 outline-offset-1 outline-transparent hover:outline-dashed hover:outline-accent-orange/50',
+    ];
 };
 
 /** Pixels of screen per millimetre of label at the current zoom. */
@@ -181,16 +207,11 @@ const nudge = (event, element) => {
         :style="paperStyle">
         <div v-for="element in elements" :key="element.id" tabindex="0"
             class="label-element absolute min-h-2 min-w-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-orange"
-            :class="[
-                draggingId === element.id ? 'z-30 cursor-grabbing' : 'z-10 cursor-grab',
-                selectedId === element.id
-                    ? 'outline outline-2 outline-offset-1 outline-accent-orange'
-                    : 'outline outline-1 outline-offset-1 outline-transparent hover:outline-dashed hover:outline-accent-orange/50',
-            ]" :style="elementStyle(element)" @pointerdown="beginDrag($event, element)"
+            :class="elementBoxClass(element)" :style="elementStyle(element)" @pointerdown="beginDrag($event, element)"
             @pointermove="onDrag" @pointerup="endDrag" @pointercancel="endDrag"
             @keydown="nudge($event, element)" @click.stop>
             <div class="pointer-events-none">
-                <LabelElementView :element="element" :profile="profile" :scale="scale" />
+                <LabelElementView :element="element" :profile="profile" :scale="scale" :values="values" />
             </div>
         </div>
 

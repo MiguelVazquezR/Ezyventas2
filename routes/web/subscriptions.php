@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Subscription\SubscriptionLogoController;
 use App\Http\Controllers\SubscriptionController;
 use Illuminate\Support\Facades\Route;
 
@@ -14,6 +15,10 @@ Route::middleware(['auth'])->prefix('subscription')->name('subscription.')->grou
     
     // El endpoint para subir documentos
     Route::post('/documents', [SubscriptionController::class, 'storeDocument'])->name('document.store');
+
+    // Logotipo del negocio
+    Route::post('/logo', [SubscriptionLogoController::class, 'store'])->name('logo.store');
+    Route::delete('/logo', [SubscriptionLogoController::class, 'destroy'])->name('logo.destroy');
     
     // El endpoint para solicitar facturas
     Route::post('/payments/{payment}/request-invoice', [SubscriptionController::class, 'requestInvoice'])->name('payments.request-invoice');

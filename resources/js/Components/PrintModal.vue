@@ -1,4 +1,4 @@
-﻿<script setup>
+<script setup>
 import { computed, onBeforeUnmount, ref, watch } from 'vue';
 import axios from 'axios';
 import { router } from '@inertiajs/vue3';
@@ -6,9 +6,8 @@ import { useToast } from 'primevue/usetoast';
 import PrintPluginGuideDialog from '@/Components/Printing/PrintPluginGuideDialog.vue';
 import PrinterSetupDialog from '@/Components/Printing/PrinterSetupDialog.vue';
 import PluginMissingNotice from '@/Components/Printing/PluginMissingNotice.vue';
-import PrinterPickerRow from '@/Components/Printing/PrinterPickerRow.vue';
+import PrinterControlDeck from '@/Components/Printing/PrinterControlDeck.vue';
 import ReceiptPaper from '@/Components/Printing/ReceiptPaper.vue';
-import TemplatePickerPopover from '@/Components/Printing/TemplatePickerPopover.vue';
 import TicketHtmlPreviewDialog from '@/Components/Printing/TicketHtmlPreviewDialog.vue';
 import WhatsAppShareRow from '@/Components/Printing/WhatsAppShareRow.vue';
 import { useBluetoothPrinter } from '@/Composables/useBluetoothPrinter';
@@ -17,6 +16,8 @@ import { usePrintPlugin } from '@/Composables/usePrintPlugin';
 import { usePrintPreview } from '@/Composables/usePrintPreview';
 import { useWhatsAppTicket, normalizeMexicanPhone } from '@/Composables/useWhatsAppTicket';
 import { PLUGIN_DOWNLOAD_URL } from '@/constants/printPlugin';
+import { ticketImageBlob } from '@/Support/printing/ticketCanvas';
+import { ticketToText } from '@/Support/printing/ticketText';
 
 const props = defineProps({
     visible: Boolean,
@@ -28,6 +29,8 @@ const emit = defineEmits(['update:visible']);
 const toast = useToast();
 const { hasPermission } = usePermissions();
 const canEditFavorites = computed(() => hasPermission('settings.templates.edit'));
+// Same permission guards the template editor route.
+const canEditTemplate = computed(() => hasPermission('settings.templates.edit'));
 
 // Ticket summary drawn inside the printer illustration.
 const {
@@ -205,10 +208,6 @@ const canPrint = computed(() => {
     return ticketsReady && labelsReady;
 });
 
-const printerTitle = computed(() => (printMode.value === 'bluetooth'
-    ? 'Impresora Bluetooth'
-    : 'Impresora del plugin'));
-
 // Name of the device that will actually receive the job (null when there is none).
 const printerTarget = computed(() => {
     if (printMode.value === 'bluetooth') {
@@ -222,21 +221,24 @@ const printerTarget = computed(() => {
     return selectedTicketPrinter.value ?? selectedLabelPrinter.value ?? null;
 });
 
-const printerSummary = computed(() => {
+// Kind of link of the printer: Bluetooth on phones, cable (or network) through
+// the plugin, and the browser preview when Web Bluetooth is not available.
+const printerConnection = computed(() => {
+    if (printMode.value === 'bluetooth') return needsBtFallback.value ? 'browser' : 'bluetooth';
+
+    return 'cable';
+});
+
+const printerStateLabel = computed(() => {
     if (printMode.value === 'bluetooth') {
-        if (needsBtFallback.value) return 'Se imprimirá desde la vista previa';
+        if (needsBtFallback.value) return 'Vista previa';
 
-        if (btIsConnected()) return btDevice.value?.name ?? 'Conectada';
-
-        // The paired printer is named even when it has to be reconnected.
-        return btSavedDevice.value?.name
-            ? `${btSavedDevice.value.name} · sin conectar`
-            : 'Sin conectar';
+        return btIsConnected() ? 'Conectada' : 'Sin conectar';
     }
 
-    if (isLoadingPluginPrinters.value) return 'Buscando impresoras…';
+    if (isLoadingPluginPrinters.value) return 'Buscando…';
 
-    return printerTarget.value ?? 'Sin impresoras detectadas';
+    return printerTarget.value ? 'Conectada' : 'Sin impresora';
 });
 
 // The illustration mirrors the job that is about to be printed: ticket first.
@@ -255,6 +257,9 @@ const printerDeckName = computed(() => {
 
     if (printerTarget.value) return printerTarget.value;
 
+    // The paired printer is named even when it has to be reconnected.
+    if (printMode.value === 'bluetooth' && btSavedDevice.value?.name) return btSavedDevice.value.name;
+
     return printMode.value === 'bluetooth' ? 'Sin impresora conectada' : 'Sin impresora seleccionada';
 });
 
@@ -271,6 +276,14 @@ const printerLed = computed(() => {
 
     return (pluginPrinters.value?.length ?? 0) > 0 ? 'ready' : 'warning';
 });
+
+// The deck of the machine shows the printer, the template and the copies.
+const printerDeck = computed(() => ({
+    name: printerDeckName.value,
+    connection: printerConnection.value,
+    state: printerLed.value,
+    stateLabel: printerStateLabel.value,
+}));
 
 // The plugin is installed but closed (or reports no printers at all).
 const showPluginNotice = computed(() => printMode.value === 'plugin'
@@ -329,6 +342,152 @@ const saveCurrentLabelOffsets = () => {
 
 watch([labelOffsetX, labelOffsetY], saveCurrentLabelOffsets);
 watch(selectedLabelPrinter, (printerName) => loadOffsetsForPrinter(printerName));
+
+// --- Ticket on the sheet (the selected template with the values of this document) ---
+const resolvedTicket = ref(null);
+const ticketLoading = ref(false);
+const isExportingTicket = ref(false);
+
+// The ticket job is the one drawn on the sheet.
+const ticketJob = computed(() => printJobs.value
+    .find((job) => job.template.type === 'ticket_venta') ?? null);
+
+// A slower answer must never overwrite the ticket of a newer template.
+let ticketRequestId = 0;
+
+/**
+ * Asks the backend for the template with the variables of the document already
+ * resolved, so the sheet draws exactly what the print head receives.
+ */
+const loadResolvedTicket = async () => {
+    const job = ticketJob.value;
+
+    if (!job || !props.visible || !printSource.value?.id) {
+        ticketRequestId += 1;
+        ticketLoading.value = false;
+        resolvedTicket.value = null;
+
+        return;
+    }
+
+    const id = ++ticketRequestId;
+
+    ticketLoading.value = true;
+
+    try {
+        const { data } = await axios.post(route('print.ticket-preview'), {
+            template_id: job.template.id,
+            data_source_type: printSource.value.type,
+            data_source_id: printSource.value.id,
+        });
+
+        if (id !== ticketRequestId) return;
+
+        resolvedTicket.value = data;
+    } catch (e) {
+        if (id !== ticketRequestId) return;
+
+        resolvedTicket.value = null;
+    } finally {
+        if (id === ticketRequestId) ticketLoading.value = false;
+    }
+};
+
+// The sheet follows the selected template and the document being printed.
+watch(
+    () => [props.visible, ticketJob.value?.template?.id, printSource.value.type, printSource.value.id],
+    () => loadResolvedTicket(),
+    { immediate: true },
+);
+
+const canExportTicket = computed(() => !!resolvedTicket.value && !ticketLoading.value);
+
+/** Name of an exported file, taken from the folio of the document. */
+const ticketFileName = (extension) => {
+    const source = preview.value?.folio ?? `${printSource.value.type}-${printSource.value.id}`;
+    const safe = String(source).replace(/[^A-Za-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+
+    return `ticket-${safe || 'ezyventas'}.${extension}`;
+};
+
+const downloadFile = (blob, fileName) => {
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+
+    link.href = url;
+    link.download = fileName;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+};
+
+const canCopyImage = () => typeof ClipboardItem !== 'undefined' && !!navigator.clipboard?.write;
+
+const copyTicketText = async () => {
+    if (!canExportTicket.value || isExportingTicket.value) return;
+
+    try {
+        await navigator.clipboard.writeText(ticketToText(resolvedTicket.value));
+        toast.add({
+            severity: 'success',
+            summary: 'Ticket copiado',
+            detail: 'Pégalo como texto en WhatsApp o donde lo necesites.',
+            life: 3000,
+        });
+    } catch (e) {
+        toast.add({
+            severity: 'error',
+            summary: 'No se pudo copiar',
+            detail: 'El navegador no permitió copiar el ticket como texto.',
+            life: 5000,
+        });
+    }
+};
+
+const copyTicketImage = async () => {
+    if (!canExportTicket.value || isExportingTicket.value) return;
+
+    isExportingTicket.value = true;
+
+    try {
+        const blob = await ticketImageBlob(resolvedTicket.value);
+
+        if (canCopyImage()) {
+            try {
+                await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+                toast.add({
+                    severity: 'success',
+                    summary: 'Imagen copiada',
+                    detail: 'Pega la imagen del ticket en tu chat o documento.',
+                    life: 3000,
+                });
+
+                return;
+            } catch (e) {
+                // A browser that refuses the picture still gets it as a file.
+            }
+        }
+
+        downloadFile(blob, ticketFileName('png'));
+        toast.add({
+            severity: 'warn',
+            summary: 'Imagen descargada',
+            detail: 'Este navegador no permite copiar imágenes, así que el ticket quedó en tus descargas.',
+            life: 5000,
+        });
+    } catch (e) {
+        toast.add({
+            severity: 'error',
+            summary: 'No se pudo generar la imagen',
+            detail: e.message || 'Intenta de nuevo con el ticket a la vista.',
+            life: 5000,
+        });
+    } finally {
+        isExportingTicket.value = false;
+    }
+};
+
 // --- Printing ---
 const printViaPlugin = async () => {
     for (const job of printJobs.value) {
@@ -497,14 +656,8 @@ const downloadHtml = () => {
     if (!ticketHtml.value) return;
 
     const blob = new Blob([ticketHtml.value], { type: 'text/html' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = `ticket-${printSource.value.type}-${printSource.value.id}.html`;
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    URL.revokeObjectURL(url);
+
+    downloadFile(blob, `ticket-${printSource.value.type}-${printSource.value.id}.html`);
 };
 
 const openCashDrawer = async () => {
@@ -647,6 +800,22 @@ const evaluateAutoSelection = () => {
     (favorites.length > 0 ? favorites : [templates[0]]).forEach(addJob);
 };
 
+// The pencil leaves the print dialog and opens the editor of that template.
+const editTemplate = (template) => {
+    if (!template?.id) return;
+
+    closeModal();
+    router.get(route('print-templates.edit', template.id));
+};
+
+// Pencil pinned to the corner of the sheet: edits the template being previewed.
+const paperEditButtonPt = {
+    root: {
+        class: '!size-7 !p-0 !rounded-full !border !border-neutral-200 !bg-white/90 !text-neutral-500 shadow-sm backdrop-blur hover:!bg-neutral-100 hover:!text-neutral-800 focus-visible:!outline-none disabled:!opacity-40',
+    },
+    icon: { class: '!text-xs' },
+};
+
 const toggleDefaultTemplate = (template) => {
     router.patch(route('print-templates.toggle-default', template.id), {}, {
         preserveScroll: true,
@@ -771,6 +940,10 @@ const closeModal = () => {
     emit('update:visible', false);
     printJobs.value = [];
     resetPreview();
+    resolvedTicket.value = null;
+    ticketRequestId += 1;
+    ticketLoading.value = false;
+    isExportingTicket.value = false;
     ticketStatus.value = 'idle';
     hasPrinted.value = false;
     generalError.value = null;
@@ -828,12 +1001,6 @@ const menuItems = computed(() => [
         icon: 'pi pi-replay',
         disabled: !canPrint.value || isPrinting.value,
         command: reprint,
-    },
-    {
-        label: 'Ver ticket completo',
-        icon: 'pi pi-eye',
-        disabled: printJobs.value.length === 0,
-        command: openTicketPreview,
     },
     { separator: true },
     {
@@ -897,6 +1064,46 @@ const onEnter = (event) => {
 
     primaryAction.value.run();
 };
+
+// The ticket also leaves the dialog as text or image on the clipboard.
+const exportMenuItems = computed(() => {
+    const disabled = !canExportTicket.value || isExportingTicket.value;
+
+    return [
+        {
+            label: 'Copiar ticket como texto',
+            icon: 'pi pi-copy',
+            disabled,
+            command: copyTicketText,
+        },
+        {
+            label: 'Copiar ticket como imagen',
+            icon: 'pi pi-image',
+            disabled,
+            command: copyTicketImage,
+        },
+    ];
+});
+
+// A missing printer only blocks the print, never the copies of the ticket that
+// is already on the sheet.
+const splitButtonDisabled = computed(() => primaryAction.value.disabled && !canExportTicket.value);
+
+// Pill of two halves, like every action of the dialog, with a matte menu.
+const printSplitButtonPt = {
+    root: { class: '!flex !w-full' },
+    pcButton: {
+        root: { class: '!flex-1 !justify-center !rounded-l-full !rounded-r-none !py-3' },
+    },
+    pcDropdown: {
+        root: { class: '!rounded-r-full !rounded-l-none !px-3 !py-3' },
+    },
+    pcMenu: {
+        root: {
+            class: '!rounded-2xl !border !border-gray-200 !p-1 dark:!border-[#3a3a3a] dark:!bg-[#232323]',
+        },
+    },
+};
 </script>
 
 <template>
@@ -945,52 +1152,59 @@ const onEnter = (event) => {
         </template>
 
         <div class="flex flex-col gap-3" @keydown.enter="onEnter">
-            <!-- The ticket leaves the printer slot once the dialog is on screen -->
+            <!-- The ticket leaves the printer slot once the dialog is on screen.
+                 The machine carries its own controls: printer, template and copies. -->
             <ReceiptPaper
                 :key="openKey"
                 :preview="preview"
                 :context="context"
                 :status="ticketStatus"
-                :loading="previewLoading"
+                :loading="previewLoading || (ticketLoading && !resolvedTicket)"
                 :error="previewError"
-                :printer-name="printerDeckName"
                 :paper-width="paperWidth"
                 :armed="paperArmed"
-            />
-
-            <!-- Controls: templates, printer and WhatsApp delivery -->
-            <div class="flex flex-col gap-2.5">
-                <div
-                    class="overflow-hidden rounded-3xl border border-gray-200 bg-white dark:border-[#3a3a3a] dark:bg-[#232323]"
-                >
-                    <TemplatePickerPopover
+                :ticket="resolvedTicket"
+            >
+                <template #deck>
+                    <PrinterControlDeck
+                        :printer="printerDeck"
+                        :paper-width="paperWidth"
                         :templates="availableTemplates ?? []"
                         :jobs="printJobs"
                         :can-edit-favorites="canEditFavorites"
+                        @select-printer="isSetupVisible = true"
                         @add="addJob"
                         @remove="removeJob"
                         @update-copies="updateCopies"
                         @toggle-default="toggleDefaultTemplate"
                     />
+                </template>
 
-                    <PluginMissingNotice
-                        v-if="showPluginNotice"
-                        class="m-2"
-                        :download-url="pluginDownloadUrl"
-                        :allow-bluetooth="btSupported && btSecure"
-                        @guide="isPluginGuideVisible = true"
-                        @use-bluetooth="useBluetoothMode"
+                <!-- Edit the template drawn on the ticket -->
+                <template #paperAction>
+                    <Button
+                        v-if="canEditTemplate && ticketJob"
+                        icon="pi pi-pencil"
+                        severity="secondary"
+                        text
+                        rounded
+                        aria-label="Editar plantilla de ticket"
+                        v-tooltip.top="'Editar plantilla de ticket'"
+                        :pt="paperEditButtonPt"
+                        @click="editTemplate(ticketJob.template)"
                     />
+                </template>
+            </ReceiptPaper>
 
-                    <div class="mx-3 border-t border-gray-200 dark:border-[#3a3a3a]" />
-
-                    <PrinterPickerRow
-                        :title="printerTitle"
-                        :summary="printerSummary"
-                        :status="printerLed"
-                        @select="isSetupVisible = true"
-                    />
-                </div>
+            <!-- Notices and WhatsApp delivery -->
+            <div class="flex flex-col gap-2.5">
+                <PluginMissingNotice
+                    v-if="showPluginNotice"
+                    :download-url="pluginDownloadUrl"
+                    :allow-bluetooth="btSupported && btSecure"
+                    @guide="isPluginGuideVisible = true"
+                    @use-bluetooth="useBluetoothMode"
+                />
 
                 <WhatsAppShareRow
                     v-if="canSendWhatsApp"
@@ -1010,7 +1224,30 @@ const onEnter = (event) => {
 
         <template #footer>
             <div class="flex w-full flex-col gap-1.5">
+                <!-- Printing plus the copies of the ticket: text and image -->
+                <SplitButton
+                    v-if="!hasPrinted"
+                    :label="primaryAction.label"
+                    :model="exportMenuItems"
+                    :loading="primaryAction.loading"
+                    :disabled="splitButtonDisabled"
+                    :pt="printSplitButtonPt"
+                    @click="primaryAction.run()"
+                >
+                    <span class="flex items-center gap-2">
+                        <i :class="primaryAction.icon" class="!text-sm" />
+                        <span class="text-sm font-semibold">{{ primaryAction.label }}</span>
+                        <kbd
+                            v-if="primaryAction.kbd"
+                            class="rounded-md border border-white/30 bg-white/15 px-1.5 text-3xs font-bold uppercase tracking-wider"
+                        >
+                            {{ primaryAction.kbd }}
+                        </kbd>
+                    </span>
+                </SplitButton>
+
                 <Button
+                    v-else
                     autofocus
                     :loading="primaryAction.loading"
                     :disabled="primaryAction.disabled"

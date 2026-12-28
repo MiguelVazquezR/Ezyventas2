@@ -17,6 +17,9 @@ const props = defineProps({
     bankAccountOptions: { type: Array, required: true },
     defaultBankAccountId: { type: [Number, String], default: null },
     loading: { type: Boolean, default: false },
+    // Methods the sale accepts (null = every method). A cash-only sale passes
+    // `['efectivo']` and the rest of the buttons never render.
+    allowedMethods: { type: Array, default: null },
 });
 
 // --- Emits ---
@@ -116,7 +119,7 @@ const currentTransactionInfo = computed(() => {
 });
 
 // --- Botones de Método de Pago ---
-const paymentMethodButtons = computed(() => [
+const allPaymentMethodButtons = [
     {
         id: 'efectivo',
         label: 'Efectivo',
@@ -138,7 +141,14 @@ const paymentMethodButtons = computed(() => [
         bgColor: '#FAFFBA',
         textColor: '#A46400'
     }
-]);
+];
+
+// A sale that only accepts some methods (a gift card is cash only) hides the rest.
+const paymentMethodButtons = computed(() => {
+    if (!props.allowedMethods?.length) return allPaymentMethodButtons;
+
+    return allPaymentMethodButtons.filter((method) => props.allowedMethods.includes(method.id));
+});
 
 // --- Atajos de teclado y foco del monto ---
 // Cada método de pago tiene su tecla (1, 2, 3) y el primer monto queda

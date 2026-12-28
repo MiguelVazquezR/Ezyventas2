@@ -1,7 +1,8 @@
 import { v4 as uuidv4 } from 'uuid';
 // Relative on purpose: `tests/js` loads this module with Node, which does not
 // know the `@` alias Vite resolves in the app.
-import { SAMPLE_SALE_ITEMS, resolveSampleText } from '../../../Support/printing/ticketSamples.js';
+import { SAMPLE_SALE_ITEMS } from '../../../Support/printing/ticketSamples.js';
+import { resolvePreviewText } from '../../../Support/printing/sampleData.js';
 
 /**
  * Catalog of the blocks a quote or a service receipt template is built with.
@@ -283,13 +284,16 @@ export function stripHtml(html) {
         .trim();
 }
 
-/** One-line description of an element, resolved with the sample data. */
-export function elementSummary(element) {
+/**
+ * One-line description of an element, with the records of the branch and the
+ * sample document.
+ */
+export function elementSummary(element, values = {}) {
     const data = element?.data ?? {};
 
     switch (element?.type) {
         case 'rich_text': {
-            const text = resolveSampleText(stripHtml(data.content))
+            const text = resolvePreviewText(stripHtml(data.content), values)
                 .split('\n')
                 .map((line) => line.trim())
                 .find((line) => line !== '');
@@ -309,7 +313,7 @@ export function elementSummary(element) {
         case 'spacer':
             return `${Number(data.height) || 0} px de espacio`;
         case 'signature':
-            return resolveSampleText(data.label) || 'Firma';
+            return resolvePreviewText(data.label, values) || 'Firma';
         case 'image':
             return data.url ? data.url : 'Sin imagen seleccionada';
         case 'shape': {

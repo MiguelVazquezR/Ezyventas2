@@ -6,10 +6,11 @@ import {
     MONOSPACE_ADVANCE_EM,
     tsplFont,
 } from '@/Support/printing/labelMetrics';
-import { resolveSampleText } from '@/Support/printing/ticketSamples';
+import { resolvePreviewText, sampleRuns } from '@/Support/printing/sampleData';
 import { barcodeFormatFor } from '@/Support/printing/symbolImages';
 import { monochromeImageUrl } from '@/Support/printing/monochromeImage';
 import PrintSymbol from './PrintSymbol.vue';
+import SampleText from './SampleText.vue';
 
 /**
  * Draws one label element the way the label printer prints it.
@@ -19,6 +20,10 @@ import PrintSymbol from './PrintSymbol.vue';
  * barcode is the real symbol with its 2 dot modules and a QR is the real matrix
  * with its `magnification`. Both are measured with the resolution of the
  * template, so a label at 300 dpi is drawn smaller than the same label at 203.
+ *
+ * The editor previews the label with the real data of the business and the
+ * sample data of a product, painted so the merchant sees what changes on every
+ * label.
  */
 const props = defineProps({
     element: { type: Object, required: true },
@@ -26,12 +31,17 @@ const props = defineProps({
     profile: { type: Object, required: true },
     /** Preview zoom: every millimetre of the label is multiplied by it. */
     scale: { type: Number, default: 4 },
+    /** Real values of the business variables, keyed without braces. */
+    values: { type: Object, default: () => ({}) },
 });
 
 const data = computed(() => props.element?.data ?? {});
 
-/** Value shown on the label, with the placeholders already resolved. */
-const sampleValue = computed(() => resolveSampleText(data.value.value));
+/** Value shown on the label: the real data of the business or the sample one. */
+const previewValue = computed(() => resolvePreviewText(data.value.value, props.values));
+
+/** Runs of the text, with the sample values flagged so they are painted. */
+const textRuns = computed(() => sampleRuns(data.value.value, props.values));
 
 /**
  * The text is sized by the width of its cell, so the number of characters that
@@ -63,14 +73,14 @@ const qrModuleDots = computed(() => Number(data.value.magnification) || DEFAULT_
 
 <template>
     <!-- Text: one line, cut by the edge of the label as the printer does -->
-    <span v-if="element.type === 'text'" class="block whitespace-pre" :style="textStyle">{{ sampleValue }}</span>
+    <span v-if="element.type === 'text'" class="block whitespace-pre" :style="textStyle"><SampleText :runs="textRuns" /></span>
 
     <!-- Codes: the real symbol at the size of the label -->
-    <PrintSymbol v-else-if="element.type === 'barcode'" kind="barcode" :value="sampleValue"
+    <PrintSymbol v-else-if="element.type === 'barcode'" kind="barcode" :value="previewValue"
         :barcode-type="barcodeFormatFor(data.type)" :module-dots="LABEL_BARCODE_MODULE_DOTS"
         :height-dots="Number(data.height) || 50" :dots-per-mm="profile.dotsPerMm" :scale="scale" />
 
-    <PrintSymbol v-else-if="element.type === 'qr'" kind="qr" :value="sampleValue"
+    <PrintSymbol v-else-if="element.type === 'qr'" kind="qr" :value="previewValue"
         :module-dots="qrModuleDots" :dots-per-mm="profile.dotsPerMm" :scale="scale" />
 
     <!-- Image: the printer fits it to the width of the label -->

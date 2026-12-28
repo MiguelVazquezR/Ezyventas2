@@ -33,29 +33,34 @@ const typeSeverity = (type) => {
 
 <template>
     <div>
-        <Button
-            severity="secondary"
-            text
-            class="w-full"
-            :pt="{
-                root: { class: '!w-full !justify-between !px-3 !py-2' },
-                label: { class: '!w-full' },
-            }"
-            @click="toggle"
-        >
-            <span class="flex w-full items-center gap-2">
-                <i class="pi pi-file-edit !text-xs opacity-60" />
-                <span class="flex min-w-0 flex-col items-start">
-                    <span class="text-xs font-semibold">
-                        {{ jobs.length === 0 ? 'Elegir plantilla' : `${jobs.length} plantilla${jobs.length === 1 ? '' : 's'}` }}
+        <!-- The trigger lives outside the popover so the print deck can paint it
+             as part of the machine; the default one keeps every other caller
+             working without extra markup. -->
+        <slot name="trigger" :toggle="toggle" :jobs="jobs" :copies="copiesTotal">
+            <Button
+                severity="secondary"
+                text
+                class="w-full"
+                :pt="{
+                    root: { class: '!w-full !justify-between !px-3 !py-2' },
+                    label: { class: '!w-full' },
+                }"
+                @click="toggle"
+            >
+                <span class="flex w-full items-center gap-2">
+                    <i class="pi pi-file-edit !text-xs opacity-60" />
+                    <span class="flex min-w-0 flex-col items-start">
+                        <span class="text-xs font-semibold">
+                            {{ jobs.length === 0 ? 'Elegir plantilla' : `${jobs.length} plantilla${jobs.length === 1 ? '' : 's'}` }}
+                        </span>
+                        <span class="truncate text-2xs font-normal text-gray-500">
+                            {{ copiesTotal }} copia{{ copiesTotal === 1 ? '' : 's' }} · {{ jobs.map((job) => job.template.name).join(', ') || 'Sin plantillas' }}
+                        </span>
                     </span>
-                    <span class="truncate text-2xs font-normal text-gray-500">
-                        {{ copiesTotal }} copia{{ copiesTotal === 1 ? '' : 's' }} · {{ jobs.map((job) => job.template.name).join(', ') || 'Sin plantillas' }}
-                    </span>
+                    <i class="pi pi-chevron-down ml-auto !text-2xs opacity-50" />
                 </span>
-                <i class="pi pi-chevron-down ml-auto !text-2xs opacity-50" />
-            </span>
-        </Button>
+            </Button>
+        </slot>
 
         <Popover
             ref="popover"

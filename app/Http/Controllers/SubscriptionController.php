@@ -63,6 +63,7 @@ class SubscriptionController extends Controller
             'pendingPayment' => $subscription->getPendingPayment(),
             'lastRejectedPayment' => $subscription->getLastRejectedPayment(),
             'fiscalDocumentUrl' => $subscription->getFirstMediaUrl('fiscal-documents') ?: null,
+            'logoUrl' => $subscription->logo_url,
         ]);
     }
 

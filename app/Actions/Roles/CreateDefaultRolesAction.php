@@ -46,6 +46,8 @@ class CreateDefaultRolesAction
         'pos.access',
         'pos.create_sale',
         'pos.edit_prices',
+        'pos.sell_gift_cards',
+        'pos.redeem_gift_cards',
         'transactions.access',
         'transactions.see_details',
         'transactions.add_payment',

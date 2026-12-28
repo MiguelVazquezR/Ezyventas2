@@ -17,6 +17,9 @@ const props = defineProps({
     allowCredit: { type: Boolean, default: true },
     allowLayaway: { type: Boolean, default: true },
     loading: { type: Boolean, default: false },
+    // Methods the sale accepts (null = every method). A cash-only sale passes
+    // `['efectivo']`.
+    allowedMethods: { type: Array, default: null },
 });
 
 const emit = defineEmits(['update:visible', 'submit', 'update:client', 'customerCreated']);
@@ -224,6 +227,7 @@ watch(() => props.visible, async (isVisible) => {
                     <MultiPaymentProcessor v-else :total-amount="totalAmount" :client="client"
                         :transaction-type="transactionType" :bank-accounts="bankAccounts"
                         :bank-account-options="bankAccountOptions" :default-bank-account-id="defaultBankAccountId"
+                        :allowed-methods="allowedMethods"
                         :loading="props.loading"
                         @submit="handleSubmitFromProcessor" @add-account="showAddBankAccountModal = true"
                         @cancel="closeModal" />

@@ -8,7 +8,8 @@ import {
     printableArea,
     snapDocumentPx,
 } from '@/Support/printing/documentMetrics';
-import { isAbsoluteElement } from '@/Pages/Template/Partials/documentElements';
+import { columnItems, isAbsoluteElement } from '@/Pages/Template/Partials/documentElements';
+import { documentElementUsesSampleData } from '@/Support/printing/sampleData';
 import DocumentElementView from './DocumentElementView.vue';
 
 /**
@@ -32,6 +33,10 @@ const props = defineProps({
     scale: { type: Number, default: 0.6 },
     /** Element highlighted in the editor. */
     selectedId: { type: String, default: null },
+    /** Real values of the variables of the branch, keyed without braces. */
+    values: { type: Object, default: () => ({}) },
+    /** Rows of the concept table; the sample sale when the branch has none. */
+    items: { type: Array, default: null },
 });
 
 const emit = defineEmits(['select', 'move']);
@@ -80,6 +85,40 @@ const absoluteElements = computed(() => props.elements.filter(isAbsoluteElement)
 const flowElements = computed(() => props.elements.filter((element) => !isAbsoluteElement(element)));
 
 const isSelected = (element) => props.selectedId === element.id;
+
+/** What the editor resolved with the records of the branch. */
+const preview = computed(() => ({ values: props.values, items: props.items ?? [] }));
+
+/** Whether the block prints example data: a variable with no record, the table. */
+const printsSampleData = (element) =>
+    documentElementUsesSampleData(element, preview.value, columnItems(element));
+
+/**
+ * Box of a floating block. A logo or a figure is part of the template, never
+ * sample data, so it keeps the brand orange.
+ */
+const absoluteBoxClass = (element) => [
+    draggingId.value === element.id ? 'z-30 cursor-grabbing' : 'z-10 cursor-grab',
+    isSelected(element)
+        ? ['outline outline-2', printsSampleData(element) ? 'outline-accent-purple' : 'outline-accent-orange']
+        : 'outline outline-1 outline-transparent hover:outline-dashed hover:outline-accent-orange/50',
+];
+
+/**
+ * Box of a block that flows with the text: violet when the block prints sample
+ * data, so the merchant reads at a glance what changes on every document.
+ */
+const flowBoxClass = (element) => {
+    const sample = printsSampleData(element);
+
+    if (isSelected(element)) {
+        return ['outline outline-2 outline-offset-2', sample ? 'outline-accent-purple' : 'outline-accent-orange'];
+    }
+
+    return sample
+        ? 'outline outline-1 outline-dashed outline-offset-2 outline-accent-purple/40 hover:outline-accent-purple/70'
+        : 'outline outline-1 outline-offset-2 outline-transparent hover:outline-dashed hover:outline-accent-orange/50';
+};
 
 const positionStyle = (element) => ({
     left: `${Number(element.data?.x) || 0}px`,
@@ -251,17 +290,12 @@ const nudge = (event, element) => {
                 <div class="absolute left-0 top-0 z-0 w-full">
                     <div v-for="element in absoluteElements" :key="element.id" tabindex="0"
                         class="absolute min-h-2 min-w-2 touch-none select-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-orange"
-                        :class="[
-                            draggingId === element.id ? 'z-30 cursor-grabbing' : 'z-10 cursor-grab',
-                            isSelected(element)
-                                ? 'outline outline-2 outline-accent-orange'
-                                : 'outline outline-1 outline-transparent hover:outline-dashed hover:outline-accent-orange/50',
-                        ]"
+                        :class="absoluteBoxClass(element)"
                         :style="positionStyle(element)" @pointerdown="beginDrag($event, element)"
                         @pointermove="onDrag" @pointerup="endDrag" @pointercancel="endDrag"
                         @keydown="nudge($event, element)" @click.stop>
                         <div class="pointer-events-none">
-                            <DocumentElementView :element="element" />
+                            <DocumentElementView :element="element" :values="values" :items="items" />
                         </div>
                     </div>
                 </div>
@@ -272,12 +306,9 @@ const nudge = (event, element) => {
                 <div class="pointer-events-none relative z-10">
                     <div v-for="element in flowElements" :key="element.id"
                         class="pointer-events-auto relative mb-2 cursor-pointer rounded-sm"
-                        :class="isSelected(element)
-                            ? 'outline outline-2 outline-offset-2 outline-accent-orange'
-                            : 'outline outline-1 outline-offset-2 outline-transparent hover:outline-dashed hover:outline-accent-orange/50'"
-                        @click.stop="emit('select', element.id)">
+                        :class="flowBoxClass(element)" @click.stop="emit('select', element.id)">
                         <div class="pointer-events-none">
-                            <DocumentElementView :element="element" />
+                            <DocumentElementView :element="element" :values="values" :items="items" />
                         </div>
                     </div>
 

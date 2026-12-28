@@ -10,6 +10,7 @@ Route::middleware('auth')->group(function () {
     Route::post('/print/payload', [PrintController::class, 'generatePayload'])->name('print.payload');
     Route::post('/print/bluetooth-payload', [PrintController::class, 'bluetoothPayload'])->name('print.bluetooth-payload');
     Route::post('/print/ticket-html', [PrintController::class, 'ticketHtml'])->name('print.ticket-html');
+    Route::post('/print/ticket-preview', [PrintController::class, 'ticketPreview'])->name('print.ticket-preview');
     Route::post('/print/whatsapp-ticket', [PrintController::class, 'whatsappTicket'])->name('print.whatsapp-ticket');
 });
 

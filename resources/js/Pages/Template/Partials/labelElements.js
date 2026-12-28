@@ -1,7 +1,7 @@
 import { v4 as uuidv4 } from 'uuid';
 // Relative on purpose: `tests/js` loads this module with Node, which does not
 // know the `@` alias Vite resolves in the app.
-import { resolveSampleText } from '../../../Support/printing/ticketSamples.js';
+import { resolvePreviewText } from '../../../Support/printing/sampleData.js';
 import { barcodeFormatFor } from '../../../Support/printing/symbolImages.js';
 
 // The TSPL name of a barcode and the writer format it is drawn with live in one
@@ -108,13 +108,16 @@ export function elementLabel(element) {
     return elementTypeMeta(element?.type).label;
 }
 
-/** One-line description of an element, resolved with the sample data. */
-export function elementSummary(element) {
+/**
+ * One-line description of an element, with the records of the branch and the
+ * sample document.
+ */
+export function elementSummary(element, values = {}) {
     const data = element?.data ?? {};
 
     switch (element?.type) {
         case 'text': {
-            const text = resolveSampleText(data.value).trim();
+            const text = resolvePreviewText(data.value, values).trim();
 
             return text === '' ? 'Texto vacío' : text;
         }
@@ -124,10 +127,10 @@ export function elementSummary(element) {
         case 'barcode': {
             const option = LABEL_BARCODE_TYPE_OPTIONS.find((type) => type.value === data.type);
 
-            return `${option?.label ?? 'Code 128'} · ${resolveSampleText(data.value)}`;
+            return `${option?.label ?? 'Code 128'} · ${resolvePreviewText(data.value, values)}`;
         }
         case 'qr':
-            return resolveSampleText(data.value);
+            return resolvePreviewText(data.value, values);
         default:
             return '';
     }

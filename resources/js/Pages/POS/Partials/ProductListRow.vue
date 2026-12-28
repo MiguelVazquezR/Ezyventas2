@@ -1,5 +1,6 @@
 <script setup>
 import { computed } from 'vue';
+import { productImageUrl } from '@/Support/catalog/productImage.js';
 
 const props = defineProps({
     product: { type: Object, required: true },
@@ -66,9 +67,8 @@ const formatStock = (stock) => {
         <!-- Thumbnail: hovering it reveals the shortcut to the detail sheet -->
         <button type="button" @click.stop="emit('showDetails', product)" aria-label="Ver detalles del producto"
             class="group/image relative h-16 w-16 shrink-0 overflow-hidden rounded-2xl border border-gray-100 bg-product-image dark:border-[#3a3a3a] dark:bg-[#1a1a1a]">
-            <img v-if="product.image" :src="product.image" :alt="product.name" loading="lazy"
+            <img :src="productImageUrl(product)" :alt="product.name" loading="lazy"
                 class="h-full w-full object-contain p-1" />
-            <i v-else class="pi pi-image absolute inset-0 m-auto !text-xl text-gray-300"></i>
             <span
                 class="absolute inset-0 hidden items-center justify-center bg-black/40 text-white group-hover/image:flex">
                 <i class="pi pi-expand !text-sm"></i>

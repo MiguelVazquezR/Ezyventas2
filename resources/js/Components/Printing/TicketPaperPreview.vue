@@ -1,6 +1,7 @@
 <script setup>
 import { computed } from 'vue';
 import { CHAR_FONT_SIZE_MM, LINE_HEIGHT_MM, paperProfile } from '@/Support/printing/paperMetrics';
+import { ticketElementUsesSampleData } from '@/Support/printing/sampleData';
 import TicketElementView from './TicketElementView.vue';
 
 /**
@@ -20,15 +21,59 @@ const props = defineProps({
     scale: { type: Number, default: 1.4 },
     /** Element highlighted in the editor. */
     selectedId: { type: String, default: null },
+    /** Rows of the sales table; the sample sale when nothing is given. */
+    items: { type: Array, default: null },
+    /** The document is real: its variables are already resolved. */
+    live: { type: Boolean, default: false },
+    /** Editable paper of the editor; a read only sheet of the print modal. */
+    interactive: { type: Boolean, default: true },
+    /** Shortest sheet drawn, so a short ticket is not a strip of paper. */
+    minHeightMm: { type: Number, default: 110 },
+    /** Real values of the variables, keyed without braces. */
+    values: { type: Object, default: () => ({}) },
 });
 
 const emit = defineEmits(['select']);
 
 const profile = computed(() => paperProfile(props.paperWidth));
 
+/** What the editor resolved with the records of the branch. */
+const preview = computed(() => ({ values: props.values, items: props.items ?? [] }));
+
+/**
+ * Box of a block of the editable sheet.
+ *
+ * A block that prints example data —a variable the branch has no record for, a
+ * products table without rows— is outlined in the violet of the sample data
+ * instead of the brand orange, so the merchant reads at a glance what is still
+ * an example and what is already his own data.
+ */
+const rowClass = (element) => {
+    if (!props.interactive) {
+        return [];
+    }
+
+    const sample = ticketElementUsesSampleData(element, preview.value);
+
+    if (props.selectedId === element.id) {
+        return [
+            'cursor-pointer',
+            'outline outline-2 outline-offset-2',
+            sample ? 'outline-accent-purple' : 'outline-accent-orange',
+        ];
+    }
+
+    return [
+        'cursor-pointer',
+        sample
+            ? 'outline outline-1 outline-dashed outline-offset-2 outline-accent-purple/40 hover:outline-accent-purple/70'
+            : 'outline outline-1 outline-offset-2 outline-transparent hover:outline-dashed hover:outline-accent-orange/50',
+    ];
+};
+
 const paperStyle = computed(() => ({
     width: `${profile.value.paperMm * props.scale}mm`,
-    minHeight: `${110 * props.scale}mm`,
+    minHeight: `${props.minHeightMm * props.scale}mm`,
     paddingLeft: `${profile.value.sidePaddingMm * props.scale}mm`,
     paddingRight: `${profile.value.sidePaddingMm * props.scale}mm`,
     paddingTop: `${4 * props.scale}mm`,
@@ -46,18 +91,28 @@ const feedHeight = computed(() => `${LINE_HEIGHT_MM * Math.max(0, Number(props.f
 </script>
 
 <template>
-    <div class="ticket-paper relative mx-auto bg-white text-black" :style="paperStyle">
-        <div v-for="element in elements" :key="element.id" class="ticket-row relative cursor-pointer rounded-sm"
-            :class="selectedId === element.id
-                ? 'outline outline-2 outline-offset-2 outline-accent-orange'
-                : 'outline outline-1 outline-offset-2 outline-transparent hover:outline-dashed hover:outline-accent-orange/50'"
-            @click="emit('select', element.id)">
-            <div class="pointer-events-none">
-                <TicketElementView :element="element" :profile="profile" :scale="scale" />
+    <div
+        class="ticket-paper relative mx-auto bg-white text-black"
+        :class="{ 'ticket-paper--embedded': !interactive }"
+        :style="paperStyle"
+    >
+        <!-- Templates built by the server carry no id, so the row falls back to
+             its position on the paper -->
+        <div v-for="(element, index) in elements" :key="element.id ?? index" class="ticket-row relative rounded-sm"
+            :class="rowClass(element)" @click="interactive && emit('select', element.id)">
+            <div :class="{ 'pointer-events-none': interactive }">
+                <TicketElementView
+                    :element="element"
+                    :profile="profile"
+                    :scale="scale"
+                    :items="items"
+                    :live="live"
+                    :values="values"
+                />
             </div>
         </div>
 
-        <div v-if="elements.length === 0"
+        <div v-if="elements.length === 0 && interactive"
             class="flex flex-col items-center justify-center gap-2 rounded-md border border-dashed border-gray-300 px-3 py-8 text-center">
             <i class="pi pi-file-edit !text-lg text-gray-400" aria-hidden="true"></i>
             <p class="m-0 text-3xs font-bold uppercase tracking-widest text-gray-500">Plantilla vacía</p>
@@ -98,5 +153,18 @@ const feedHeight = computed(() => `${LINE_HEIGHT_MM * Math.max(0, Number(props.f
     background-repeat: repeat-x;
     background-size: 12px 8px;
     filter: drop-shadow(0 2px 1px rgba(0, 0, 0, 0.16));
+}
+
+/*
+ * The sheet of the print modal: it rests inside the paper of the printer
+ * illustration, which already owns the shadow and the torn edge, so this sheet
+ * neither repeats them nor paints a second tooth under the first one.
+ */
+.ticket-paper--embedded {
+    box-shadow: none;
+}
+
+.ticket-paper--embedded::after {
+    display: none;
 }
 </style>

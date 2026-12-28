@@ -188,6 +188,12 @@ class Transaction extends Model
     }
     public function customerBalanceMovements(): HasMany { return $this->hasMany(CustomerBalanceMovement::class); }
 
+    /** Gift cards this sale issued (a gift card sale issues exactly one). */
+    public function giftCards(): HasMany { return $this->hasMany(GiftCard::class); }
+
+    /** Gift cards that paid part of this sale. */
+    public function giftCardRedemptions(): HasMany { return $this->hasMany(GiftCardRedemption::class); }
+
     /*
     |--------------------------------------------------------------------------
     | SCOPES

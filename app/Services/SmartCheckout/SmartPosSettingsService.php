@@ -10,11 +10,11 @@ use InvalidArgumentException;
 
 /**
  * Reads and writes the smart checkout preferences of a subscription: the bulk
- * scale settings and the on/off flags of the module (scale, voice product entry).
+ * scale settings and its on/off flag.
  *
  * Two rules shape this service:
  *
- * 1. **Everything is off by default.** No row means "every feature disabled";
+ * 1. **Everything is off by default.** No row means "the scale is disabled";
  *    the fallback object is never persisted.
  * 2. **A pending migration must not break the POS.** On an installation where
  *    `smartpos_settings` does not exist yet, every read logs a warning and
@@ -96,14 +96,6 @@ class SmartPosSettingsService
     }
 
     /**
-     * Whether the voice product entry is enabled for the business of this user.
-     */
-    public function voiceEnabledFor(?User $user): bool
-    {
-        return $this->flagFor($user, 'voice_enabled');
-    }
-
-    /**
      * Scale settings of the user's business, always complete: stored values are
      * merged over the defaults so the frontend never has to guess a threshold.
      *
@@ -174,14 +166,14 @@ class SmartPosSettingsService
     }
 
     /**
-     * Turns the scale and/or the voice product entry on/off ("activar o desactivar
-     * en cualquier momento desde el módulo Punto de venta", decision D2).
+     * Turns the scale on/off ("activar o desactivar en cualquier momento desde el
+     * módulo Punto de venta", decision D2).
      *
      * Only the flags present in the payload are written: `scale_settings` is
      * preserved, a flag left out keeps its stored value, and a row that does not
      * exist yet is created with the rest of the columns on their defaults.
      *
-     * @param  array{scale_enabled?: bool, voice_enabled?: bool}  $preferences
+     * @param  array{scale_enabled?: bool}  $preferences
      */
     public function updatePreferences(int $subscriptionId, array $preferences): SmartPosSetting
     {
@@ -194,7 +186,7 @@ class SmartPosSettingsService
 
         $attributes = [];
 
-        foreach (['scale_enabled', 'voice_enabled'] as $flag) {
+        foreach (['scale_enabled'] as $flag) {
             if (array_key_exists($flag, $preferences)) {
                 $attributes[$flag] = (bool) $preferences[$flag];
             }
@@ -273,13 +265,12 @@ class SmartPosSettingsService
     }
 
     /**
-     * A non-persisted settings object with every feature off.
+     * A non-persisted settings object with the scale off.
      */
     private function defaults(int $subscriptionId): SmartPosSetting
     {
         $settings = new SmartPosSetting([
             'scale_enabled' => false,
-            'voice_enabled' => false,
         ]);
 
         if ($subscriptionId > 0) {

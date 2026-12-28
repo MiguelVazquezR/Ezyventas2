@@ -45,7 +45,10 @@ class HandleInertiaRequests extends Middleware
                     'user' => $user,
                     'permissions' => $permissions,
                     'is_subscription_owner' => $isOwner,
-                    'subscription' => ['commercial_name' => $subscription->commercial_name],
+                    'subscription' => [
+                        'commercial_name' => $subscription->commercial_name,
+                        'logo_url' => $subscription->logo_url,
+                    ],
                     // Modo prueba: la cuenta nueva ve datos de ejemplo hasta que
                     // el propietario lo desactiva (acción irreversible).
                     'demo_mode' => [
@@ -108,6 +111,9 @@ class HandleInertiaRequests extends Middleware
                 // Contra entrega orders: the POS opens its success modal with this
                 // folio instead of showing a toast plus the ticket preview.
                 'order_created' => $request->session()->get('order_created'),
+                // Gift card just sold: the POS opens its success modal with the code
+                // and the WhatsApp link of the card.
+                'gift_card' => $request->session()->get('gift_card'),
                 // Onboarding finale: one-shot payload the dashboard turns into the
                 // welcome animation (confetti plus a thank-you message).
                 'welcome_celebration' => $request->session()->get('welcome_celebration'),

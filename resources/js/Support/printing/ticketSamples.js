@@ -1,11 +1,12 @@
 /**
- * Sample document used by the template editor preview.
+ * Sample document of the template editor preview.
  *
  * A template stores placeholders (`{{v.folio}}`), not values, so a raw preview
- * would only show the placeholders. This module resolves them with a realistic
- * sale —the same shape the ESC/POS encoder receives— so the merchant sees the
- * ticket the customer will get: the business name, the folio in the barcode and
- * the prices of the sales table.
+ * would only show the placeholders. The editor resolves them with the records of
+ * the branch (`TemplatePreviewDataService`); this module is the last resort for
+ * a branch that has no record yet: the preview still shows the ticket the
+ * customer will get —the folio in the barcode, the prices of the sales table—
+ * painted in the violet of the sample data so it reads as an example.
  *
  * The keys mirror `PrintEncoderService` and `useTemplateVariables`, and the
  * values keep its format (plain numbers, `dd/mm/yyyy` dates).

@@ -21,12 +21,14 @@ import ElementsCard from './Partials/ElementsCard.vue';
 import DocumentElementSettings from './Partials/DocumentElementSettings.vue';
 import {
     DOCUMENT_ELEMENT_TYPES,
+    columnItems,
     createDocumentElement,
     elementLabel,
     elementSummary,
     isAbsoluteElement,
     normalizeDocumentElement,
 } from './Partials/documentElements';
+import { documentElementUsesSampleData } from '@/Support/printing/sampleData';
 
 /**
  * Editor of a quote or a service receipt template.
@@ -34,8 +36,8 @@ import {
  * The document is printed by the browser on a real sheet, so the preview is
  * that sheet: letter or A4, with the margins of the template and the same two
  * layers the print view renders (floating blocks behind, the text on top), at a
- * zoom the merchant can change. The data is a sample quote, so a block full of
- * variables still shows what the customer will read.
+ * zoom the merchant can change. The data is the latest document of the branch,
+ * so a block full of variables still shows what the customer will read.
  */
 const props = defineProps({
     branches: { type: Array, default: () => [] },
@@ -45,9 +47,17 @@ const props = defineProps({
     customFieldDefinitions: { type: Array, default: () => [] },
     printTemplate: { type: Object, default: null },
     templateType: { type: String, default: 'cotizacion' },
+    /** Real values and table rows resolved with the records of the branch. */
+    previewData: { type: Object, default: () => ({ values: {}, items: [] }) },
 });
 
 const isEditing = computed(() => Boolean(props.printTemplate));
+
+/** Real values of the variables, keyed without braces. */
+const previewValues = computed(() => props.previewData?.values ?? {});
+
+/** Rows the concept table draws, read from the branch. */
+const previewItems = computed(() => props.previewData?.items ?? []);
 
 /** Type of the template being edited or created. */
 const documentType = computed(() => props.printTemplate?.type ?? props.templateType ?? 'cotizacion');
@@ -257,9 +267,19 @@ const moveElement = (id, direction) => {
     form.content.elements.splice(target, 0, element);
 };
 
+/** What the preview resolved with the records of the branch. */
+const preview = computed(() => ({ values: previewValues.value, items: previewItems.value }));
+
+/** Whether a block of the sheet still prints example data. */
+const hasSampleData = computed(() =>
+    form.content.elements.some((element) =>
+        documentElementUsesSampleData(element, preview.value, columnItems(element)),
+    ),
+);
+
 const describeElement = (element) => ({
     title: elementLabel(element),
-    summary: elementSummary(element),
+    summary: elementSummary(element, previewValues.value),
 });
 
 const handleUploaded = (image) => localImages.value.unshift(image);
@@ -348,7 +368,7 @@ const cancel = () => router.visit(route('print-templates.index'));
                                 <div class="min-w-0">
                                     <div class="flex flex-wrap items-center gap-2">
                                         <h2 class="m-0 text-base font-semibold text-gray-900 dark:text-white">Vista previa</h2>
-                                        <SampleDataTag />
+                                        <SampleDataTag v-if="hasSampleData" />
                                     </div>
                                     <p class="m-0 mt-1 text-xs text-gray-500 dark:text-gray-400">{{ sheetSummary }}</p>
                                 </div>
@@ -375,8 +395,8 @@ const cancel = () => router.visit(route('print-templates.index'));
                                 <div class="flex justify-center">
                                     <DocumentPaperPreview :elements="form.content.elements"
                                         :config="form.content.config" :scale="previewScale"
-                                        :selected-id="selectedElementId" @select="selectElement"
-                                        @move="positionElement" />
+                                        :selected-id="selectedElementId" :values="previewValues" :items="previewItems"
+                                        @select="selectElement" @move="positionElement" />
                                 </div>
                             </div>
 
@@ -387,8 +407,9 @@ const cancel = () => router.visit(route('print-templates.index'));
                             </p>
 
                             <p class="m-0 text-xs text-gray-500 dark:text-gray-400">
-                                Datos de ejemplo. El documento real usa el folio, el cliente y los importes de cada
-                                {{ documentKind }}.
+                                La vista previa usa el último registro de tu sucursal: la última {{ documentKind }} y su
+                                cliente. Lo marcado en morado es un dato de ejemplo, porque tu sucursal todavía no tiene
+                                registros de ese dato.
                             </p>
                         </section>
                     </div>

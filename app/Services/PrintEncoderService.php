@@ -92,6 +92,131 @@ class PrintEncoderService
     }
 
     /**
+     * Template of a ticket with every variable already replaced by the value of
+     * the document, so the browser draws exactly what the printer receives.
+     *
+     * @return array{
+     *     paper_width: string,
+     *     feed_lines: int,
+     *     elements: array<int, array<string, mixed>>,
+     *     items: array<int, array{quantity: mixed, description: string, lineTotal: float}>
+     * }
+     */
+    public static function resolveTicket(PrintTemplate $template, $dataSource): array
+    {
+        $config = $template->content['config'] ?? [];
+
+        return [
+            'paper_width' => $config['paperWidth'] ?? '80mm',
+            'feed_lines' => (int) ($config['feedLines'] ?? 0),
+            'elements' => self::resolveElements($template, $dataSource),
+            'items' => self::resolveSaleItems($dataSource),
+        ];
+    }
+
+    /**
+     * Elements of the template with the placeholders of their texts resolved.
+     *
+     * Images keep their address and symbols keep their size: only the variables
+     * of the data source change, which is what the encoder prints.
+     *
+     * Every element also reports `data.missing`: the variables of the template
+     * that this document cannot provide (a service order variable on a sale
+     * ticket, for instance). The preview paints them as "no information"
+     * instead of showing raw braces, while the paper stays exactly as printed.
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    public static function resolveElements(PrintTemplate $template, $dataSource): array
+    {
+        $elements = $template->content['elements'] ?? [];
+        // The map is built once for the whole document instead of once per
+        // element: a ticket carries dozens of them.
+        $replacements = self::buildReplacements($dataSource);
+
+        $resolved = array_map(function ($element) use ($replacements) {
+            if (!is_array($element)) {
+                return $element;
+            }
+
+            $data = $element['data'] ?? [];
+
+            foreach (['text', 'value'] as $field) {
+                if (!isset($data[$field]) || !is_string($data[$field])) {
+                    continue;
+                }
+
+                $missing = self::missingPlaceholders($data[$field], $replacements);
+
+                if ($missing !== []) {
+                    $data['missing'] = array_values(array_unique([
+                        ...($data['missing'] ?? []),
+                        ...$missing,
+                    ]));
+                }
+
+                $data[$field] = self::previewText(self::replaceWithMap($data[$field], $replacements));
+            }
+
+            $element['data'] = $data;
+
+            return $element;
+        }, $elements);
+
+        return array_values($resolved);
+    }
+
+    /**
+     * Text of an element as the preview paints it: the string the printer
+     * receives, without the raw braces of the variables the document cannot
+     * provide — the preview flags those with a "no information" chip instead.
+     */
+    private static function previewText(string $text): string
+    {
+        return preg_replace('/{{.*?}}/', '', $text) ?? $text;
+    }
+
+    /**
+     * Variables of a text that the document cannot provide: they belong to
+     * another document or to a module that is not part of this ticket.
+     *
+     * @param  array<string, string>  $replacements
+     * @return array<int, string>
+     */
+    private static function missingPlaceholders(string $text, array $replacements): array
+    {
+        if (!preg_match_all('/{{\s*([^}]+?)\s*}}/', $text, $matches)) {
+            return [];
+        }
+
+        return array_values(array_filter(
+            $matches[1],
+            fn (string $key): bool => !array_key_exists('{{' . $key . '}}', $replacements),
+        ));
+    }
+
+    /**
+     * Rows of the sales table, in the very shape the browser preview draws.
+     *
+     * @return array<int, array{quantity: mixed, description: string, lineTotal: float}>
+     */
+    private static function resolveSaleItems($dataSource): array
+    {
+        if (!is_object($dataSource) || !method_exists($dataSource, 'items')) {
+            return [];
+        }
+
+        return $dataSource->items
+            ->map(fn ($item) => [
+                'quantity' => $item->quantity,
+                'description' => (string) $item->description,
+                'lineTotal' => (float) $item->line_total,
+            ])
+            ->values()
+            ->all();
+    }
+
+    /**
      * Construye una representación HTML simple del ticket para vista previa / PDF / AirPrint.
      * Usado como fallback para iOS/Safari que no soportan Web Bluetooth.
      */
@@ -588,7 +713,7 @@ class PrintEncoderService
             '{{os.total}}' => number_format($serviceOrder->final_total, 2),
             '{{os.problemas_reportados}}' => $serviceOrder->reported_problems,
             '{{os.item_description}}' => $serviceOrder->item_description,
-            '{{os.diagnostico}}' => $serviceOrder->diagnosis ?? '',
+            '{{os.diagnostico}}' => $serviceOrder->technician_diagnosis ?? '',
             '{{os.fecha_promesa}}' => $serviceOrder->promised_at ? Carbon::parse($serviceOrder->promised_at)->format('d/m/Y') : '',
         ];
 
@@ -749,6 +874,40 @@ class PrintEncoderService
 
     private static function replacePlaceholders(string $text, $dataSource): string
     {
+        return self::replaceWithMap($text, self::buildReplacements($dataSource));
+    }
+
+    /**
+     * Replaces the variables the document knows. Unknown variables are dropped
+     * so the printer never receives raw braces: a variable of another document
+     * leaves no trace on the paper.
+     *
+     * @param  array<string, string>  $replacements
+     */
+    private static function replaceWithMap(string $text, array $replacements): string
+    {
+        $text = str_replace(array_keys($replacements), array_values($replacements), $text);
+
+        $text = preg_replace('/{{os\.custom\.(.*?)}}/', '', $text);
+        $text = preg_replace('/{{v\.(.*?)}}/', '', $text);
+        $text = preg_replace('/{{c\.(.*?)}}/', '', $text);
+        $text = preg_replace('/{{corte\.(.*?)}}/', '', $text);
+
+        return $text;
+    }
+
+    /**
+     * Values the document can print, keyed by the placeholder that carries them.
+     *
+     * It is the single place that formats the variables of a ticket, so the
+     * preview of the template editor reads its real values from here instead of
+     * formatting them again.
+     *
+     * @param  mixed  $dataSource  the document: a Transaction, ServiceOrder, Product, Customer or CashRegisterSession
+     * @return array<string, string>
+     */
+    public static function buildReplacements($dataSource): array
+    {
         $replacements = [];
 
         if ($dataSource instanceof Product) {
@@ -799,14 +958,7 @@ class PrintEncoderService
 
         }
 
-        $text = str_replace(array_keys($replacements), array_values($replacements), $text);
-
-        $text = preg_replace('/{{os\.custom\.(.*?)}}/', '', $text);
-        $text = preg_replace('/{{v\.(.*?)}}/', '', $text);
-        $text = preg_replace('/{{c\.(.*?)}}/', '', $text);
-        $text = preg_replace('/{{corte\.(.*?)}}/', '', $text);
-
-        return $text;
+        return $replacements;
     }
 
     /**

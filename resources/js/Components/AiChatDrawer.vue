@@ -296,7 +296,7 @@ function formatRelativeDate(dateStr) {
     <Drawer
         :visible="visible"
         position="right"
-        class="!w-full sm:!w-[440px]"
+        class="!w-full sm:!w-[520px] lg:!w-[600px] xl:!w-[680px]"
         :pt="drawerPt"
         @update:visible="emit('update:visible', $event)"
     >
@@ -740,6 +740,18 @@ function formatRelativeDate(dateStr) {
                     icon="pi pi-chart-line"
                     class="cursor-pointer shrink-0 !text-xs"
                     @click="sendQuickPrompt('¿Cuánto he vendido hoy?')"
+                />
+                <Chip
+                    label="Qué debo surtir"
+                    icon="pi pi-shopping-cart"
+                    class="cursor-pointer shrink-0 !text-xs"
+                    @click="sendQuickPrompt('¿Qué productos debo surtir? Dime qué está por agotarse o ya se agotó, cuánto vendería si lo repongo y en qué orden conviene comprar.')"
+                />
+                <Chip
+                    label="Qué me hace perder dinero"
+                    icon="pi pi-money-bill"
+                    class="cursor-pointer shrink-0 !text-xs"
+                    @click="sendQuickPrompt('¿Qué me está haciendo perder dinero? Analiza mis ventas, los productos caros con baja rotación que tengo detenidos en inventario, la deuda de mis clientes y mis gastos, y dime las 3 acciones más urgentes.')"
                 />
                 <Chip
                     label="Nuevo producto"

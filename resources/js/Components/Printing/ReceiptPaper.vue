@@ -1,5 +1,7 @@
 <script setup>
-import { computed, ref, watch } from 'vue';
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import { paperProfile } from '@/Support/printing/paperMetrics';
+import TicketPaperPreview from './TicketPaperPreview.vue';
 
 const props = defineProps({
     preview: { type: Object, default: null },
@@ -7,14 +9,87 @@ const props = defineProps({
     status: { type: String, default: 'idle' },
     loading: { type: Boolean, default: false },
     error: { type: String, default: null },
-    // Printer that will receive the job, painted on the deck of the machine.
-    printerName: { type: String, default: null },
-    // Paper width of the selected template, so the deck never lies about it.
+    // Paper width of the selected template, so the sheet never lies about it.
     paperWidth: { type: String, default: '80mm' },
     // The sheet only feeds once the dialog is fully on screen, so the animation
     // never starts while the window is still painting.
     armed: { type: Boolean, default: true },
+    // Template of the ticket with the variables of the document resolved: the
+    // sheet then shows what the printer will print instead of the summary.
+    ticket: { type: Object, default: null },
 });
+
+/**
+ * Zoom of the ticket drawn inside the sheet.
+ *
+ * The roll is always drawn whole: every millimetre of the paper —and with it
+ * the 48 or 32 characters of a line— is scaled until the widest line fits the
+ * window, so neither the last letter of "Total" nor the cents are ever cut. The
+ * top limit keeps the real proportion of the two rolls: an 80 mm ticket is
+ * visibly wider than a 58 mm one.
+ */
+const PX_PER_MM = 96 / 25.4;
+const MAX_TICKET_SCALE = { '80mm': 1.15, '58mm': 1.25 };
+const MIN_TICKET_SCALE = 0.75;
+
+/** Width of the ticket container, watched so the sheet follows the dialog. */
+const sheetWindow = ref(null);
+const sheetWindowWidth = ref(0);
+let windowObserver = null;
+
+const sheetProfile = computed(() => paperProfile(props.ticket?.paper_width ?? props.paperWidth));
+
+const ticketScale = computed(() => {
+    const ceiling = MAX_TICKET_SCALE[sheetProfile.value.value] ?? MAX_TICKET_SCALE['80mm'];
+
+    if (!sheetWindowWidth.value) {
+        return ceiling;
+    }
+
+    const natural = sheetProfile.value.paperMm * PX_PER_MM;
+    const fit = sheetWindowWidth.value / natural;
+    // Rounded down to a twentieth so the paper never breathes while it feeds.
+    const stepped = Math.floor(fit * 20) / 20;
+
+    return Math.min(ceiling, Math.max(MIN_TICKET_SCALE, stepped));
+});
+
+/** The sheet of a ticket is exactly as wide as the roll it is printed on. */
+const ticketSheetStyle = computed(() => (props.ticket
+    ? { width: `${sheetProfile.value.paperMm * ticketScale.value}mm` }
+    : null));
+
+/** Height of the visible roll: a long ticket scrolls instead of growing. */
+const SHEET_MAX_HEIGHT = '22rem';
+
+/**
+ * A feed that never ends would hide the ticket inside the machine, so the sheet
+ * is released on its own: the animation ends by itself in a normal browser and
+ * this timer covers the cases where it does not start at all (a hidden tab
+ * pauses it, a frozen compositor never reports it).
+ */
+const FEED_SETTLE_DELAY = 1700;
+const feedSettled = ref(false);
+let settleTimer = null;
+
+const settleFeed = () => {
+    feedSettled.value = true;
+
+    if (settleTimer !== null) {
+        clearTimeout(settleTimer);
+        settleTimer = null;
+    }
+};
+
+const startFeed = () => {
+    if (settleTimer !== null) {
+        clearTimeout(settleTimer);
+        settleTimer = null;
+    }
+
+    feedSettled.value = false;
+    settleTimer = setTimeout(settleFeed, FEED_SETTLE_DELAY);
+};
 
 /**
  * The dark block is the printer slot; the status lives there so the operator
@@ -30,21 +105,11 @@ const STATUS_META = {
 const statusMeta = computed(() => STATUS_META[props.status] ?? STATUS_META.idle);
 const isPrinting = computed(() => props.status === 'printing');
 
-// The deck repeats the paper width of the template being printed.
-const paperWidthLabel = computed(() => (props.paperWidth === '58mm' ? '58 mm' : '80 mm'));
-
 // A 58 mm roll is visibly narrower than an 80 mm one, measured against the body
 // of the machine so both widths keep their real proportion.
 const paperWidthClass = computed(() => (props.paperWidth === '58mm'
     ? 'w-[72%]'
     : 'w-[92%]'));
-
-// Without a printer the deck says so instead of showing a brand that prints nothing.
-const printerLabel = computed(() => {
-    const name = String(props.printerName ?? '').trim();
-
-    return name || 'Sin impresora';
-});
 
 /**
  * Every reprint feeds the sheet out again: the key remounts the paper so the
@@ -54,6 +119,55 @@ const feedKey = ref(0);
 
 watch(() => props.status, (status) => {
     if (status === 'printing') feedKey.value += 1;
+});
+
+/** The sheet only feeds while it is on screen: a hidden sheet cannot animate. */
+const sheetOnScreen = computed(() => !props.loading && !!(props.ticket || props.preview));
+
+/** Keeps the zoom of the ticket in sync with the width of the dialog. */
+const observeSheetWindow = (element) => {
+    windowObserver?.disconnect();
+    windowObserver = null;
+
+    if (!element || typeof ResizeObserver === 'undefined') {
+        return;
+    }
+
+    windowObserver = new ResizeObserver(([entry]) => {
+        sheetWindowWidth.value = entry?.contentRect?.width ?? 0;
+    });
+
+    windowObserver.observe(element);
+};
+
+// The sheet gets a deadline as soon as it is on screen: a dialog that never
+// arms the paper, or a feed interrupted by a hidden tab, must not keep the
+// ticket inside the machine.
+watch(
+    [sheetOnScreen, feedKey],
+    ([onScreen]) => (onScreen ? startFeed() : settleFeed()),
+    { immediate: true },
+);
+
+/** The animation itself reports its end, so the sheet is free of it at once. */
+const onPaperAnimationEnd = (event) => {
+    if (event.target === event.currentTarget) settleFeed();
+};
+
+onMounted(() => observeSheetWindow(sheetWindow.value));
+
+// The window is mounted once the summary or the ticket is known, so the sheet
+// starts watching the width of the dialog at that very moment.
+watch(sheetWindow, (element) => observeSheetWindow(element), { flush: 'post' });
+
+onBeforeUnmount(() => {
+    windowObserver?.disconnect();
+    windowObserver = null;
+
+    if (settleTimer !== null) {
+        clearTimeout(settleTimer);
+        settleTimer = null;
+    }
 });
 
 const money = (value) => new Intl.NumberFormat('es-MX', {
@@ -135,7 +249,7 @@ const formattedDate = computed(() => {
     >
         <!-- Upper housing: matte body with the black lid panel. It is never wider
              than a thermal printer, so the machine keeps its own proportions. -->
-        <div class="printer-shell relative z-30 mx-auto w-full max-w-[27rem] rounded-t-2xl p-2">
+        <div class="printer-shell relative z-30 mx-auto w-full max-w-[30rem] rounded-t-2xl p-2">
             <!-- Lid: the dark inset where the machine reports its status -->
             <div class="printer-panel rounded-xl px-3 py-2.5">
                 <div class="flex items-start justify-between gap-3">
@@ -169,37 +283,33 @@ const formattedDate = computed(() => {
                     </div>
                 </div>
 
-                <!-- Deck: printer name, vents and paper width -->
-                <div class="mt-2 flex items-center justify-between gap-2 border-t border-white/5 pt-2">
-                    <span class="min-w-0 flex-1 truncate text-3xs font-bold uppercase tracking-[0.2em] text-white/60">
-                        {{ printerLabel }}
-                    </span>
-                    <span class="flex shrink-0 items-center gap-1" aria-hidden="true">
-                        <span v-for="vent in 5" :key="vent" class="h-1 w-2.5 rounded-full bg-white/10" />
-                    </span>
-                    <span
-                        class="shrink-0 rounded-md border border-white/15 px-1.5 py-0.5 text-3xs font-bold uppercase tracking-widest text-white/50"
-                    >
-                        {{ paperWidthLabel }}
-                    </span>
+                <!-- Deck: the printer, the template and the copies live on the
+                     machine itself, so every control of the sheet is one place -->
+                <div v-if="$slots.deck" class="mt-2.5 border-t border-white/5 pt-2.5">
+                    <slot name="deck" />
                 </div>
             </div>
 
             <!-- Recessed opening: as wide as the roll, so the sheet fills it -->
-            <div class="printer-slot mx-auto mt-1.5" :class="paperWidthClass" aria-hidden="true" />
+            <div
+                class="printer-slot mx-auto mt-1.5"
+                :class="ticket ? '' : paperWidthClass"
+                :style="ticketSheetStyle"
+                aria-hidden="true"
+            />
         </div>
 
         <!-- Lower lip of the body: it sits behind the sheet, so once the paper is
              out nothing of the machine shows under it -->
         <div
-            class="printer-apron relative z-20 mx-auto w-full max-w-[27rem]"
+            class="printer-apron relative z-20 mx-auto w-full max-w-[30rem]"
             aria-hidden="true"
         />
 
         <!-- While the summary loads a short strip waits inside the slot -->
         <div
             v-if="loading"
-            class="receipt-window relative z-40 mx-auto -mt-7 flex w-full max-w-[27rem] justify-center px-2"
+            class="receipt-window relative z-40 mx-auto -mt-7 flex w-full max-w-[30rem] justify-center px-2"
             aria-hidden="true"
         >
             <div
@@ -218,16 +328,49 @@ const formattedDate = computed(() => {
         <div
             v-else
             :key="feedKey"
-            class="receipt-window relative z-40 mx-auto -mt-7 flex w-full max-w-[27rem] justify-center px-2"
+            ref="sheetWindow"
+            class="receipt-window relative z-40 mx-auto -mt-7 flex w-full max-w-[30rem] justify-center px-2"
         >
             <div
-                class="receipt-paper receipt-paper--feeding relative bg-white px-4 pb-5 pt-5 text-neutral-900"
-                :class="[paperWidthClass, armed ? 'receipt-paper--armed' : '']"
+                class="receipt-paper relative bg-white text-neutral-900"
+                :class="[
+                    ticket ? '' : paperWidthClass,
+                    feedSettled ? '' : 'receipt-paper--feeding',
+                    !feedSettled && armed ? 'receipt-paper--armed' : '',
+                    ticket ? 'px-0 pb-0 pt-0' : 'px-4 pb-5 pt-5',
+                ]"
+                :style="ticketSheetStyle"
+                @animationend="onPaperAnimationEnd"
             >
                 <!-- The lip keeps the light off the first millimetres of paper -->
                 <span class="receipt-contact-shadow" aria-hidden="true" />
 
-                <template v-if="preview">
+                <!-- Corner action of the sheet (edit the template): pinned to the
+                     paper, so it stays put while a long ticket scrolls. -->
+                <div v-if="$slots.paperAction" class="absolute right-1.5 top-1.5 z-20">
+                    <slot name="paperAction" />
+                </div>
+
+                <!-- The selected template with the values of this document, drawn
+                     with the same millimetres the print head uses -->
+                <div
+                    v-if="ticket"
+                    class="receipt-ticket-scroll overflow-y-auto overflow-x-hidden"
+                    :style="{ maxHeight: SHEET_MAX_HEIGHT }"
+                >
+                    <TicketPaperPreview
+                        :elements="ticket.elements ?? []"
+                        :items="ticket.items ?? []"
+                        :paper-width="ticket.paper_width ?? paperWidth"
+                        :feed-lines="Number(ticket.feed_lines) || 0"
+                        :scale="ticketScale"
+                        :min-height-mm="0"
+                        live
+                        :interactive="false"
+                    />
+                </div>
+
+                <template v-else-if="preview">
                     <p class="m-0 truncate text-center text-xs font-bold uppercase tracking-[0.22em] text-neutral-900">
                         {{ preview.business_name ?? 'Mi negocio' }}
                     </p>
@@ -377,6 +520,19 @@ const formattedDate = computed(() => {
     /* Room for the torn edge and for the whole drop shadow of the sheet, which
        would otherwise be cut by the clipping edge. */
     padding-bottom: 26px;
+}
+
+/*
+ * The ticket is as wide as the roll, so its own scrollbar would eat the right
+ * edge of the paper and cut the last character of every line. The sheet still
+ * scrolls with the wheel or the finger, exactly like a long receipt.
+ */
+.receipt-ticket-scroll {
+    scrollbar-width: none;
+}
+
+.receipt-ticket-scroll::-webkit-scrollbar {
+    display: none;
 }
 
 /*

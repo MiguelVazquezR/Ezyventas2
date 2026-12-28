@@ -18,6 +18,20 @@ export const VOICE_ERROR_MESSAGES = {
 /** Codes that only mean the cashier stayed silent: nothing to report. */
 const SILENT_CODES = new Set(['no-speech', 'aborted']);
 
+/**
+ * Codes that break the dictation for good: the microphone cannot reopen until
+ * the cashier fixes the cause (permission, device, connection), so the session
+ * must stop instead of retrying in a loop.
+ */
+const FATAL_CODES = new Set([
+  'not-allowed',
+  'service-not-allowed',
+  'audio-capture',
+  'network',
+  'language-not-supported',
+  'phrases-not-supported',
+]);
+
 const FALLBACK_MESSAGE = 'No se pudo usar el micrófono. Intenta de nuevo.';
 
 /**
@@ -32,4 +46,12 @@ export function voiceErrorMessage(code) {
  */
 export function isSilentVoiceError(code) {
   return SILENT_CODES.has(code);
+}
+
+/**
+ * Whether the error means the microphone is unusable, so a dictation session
+ * cannot keep listening after it.
+ */
+export function isFatalVoiceError(code) {
+  return FATAL_CODES.has(code);
 }

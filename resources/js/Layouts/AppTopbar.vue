@@ -278,8 +278,10 @@ const drawerPt = {
                 class="hidden lg:block">
                 <button @click="toggleBranchMenu"
                     class="flex items-center gap-3 p-1.5 pr-4 rounded-full bg-white dark:bg-[#1a1a1a] border border-gray-100 dark:border-[#3a3a3a] hover:border-gray-300 dark:hover:border-gray-600 transition-all group">
-                    <div class="w-8 h-8 rounded-full bg-blue-50 dark:bg-blue-900/20 flex items-center justify-center flex-shrink-0 border border-blue-100 dark:border-blue-900/30 group-hover:bg-blue-100 dark:group-hover:bg-blue-900/40 transition-colors">
+                    <div class="w-8 h-8 rounded-full bg-blue-50 dark:bg-blue-900/20 flex items-center justify-center flex-shrink-0 overflow-hidden border border-blue-100 dark:border-blue-900/30 group-hover:bg-blue-100 dark:group-hover:bg-blue-900/40 transition-colors">
                         <i v-if="user.id === 1" class="pi pi-shield text-blue-500 !text-xs" v-tooltip.bottom="'Modo soporte'"></i>
+                        <img v-else-if="subscription?.logo_url" :src="subscription.logo_url" :alt="subscription.commercial_name"
+                            class="h-full w-full object-cover object-center" />
                         <i v-else class="pi pi-building text-blue-500 !text-xs"></i>
                     </div>
                     <div class="text-left hidden xl:block">
@@ -292,8 +294,10 @@ const drawerPt = {
             </div>
 
             <div v-else class="hidden lg:flex items-center gap-3 p-1.5 pr-4 rounded-full bg-white dark:bg-[#1a1a1a] border border-gray-100 dark:border-[#3a3a3a]">
-                <div class="w-8 h-8 rounded-full bg-gray-50 dark:bg-[#232323] flex items-center justify-center flex-shrink-0 border border-gray-100 dark:border-[#3a3a3a]">
-                    <i class="pi pi-building text-gray-500 !text-xs"></i>
+                <div class="w-8 h-8 rounded-full bg-gray-50 dark:bg-[#232323] flex items-center justify-center flex-shrink-0 overflow-hidden border border-gray-100 dark:border-[#3a3a3a]">
+                    <img v-if="subscription?.logo_url" :src="subscription.logo_url" :alt="subscription.commercial_name"
+                        class="h-full w-full object-cover object-center" />
+                    <i v-else class="pi pi-building text-gray-500 !text-xs"></i>
                 </div>
                 <div class="text-left hidden xl:block">
                     <p class="text-xs font-medium text-gray-900 dark:text-white m-0 tracking-tight leading-tight">{{ subscription.commercial_name }}</p>
@@ -339,7 +343,12 @@ const drawerPt = {
 
         <template #header>
             <div class="flex items-center gap-3 min-w-0">
-                <Avatar icon="pi pi-user-edit" size="large" class="!bg-accent-orange-soft !text-accent-orange-strong !rounded-xl shrink-0" />
+                <div v-if="subscription?.logo_url"
+                    class="h-10 w-10 shrink-0 overflow-hidden rounded-xl border border-gray-200 bg-gray-50 dark:border-[#3a3a3a] dark:bg-[#1a1a1a]">
+                    <img :src="subscription.logo_url" :alt="subscription.commercial_name"
+                        class="h-full w-full object-cover object-center" />
+                </div>
+                <Avatar v-else icon="pi pi-user-edit" size="large" class="!bg-accent-orange-soft !text-accent-orange-strong !rounded-xl shrink-0" />
                 <div class="min-w-0">
                     <h2 class="text-base font-bold text-gray-900 dark:text-white tracking-tight truncate m-0">Cuenta y sucursal</h2>
                     <p class="text-2xs font-medium text-gray-500 uppercase tracking-widest truncate m-0">Perfil y preferencias</p>
@@ -379,7 +388,11 @@ const drawerPt = {
                 <AccordionPanel value="branches">
                     <AccordionHeader>
                         <div class="flex items-center gap-3 min-w-0 flex-1 pr-2">
-                            <Avatar icon="pi pi-building" class="!bg-accent-blue-soft !text-accent-blue-strong !rounded-xl shrink-0" />
+                            <div class="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-gray-200 bg-accent-blue-soft dark:border-[#3a3a3a]">
+                                <img v-if="subscription?.logo_url" :src="subscription.logo_url" :alt="subscription.commercial_name"
+                                    class="h-full w-full object-cover object-center" />
+                                <i v-else class="pi pi-building !text-xs text-accent-blue-strong"></i>
+                            </div>
                             <div class="min-w-0 flex-1">
                                 <p class="text-2xs font-bold uppercase tracking-widest text-accent-blue-strong truncate m-0">{{ activeCompanyName }}</p>
                                 <p class="text-sm font-bold text-gray-900 dark:text-white truncate m-0">{{ currentBranch.name }}</p>

@@ -8,11 +8,10 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
- * Smart checkout preferences of one subscription (tenant): the bulk scale and
- * the voice product entry.
+ * Smart checkout preferences of one subscription (tenant): the bulk scale.
  *
  * Business level: one row per subscription. A missing row must always be read as
- * "every feature disabled", so consumers go through SmartPosSettingsService
+ * "the scale is disabled", so consumers go through SmartPosSettingsService
  * instead of querying this model directly.
  */
 class SmartPosSetting extends Model
@@ -25,7 +24,6 @@ class SmartPosSetting extends Model
         'subscription_id',
         'scale_enabled',
         'scale_settings',
-        'voice_enabled',
     ];
 
     protected function casts(): array
@@ -33,7 +31,6 @@ class SmartPosSetting extends Model
         return [
             'scale_enabled' => 'boolean',
             'scale_settings' => 'array',
-            'voice_enabled' => 'boolean',
         ];
     }
 
@@ -68,13 +65,5 @@ class SmartPosSetting extends Model
     public function hasScaleEnabled(): bool
     {
         return (bool) $this->scale_enabled;
-    }
-
-    /**
-     * Voice product entry (hands-free dictation) enabled for this business.
-     */
-    public function hasVoiceEnabled(): bool
-    {
-        return (bool) $this->voice_enabled;
     }
 }

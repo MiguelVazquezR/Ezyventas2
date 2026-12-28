@@ -21,6 +21,12 @@ use Illuminate\Support\Collection;
 class ProductCatalogService
 {
     /**
+     * Picture served for a product without photos. It ships with the
+     * application, so the POS never depends on an external placeholder service.
+     */
+    private const DEFAULT_IMAGE_PATH = 'images/empty_image.png';
+
+    /**
      * Products available in the POS of the given branch.
      *
      * @param  array{search?: string|null, category_id?: int|null, updated_since?: string|null}  $filters
@@ -93,7 +99,7 @@ class ProductCatalogService
             'sku' => $product->sku,
             'description' => $product->description,
             'category' => $product->category->name ?? 'Sin categoría',
-            'image' => $generalImages->first() ?: 'https://placehold.co/400x400/EBF8FF/3182CE?text=' . urlencode($product->name),
+            'image' => $generalImages->first() ?: asset(self::DEFAULT_IMAGE_PATH),
             'general_images' => $generalImages,
             'selling_price' => (float) $product->selling_price,
             'price' => $pricing['price'],

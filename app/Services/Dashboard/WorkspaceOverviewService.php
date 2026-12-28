@@ -9,6 +9,7 @@ use App\Models\Customer;
 use App\Models\PrintTemplate;
 use App\Models\Product;
 use App\Models\Role;
+use App\Models\Subscription;
 use App\Models\User;
 use Illuminate\Support\Facades\Cache;
 
@@ -34,7 +35,7 @@ class WorkspaceOverviewService
         }
 
         $subscriptionId = (int) $branch->subscription_id;
-        $cacheKey = "dashboard_workspace_overview_{$branchId}_{$subscriptionId}_v1";
+        $cacheKey = "dashboard_workspace_overview_{$branchId}_{$subscriptionId}_v2";
 
         return Cache::remember($cacheKey, self::CACHE_TTL_SECONDS, function () use ($branchId, $subscriptionId) {
             return [
@@ -46,31 +47,44 @@ class WorkspaceOverviewService
                 'roles' => Role::where('branch_id', $branchId)->count(),
                 'products' => Product::where('branch_id', $branchId)->count(),
                 'customers' => Customer::where('branch_id', $branchId)->count(),
-                'cash_registers' => $this->cashRegisterCounts($branchId),
+                'cash_registers' => $this->cashRegisterCounts($branchId, $subscriptionId),
                 'print_templates' => $this->printTemplateCounts($subscriptionId),
             ];
         });
     }
 
     /**
-     * @return array{in_use: int, available: int, total: int}
+     * Registers of the branch plus how much of the plan quota they consume.
+     * The `in_use` flag only reflects an open session, so it is not used here:
+     * the headline number is usage against the contracted limit (e.g. 1/1).
+     *
+     * @return array{total: int, usage: int, limit: int}
      */
-    private function cashRegisterCounts(int $branchId): array
+    private function cashRegisterCounts(int $branchId, int $subscriptionId): array
     {
-        $aggregates = CashRegister::where('branch_id', $branchId)
+        $total = CashRegister::where('branch_id', $branchId)
             ->where('is_active', true)
-            ->selectRaw('COUNT(*) as total')
-            ->selectRaw('COUNT(CASE WHEN in_use = 1 THEN 1 END) as in_use')
-            ->first();
+            ->count();
 
-        $total = (int) ($aggregates->total ?? 0);
-        $inUse = (int) ($aggregates->in_use ?? 0);
+        $subscription = Subscription::find($subscriptionId);
 
         return [
-            'in_use' => $inUse,
-            'available' => max($total - $inUse, 0),
             'total' => $total,
+            'usage' => $subscription ? $subscription->cashRegisters()->count() : $total,
+            'limit' => $this->cashRegisterLimit($subscription),
         ];
+    }
+
+    /**
+     * Contracted limit for cash registers; -1 means unlimited.
+     */
+    private function cashRegisterLimit(?Subscription $subscription): int
+    {
+        $limitItem = $subscription?->currentVersion()?->items()
+            ->where('item_key', 'limit_cash_registers')
+            ->first();
+
+        return $limitItem ? (int) $limitItem->quantity : -1;
     }
 
     /**

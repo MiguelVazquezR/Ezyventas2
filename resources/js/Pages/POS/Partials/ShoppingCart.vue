@@ -5,6 +5,7 @@ import CartItem from './CartItem.vue';
 import CreateCustomerModal from '@/Components/CreateCustomerModal.vue';
 import PaymentModal from '@/Components/PaymentModal.vue';
 import CartDiscountModal from './CartDiscountModal.vue';
+import GiftCardRedeemModal from '@/Components/GiftCards/GiftCardRedeemModal.vue';
 import axios from 'axios';
 
 const props = defineProps({
@@ -22,6 +23,8 @@ const props = defineProps({
     // The mobile terminal already lists the lines in its own cart, so the summary
     // drawer only prints the concepts, the total and the payment buttons.
     showItems: { type: Boolean, default: true },
+    // Gift card entry point: hidden when the cashier cannot redeem them.
+    canRedeemGiftCards: { type: Boolean, default: true },
 });
 
 const emit = defineEmits([
@@ -121,6 +124,7 @@ watch(() => props.items, (newItems) => {
         guestName.value = '';
         isEditingGuestName.value = false;
         resetDiscount();
+        resetGiftCard();
     }
 });
 
@@ -275,14 +279,50 @@ const resetDiscount = () => {
     discount.value = { mode: 'amount', value: 0 };
 };
 
+// --- Gift card ---
+// The card is money the customer already paid for, so it discounts the sale
+// like a payment. Like the cart discount, it is capped by what the cart still
+// owes and the server recalculates the same amount on checkout.
+const isGiftCardModalVisible = ref(false);
+const giftCard = ref(null);
+
+const resetGiftCard = () => {
+    giftCard.value = null;
+};
+
+const openGiftCardModal = () => {
+    if (!hasItems.value) return;
+
+    isGiftCardModalVisible.value = true;
+};
+
+const applyGiftCard = (card) => {
+    giftCard.value = card;
+};
+
 const totalDiscount = computed(() => itemsDiscount.value + cartDiscountAmount.value + manualDiscount.value);
-const total = computed(() => subtotal.value - totalDiscount.value);
+
+// What the sale still owes before the gift card: the ceiling of the card.
+const payableBeforeGiftCard = computed(() => Math.max(roundMoney(subtotal.value - totalDiscount.value), 0));
+
+const giftCardDiscount = computed(() => {
+    if (!giftCard.value) return 0;
+
+    const available = Number(giftCard.value.applied_amount ?? giftCard.value.balance) || 0;
+
+    return Math.min(roundMoney(available), payableBeforeGiftCard.value);
+});
+
+const total = computed(() => roundMoney(subtotal.value - totalDiscount.value - giftCardDiscount.value));
 
 // True when the cart carries any discount, so the concepts block can render.
 // Every concept is printed once: the cart discount the cashier created, the
 // catalog level discounts and the automatic promotions.
 const hasAppliedDiscounts = computed(() => {
-    return manualDiscount.value > 0 || itemsDiscount.value > 0 || cartLevelDiscounts.value.length > 0;
+    return manualDiscount.value > 0
+        || itemsDiscount.value > 0
+        || cartLevelDiscounts.value.length > 0
+        || giftCardDiscount.value > 0;
 });
 
 const handlePaymentSubmit = (paymentData) => {
@@ -291,7 +331,8 @@ const handlePaymentSubmit = (paymentData) => {
         subtotal: subtotal.value,
         total: total.value,
         total_discount: totalDiscount.value,
-        guest_name: guestName.value
+        guest_name: guestName.value,
+        gift_card_code: giftCard.value?.code ?? null
     });
 };
 
@@ -607,6 +648,31 @@ defineExpose({ requestCheckout, requestHoldSale, requestClearCart, focusCustomer
                         </div>
                     </div>
 
+                    <!-- Gift card applied as a discount of the sale -->
+                    <div v-if="giftCardDiscount > 0"
+                        class="flex items-center justify-between gap-2 rounded-2xl border border-emerald-200 bg-emerald-50/60 pl-3 pr-1.5 py-1.5 dark:border-emerald-900/50 dark:bg-emerald-900/10">
+                        <span class="flex min-w-0 items-center gap-2 text-left">
+                            <i class="pi pi-gift !text-2xs text-emerald-600 dark:text-emerald-400"></i>
+                            <span class="min-w-0">
+                                <span class="block truncate text-2xs font-bold uppercase tracking-widest text-emerald-700 dark:text-emerald-400 m-0">
+                                    Tarjeta de regalo
+                                </span>
+                                <span class="block truncate font-mono text-3xs uppercase tracking-widest text-gray-500 dark:text-gray-400 m-0">
+                                    {{ giftCard?.code }}
+                                </span>
+                            </span>
+                        </span>
+
+                        <div class="flex shrink-0 items-center gap-1">
+                            <span class="text-sm font-bold tabular-nums text-emerald-600 dark:text-emerald-400">-{{ formatCurrency(giftCardDiscount) }}</span>
+                            <button type="button" @click="resetGiftCard" aria-label="Quitar tarjeta de regalo"
+                                v-tooltip.left="'Quitar tarjeta de regalo'"
+                                class="flex h-6 w-6 items-center justify-center rounded-full text-gray-400 transition-colors hover:bg-emerald-100 hover:text-emerald-600 dark:hover:bg-emerald-900/30">
+                                <i class="pi pi-times !text-3xs"></i>
+                            </button>
+                        </div>
+                    </div>
+
                     <!-- Line level discounts (volume prices, edited prices) -->
                     <div v-if="itemsDiscount > 0"
                         class="flex items-center justify-between gap-2 rounded-2xl border border-gray-100 bg-gray-50 px-3 py-1.5 dark:border-[#3a3a3a] dark:bg-[#1a1a1a]">
@@ -640,6 +706,21 @@ defineExpose({ requestCheckout, requestHoldSale, requestClearCart, focusCustomer
                     <span class="flex items-center gap-1 rounded-full bg-white px-2.5 py-1 text-3xs font-bold uppercase tracking-widest text-primary-500 shadow-sm transition-colors group-hover:bg-primary-500 group-hover:text-white dark:bg-[#232323]">
                         <i class="pi pi-plus !text-3xs"></i>
                         Agregar
+                    </span>
+                </Button>
+
+                <!-- Entry point: the gift card pays like money, so it discounts the sale -->
+                <Button v-if="canRedeemGiftCards && giftCardDiscount <= 0" type="button" severity="secondary" outlined
+                    @click="openGiftCardModal" :disabled="items.length === 0"
+                    v-tooltip.top="'Cobrar con una tarjeta de regalo'"
+                    class="group !flex !w-full !items-center !justify-between !gap-2 !px-3 !py-2 transition-colors disabled:!cursor-not-allowed disabled:!opacity-40">
+                    <span class="m-0 flex items-center gap-2 text-2xs font-bold uppercase tracking-widest">
+                        <i class="pi pi-gift !text-2xs"></i>
+                        Tarjeta de regalo
+                    </span>
+                    <span class="flex items-center gap-1 rounded-full bg-white px-2.5 py-1 text-3xs font-bold uppercase tracking-widest text-primary-500 shadow-sm transition-colors group-hover:bg-primary-500 group-hover:text-white dark:bg-[#232323]">
+                        <i class="pi pi-plus !text-3xs"></i>
+                        Aplicar
                     </span>
                 </Button>
 
@@ -683,6 +764,8 @@ defineExpose({ requestCheckout, requestHoldSale, requestClearCart, focusCustomer
         <!-- MODALES EXTRAS -->
         <CartDiscountModal v-model:visible="isDiscountModalVisible" :subtotal="subtotal" :discount="discount"
             @apply="applyDiscount" />
+        <GiftCardRedeemModal v-model:visible="isGiftCardModalVisible" :max-amount="payableBeforeGiftCard"
+            @apply="applyGiftCard" />
         <CreateCustomerModal v-model:visible="isCreateCustomerModalVisible" @created="handleCustomerCreated" />
         <PaymentModal :visible="props.paymentModalVisible" @update:visible="$emit('close-payment-modal')"
             :total-amount="total" :client="client" :customers="customers" :allow-credit="true" :allow-layaway="true"

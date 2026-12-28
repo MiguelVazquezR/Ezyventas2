@@ -5,6 +5,8 @@
  * One dictation is one utterance: the recognizer stops by itself after the
  * cashier goes silent, the final transcript is handed to `onResult` once and the
  * browser-specific details stay here so the voice panel only deals with text.
+ * `onEnd` runs after every utterance, with or without text, so the caller can
+ * reopen the microphone and chain dictations in a single session.
  *
  * Errors are reported as the machine codes of the API (`not-allowed`,
  * `no-speech`, ...); the caller turns them into Spanish with
@@ -29,7 +31,7 @@ function findRecognitionConstructor() {
     return window.SpeechRecognition || window.webkitSpeechRecognition || null;
 }
 
-export function useSpeechRecognition({ onResult, onError } = {}) {
+export function useSpeechRecognition({ onResult, onError, onEnd } = {}) {
     const Recognition = findRecognitionConstructor();
     const isSupported = Boolean(Recognition);
     const isListening = ref(false);
@@ -116,9 +118,17 @@ export function useSpeechRecognition({ onResult, onError } = {}) {
             clearInstance();
             discarded = false;
 
-            if (!wasDiscarded && text !== '') {
+            if (wasDiscarded) {
+                return;
+            }
+
+            if (text !== '') {
                 onResult?.(text);
             }
+
+            // Also reported on silence: the caller decides whether another
+            // utterance follows in the same session.
+            onEnd?.();
         };
 
         recognition = instance;

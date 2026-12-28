@@ -1,9 +1,11 @@
 <script setup>
 /**
- * Prominent badge that marks a template preview as rendered with sample values.
+ * Badge of a template preview that still shows sample data.
  *
- * It reuses the accent-orange soft/strong pair of the topbar "Modo prueba" chip so every
- * sample-data surface in the app speaks the same visual language.
+ * It speaks the same violet as the marks of the sample data inside the paper, so
+ * the badge and the blocks that are still an example read as one and the same
+ * thing. The editor prints it only when a block falls back to the sample
+ * document because the branch has no record for it.
  */
 defineProps({
     label: { type: String, default: 'Datos de ejemplo' },
@@ -16,9 +18,9 @@ defineProps({
         icon="pi pi-sparkles"
         :pt="{
             root: {
-                class: '!inline-flex shrink-0 items-center !gap-1.5 !rounded-full !border !border-accent-orange-soft !bg-accent-orange-soft !px-3 !py-1 !text-2xs !font-bold !uppercase !tracking-widest !text-accent-orange-strong',
+                class: '!inline-flex shrink-0 items-center !gap-1.5 !rounded-full !border !border-accent-purple-soft !bg-accent-purple-soft !px-3 !py-1 !text-2xs !font-bold !uppercase !tracking-widest !text-accent-purple-strong',
             },
-            icon: { class: '!text-3xs !text-accent-orange-strong' },
+            icon: { class: '!text-3xs !text-accent-purple-strong' },
         }"
     />
 </template>

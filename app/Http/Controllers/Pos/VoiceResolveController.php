@@ -5,7 +5,6 @@ namespace App\Http\Controllers\Pos;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Voice\ResolveVoiceCommandRequest;
 use App\Services\Catalog\ProductCatalogService;
-use App\Services\SmartCheckout\SmartPosSettingsService;
 use App\Services\Voice\VoiceCatalogService;
 use App\Services\Voice\VoiceProductMatcher;
 use Illuminate\Http\JsonResponse;
@@ -16,11 +15,12 @@ use Illuminate\Http\JsonResponse;
  * The browser parses and splits the dictation; the server decides which product
  * each line means (deterministic matcher) and returns the POS payload of the
  * candidates, so the panel can add an `auto` line straight to the cart or ask
- * the cashier to choose between the options of a `review` line.
+ * the cashier to choose between the options of a `review` line. A line carries
+ * no amount: the cashier sets the quantity in the panel, row by row.
  *
- * The business preference (`smartpos_settings.voice_enabled`) is re-validated on
- * every request: the flag the POS page received when it loaded authorises
- * nothing on its own. When voice is off the endpoint answers 403.
+ * The dictation is always available: it carries no business preference and no
+ * permission of its own, only `pos.access` (the route middleware). Nothing is
+ * added to the cart without the cashier confirming it in the panel.
  *
  * POST /pos/voice/resolve
  *
@@ -28,10 +28,8 @@ use Illuminate\Http\JsonResponse;
  * {
  *   "results": [
  *     {
- *       "texto": "dos cocas de 600",
- *       "consulta": "cocas 600",
- *       "cantidad": 2,
- *       "unidad": null,
+ *       "texto": "coca cola 600",
+ *       "consulta": "coca cola 600",
  *       "status": "auto",
  *       "confidence": 0.9,
  *       "requires_variant": false,
@@ -48,18 +46,11 @@ class VoiceResolveController extends Controller
         private readonly VoiceCatalogService $voiceCatalog,
         private readonly VoiceProductMatcher $matcher,
         private readonly ProductCatalogService $productCatalog,
-        private readonly SmartPosSettingsService $smartPosSettings,
     ) {}
 
     public function __invoke(ResolveVoiceCommandRequest $request): JsonResponse
     {
         $user = $request->user();
-
-        if (! $this->smartPosSettings->voiceEnabledFor($user)) {
-            return response()->json([
-                'message' => 'El dictado por voz no está habilitado para este negocio.',
-            ], 403);
-        }
 
         $branchId = (int) $user->branch_id;
         $candidates = $this->voiceCatalog->candidatesFor($branchId);
@@ -138,7 +129,7 @@ class VoiceResolveController extends Controller
         $status = $product === null ? VoiceProductMatcher::STATUS_MISSING : $match['status'];
 
         // A product sold by variants cannot be added as is: the cashier picks
-        // the variant in the panel, with the same modal the catalog uses.
+        // the combination in the row itself, with the variants of the product.
         $requiresVariant = $product !== null && ! empty($product['variant_combinations']);
 
         if ($requiresVariant) {
@@ -148,8 +139,6 @@ class VoiceResolveController extends Controller
         return [
             'texto' => $line['texto'] ?? null,
             'consulta' => $line['consulta'],
-            'cantidad' => (float) $line['cantidad'],
-            'unidad' => $line['unidad'] ?? null,
             'status' => $status,
             'confidence' => (float) $match['confidence'],
             'requires_variant' => $requiresVariant,

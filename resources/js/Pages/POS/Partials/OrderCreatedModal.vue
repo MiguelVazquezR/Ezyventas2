@@ -9,7 +9,7 @@ const props = defineProps({
     order: { type: Object, default: null },
 });
 
-const emit = defineEmits(['update:visible', 'view-orders']);
+const emit = defineEmits(['update:visible', 'view-orders', 'show-ticket']);
 
 const folio = computed(() => props.order?.folio ?? '');
 const total = computed(() => Number(props.order?.total) || 0);
@@ -48,6 +48,8 @@ const viewOrders = () => {
     close();
     emit('view-orders');
 };
+
+const showTicket = () => emit('show-ticket');
 </script>
 
 <template>
@@ -120,7 +122,10 @@ const viewOrders = () => {
                 </div>
             </div>
 
-            <Button label="Ver pedidos" icon="pi pi-truck" severity="secondary" outlined class="w-full !mt-4"
+            <Button label="Mostrar ticket" icon="pi pi-print" severity="secondary" outlined class="w-full !mt-4"
+                @click="showTicket" />
+
+            <Button label="Ver pedidos" icon="pi pi-truck" severity="secondary" outlined class="w-full !mt-2"
                 @click="viewOrders" />
 
             <Button label="Nueva venta" icon="pi pi-plus" class="w-full !mt-2" @click="close" />

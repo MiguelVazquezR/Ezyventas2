@@ -1,14 +1,20 @@
 /**
  * Pure parser of the Point of Sale voice dictation.
  *
- * Turns the raw text returned by the speech recognizer
- * ("dos cocas de 600 ml y medio kilo de jitomate") into the structured lines the
- * resolve endpoint matches against the catalog:
+ * Turns the raw text returned by the speech recognizer ("coca cola 600",
+ * "jitomate") into the lines the resolve endpoint matches against the catalog:
  *
  *   [
- *     { cantidad: 2, unidad: null, consulta: 'cocas 600', texto: 'dos cocas de 600 ml' },
- *     { cantidad: 0.5, unidad: 'kg', consulta: 'jitomate', texto: 'medio kilo de jitomate' },
+ *     { consulta: 'coca cola 600', texto: 'coca cola 600' },
+ *     { consulta: 'jitomate', texto: 'un kilo de jitomate' },
  *   ]
+ *
+ * The dictation names the product and nothing else: the cashier sets how much
+ * to sell in the review list, so the parser never reads a quantity. A number or
+ * a measure said in front of the product ("dos cocas", "medio kilo de jitomate")
+ * is noise — it is dropped from the query and its value is discarded — which
+ * keeps the catalog search clean without letting the dictation decide the
+ * amount.
  *
  * The parser is framework free and holds no state: every rule lives in the
  * tables below, so the PHP mirror (App\Services\Voice\VoiceTextNormalizer) can
@@ -16,45 +22,27 @@
  *
  * The product text (`consulta`) is returned verbatim (singular/plural and
  * presentations are resolved by the matcher), which keeps the parser honest:
- * "dos cocas de 600" means two products called "cocas 600", and it is the
- * matcher who knows that "coca 600 ml" is the same thing.
+ * "coca cola 600" means a product called "coca cola 600", and it is the matcher
+ * who knows that "coca 600 ml" is the same thing.
  */
 
-/** Units understood right after the quantity. */
-export const VOICE_UNITS = ['kg', 'g', 'l', 'ml', 'pza', 'paquete', 'caja'];
-
-/**
- * Tokens ignored when comparing names: a presentation unit ("600 ml") never
- * distinguishes one product from another.
- */
-export const PRESENTATION_TOKENS = new Set([
-  'kg', 'kilo', 'kilos', 'kilogramo', 'kilogramos',
+/** Measures a cashier may say in front of the product: noise, never data. */
+const UNIT_WORDS = new Set([
+  'kg', 'kgs', 'kilo', 'kilos', 'kilogramo', 'kilogramos',
   'g', 'gr', 'grs', 'gramo', 'gramos',
   'l', 'lt', 'lts', 'litro', 'litros',
   'ml', 'mililitro', 'mililitros',
-  'pza', 'pzas', 'pieza', 'piezas',
+  'pza', 'pzas', 'pz', 'pieza', 'piezas',
   'paquete', 'paquetes', 'pqte',
   'caja', 'cajas',
 ]);
 
-const UNIT_ALIASES = {
-  kg: 'kg', kgs: 'kg', kilo: 'kg', kilos: 'kg', kilogramo: 'kg', kilogramos: 'kg',
-  g: 'g', gr: 'g', grs: 'g', gramo: 'g', gramos: 'g',
-  l: 'l', lt: 'l', lts: 'l', litro: 'l', litros: 'l',
-  ml: 'ml', mililitro: 'ml', mililitros: 'ml',
-  pza: 'pza', pzas: 'pza', pz: 'pza', pieza: 'pza', piezas: 'pza',
-  paquete: 'paquete', paquetes: 'paquete', pqte: 'paquete',
-  caja: 'caja', cajas: 'caja',
-};
-
-/** Conversion factors to the base unit of each magnitude. */
-const BASE_FACTORS = {
-  kg: { base: 'kg', factor: 1 },
-  g: { base: 'kg', factor: 0.001 },
-  l: { base: 'l', factor: 1 },
-  ml: { base: 'l', factor: 0.001 },
-};
-
+/**
+ * Number words. They are only used to skip what the cashier says in front of
+ * the product and to split a dictation that announces another product: the
+ * parser never turns them into a quantity. The value of a cardinal is read to
+ * tell "ciento uno" from "ciento treinta", nothing else.
+ */
 const CARDINAL_WORDS = {
   cero: 0,
   un: 1, uno: 1, una: 1,
@@ -66,26 +54,25 @@ const CARDINAL_WORDS = {
   veintiseis: 26, veintisiete: 27, veintiocho: 28, veintinueve: 29,
 };
 
-const TENS_WORDS = {
-  treinta: 30, cuarenta: 40, cincuenta: 50, sesenta: 60, setenta: 70, ochenta: 80, noventa: 90,
-};
+const TENS_WORDS = new Set([
+  'treinta', 'cuarenta', 'cincuenta', 'sesenta', 'setenta', 'ochenta', 'noventa',
+]);
 
-const HUNDRED_WORDS = {
-  cien: 100, ciento: 100,
-  doscientos: 200, doscientas: 200,
-  trescientos: 300, trescientas: 300,
-  cuatrocientos: 400, cuatrocientas: 400,
-  quinientos: 500, quinientas: 500,
-  seiscientos: 600, seiscientas: 600,
-  setecientos: 700, setecientas: 700,
-  ochocientos: 800, ochocientas: 800,
-  novecientos: 900, novecientas: 900,
-};
+const HUNDRED_WORDS = new Set([
+  'cien', 'ciento',
+  'doscientos', 'doscientas',
+  'trescientos', 'trescientas',
+  'cuatrocientos', 'cuatrocientas',
+  'quinientos', 'quinientas',
+  'seiscientos', 'seiscientas',
+  'setecientos', 'setecientas',
+  'ochocientos', 'ochocientas',
+  'novecientos', 'novecientas',
+]);
 
-const FRACTION_WORDS = { medio: 0.5, media: 0.5, cuarto: 0.25, cuartos: 0.25 };
+const FRACTION_WORDS = new Set(['medio', 'media', 'cuarto', 'cuartos']);
 
 const DOZEN_WORDS = new Set(['docena', 'docenas']);
-const DOZEN_VALUE = 12;
 
 /** Fillers a cashier says before the product ("quiero", "dame", "agrega"...). */
 const LEADING_FILLERS = new Set([
@@ -131,11 +118,11 @@ export function tokenizeVoiceText(text) {
 }
 
 /**
- * Parses one dictation fragment ("dos cocas de 600", "medio kilo de jitomate").
+ * Parses one dictation fragment ("coca cola 600", "un kilo de jitomate").
  * Returns null when the fragment carries no product text.
  *
  * @param {string} text
- * @returns {{cantidad: number, unidad: string|null, consulta: string, texto: string}|null}
+ * @returns {{consulta: string, texto: string}|null}
  */
 export function parseVoiceCommand(text) {
   const texto = String(text ?? '').trim();
@@ -149,12 +136,12 @@ export function parseVoiceCommand(text) {
 }
 
 /**
- * Parses a whole dictation: splits the clauses ("dos cocas, un kilo de
- * jitomate"), splits on "y" when it announces a new quantity ("coca y dos
- * pepsi") and parses every piece on its own.
+ * Parses a whole dictation: splits the clauses ("coca cola, un kilo de
+ * jitomate"), splits on "y" when a number introduces another product ("coca y
+ * dos pepsi") and parses every piece on its own.
  *
  * @param {string|string[]} input one text or the list of finals of the recognizer
- * @returns {Array<{cantidad: number, unidad: string|null, consulta: string, texto: string}>}
+ * @returns {Array<{consulta: string, texto: string}>}
  */
 export function parseVoiceCommandList(input) {
   const texts = Array.isArray(input) ? input : [input];
@@ -164,7 +151,7 @@ export function parseVoiceCommandList(input) {
     for (const clause of splitClauses(text)) {
       const tokens = tokenizeVoiceText(clause);
 
-      for (const group of splitOnQuantityY(tokens)) {
+      for (const group of splitOnNumberY(tokens)) {
         const parsed = parseTokens(group, clause.trim());
 
         if (parsed) {
@@ -177,44 +164,6 @@ export function parseVoiceCommandList(input) {
   return lines;
 }
 
-/**
- * Canonical form of a unit, from either side of the dictation: the unit the
- * cashier said ("gramos") or the free text of `products.measure_unit` ("Kg",
- * "KGS", "Grs"). Returns null when the text names no unit the parser knows.
- *
- * @param {string|null|undefined} unit
- * @returns {string|null}
- */
-export function normalizeVoiceUnit(unit) {
-  const key = String(unit ?? '')
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .toLowerCase()
-    .replace(/\./g, '')
-    .trim();
-
-  return UNIT_ALIASES[key] ?? null;
-}
-
-/**
- * Converts a quantity between two units of the same magnitude ("g" -> "kg").
- * Returns the quantity untouched when the units are not convertible.
- */
-export function convertQuantity(cantidad, from, to) {
-  if (!from || !to || from === to) {
-    return cantidad;
-  }
-
-  const source = BASE_FACTORS[from];
-  const target = BASE_FACTORS[to];
-
-  if (!source || !target || source.base !== target.base) {
-    return cantidad;
-  }
-
-  return roundQuantity((cantidad * source.factor) / target.factor);
-}
-
 /*
 |--------------------------------------------------------------------------
 | INTERNALS
@@ -223,174 +172,142 @@ export function convertQuantity(cantidad, from, to) {
 
 function parseTokens(tokens, texto) {
   // The fillers ("quiero", "por favor") go first: they may sit before the
-  // quantity and would hide it from the reader.
+  // number, and the number in turn before the product.
   const body = trimFillers(tokens);
-  let index = 0;
-  let cantidad = null;
-  let unidad = null;
-
-  const quantity = readQuantity(body, index);
-  if (quantity) {
-    cantidad = quantity.value;
-    index = quantity.consumed;
-  }
-
-  const unit = readUnit(body, index);
-  if (unit) {
-    if (cantidad === null) {
-      cantidad = 1;
-    }
-    unidad = unit.unit;
-    index = unit.consumed;
-  }
-
-  // "kilo y medio", "dos y medio kilos", "dos kilos y medio"
-  const suffix = readFractionSuffix(body, index);
-  if (suffix) {
-    if (cantidad === null) {
-      cantidad = 1;
-    }
-    cantidad = roundQuantity(cantidad + suffix.value);
-    index = suffix.consumed;
-
-    // "dos y medio kilos": the unit arrives after the fraction.
-    if (unidad === null) {
-      const trailingUnit = readUnit(body, index);
-      if (trailingUnit) {
-        unidad = trailingUnit.unit;
-        index = trailingUnit.consumed;
-      }
-    }
-  }
-
-  const consulta = buildQuery(body.slice(index));
+  const consulta = buildQuery(body.slice(skipNoise(body)));
 
   if (consulta === '') {
     return null;
   }
 
-  return {
-    cantidad: roundQuantity(cantidad === null ? 1 : cantidad),
-    unidad,
-    consulta,
-    texto,
-  };
+  return { consulta, texto };
 }
 
-function readQuantity(tokens, start) {
+/**
+ * Index of the product inside the tokens of a fragment: everything the cashier
+ * said before it ("dos", "medio kilo de") is noise, so it never reaches the
+ * search.
+ */
+function skipNoise(tokens) {
+  let index = skipNumber(tokens, 0);
+
+  index = skipUnit(tokens, index);
+
+  // "kilo y medio", "dos y medio kilos", "dos kilos y medio"
+  const fraction = skipFractionSuffix(tokens, index);
+
+  if (fraction === index) {
+    return index;
+  }
+
+  // "dos y medio kilos": the measure arrives after the fraction.
+  return skipUnit(tokens, fraction);
+}
+
+/**
+ * Skips a number said in front of the product ("dos", "treinta y cinco",
+ * "medio", "tres cuartos", "una docena") and returns the index after it. When
+ * there is none the index comes back untouched.
+ */
+function skipNumber(tokens, start) {
   const first = tokens[start];
+
   if (first === undefined) {
-    return null;
+    return start;
   }
 
   if (NUMBER_PATTERN.test(first)) {
-    return { value: Number(first), consumed: start + 1 };
+    return start + 1;
   }
 
-  const fraction = FRACTION_WORDS[first];
-  if (fraction !== undefined) {
+  if (FRACTION_WORDS.has(first)) {
     // "medio kilo", "media docena", "un cuarto de kilo"
-    const dozen = readDozen(tokens, start + 1);
-
-    return { value: fraction * dozen.value, consumed: dozen.consumed };
+    return skipDozen(tokens, start + 1);
   }
 
-  let value;
-  let consumed;
-
-  if (TENS_WORDS[first] !== undefined) {
-    value = TENS_WORDS[first];
-    consumed = start + 1;
-
+  if (TENS_WORDS.has(first)) {
     // "treinta y cinco": that "y" belongs to the number, it is not a separator.
-    if (tokens[consumed] === 'y' && CARDINAL_WORDS[tokens[consumed + 1]] !== undefined) {
-      value += CARDINAL_WORDS[tokens[consumed + 1]];
-      consumed += 2;
-    }
-  } else if (HUNDRED_WORDS[first] !== undefined) {
-    value = HUNDRED_WORDS[first];
-    consumed = start + 1;
+    const compound = start + 1;
 
-    // "ciento uno", "doscientos cincuenta", "quinientos treinta y dos"
-    if (TENS_WORDS[tokens[consumed]] !== undefined) {
-      value += TENS_WORDS[tokens[consumed]];
-      consumed += 1;
-
-      if (tokens[consumed] === 'y' && CARDINAL_WORDS[tokens[consumed + 1]] !== undefined) {
-        value += CARDINAL_WORDS[tokens[consumed + 1]];
-        consumed += 2;
-      }
-    } else if (
-      CARDINAL_WORDS[tokens[consumed]] !== undefined
-      && CARDINAL_WORDS[tokens[consumed]] < 10
-    ) {
-      value += CARDINAL_WORDS[tokens[consumed]];
-      consumed += 1;
+    if (tokens[compound] === 'y' && CARDINAL_WORDS[tokens[compound + 1]] !== undefined) {
+      return compound + 2;
     }
-  } else if (CARDINAL_WORDS[first] !== undefined) {
-    value = CARDINAL_WORDS[first];
-    consumed = start + 1;
-  } else {
-    return null;
+
+    return compound;
   }
+
+  if (HUNDRED_WORDS.has(first)) {
+    // "ciento uno", "doscientos cincuenta", "quinientos treinta y dos"
+    const tens = start + 1;
+
+    if (TENS_WORDS.has(tokens[tens])) {
+      const compound = tens + 1;
+
+      if (tokens[compound] === 'y' && CARDINAL_WORDS[tokens[compound + 1]] !== undefined) {
+        return compound + 2;
+      }
+
+      return compound;
+    }
+
+    if (CARDINAL_WORDS[tokens[tens]] !== undefined && CARDINAL_WORDS[tokens[tens]] < 10) {
+      return tens + 1;
+    }
+
+    return tens;
+  }
+
+  if (CARDINAL_WORDS[first] === undefined) {
+    return start;
+  }
+
+  let index = start + 1;
 
   // "tres cuartos" (3 * 0.25), "un cuarto" (1 * 0.25)
-  const nextFraction = FRACTION_WORDS[tokens[consumed]];
-  if (nextFraction !== undefined) {
-    value *= nextFraction;
-    consumed += 1;
+  if (FRACTION_WORDS.has(tokens[index])) {
+    index += 1;
   }
 
-  const dozen = readDozen(tokens, consumed);
-
-  return { value: value * dozen.value, consumed: dozen.consumed };
+  return skipDozen(tokens, index);
 }
 
-function readDozen(tokens, index) {
-  if (DOZEN_WORDS.has(tokens[index])) {
-    return { value: DOZEN_VALUE, consumed: index + 1 };
-  }
-
-  return { value: 1, consumed: index };
+function skipDozen(tokens, index) {
+  return DOZEN_WORDS.has(tokens[index]) ? index + 1 : index;
 }
 
-function readUnit(tokens, index) {
+/**
+ * Skips a measure said in front of the product ("kilo de", "gramos de") and
+ * returns the index after it. When there is none the index comes back untouched.
+ */
+function skipUnit(tokens, index) {
   let cursor = index;
 
-  // "tres cuartos de kilo": the unit may be announced with "de".
+  // "tres cuartos de kilo": the measure may be announced with "de".
   if (
     (tokens[cursor] === 'de' || tokens[cursor] === 'del')
-    && UNIT_ALIASES[tokens[cursor + 1]] !== undefined
+    && UNIT_WORDS.has(tokens[cursor + 1])
   ) {
     cursor += 1;
   }
 
-  const unit = UNIT_ALIASES[tokens[cursor]];
-
-  if (unit === undefined) {
-    return null;
-  }
-
-  return { unit, consumed: cursor + 1 };
+  return UNIT_WORDS.has(tokens[cursor]) ? cursor + 1 : index;
 }
 
-function readFractionSuffix(tokens, index) {
-  if (tokens[index] !== 'y') {
-    return null;
+/**
+ * Skips the "y medio" of "kilo y medio", "dos y medio kilos", "dos kilos y
+ * medio". Returns the index untouched when the fragment carries no fraction.
+ */
+function skipFractionSuffix(tokens, index) {
+  if (tokens[index] !== 'y' || !FRACTION_WORDS.has(tokens[index + 1])) {
+    return index;
   }
 
-  const fraction = FRACTION_WORDS[tokens[index + 1]];
-
-  if (fraction === undefined) {
-    return null;
-  }
-
-  return { value: fraction, consumed: index + 2 };
+  return index + 2;
 }
 
 /**
  * Drops the fillers of both ends ("quiero ... por favor") and returns the
- * tokens that may carry the quantity, the unit and the product.
+ * tokens that may carry the noise and the product.
  */
 function trimFillers(tokens) {
   let start = 0;
@@ -435,15 +352,16 @@ function splitClauses(text) {
 }
 
 /**
- * Splits a token list on a "y" that announces a new quantity ("coca y dos
- * pepsi"), never on the "y" of a compound number ("treinta y cinco").
+ * Splits a token list on a "y" that introduces another product ("coca y dos
+ * pepsi"), never on the "y" of a compound number ("treinta y cinco") nor on the
+ * "y" of a product name ("café y leche").
  */
-function splitOnQuantityY(tokens) {
+function splitOnNumberY(tokens) {
   const groups = [];
   let current = [];
 
   for (let i = 0; i < tokens.length; i += 1) {
-    if (tokens[i] === 'y' && announcesQuantity(tokens, i)) {
+    if (tokens[i] === 'y' && announcesNumber(tokens, i)) {
       if (current.length > 0) {
         groups.push(current);
       }
@@ -461,7 +379,7 @@ function splitOnQuantityY(tokens) {
   return groups;
 }
 
-function announcesQuantity(tokens, index) {
+function announcesNumber(tokens, index) {
   const next = tokens[index + 1];
 
   if (next === undefined) {
@@ -469,7 +387,7 @@ function announcesQuantity(tokens, index) {
   }
 
   const previous = tokens[index - 1];
-  const isCompoundNumber = TENS_WORDS[previous] !== undefined && CARDINAL_WORDS[next] !== undefined;
+  const isCompoundNumber = TENS_WORDS.has(previous) && CARDINAL_WORDS[next] !== undefined;
 
   if (isCompoundNumber) {
     return false;
@@ -477,10 +395,6 @@ function announcesQuantity(tokens, index) {
 
   return NUMBER_PATTERN.test(next)
     || CARDINAL_WORDS[next] !== undefined
-    || FRACTION_WORDS[next] !== undefined
+    || FRACTION_WORDS.has(next)
     || DOZEN_WORDS.has(next);
-}
-
-function roundQuantity(value) {
-  return Math.round(value * 1000) / 1000;
 }

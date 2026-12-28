@@ -454,6 +454,18 @@ class Subscription extends Model implements HasMedia
     public function registerMediaCollections(): void
     {
         $this->addMediaCollection('fiscal-documents')->singleFile();
+
+        $this->addMediaCollection('logo')
+            ->singleFile()
+            ->acceptsMimeTypes(['image/jpeg', 'image/png', 'image/webp']);
+    }
+
+    /**
+     * Convenience accessor for the subscription logo URL.
+     */
+    public function getLogoUrlAttribute(): ?string
+    {
+        return $this->getFirstMediaUrl('logo') ?: null;
     }
 
     public function printTemplates(): HasMany { return $this->hasMany(PrintTemplate::class); }

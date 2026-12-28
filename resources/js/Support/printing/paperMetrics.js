@@ -154,3 +154,63 @@ export function wrapToWidth(text, width) {
 
     return lines;
 }
+
+/**
+ * `wrapToWidth` for a text whose characters carry a flag.
+ *
+ * The lines are exactly the ones the paper gets —the same cut at the character
+ * limit, the same empty lines— but each one comes back as runs, so the preview
+ * can paint the sample data run by run without moving a single character.
+ *
+ * @param {Array<{text: string, sample: boolean}>} runs
+ * @returns {Array<Array<{text: string, sample: boolean}>>} one array of runs per line
+ */
+export function wrapRunsToWidth(runs, width) {
+    const limit = Math.max(1, Math.trunc(width));
+    const paragraphs = [[]];
+
+    (runs ?? []).forEach((run) => {
+        const sample = Boolean(run?.sample);
+
+        String(run?.text ?? '').split('').forEach((character) => {
+            if (character === '\n') {
+                paragraphs.push([]);
+
+                return;
+            }
+
+            paragraphs[paragraphs.length - 1].push({ character, sample });
+        });
+    });
+
+    const lines = [];
+
+    paragraphs.forEach((paragraph) => {
+        if (paragraph.length === 0) {
+            lines.push([]);
+
+            return;
+        }
+
+        for (let index = 0; index < paragraph.length; index += limit) {
+            lines.push(collapseRuns(paragraph.slice(index, index + limit)));
+        }
+    });
+
+    return lines;
+}
+
+/** One run per streak of characters that share the same flag. */
+function collapseRuns(characters) {
+    return characters.reduce((runs, entry) => {
+        const last = runs[runs.length - 1];
+
+        if (last && last.sample === entry.sample) {
+            last.text += entry.character;
+        } else {
+            runs.push({ text: entry.character, sample: entry.sample });
+        }
+
+        return runs;
+    }, []);
+}

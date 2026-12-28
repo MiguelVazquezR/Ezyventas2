@@ -94,6 +94,19 @@ class DemoProductImagesTest extends TestCase
     }
 
     #[Test]
+    public function the_pos_payload_serves_the_bundled_empty_image_for_a_product_without_photos(): void
+    {
+        $catalog = app(ProductCatalogService::class);
+        $product = Product::factory()->withStock($this->branch->id, 8)->create(['name' => 'Producto sin foto']);
+
+        $payload = $catalog->payload($catalog->findForBranch($product->id, $this->branch->id), $this->branch->id);
+
+        $this->assertFileExists(public_path('images/empty_image.png'));
+        $this->assertSame(asset('images/empty_image.png'), $payload['image']);
+        $this->assertCount(0, $payload['general_images']);
+    }
+
+    #[Test]
     public function the_pos_payload_resolves_the_photo_of_each_colour_of_the_mug(): void
     {
         $catalog = app(ProductCatalogService::class);

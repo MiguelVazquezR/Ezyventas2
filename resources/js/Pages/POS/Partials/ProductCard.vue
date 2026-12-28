@@ -1,6 +1,7 @@
 <script setup>
 import { ref, computed, watch } from 'vue';
 import { FireIcon } from '@heroicons/vue/24/solid';
+import { productImageUrl } from '@/Support/catalog/productImage.js';
 
 const props = defineProps({
     product: Object,
@@ -105,7 +106,7 @@ const displayImage = computed(() => {
     }
 
     // 3. Fallback: Imagen principal del producto
-    return props.product.image;
+    return productImageUrl(props.product);
 });
 
 
@@ -228,10 +229,8 @@ const isOutOfStock = computed(() => Number(displayStock.value) <= 0);
         <div
             class="relative m-2 overflow-hidden rounded-2xl border border-gray-200 bg-product-image dark:border-[#3a3a3a] dark:bg-[#1a1a1a]">
             <div class="flex h-32 items-center justify-center p-3">
-                <img v-if="displayImage" :src="displayImage" :alt="product.name" loading="lazy"
+                <img :src="displayImage" :alt="product.name" loading="lazy"
                     class="h-full w-full object-contain transition-transform duration-500 group-hover:scale-105" />
-
-                <i v-else class="pi pi-image !text-2xl text-gray-400" aria-hidden="true"></i>
             </div>
 
             <!-- The card adds to the cart: this button opens the full sheet -->

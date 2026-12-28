@@ -22,6 +22,8 @@ class PermissionSeeder extends Seeder
                 'pos.access' => 'Acceder al Punto de Venta',
                 'pos.create_sale' => 'Crear nuevas ventas',
                 'pos.edit_prices' => 'Editar precios en el carrito',
+                'pos.sell_gift_cards' => 'Vender tarjetas de regalo',
+                'pos.redeem_gift_cards' => 'Canjear tarjetas de regalo',
             ],
             'Historial de Ventas' => [
                 'transactions.access' => 'Acceder al historial de ventas',

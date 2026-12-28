@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\PointOfSaleController;
+use App\Http\Controllers\Pos\GiftCardController;
 
 /*
 |--------------------------------------------------------------------------
@@ -35,4 +36,8 @@ Route::middleware('auth')->prefix('pos')->as('pos.')->group(function () {
     // Money still owed: apartados and credit sales, collected from the POS.
     Route::get('/layaway-orders', [PointOfSaleController::class, 'getLayawayOrders'])->name('layaway-orders');
     Route::get('/credit-orders', [PointOfSaleController::class, 'getCreditOrders'])->name('credit-orders');
+
+    // Gift cards: sold as their own sale and redeemed as a discount in the cart.
+    Route::post('/gift-cards', [GiftCardController::class, 'store'])->name('gift-cards.store');
+    Route::post('/gift-cards/validate', [GiftCardController::class, 'validateCode'])->name('gift-cards.validate');
 });

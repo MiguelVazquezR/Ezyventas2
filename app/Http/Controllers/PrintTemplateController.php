@@ -6,6 +6,7 @@ use App\Enums\TemplateContextType;
 use App\Enums\TemplateType;
 use App\Models\CustomFieldDefinition;
 use App\Models\PrintTemplate;
+use App\Services\Printing\TemplatePreviewDataService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controllers\HasMiddleware;
@@ -19,6 +20,10 @@ use Inertia\Response;
 
 class PrintTemplateController extends Controller implements HasMiddleware
 {
+    public function __construct(
+        private readonly TemplatePreviewDataService $previewData,
+    ) {}
+
     public static function middleware(): array
     {
         return [
@@ -165,6 +170,7 @@ class PrintTemplateController extends Controller implements HasMiddleware
             'customFieldDefinitions' => $customFieldDefinitions,
             'contextTypes' => $this->getContextOptions(),
             'templateType' => $type,
+            'previewData' => $this->previewData->forBranch(Auth::user()->branch, $type),
         ]);
     }
 
@@ -297,6 +303,7 @@ class PrintTemplateController extends Controller implements HasMiddleware
             'customFieldDefinitions' => $customFieldDefinitions,
             'contextTypes' => $this->getContextOptions(),
             'templateType' => $printTemplate->type->value,
+            'previewData' => $this->previewData->forBranch(Auth::user()->branch, $printTemplate->type->value),
         ]);
     }
 

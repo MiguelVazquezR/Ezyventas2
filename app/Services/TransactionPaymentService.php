@@ -6,7 +6,9 @@ use App\Enums\CustomerBalanceMovementType;
 use App\Enums\PaymentMethod;
 use App\Enums\TransactionChannel;
 use App\Enums\TransactionStatus;
+use App\Exceptions\GiftCards\GiftCardNotUsableException;
 use App\Exceptions\Pos\PaymentExceedsPendingBalanceException;
+use App\Services\GiftCards\GiftCardService;
 use App\Models\Customer;
 use App\Models\Product;
 use App\Models\ProductAttribute;
@@ -25,7 +27,10 @@ use Spatie\Activitylog\Models\Activity;
  */
 class TransactionPaymentService
 {
-    public function __construct(protected PaymentService $paymentService) {}
+    public function __construct(
+        protected PaymentService $paymentService,
+        protected GiftCardService $giftCardService,
+    ) {}
 
     public function handleNewSale(
         array $validatedData,
@@ -69,6 +74,18 @@ class TransactionPaymentService
 
             // 2. Crear Items y manejar Stock delegando a los Modelos
             $this->createTransactionItems($transaction, $validatedData['cartItems'], $initialStatus);
+
+            // 2.1. Gift card: it pays first, because it is money the business
+            // already collected, and it only discounts what is still pending.
+            if (!empty($validatedData['gift_card_code'])) {
+                $totalSale = $this->applyGiftCard(
+                    $transaction,
+                    (string) $validatedData['gift_card_code'],
+                    $totals,
+                    $totalSale,
+                    $user,
+                );
+            }
 
             $balanceToUse = 0;
 
@@ -492,6 +509,46 @@ class TransactionPaymentService
                     ),
                 ]);
             });
+    }
+
+    /**
+     * Spends a gift card on a sale: the discount is booked on the transaction and
+     * the card loses the money it paid. Never discounts more than the sale owes.
+     *
+     * @param  array{subtotal: float, total_discount: float, total: float}  $totals
+     * @return float the total of the sale after the gift card
+     */
+    private function applyGiftCard(
+        Transaction $transaction,
+        string $code,
+        array $totals,
+        float $totalSale,
+        User $user,
+    ): float {
+        $giftCard = $this->giftCardService->findForSubscription(
+            $code,
+            (int) $user->branch->subscription_id,
+        );
+
+        if (!$giftCard) {
+            throw GiftCardNotUsableException::notFound();
+        }
+
+        $this->giftCardService->assertUsable($giftCard);
+
+        $discount = round(min((float) $giftCard->balance, $totalSale), 2);
+
+        if ($discount <= 0) {
+            return $totalSale;
+        }
+
+        $this->giftCardService->redeem($giftCard, $discount, $transaction, $user);
+
+        $transaction->update([
+            'total_discount' => round($totals['total_discount'] + $discount, 2),
+        ]);
+
+        return round(max($totalSale - $discount, 0), 2);
     }
 
     /**

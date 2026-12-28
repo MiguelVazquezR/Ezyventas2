@@ -118,6 +118,7 @@ export default defineConfig({
             'primevue/selectbutton',
             'primevue/skeleton',
             'primevue/slider',
+            'primevue/splitbutton',
             'primevue/step',
             'primevue/steppanel',
             'primevue/steppanels',
@@ -144,6 +145,9 @@ export default defineConfig({
             // Barcode reading (scanner pages) and writing (template preview)
             'zxing-wasm/reader',
             'zxing-wasm/writer',
+            // Gift card artwork: QR of the public link and CODE128 of the code
+            'qrcode',
+            'jsbarcode',
         ],
     },
     // Comment out this block when the project is not served through Herd/Valet;

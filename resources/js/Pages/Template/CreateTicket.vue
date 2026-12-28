@@ -13,6 +13,7 @@ import {
     ZOOM_STEP,
     paperProfile,
 } from '@/Support/printing/paperMetrics';
+import { ticketElementUsesSampleData } from '@/Support/printing/sampleData';
 import TemplateIdentityCard from './Partials/TemplateIdentityCard.vue';
 import TemplateTypeSwitcher from './Partials/TemplateTypeSwitcher.vue';
 import TicketPaperCard from './Partials/TicketPaperCard.vue';
@@ -41,9 +42,17 @@ const props = defineProps({
     customFieldDefinitions: { type: Array, default: () => [] },
     contextTypes: { type: Array, default: () => [] },
     templateType: { type: String, default: 'ticket_venta' },
+    /** Real values and table rows resolved with the records of the branch. */
+    previewData: { type: Object, default: () => ({ values: {}, items: [] }) },
     // Present only when an existing template is being edited.
     printTemplate: { type: Object, default: null },
 });
+
+/** Real values of the variables, keyed without braces. */
+const previewValues = computed(() => props.previewData?.values ?? {});
+
+/** Rows the products table draws, read from the branch. */
+const previewItems = computed(() => props.previewData?.items ?? []);
 
 const isEditing = computed(() => Boolean(props.printTemplate));
 
@@ -205,10 +214,18 @@ const handleMediaDeleted = (image) => {
     });
 };
 
+/** What the preview resolved with the records of the branch. */
+const preview = computed(() => ({ values: previewValues.value, items: previewItems.value }));
+
+/** Whether a block of the paper still prints example data. */
+const hasSampleData = computed(() =>
+    form.content.elements.some((element) => ticketElementUsesSampleData(element, preview.value)),
+);
+
 /** Row description of the content list: title and one-line summary. */
 const describeElement = (element) => ({
     title: elementLabel(element),
-    summary: elementSummary(element),
+    summary: elementSummary(element, previewValues.value),
 });
 
 // --- Save --------------------------------------------------------------------
@@ -292,7 +309,7 @@ const cancel = () => router.visit(route('print-templates.index'));
                                 <div class="min-w-0">
                                     <div class="flex flex-wrap items-center gap-2">
                                         <h2 class="m-0 text-base font-semibold text-gray-900 dark:text-white">Vista previa</h2>
-                                        <SampleDataTag />
+                                        <SampleDataTag v-if="hasSampleData" />
                                     </div>
                                     <p class="m-0 mt-1 text-xs text-gray-500 dark:text-gray-400">
                                         {{ profile.paperMm }} mm de papel · {{ profile.chars }} caracteres por línea ·
@@ -322,11 +339,14 @@ const cancel = () => router.visit(route('print-templates.index'));
                                 <TicketPaperPreview :elements="form.content.elements"
                                     :paper-width="form.content.config.paperWidth"
                                     :feed-lines="form.content.config.feedLines" :scale="previewScale"
-                                    :selected-id="selectedElementId" @select="selectElement" />
+                                    :selected-id="selectedElementId" :values="previewValues" :items="previewItems"
+                                    @select="selectElement" />
                             </div>
 
                             <p class="m-0 text-xs text-gray-500 dark:text-gray-400">
-                                Datos de ejemplo. El ticket real usa el folio, el cliente y los importes de cada venta.
+                                La vista previa usa registros reales de tu sucursal: la última venta, el último producto
+                                y el cliente de esa venta. Lo marcado en morado es un dato de ejemplo, porque tu sucursal
+                                todavía no tiene registros de ese dato.
                             </p>
                         </section>
                     </div>

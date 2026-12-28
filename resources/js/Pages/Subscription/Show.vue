@@ -18,6 +18,7 @@ const props = defineProps({
     pendingPayment: Object,
     lastRejectedPayment: Object,
     fiscalDocumentUrl: String,
+    logoUrl: { type: String, default: null },
 });
 
 // --- Shared helpers passed down to the partial cards ---
@@ -140,7 +141,7 @@ const formatCurrency = (value) => new Intl.NumberFormat('es-MX', { style: 'curre
             <div class="grid grid-cols-1 gap-4 lg:grid-cols-3 lg:gap-5">
                 <div class="space-y-4 lg:col-span-1 lg:space-y-5">
                     <GeneralInfoCard :subscription="subscription" :main-branch="mainBranch"
-                        :pending-payment="pendingPayment" />
+                        :pending-payment="pendingPayment" :logo-url="logoUrl" />
                 </div>
 
                 <div class="space-y-4 lg:col-span-2 lg:space-y-5">

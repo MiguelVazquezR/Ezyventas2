@@ -101,6 +101,13 @@ Alt + V.
   when the product has variants it opens `ProductDetailModal` instead, exactly like the card's primary
   action. The thumbnail opens the detail sheet on click.
 
+Both layouts paint the picture the payload carries. A product without photos gets
+`public/images/empty_image.png`: the fallback is resolved on the server
+(`ProductCatalogService::payload()`), so the grid, the list, the detail sheet, the cart, the review
+panel and the mobile API show the same bundled image instead of an external placeholder service.
+`Support/catalog/productImage.js` (`DEFAULT_PRODUCT_IMAGE`, `productImageUrl()`) holds the same path
+for the views that build a product on the fly, such as the quick-create of the POS.
+
 ### Order level discount (cart)
 
 `ShoppingCart.vue` keeps `discount = { mode: 'amount' | 'percent', value }` and resolves it against
@@ -203,6 +210,47 @@ The scale is always reachable from the toolbar. The business-level flag
 (`scale_enabled` in `smartpos_settings`) still gates the API, so a business with the scale off gets a
 403 on those endpoints.
 
+Voice dictation of products has **no business preference**: unlike the scale there is no
+`voice_enabled` flag, no switch anywhere in the UI and no 403. The microphone button of the search bar
+(and the `Alt + M` shortcut) is always live for any user with `pos.access`; the browser is the only
+thing that can stop it, showing the "este navegador no permite dictar por voz" message when the Web
+Speech API is missing.
+
+A dictation is a **session**, not a single utterance: `useSpeechRecognition` reports the end of every
+utterance through `onEnd`, and `usePosVoice` reopens the microphone (after `RESTART_DELAY`, never after
+a fatal error such as `not-allowed`) so the cashier keeps talking without touching the screen. Each
+utterance is parsed and sent to `POST /pos/voice/resolve` on its own, and its answer is **prepended** to
+the list with `appendVoiceRows`, so the newest lines always sit on top and a long list never hides
+whether the microphone was heard (the panel scrolls the list back to the top on every new batch, keyed on
+a signature of the first row so a picked or dismissed row keeps the scroll position). A confident line
+(`auto`) lands ready to add with no click, a repeated product is merged into its row (the amounts of both
+dictations are added) and that merged row jumps to the top as well, and
+an ambiguous or missing line stays visible waiting for a decision. The panel has a single **final button**
+that sends every ready line to the cart in one pass;
+the session only ends when nothing is left to decide (or the cashier closes the panel). Pausing the
+microphone keeps the list, so "Reanudar dictado" continues where the cashier left.
+
+The dictation names the **product only**: the cashier sets how much to sell in the list, so the search is
+never polluted by an amount or a measure. `parseVoiceCommand` returns `{ consulta, texto }` and drops any
+number said in front of the product ("dos cocas", "medio kilo de jitomate") as noise: it leaves the query
+—otherwise the matcher would score "dos" against the name— but its value is discarded, and
+`POST /pos/voice/resolve` carries no `cantidad` nor `unidad`. `buildVoiceReviewRows` therefore starts
+every row at one, and `setVoiceRowQuantity` is the single way the amount changes: the head of each row
+renders a PrimeVue `InputNumber` with a stepper (no label, the number is the label) that emits `quantity`
+to `usePosVoice.setQuantity`. The floor and the step are the ones the cart applies — `rowQuantityFloor`
+returns `1` for the catalog and `0.001` for a product sold in bulk (`is_bulk`), so a product sold by
+weight takes fractions (0.25 kg) and the rest whole pieces; a row already added or dismissed ignores the
+change, since the cart would never see it.
+
+A product sold in combinations (`requires_variant`) is resolved **inside its own row**:
+`VoiceReviewPanel.vue` lists every entry of `product.variant_combinations` with its own photo (the one
+of the combination, falling back to the product image) and price, instead of opening the product
+sheet. Picking one calls `usePosVoice.chooseVariant(row, variant)`, which keeps the row in the list as
+`resolved` carrying `chosenVariant`; `voiceRowPayload` then emits the same `{ product, variant,
+quantity }` the product sheet sends to the cart, so the single confirm adds the combination. A row
+without its variant is never addable and never merges with another combination of the same product
+(`mergeKeyOf` keys on product + variant).
+
 ---
 
 ## Main Endpoints
@@ -215,6 +263,8 @@ The scale is always reachable from the toolbar. The business-level flag
 - `GET /pos/check-entity` — Check if product/service/customer exists
 - `GET /pos/online-orders` — Fetch pending online orders for processing
 - `PUT /pos/online-orders/{order}/status` — Update online order status
+- `POST /pos/voice/resolve` — `pos.voice.resolve` — Match the lines of a voice dictation against the
+  catalogue (gated only by `pos.access`)
 
 ### Transactions (`/transactions`)
 - `GET /transactions` — `transactions.index` — List/filter transactions
@@ -295,3 +345,73 @@ On `Transaction` model (accessors):
 4. **Payment methods are limited** — No card terminal integration (MercadoPago is only for online store and subscriptions).
 5. **No tax engine** — `total_tax` is stored as a flat value per transaction, not calculated from a tax rule system.
 6. **Layaway management is basic** — No automated expiration job; cancellations must be manual.
+
+---
+
+## Gift cards (tarjetas de regalo)
+
+A gift card is sold from the POS toolbar (`pi pi-gift`, permission `pos.sell_gift_cards`)
+and spent later as a discount of a sale (permission `pos.redeem_gift_cards`). The
+button is the **first** one of the toolbar and wears the brand color (orange) so the
+cashier spots it among the gray secondary buttons.
+
+### Selling
+
+- `SellGiftCardAction` creates **its own sale**: own folio `V-###`, its own cash
+  register session, cash-only payment (validated by `StoreGiftCardRequest`), and a
+  free-concept line (`transactions_items.itemable_type/id = null`) so no stock is
+  touched. The sale shows up in the sales history like any other.
+- `GiftCardService::issue` creates the card: folio `TR-###` per branch, 16-symbol
+  code (`XXXX-XXXX-XXXX-XXXX`), balance equal to the amount, optional expiry
+  (6 / 12 months or none), recipient/sender/message.
+- Amount limits: 1 to 10,000 MXN. An open cash session of the branch is required.
+- `GiftCardSaleModal.vue` previews the card at the top of the dialog with
+  `Components/GiftCards/GiftCardPreview.vue` (credit-card artwork with the business
+  logo, or the Ezyventas logo while there is none). The identity comes from the
+  `business` prop (`SubscriptionBrandingService`: billing logo first, subscription
+  logo after).
+- Optional fields (recipient, sender, message) stay folded behind `DisclosurePills`
+  chips; only the amount and the expiry are always visible.
+- The recipient WhatsApp is digits only, capped at 10 (`sanitizePhone`), and
+  `StoreGiftCardRequest` cleans it in `prepareForValidation()` then requires
+  `digits:10`.
+- The controller flashes `gift_card` (payload with `code`, `public_url` and
+  `whatsapp_url`) and the POS opens `GiftCardCreatedModal` to share it; the dialog
+  fires the same `useConfetti()` celebration as `OrderCreatedModal`.
+
+### Redeeming
+
+- The cart (`ShoppingCart.vue`) validates the code through
+  `POST /pos/gift-cards/validate`, keeps it as its own discount concept and sends
+  `gift_card_code` on checkout. The card is capped by what the sale still owes.
+- `TransactionPaymentService::handleNewSale` → `applyGiftCard()` redeems the card
+  **before** customer balance and direct payments, adds the amount to
+  `transactions.total_discount` and records a `gift_card_redemptions` row. Partially
+  used cards keep the remainder; exhausted cards become `agotada`.
+- Cards belong to the **subscription**, so any branch of the business can redeem them.
+
+### Cancelling
+
+`TransactionCancellationService` voids the card when the sale that issued it is
+cancelled, and restores the balance (deleting the redemption) when a sale that spent
+a card is cancelled.
+
+### Public page
+
+`GET /gift-cards/{code}` (no auth, `throttle:60,1`) renders `GiftCards/Public/Show.vue`
+with `Layouts/GiftCardPublicLayout.vue`: envelope animation (`prefers-reduced-motion`
+aware), `GiftCardArtwork.vue` with the QR of the public link (`qrcode`) and the CODE128
+barcode of the code (`jsbarcode`). Expired cards are marked `vencida` on visit.
+
+### Files
+
+- Backend: `app/Models/GiftCard.php`, `app/Models/GiftCardRedemption.php`,
+  `app/Enums/GiftCardStatus.php`, `app/Services/GiftCards/GiftCardService.php`,
+  `app/Services/Subscriptions/SubscriptionBrandingService.php`,
+  `app/Actions/GiftCards/SellGiftCardAction.php`, `app/Http/Controllers/Pos/GiftCardController.php`,
+  `app/Http/Controllers/GiftCards/PublicGiftCardController.php`,
+  `app/Http/Requests/GiftCards/*`, `routes/web/gift-cards.php`.
+- Frontend: `Pages/POS/Partials/GiftCardSaleModal.vue`, `GiftCardCreatedModal.vue`,
+  `Components/GiftCards/GiftCardRedeemModal.vue`, `GiftCardArtwork.vue`,
+  `GiftCardPreview.vue`, `GiftCardEnvelope.vue`, `Pages/GiftCards/Public/Show.vue`.
+- Not yet built: physical printing of the cards (a later session).

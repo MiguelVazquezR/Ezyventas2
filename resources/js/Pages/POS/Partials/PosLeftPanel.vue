@@ -43,12 +43,14 @@ const props = defineProps({
     // Mobile / tablet terminal: the catalogue moves into a bottom drawer and the
     // cart takes its place through the `cart` slot.
     mobileLayout: { type: Boolean, default: false },
-    // State of the voice product entry (off | idle | listening | resolving), owned
-    // by the POS page: the microphone button only renders it.
-    voiceState: { type: String, default: 'off' },
+    // State of the voice product entry (idle | listening | resolving), owned by
+    // the POS page: the microphone button only renders it.
+    voiceState: { type: String, default: 'idle' },
+    // Gift card sale entry point: hidden when the cashier cannot sell them.
+    canSellGiftCards: { type: Boolean, default: true },
 });
 
-const emit = defineEmits(['addToCart', 'resumeCart', 'deleteCart', 'productCreatedAndAddToCart', 'refreshSessionData', 'openCloseSessionModal', 'openHistoryModal', 'update:posMode', 'openScale', 'toggleFullscreen', 'catalogDrawerToggled', 'voiceToggle']);
+const emit = defineEmits(['addToCart', 'resumeCart', 'deleteCart', 'productCreatedAndAddToCart', 'refreshSessionData', 'openCloseSessionModal', 'openHistoryModal', 'update:posMode', 'openScale', 'toggleFullscreen', 'catalogDrawerToggled', 'voiceToggle', 'openGiftCardModal']);
 const confirm = useConfirm();
 const toast = useToast();
 const { isEnabled: numpadEnabled, toggle: toggleNumpad } = useVirtualNumpad();
@@ -533,6 +535,11 @@ const openCreateProduct = () => {
     isCreateProductModalVisible.value = true;
 };
 
+/** Gift card sale: the dialog and the payment live in the POS page. */
+const openGiftCardModal = () => {
+    emit('openGiftCardModal');
+};
+
 /** Opens the session summary anchored to its toolbar button, like F4 does. */
 const openSessionSummary = () => {
     if (!sessionTrigger.value) return;
@@ -628,9 +635,9 @@ defineExpose({
     togglePosMode,
     toggleVirtualNumpad: toggleNumpad,
     openBulkProducts,
-    openProductDetails: showProductDetails,
     toggleProductView,
     openCloseSessionModal,
+    openGiftCardModal,
 });
 </script>
 
@@ -661,6 +668,12 @@ defineExpose({
                 <!-- Botones de Acción Superiores -->
                 <div class="flex flex-wrap items-center gap-2"
                     :class="mobileLayout ? 'gap-1.5 [&_.p-button]:!w-9 [&_.p-button]:!h-9' : ''">
+                    <!-- Gift card sale: the brand action of the toolbar, its own sale paid in cash -->
+                    <Button v-if="canSellGiftCards" @click="openGiftCardModal" icon="pi pi-gift"
+                        rounded v-tooltip.bottom="'Vender tarjeta de regalo'"
+                        aria-label="Vender tarjeta de regalo"
+                        class="!w-10 !h-10 !text-white transition-transform hover:!scale-105 !shadow-[0_10px_24px_-10px_rgba(254,106,18,0.95)]" />
+
                     <!-- Pedidos: el badge cuenta los pedidos en línea sin revisar -->
                     <div class="relative inline-flex">
                         <Button @click="openOrders" severity="secondary" icon="pi pi-truck" rounded

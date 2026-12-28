@@ -1,7 +1,7 @@
 import { v4 as uuidv4 } from 'uuid';
 // Relative on purpose: `tests/js` loads this module with Node, which does not
 // know the `@` alias Vite resolves in the app.
-import { resolveSampleText } from '../../../Support/printing/ticketSamples.js';
+import { resolvePreviewText } from '../../../Support/printing/sampleData.js';
 
 /**
  * Catalog of the blocks a ticket template can be built with.
@@ -106,13 +106,16 @@ export function elementLabel(element) {
     return elementTypeMeta(element?.type).label;
 }
 
-/** One-line description of an element, resolved with the sample data. */
-export function elementSummary(element) {
+/**
+ * One-line description of an element, with the records of the branch and the
+ * sample document.
+ */
+export function elementSummary(element, values = {}) {
     const data = element?.data ?? {};
 
     switch (element?.type) {
         case 'text': {
-            const text = resolveSampleText(data.text).split('\n').find((line) => line.trim() !== '') ?? '';
+            const text = resolvePreviewText(data.text, values).split('\n').find((line) => line.trim() !== '') ?? '';
 
             return text.trim() === '' ? 'Renglón vacío' : text.trim();
         }
@@ -124,9 +127,9 @@ export function elementSummary(element) {
         case 'line_break':
             return 'Renglón vacío';
         case 'barcode':
-            return `${data.type ?? 'CODE128'} · ${resolveSampleText(data.value)}`;
+            return `${data.type ?? 'CODE128'} · ${resolvePreviewText(data.value, values)}`;
         case 'qr':
-            return resolveSampleText(data.value);
+            return resolvePreviewText(data.value, values);
         case 'sales_table':
             return 'Cantidad · Concepto · Total';
         default:

@@ -13,6 +13,7 @@ import {
     labelProfile,
     nextLabelScale,
 } from '@/Support/printing/labelMetrics';
+import { labelElementUsesSampleData } from '@/Support/printing/sampleData';
 import TemplateIdentityCard from './Partials/TemplateIdentityCard.vue';
 import TemplateTypeSwitcher from './Partials/TemplateTypeSwitcher.vue';
 import LabelSizeCard from './Partials/LabelSizeCard.vue';
@@ -41,11 +42,16 @@ const props = defineProps({
     customFieldDefinitions: { type: Array, default: () => [] },
     contextTypes: { type: Array, default: () => [] },
     templateType: { type: String, default: 'etiqueta' },
+    /** Real values and table rows resolved with the records of the branch. */
+    previewData: { type: Object, default: () => ({ values: {}, items: [] }) },
     // Present only when an existing template is being edited.
     printTemplate: { type: Object, default: null },
 });
 
 const isEditing = computed(() => Boolean(props.printTemplate));
+
+/** Real values of the variables, keyed without braces. */
+const previewValues = computed(() => props.previewData?.values ?? {});
 
 const pageTitle = computed(() => (isEditing.value ? 'Editar plantilla de etiqueta' : 'Nueva plantilla de etiqueta'));
 
@@ -223,9 +229,17 @@ const positionElement = ({ id, x, y }) => {
     element.data = { ...(element.data ?? {}), x, y };
 };
 
+/** What the preview resolved with the records of the branch. */
+const preview = computed(() => ({ values: previewValues.value }));
+
+/** Whether a block of the sticker still prints example data. */
+const hasSampleData = computed(() =>
+    form.content.elements.some((element) => labelElementUsesSampleData(element, preview.value)),
+);
+
 const describeElement = (element) => ({
     title: elementLabel(element),
-    summary: elementSummary(element),
+    summary: elementSummary(element, previewValues.value),
 });
 
 const applySizePreset = (preset) => {
@@ -316,7 +330,7 @@ const cancel = () => router.visit(route('print-templates.index'));
                                 <div class="min-w-0">
                                     <div class="flex flex-wrap items-center gap-2">
                                         <h2 class="m-0 text-base font-semibold text-gray-900 dark:text-white">Vista previa</h2>
-                                        <SampleDataTag />
+                                        <SampleDataTag v-if="hasSampleData" />
                                     </div>
                                     <p class="m-0 mt-1 text-xs text-gray-500 dark:text-gray-400">{{ paperSummary }}</p>
                                 </div>
@@ -341,8 +355,8 @@ const cancel = () => router.visit(route('print-templates.index'));
                             <div
                                 class="flex max-h-[calc(100vh-14rem)] items-start justify-center overflow-auto rounded-2xl bg-gray-100 p-6 dark:bg-[#1a1a1a]">
                                 <LabelPaperPreview :elements="form.content.elements" :config="form.content.config"
-                                    :scale="previewScale" :selected-id="selectedElementId" @select="selectElement"
-                                    @move="positionElement" />
+                                    :scale="previewScale" :selected-id="selectedElementId" :values="previewValues"
+                                    @select="selectElement" @move="positionElement" />
                             </div>
 
                             <p class="m-0 flex items-center gap-1.5 text-xs text-gray-500 dark:text-gray-400">
@@ -352,8 +366,9 @@ const cancel = () => router.visit(route('print-templates.index'));
                             </p>
 
                             <p class="m-0 text-xs text-gray-500 dark:text-gray-400">
-                                Datos de ejemplo. La etiqueta real usa el nombre, el SKU y el código de barras de cada
-                                producto, con el tamaño y la resolución de esta plantilla.
+                                La vista previa usa el último producto registrado en tu sucursal. Lo marcado en morado es
+                                un dato de ejemplo, porque tu sucursal todavía no tiene productos o le falta ese dato; la
+                                etiqueta real usa el nombre, el SKU y el código de barras de cada producto.
                             </p>
                         </section>
                     </div>

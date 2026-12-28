@@ -9,11 +9,13 @@ import InputText from 'primevue/inputtext';
 import Textarea from 'primevue/textarea';
 import InputMask from 'primevue/inputmask';
 import Checkbox from 'primevue/checkbox';
+import SubscriptionLogoAvatar from './SubscriptionLogoAvatar.vue';
 
 const props = defineProps({
     subscription: Object,
     mainBranch: Object,
-    pendingPayment: Object
+    pendingPayment: Object,
+    logoUrl: { type: String, default: null }
 });
 
 const isEditModalVisible = ref(false);
@@ -103,9 +105,7 @@ const tagPt = {
         <!-- Header -->
         <div class="mb-6 flex justify-between items-start gap-4">
             <div class="flex items-center gap-3">
-                <div class="w-10 h-10 rounded-full bg-blue-50 dark:bg-blue-900/20 flex items-center justify-center flex-shrink-0 border border-blue-100 dark:border-blue-900/30">
-                    <i class="pi pi-building !text-sm text-blue-500"></i>
-                </div>
+                <SubscriptionLogoAvatar :logo-url="logoUrl" size="sm" />
                 <div>
                     <h2 class="text-2xs font-bold text-gray-500 dark:text-gray-400 tracking-widest uppercase m-0">Información general</h2>
                     <p class="text-sm text-gray-500 dark:text-gray-400 mt-1 m-0">Datos de la empresa y sucursal principal</p>

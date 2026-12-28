@@ -15,10 +15,13 @@ import PrintModal from '@/Components/PrintModal.vue';
 import PaymentModal from '@/Components/PaymentModal.vue';
 import OrderFormModal from './Partials/OrderFormModal.vue';
 import OrderCreatedModal from './Partials/OrderCreatedModal.vue';
+import GiftCardSaleModal from './Partials/GiftCardSaleModal.vue';
+import GiftCardCreatedModal from './Partials/GiftCardCreatedModal.vue';
 import VirtualNumpad from '@/Components/VirtualNumpad.vue';
 import ProductTour from '@/Components/Onboarding/ProductTour.vue';
 import { consumePosTourPending } from '@/Composables/posTour';
 import { usePosVoice } from '@/Composables/voice/usePosVoice';
+import { DEFAULT_PRODUCT_IMAGE } from '@/Support/catalog/productImage.js';
 import { v4 as uuidv4 } from 'uuid';
 
 const props = defineProps({
@@ -40,8 +43,11 @@ const props = defineProps({
     onlineOrdersChannel: { type: String, default: null },
     // Weighing (bulk products). Null when the scale is disabled for the business.
     scale: Object,
-    // Voice product entry: the business preference (off by default).
-    voice: Object,
+    // Gift card entry points, gated by the permissions of the cashier.
+    canSellGiftCards: { type: Boolean, default: true },
+    canRedeemGiftCards: { type: Boolean, default: true },
+    // Logo and name the gift card wears while it is being sold.
+    business: { type: Object, default: () => ({}) },
 });
 
 const page = usePage();
@@ -253,6 +259,57 @@ const openOrdersFromOrderCreated = () => {
     isOrderCreatedModalVisible.value = false;
     createdOrder.value = null;
     posLeftPanel.value?.openOrders();
+};
+
+/** "Mostrar ticket" closes the celebration and opens the print dialog. */
+const showTicketFromOrderCreated = () => {
+    if (!createdOrder.value) return;
+
+    isOrderCreatedModalVisible.value = false;
+    printDataSource.value = { type: 'order', id: createdOrder.value.id };
+    isPrintModalVisible.value = true;
+};
+
+// --- Gift cards: a sale of their own, paid in cash before the card exists ---
+const isGiftCardSaleModalVisible = ref(false);
+// Card data captured in the dialog and waiting for the money of the customer.
+const pendingGiftCard = ref(null);
+const isGiftCardPaymentModalVisible = ref(false);
+const isGiftCardCreatedModalVisible = ref(false);
+const createdGiftCard = ref(null);
+// The flash survives until the next response overwrites it: only its first
+// arrival opens the success modal.
+const handledGiftCardId = ref(null);
+
+watch(() => page.props.flash.gift_card, (giftCard) => {
+    if (!giftCard) return;
+
+    page.props.flash.gift_card = null;
+
+    if (handledGiftCardId.value === giftCard.id) return;
+
+    handledGiftCardId.value = giftCard.id;
+    createdGiftCard.value = giftCard;
+    isGiftCardCreatedModalVisible.value = true;
+}, { immediate: true });
+
+/** The cashier filled the gift card dialog: the payment modal goes next. */
+const handleGiftCardSubmit = (giftCardData) => {
+    if (!props.activeSession) {
+        toast.add({ severity: 'error', summary: 'Caja cerrada', detail: 'Debes tener una sesión de caja activa para vender tarjetas de regalo.', life: 5000 });
+        return;
+    }
+
+    pendingGiftCard.value = giftCardData;
+    isGiftCardSaleModalVisible.value = false;
+    isGiftCardPaymentModalVisible.value = true;
+};
+
+/** The payment modal closed without charging: no gift card is sold. */
+const closeGiftCardPaymentModal = () => {
+    isGiftCardPaymentModalVisible.value = false;
+
+    if (!giftCardForm.processing) pendingGiftCard.value = null;
 };
 
 // --- PERSISTENCIA (LOCALSTORAGE) ---
@@ -557,7 +614,6 @@ const {
     isSupported: voiceSupported,
     isListening: voiceListening,
     isResolving: voiceResolving,
-    isSavingPreference: voiceSavingPreference,
     interim: voiceInterim,
     transcript: voiceTranscript,
     rows: voiceRows,
@@ -565,19 +621,18 @@ const {
     buttonState: voiceButtonState,
     toggle: voiceToggle,
     stop: voiceStop,
-    retry: voiceRetry,
+    resume: voiceResume,
     choose: voiceChoose,
     reopen: voiceReopen,
     chooseVariant: voiceChooseVariant,
+    setQuantity: voiceSetQuantity,
     dismiss: voiceDismiss,
     confirm: voiceConfirm,
     close: voiceClose,
-    setEnabled: voiceSetEnabled,
 } = usePosVoice({
-    enabled: () => Boolean(props.voice?.enabled),
+    // Same cart entry the product cards use. A row with a variant arrives as the
+    // very payload of the product sheet, so the cart sells the picked combination.
     onAdd: (payload) => handleAddToCart(payload),
-    // A product sold by variants is completed in its product sheet.
-    onVariant: (payload) => posLeftPanel.value?.openProductDetails(payload.product),
 });
 
 const localCustomers = ref([...props.customers]);
@@ -659,7 +714,7 @@ const handleProductCreatedAndAddToCart = (newProduct) => {
         original_price: parseFloat(newProduct.selling_price),
         stock: newProduct.current_stock || 0,
         category: 'Sin categoría',
-        image: 'https://placehold.co/400x400/EBF8FF/3182CE?text=' + encodeURIComponent(newProduct.name),
+        image: DEFAULT_PRODUCT_IMAGE,
         description: newProduct.description || '',
         sku: newProduct.sku || '',
         price_tiers: newProduct.price_tiers || [],
@@ -879,6 +934,47 @@ const handleCheckout = (checkoutData) => {
     });
 };
 
+// --- Venta de tarjeta de regalo ---
+// The card is its own sale with its own folio; the form carries the data of the
+// dialog plus the cash the customer handed over.
+const giftCardForm = useForm({
+    cash_register_session_id: null,
+    amount: 0,
+    recipient_name: null,
+    recipient_phone: null,
+    sender_name: null,
+    message: null,
+    expires_in_months: 6,
+    payments: [],
+});
+
+const submitGiftCardSale = (paymentData) => {
+    if (!pendingGiftCard.value) return;
+
+    const card = pendingGiftCard.value;
+
+    giftCardForm.cash_register_session_id = props.activeSession.id;
+    giftCardForm.amount = card.amount;
+    giftCardForm.recipient_name = card.recipient_name;
+    giftCardForm.recipient_phone = card.recipient_phone;
+    giftCardForm.sender_name = card.sender_name;
+    giftCardForm.message = card.message;
+    giftCardForm.expires_in_months = card.expires_in_months;
+    giftCardForm.payments = paymentData.payments;
+
+    giftCardForm.post(route('pos.gift-cards.store'), {
+        onSuccess: () => {
+            isGiftCardPaymentModalVisible.value = false;
+            pendingGiftCard.value = null;
+        },
+        onError: (errors) => {
+            const errorMessage = errors.default || errors.message || Object.values(errors).flat().join(' ');
+            isGiftCardPaymentModalVisible.value = false;
+            toast.add({ severity: 'error', summary: 'Error al vender la tarjeta', detail: errorMessage || 'Revisa los datos de la tarjeta de regalo.', life: 6000 });
+        },
+    });
+};
+
 const currentCartTotal = computed(() => {
     return cartItems.value.reduce((acc, item) => acc + (item.price * item.quantity), 0);
 });
@@ -913,6 +1009,8 @@ const orderableCartTotal = computed(() => Math.max(currentCartTotal.value - cart
                     @open-close-session-modal="isCloseSessionModalVisible = true"
                     @open-scale="openScalePanel()"
                     :voice-state="voiceButtonState" @voice-toggle="voiceToggle"
+                    :can-sell-gift-cards="canSellGiftCards"
+                    @open-gift-card-modal="isGiftCardSaleModalVisible = true"
                     @update:posMode="posMode = $event" @catalog-drawer-toggled="isCatalogDrawerOpen = $event" class="h-full">
                     <!-- El carrito ocupa el lugar que en escritorio tiene el catálogo -->
                     <template #cart>
@@ -961,6 +1059,7 @@ const orderableCartTotal = computed(() => Math.max(currentCartTotal.value - cart
                         @close-payment-modal="isPaymentModalVisible = false"
                         @open-order-modal="handleOpenOrderModal"
                         @update:guest-name="guestName = $event"
+                        :can-redeem-gift-cards="canRedeemGiftCards"
                         class="h-full"
                     />
                 </Drawer>
@@ -1037,7 +1136,7 @@ const orderableCartTotal = computed(() => Math.max(currentCartTotal.value - cart
 
         <!-- Contra entrega: celebra el pedido con folio en lugar de un toast -->
         <OrderCreatedModal v-model:visible="isOrderCreatedModalVisible" :order="createdOrder"
-            @view-orders="openOrdersFromOrderCreated" />
+            @view-orders="openOrdersFromOrderCreated" @show-ticket="showTicketFromOrderCreated" />
 
 
         <OrderFormModal
@@ -1057,6 +1156,16 @@ const orderableCartTotal = computed(() => Math.max(currentCartTotal.value - cart
             @update:client="handleSelectCustomer" @customer-created="handleCustomerCreated"
             @submit="handleOrderPaymentSubmit" />
 
+        <!-- Tarjeta de regalo: se vende como venta propia y se cobra en efectivo antes de emitirla -->
+        <GiftCardSaleModal v-model:visible="isGiftCardSaleModalVisible" :loading="giftCardForm.processing"
+            :business-name="business?.name ?? null" :business-logo-url="business?.logo_url ?? null"
+            @submit="handleGiftCardSubmit" />
+        <PaymentModal :visible="isGiftCardPaymentModalVisible" @update:visible="closeGiftCardPaymentModal"
+            :total-amount="pendingGiftCard?.amount ?? 0" :client="null" :customers="localCustomers"
+            :allow-credit="false" :allow-layaway="false" :allowed-methods="['efectivo']"
+            :loading="giftCardForm.processing" payment-mode="strict" @submit="submitGiftCardSale" />
+        <GiftCardCreatedModal v-model:visible="isGiftCardCreatedModalVisible" :gift-card="createdGiftCard" />
+
         <!-- Báscula: el panel se monta (y descarga su código) la primera vez que se abre -->
         <component :is="ScalePanel" v-model:visible="isScalePanelVisible" :scale="scale"
             :product="scaleProduct" :products="scaleProducts" :loading-products="scaleProductsLoading"
@@ -1066,14 +1175,15 @@ const orderableCartTotal = computed(() => Math.max(currentCartTotal.value - cart
             :can-configure="canConfigureScale" />
 
         <!-- Dictado por voz: se monta (y descarga su código) la primera vez que se abre -->
-        <component :is="VoiceReviewPanel" v-model:visible="voicePanelVisible" :enabled="Boolean(voice?.enabled)"
+        <component :is="VoiceReviewPanel" v-model:visible="voicePanelVisible"
             :supported="voiceSupported" :listening="voiceListening" :resolving="voiceResolving"
-            :saving-preference="voiceSavingPreference" :interim="voiceInterim" :transcript="voiceTranscript"
+            :interim="voiceInterim" :transcript="voiceTranscript"
             :rows="voiceRows" :error-message="voiceError"
-            @stop="voiceStop" @retry="voiceRetry" @confirm="voiceConfirm"
+            @start="voiceResume" @stop="voiceStop" @confirm="voiceConfirm"
             @choose="({ row, product }) => voiceChoose(row, product)"
-            @reopen="voiceReopen" @choose-variant="voiceChooseVariant" @dismiss="voiceDismiss"
-            @enable="voiceSetEnabled(true)" @disable="voiceSetEnabled(false)"
+            @reopen="voiceReopen" @choose-variant="({ row, variant }) => voiceChooseVariant(row, variant)"
+            @quantity="({ row, quantity }) => voiceSetQuantity(row, quantity)"
+            @dismiss="voiceDismiss"
             @hide="voiceClose" />
 
         <VirtualNumpad />

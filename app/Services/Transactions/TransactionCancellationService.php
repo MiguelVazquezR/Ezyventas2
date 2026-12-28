@@ -13,6 +13,7 @@ use App\Models\CashRegisterSession;
 use App\Models\Quote;
 use App\Models\Transaction;
 use App\Models\User;
+use App\Services\GiftCards\GiftCardService;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -26,6 +27,8 @@ use Illuminate\Validation\ValidationException;
  */
 class TransactionCancellationService
 {
+    public function __construct(private readonly GiftCardService $giftCardService) {}
+
     /**
      * Cancels the sale and returns the message for the user.
      *
@@ -71,6 +74,11 @@ class TransactionCancellationService
 
         DB::transaction(function () use ($transaction, $totalPaid, $action, $refundMethod, $bankAccountId, $label, $user, $activeSession) {
             $this->returnStock($transaction, $user);
+
+            // Gift cards travel with the sale: the card this sale issued is voided
+            // and the cards it spent get their money back.
+            $this->giftCardService->voidIssuedCards($transaction);
+            $this->giftCardService->restoreRedemptions($transaction);
 
             $this->reverseCustomerDebt($transaction, $totalPaid, $action, $refundMethod, $label);
 

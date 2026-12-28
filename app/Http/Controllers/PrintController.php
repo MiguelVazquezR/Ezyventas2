@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\Printing\BuildPrintPreviewRequest;
+use App\Http\Requests\Printing\ShowTicketPreviewRequest;
 use App\Models\PrintTemplate;
 use App\Models\Transaction;
 use App\Services\PrintEncoderService;
@@ -32,6 +33,33 @@ class PrintController extends Controller
             (int) $request->validated('data_source_id'),
             Auth::user(),
         ));
+    }
+
+    /**
+     * Devuelve la plantilla del ticket con las variables del documento ya
+     * resueltas, para dibujar en el modal lo mismo que saldrá impreso.
+     */
+    public function ticketPreview(ShowTicketPreviewRequest $request): JsonResponse
+    {
+        $template = PrintTemplate::findOrFail($request->validated('template_id'));
+        $user = Auth::user();
+
+        if ($template->subscription_id !== $user->branch->subscription_id) {
+            abort(403);
+        }
+
+        $dataSource = $this->printDataSources->resolve(
+            $request->validated('data_source_type'),
+            (int) $request->validated('data_source_id'),
+            $user,
+        );
+
+        return response()->json([
+            'template' => [
+                'id' => $template->id,
+                'name' => $template->name,
+            ],
+        ] + PrintEncoderService::resolveTicket($template, $dataSource));
     }
 
     public function generatePayload(Request $request)

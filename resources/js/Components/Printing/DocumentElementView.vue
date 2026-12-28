@@ -1,11 +1,13 @@
 <script setup>
 import { computed } from 'vue';
-import { resolveSampleText } from '@/Support/printing/ticketSamples';
+import { SAMPLE_BLOCK_CLASS, sampleHtml, sampleRuns } from '@/Support/printing/sampleData';
+import { SAMPLE_SALE_ITEMS } from '@/Support/printing/ticketSamples';
 import {
     columnItems,
     sampleQuoteBreakdown,
     sampleQuoteRows,
 } from '@/Pages/Template/Partials/documentElements';
+import SampleText from './SampleText.vue';
 
 /**
  * Draws one block of a quote or a service receipt the way `Quote/Print.vue`
@@ -14,23 +16,45 @@ import {
  * with its label and a columns block lays out its own text or signatures. The
  * sample data makes the preview read like a real document instead of a page
  * full of placeholders.
+ *
+ * In the editor the variables print with the records of the branch —the latest
+ * quote, the latest service order, the customer of the document— and what the
+ * branch has no record for prints with the sample data, painted in the violet
+ * of the sample data so the merchant sees what is still an example.
  */
 const props = defineProps({
     element: { type: Object, required: true },
+    /** Real values of the variables of the branch, keyed without braces. */
+    values: { type: Object, default: () => ({}) },
+    /** Rows of the concept table; the sample sale when the branch has none. */
+    items: { type: Array, default: null },
 });
 
 const data = computed(() => props.element?.data ?? {});
 
-const rows = computed(() => sampleQuoteRows());
+/**
+ * Rows of the concept table: the ones the server read from the branch and, when
+ * the branch has no record, the sample sale, marked as example data.
+ */
+const tableItems = computed(() => (props.items?.length ? props.items : SAMPLE_SALE_ITEMS));
 
-const breakdown = computed(() => sampleQuoteBreakdown());
+const tableIsSample = computed(() => !props.items?.length);
+
+const rows = computed(() => sampleQuoteRows(tableItems.value));
+
+const breakdown = computed(() => sampleQuoteBreakdown(tableItems.value));
 
 const currency = (value) =>
     new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN' }).format(Number(value) || 0);
 
-const richText = computed(() => resolveSampleText(data.value.content));
+/** Rich text of the block, with the sample values marked inside the HTML. */
+const richText = computed(() => sampleHtml(data.value.content, props.values));
 
-const sampleText = (html) => resolveSampleText(html);
+/** HTML of a column, with the sample values marked inside the HTML. */
+const previewHtml = (html) => sampleHtml(html, props.values);
+
+/** Runs of a plain text (a signature label), with the sample values flagged. */
+const previewRuns = (text) => sampleRuns(text, props.values);
 
 /** Columns of the block, with the old two-column template already normalized. */
 const columns = computed(() => columnItems(props.element));
@@ -48,7 +72,8 @@ const alignmentClass = (align) =>
     <!-- eslint-disable-next-line vue/no-v-html -->
     <div v-if="element.type === 'rich_text'" class="prose max-w-none break-words text-sm" v-html="richText"></div>
 
-    <!-- Concept table: the columns of the print view, with sample prices -->
+    <!-- Concept table: the columns of the print view, with the rows of the branch
+         and the sample sale only when the branch has no rows to draw -->
     <div v-else-if="element.type === 'quote_table'" class="w-full">
         <table class="w-full border-collapse text-xs">
             <thead>
@@ -60,7 +85,7 @@ const alignmentClass = (align) =>
                     <th class="w-20 border-b p-1 text-right">Total</th>
                 </tr>
             </thead>
-            <tbody>
+            <tbody :class="tableIsSample ? SAMPLE_BLOCK_CLASS : ''">
                 <tr v-for="(row, index) in rows" :key="index" class="border-b border-gray-200">
                     <td v-if="data.showImages" class="p-1 text-center">
                         <div class="mx-auto size-8 rounded bg-gray-200"></div>
@@ -78,13 +103,13 @@ const alignmentClass = (align) =>
         <div v-if="data.showBreakdown !== false" class="mt-2 flex justify-end border-t border-gray-200 pt-1 text-xs">
             <div class="w-40 space-y-1 text-right">
                 <div class="flex justify-between"><span class="text-gray-500">Subtotal:</span>
-                    <span>{{ currency(breakdown.subtotal) }}</span>
+                    <span :class="tableIsSample ? SAMPLE_BLOCK_CLASS : ''">{{ currency(breakdown.subtotal) }}</span>
                 </div>
                 <div class="flex justify-between"><span class="text-gray-500">Impuestos:</span>
-                    <span>{{ currency(breakdown.tax) }}</span>
+                    <span :class="tableIsSample ? SAMPLE_BLOCK_CLASS : ''">{{ currency(breakdown.tax) }}</span>
                 </div>
                 <div class="flex justify-between font-bold"><span>Total:</span>
-                    <span>{{ currency(breakdown.total) }}</span>
+                    <span :class="tableIsSample ? SAMPLE_BLOCK_CLASS : ''">{{ currency(breakdown.total) }}</span>
                 </div>
             </div>
         </div>
@@ -96,10 +121,10 @@ const alignmentClass = (align) =>
         <div v-for="(column, index) in columns" :key="index" class="min-w-0 flex-1">
             <div v-if="column.kind === 'signature'" class="flex flex-col" :class="alignmentClass(column.align)">
                 <div class="mt-4 border-t border-black pt-1" :style="{ width: column.lineWidth || '100%' }"></div>
-                <span class="mt-1 text-xs">{{ sampleText(column.label) }}</span>
+                <span class="mt-1 text-xs"><SampleText :runs="previewRuns(column.label)" /></span>
             </div>
             <!-- eslint-disable-next-line vue/no-v-html -->
-            <div v-else class="prose max-w-none break-words text-sm" v-html="sampleText(column.content)"></div>
+            <div v-else class="prose max-w-none break-words text-sm" v-html="previewHtml(column.content)"></div>
         </div>
     </div>
 
@@ -113,7 +138,7 @@ const alignmentClass = (align) =>
     <!-- Signature -->
     <div v-else-if="element.type === 'signature'" class="mt-8 flex flex-col" :class="alignmentClass(data.align)">
         <div class="border-t border-black pt-1" :style="{ width: data.lineWidth }"></div>
-        <span class="mt-1 text-xs">{{ sampleText(data.label) }}</span>
+        <span class="mt-1 text-xs"><SampleText :runs="previewRuns(data.label)" /></span>
     </div>
 
     <!-- Image -->

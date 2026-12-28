@@ -10,7 +10,6 @@ use App\Models\Branch;
 use App\Models\PlanItem;
 use App\Models\Product;
 use App\Models\Role;
-use App\Models\SmartPosSetting;
 use App\Models\Subscription;
 use App\Models\SubscriptionItem;
 use App\Models\SubscriptionVersion;
@@ -25,10 +24,12 @@ use Tests\TestCase;
 /**
  * Server side of the voice product entry: the browser parses the dictation and
  * posts the lines here, the server decides which product of the branch each
- * line means and answers with the POS payload of every candidate.
+ * line means and answers with the POS payload of every candidate. A line names
+ * the product only: the amount is set by the cashier in the review panel, so it
+ * never travels with the dictation.
  *
- * The feature is off by default, so every test of the happy path first turns the
- * business preference on; the gating itself is covered at the bottom.
+ * The dictation has no business preference: the only gate is the `pos.access`
+ * permission of the Point of Sale, covered at the bottom.
  */
 class VoiceResolveTest extends TestCase
 {
@@ -63,37 +64,20 @@ class VoiceResolveTest extends TestCase
         ]);
         $this->app->make(PermissionRegistrar::class)->forgetCachedPermissions();
 
-        // The business turned the dictation on: every test below starts from an
-        // enabled terminal unless it says otherwise.
-        SmartPosSetting::create([
-            'subscription_id' => $this->branch->subscription_id,
-            'voice_enabled' => true,
-        ]);
-
         $this->actingAs($this->user);
     }
 
     #[Test]
-    public function it_forbids_the_dictation_when_the_business_has_not_enabled_it(): void
+    public function it_resolves_without_a_settings_row(): void
     {
-        $this->product(['Coca-Cola 600 ml', 'COC-600', 18.50, 12]);
+        $this->assertDatabaseCount('smartpos_settings', 0);
 
-        // No row at all: the default of every tenant is "voice off".
-        SmartPosSetting::query()
-            ->where('subscription_id', $this->branch->subscription_id)
-            ->delete();
+        $product = $this->product(['Coca-Cola 600 ml', 'COC-600', 18.50, 12]);
 
-        $this->resolve([$this->line('cocas 600', 2)])
-            ->assertForbidden()
-            ->assertJsonPath('message', 'El dictado por voz no está habilitado para este negocio.');
-
-        // A row exists but the flag is off: same answer.
-        SmartPosSetting::create([
-            'subscription_id' => $this->branch->subscription_id,
-            'voice_enabled' => false,
-        ]);
-
-        $this->resolve([$this->line('cocas 600', 2)])->assertForbidden();
+        $this->resolve([$this->line('cocas 600')])
+            ->assertOk()
+            ->assertJsonPath('results.0.status', 'auto')
+            ->assertJsonPath('results.0.product.id', $product->id);
     }
 
     #[Test]
@@ -101,17 +85,19 @@ class VoiceResolveTest extends TestCase
     {
         $product = $this->product(['Coca-Cola 600 ml', 'COC-600', 18.50, 12]);
 
-        $response = $this->resolve([$this->line('cocas 600', 2)])->assertOk();
+        $response = $this->resolve([$this->line('cocas 600')])->assertOk();
 
         $response
             ->assertJsonPath('results.0.status', 'auto')
             ->assertJsonPath('results.0.consulta', 'cocas 600')
-            ->assertJsonPath('results.0.cantidad', 2)
-            ->assertJsonPath('results.0.unidad', null)
             ->assertJsonPath('results.0.requires_variant', false)
             ->assertJsonPath('results.0.product.id', $product->id)
             ->assertJsonPath('results.0.product.name', 'Coca-Cola 600 ml')
             ->assertJsonPath('results.0.options', []);
+
+        // The dictation carries no amount: the cashier sets it in the panel.
+        $this->assertArrayNotHasKey('cantidad', $response->json('results.0'));
+        $this->assertArrayNotHasKey('unidad', $response->json('results.0'));
 
         // The payload is the POS one, so the cart adds the product without a
         // second request and prices stay in a single place.
@@ -126,7 +112,7 @@ class VoiceResolveTest extends TestCase
         $first = $this->product(['Coca-Cola 600 ml', 'COC-600', 18.50, 12]);
         $second = $this->product(['Coca-Cola 600 ml zero', 'COC-600Z', 18.50, 12]);
 
-        $response = $this->resolve([$this->line('cocas 600', 2)])->assertOk();
+        $response = $this->resolve([$this->line('cocas 600')])->assertOk();
 
         $response
             ->assertJsonPath('results.0.status', 'review')
@@ -192,7 +178,7 @@ class VoiceResolveTest extends TestCase
         ]);
         $variant->branches()->attach($this->branch->id, ['current_stock' => 4]);
 
-        $this->resolve([$this->line('playera basica', 2)])
+        $this->resolve([$this->line('playera basica')])
             ->assertOk()
             ->assertJsonPath('results.0.status', 'review')
             ->assertJsonPath('results.0.requires_variant', true)
@@ -208,18 +194,17 @@ class VoiceResolveTest extends TestCase
         $tomato = $this->product(['Jitomate saladet', 'JIT-001', 24.00, 30]);
 
         $this->resolve([
-            $this->line('cocas 600', 2),
-            $this->line('jitomate', 1, 'kg'),
+            $this->line('cocas 600'),
+            $this->line('jitomate'),
         ])
             ->assertOk()
             ->assertJsonCount(2, 'results')
             ->assertJsonPath('results.0.product.id', $coke->id)
-            ->assertJsonPath('results.1.product.id', $tomato->id)
-            ->assertJsonPath('results.1.unidad', 'kg');
+            ->assertJsonPath('results.1.product.id', $tomato->id);
     }
 
     #[Test]
-    public function it_rejects_an_empty_dictation_and_an_unknown_unit(): void
+    public function it_rejects_an_empty_dictation_and_a_line_without_a_product(): void
     {
         $this->postJson(route('pos.voice.resolve'), ['lines' => []])
             ->assertStatus(422)
@@ -227,14 +212,12 @@ class VoiceResolveTest extends TestCase
             ->assertJsonPath('message', 'No se recibió ningún producto dictado.');
 
         $this->resolve([[
-            'cantidad' => 1,
-            'unidad' => 'costal',
-            'consulta' => 'harina',
-            'texto' => 'un costal de harina',
+            'consulta' => '',
+            'texto' => 'dos cocas',
         ]])
             ->assertStatus(422)
-            ->assertJsonValidationErrors(['lines.0.unidad'])
-            ->assertJsonPath('message', 'La unidad dictada no es válida.');
+            ->assertJsonValidationErrors(['lines.0.consulta'])
+            ->assertJsonPath('message', 'Falta el nombre de un producto.');
     }
 
     #[Test]
@@ -275,11 +258,9 @@ class VoiceResolveTest extends TestCase
      *
      * @return array<string, mixed>
      */
-    private function line(string $consulta, int|float $cantidad = 1, ?string $unidad = null): array
+    private function line(string $consulta): array
     {
         return [
-            'cantidad' => $cantidad,
-            'unidad' => $unidad,
             'consulta' => $consulta,
             'texto' => $consulta,
         ];
