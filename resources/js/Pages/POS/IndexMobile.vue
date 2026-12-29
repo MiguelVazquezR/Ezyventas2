@@ -48,6 +48,8 @@ const props = defineProps({
     canRedeemGiftCards: { type: Boolean, default: true },
     // Logo and name the gift card wears while it is being sold.
     business: { type: Object, default: () => ({}) },
+    // Artwork of the gift card: palette, ornament and background of the template.
+    giftCardDesign: { type: Object, default: null },
 });
 
 const page = usePage();
@@ -1159,7 +1161,7 @@ const orderableCartTotal = computed(() => Math.max(currentCartTotal.value - cart
         <!-- Tarjeta de regalo: se vende como venta propia y se cobra en efectivo antes de emitirla -->
         <GiftCardSaleModal v-model:visible="isGiftCardSaleModalVisible" :loading="giftCardForm.processing"
             :business-name="business?.name ?? null" :business-logo-url="business?.logo_url ?? null"
-            @submit="handleGiftCardSubmit" />
+            :design="giftCardDesign" @submit="handleGiftCardSubmit" />
         <PaymentModal :visible="isGiftCardPaymentModalVisible" @update:visible="closeGiftCardPaymentModal"
             :total-amount="pendingGiftCard?.amount ?? 0" :client="null" :customers="localCustomers"
             :allow-credit="false" :allow-layaway="false" :allowed-methods="['efectivo']"

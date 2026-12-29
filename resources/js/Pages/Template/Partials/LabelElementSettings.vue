@@ -1,7 +1,5 @@
 <script setup>
 import { computed, ref, watch } from 'vue';
-import axios from 'axios';
-import { useToast } from 'primevue/usetoast';
 import FormSectionCard from '@/Components/Forms/FormSectionCard.vue';
 import {
     DEFAULT_QR_MAGNIFICATION,
@@ -10,6 +8,8 @@ import {
     dotsToLabelMm,
     formatLabelMm,
     labelCharsThatFit,
+    labelImageWidthMm,
+    labelImageWidthPercent,
     labelTextWidthMm,
 } from '@/Support/printing/labelMetrics';
 import { renderSymbol } from '@/Support/printing/symbolImages';
@@ -23,6 +23,7 @@ import {
     isSymbol,
     supportsRotation,
 } from './labelElements';
+import TemplateImagePicker from './TemplateImagePicker.vue';
 
 /**
  * Properties of the selected label block. Every size is reported next to the
@@ -33,20 +34,16 @@ const props = defineProps({
     element: { type: Object, default: null },
     /** Label profile: millimetres, dots and resolution. */
     profile: { type: Object, required: true },
-    /** Images already uploaded to the subscription. */
+    /** Logo of the subscription and images uploaded to the gallery. */
     media: { type: Array, default: () => [] },
     customFieldDefinitions: { type: Array, default: () => [] },
 });
 
-const emit = defineEmits(['remove', 'move', 'uploaded']);
-
-const toast = useToast();
+const emit = defineEmits(['remove', 'move', 'uploaded', 'deleted']);
 
 const { placeholderOptions } = useTemplateVariables(() => props.customFieldDefinitions, 'etiqueta');
 
 const variablesPopover = ref(null);
-
-const isUploading = ref(false);
 
 const data = computed(() => props.element?.data ?? {});
 
@@ -55,6 +52,22 @@ const meta = computed(() => elementTypeMeta(props.element?.type));
 const canRotate = computed(() => supportsRotation(props.element?.type));
 
 const isCode = computed(() => isSymbol(props.element?.type));
+
+/** Width of the image as a share of the label, clamped as the encoder does. */
+const imageWidthPercent = computed(() => labelImageWidthPercent(data.value.widthPercent));
+
+/** Width in millimetres of the image inside the label. */
+const imageWidthMm = computed(() => labelImageWidthMm(props.profile.widthMm, data.value.widthPercent));
+
+// Templates saved before the size existed print the image at the full width.
+const imageWidth = computed({
+    get: () => imageWidthPercent.value,
+    set: (value) => {
+        if (props.element) {
+            props.element.data.widthPercent = Number(value) || 100;
+        }
+    },
+});
 
 /** Value as it will be printed, with the placeholders resolved. */
 const sampleValue = computed(() => resolveSampleText(data.value.value));
@@ -144,41 +157,6 @@ const insertVariable = (placeholder) => {
 
     props.element.data.value = `${data.value.value ?? ''}${placeholder}`;
     variablesPopover.value?.hide();
-};
-
-const uploadImage = async (event) => {
-    const file = event?.files?.[0];
-
-    if (!file || !props.element) {
-        return;
-    }
-
-    isUploading.value = true;
-
-    const payload = new FormData();
-    payload.append('image', file);
-
-    try {
-        const { data: uploaded } = await axios.post(route('print-templates.media.store'), payload);
-
-        props.element.data.url = uploaded.url;
-        emit('uploaded', uploaded);
-        toast.add({
-            severity: 'success',
-            summary: 'Imagen lista',
-            detail: 'Ya está seleccionada en la plantilla.',
-            life: 2500,
-        });
-    } catch {
-        toast.add({
-            severity: 'error',
-            summary: 'No se pudo subir',
-            detail: 'Revisa que la imagen pese menos de 2 MB.',
-            life: 4000,
-        });
-    } finally {
-        isUploading.value = false;
-    }
 };
 </script>
 
@@ -334,37 +312,31 @@ const uploadImage = async (event) => {
                 <InputText id="label-element-image-url" v-model="element.data.url" fluid
                     placeholder="https://tu-sitio.com/logo.png" />
                 <p class="text-xs text-gray-500 dark:text-gray-400 m-0">
-                    La impresora la ajusta a {{ formatLabelMm(profile.widthMm) }} de ancho.
+                    Se imprime desde la posición marcada arriba, con el tamaño que elijas abajo.
                 </p>
             </div>
 
-            <!-- Image of the business -->
-            <div v-if="element.type === 'local_image'" class="flex flex-col gap-3">
-                <div v-if="media.length" class="grid grid-cols-4 gap-2">
-                    <button v-for="image in media" :key="image.id" type="button"
-                        class="overflow-hidden rounded-xl border-2 bg-white transition-colors"
-                        :class="element.data.url === image.url
-                            ? 'border-accent-orange'
-                            : 'border-transparent hover:border-gray-300'"
-                        @click="element.data.url = image.url">
-                        <img :src="image.url" :alt="image.name" class="h-12 w-full object-contain" />
-                    </button>
-                </div>
+            <!-- Image of the business: logo of the subscription or the gallery -->
+            <div v-if="element.type === 'local_image'" class="flex flex-col gap-1.5">
+                <span class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Imagen</span>
+                <TemplateImagePicker :media="media" :model-value="element.data.url ?? ''"
+                    @update:model-value="(url) => (element.data.url = url)"
+                    @uploaded="(image) => emit('uploaded', image)"
+                    @deleted="(image) => emit('deleted', image)" />
+            </div>
 
-                <p v-else class="m-0 text-xs text-gray-500 dark:text-gray-400">
-                    Todavía no hay imágenes en tu galería.
-                </p>
-
-                <div class="flex flex-wrap items-center gap-2">
-                    <FileUpload mode="basic" accept="image/*" :auto="true" custom-upload choose-label="Subir imagen"
-                        :disabled="isUploading" @uploader="uploadImage" />
-                    <span v-if="isUploading" class="flex items-center gap-1.5 text-xs text-gray-500">
-                        <i class="pi pi-spin pi-spinner !text-xs" aria-hidden="true"></i> Subiendo…
+            <!-- Size of the image: the rasterizer shrinks it, never enlarges it -->
+            <div v-if="['image', 'local_image'].includes(element.type)" class="flex flex-col gap-1.5">
+                <div class="flex items-center justify-between gap-2">
+                    <span class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Tamaño</span>
+                    <span class="text-xs font-medium tabular-nums text-gray-900 dark:text-white">
+                        {{ imageWidthPercent }} %
                     </span>
                 </div>
-
+                <Slider v-model="imageWidth" :min="10" :max="100" :step="5" />
                 <p class="text-xs text-gray-500 dark:text-gray-400 m-0">
-                    La impresora la ajusta a {{ formatLabelMm(profile.widthMm) }} de ancho.
+                    Ocupa hasta {{ formatLabelMm(imageWidthMm) }} de los {{ formatLabelMm(profile.widthMm) }} mm de
+                    ancho de la etiqueta y se imprime desde la posición marcada arriba.
                 </p>
             </div>
 

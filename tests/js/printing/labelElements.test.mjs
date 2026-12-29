@@ -48,6 +48,11 @@ describe('label element catalog', () => {
         assert.equal(createLabelElement('local_image').data.url, '');
     });
 
+    test('images start at the full width of the label', () => {
+        assert.equal(createLabelElement('image').data.widthPercent, 100);
+        assert.equal(createLabelElement('local_image').data.widthPercent, 100);
+    });
+
     test('two blocks of the same type never share an id', () => {
         assert.notEqual(createLabelElement('text').id, createLabelElement('text').id);
     });

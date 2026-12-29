@@ -41,6 +41,7 @@ const CONTEXT_CATALOG = {
     quote: 'Cotizaciones',
     customer: 'Clientes',
     cash_register: 'Corte de caja',
+    gift_card: 'Tarjeta de regalo',
     general: 'General',
 };
 
@@ -248,6 +249,14 @@ const newTemplateOptions = computed(() => {
             label: 'Recibo de servicio (carta o A4)',
             icon: 'pi pi-wrench',
             command: () => createTemplate('recibo_servicio'),
+        });
+    }
+
+    if (hasPermission('pos.sell_gift_cards')) {
+        options.push({
+            label: 'Tarjeta de regalo',
+            icon: 'pi pi-gift',
+            command: () => createTemplate('tarjeta_regalo'),
         });
     }
 

@@ -399,9 +399,31 @@ a card is cancelled.
 ### Public page
 
 `GET /gift-cards/{code}` (no auth, `throttle:60,1`) renders `GiftCards/Public/Show.vue`
-with `Layouts/GiftCardPublicLayout.vue`: envelope animation (`prefers-reduced-motion`
-aware), `GiftCardArtwork.vue` with the QR of the public link (`qrcode`) and the CODE128
-barcode of the code (`jsbarcode`). Expired cards are marked `vencida` on visit.
+with `Layouts/GiftCardPublicLayout.vue`: `Components/GiftCards/GiftCardReveal.vue`
+opens the envelope (`GiftCardEnvelope.vue`) and the card slides out of it, painted with
+the design of the business (`GiftCardPreview.vue` fed by `giftCard.design`, which
+`GiftCardService::publicPayload` reads from the gift card template through
+`GiftCardDesignService`). The sequence lives in CSS (`is-playing`), lasts ~2 s and is
+`prefers-reduced-motion` aware; once the card is out,
+`useGiftCardConfetti()` throws confetti and streamers around it. The final frame is the
+only thing on the page: the card big in the center with the fallen envelope behind it.
+Expired cards are marked `vencida` on visit.
+
+Once the sequence ends, the card turns over: `GiftCardFlip.vue` holds both faces in one
+3D object (`perspective`, `transform-style: preserve-3d`, `backface-visibility: hidden`,
+`rotateY(180deg)`, 820 ms `cubic-bezier(0.4, 0, 0.2, 1)`, hover lift, glint sweeps and a
+click lock while it turns) and `GiftCardBack.vue` paints the reverse in white, pearl gray
+and silver with dark navy text, in three sections: header (business name and folio),
+codes (the alphanumeric code as the largest text, above one scannable mark) and footer
+(expiry over the terms). The mark is a QR inside a square with soft corners framed in
+pearl, and the customer swaps it for a CODE128 barcode by tapping the mark itself or the
+round swap button next to it — a 250 ms fade and scale, in both directions, on touch
+screens too. Both marks encode the very same value: the `code` of the card, the one the
+register types and validates, so scanning either one finds the card at the counter. The
+hint under the card follows the interaction (*toca el sobre…* → *toca la tarjeta para ver
+detalles* → *toca la tarjeta para volver*). Both faces stay rendered, so nothing flickers,
+and `prefers-reduced-motion` swaps the faces and the marks with no motion. The QR and
+CODE128 barcode of `GiftCardArtwork.vue` are no longer shown anywhere on this page.
 
 ### Files
 
@@ -413,5 +435,7 @@ barcode of the code (`jsbarcode`). Expired cards are marked `vencida` on visit.
   `app/Http/Requests/GiftCards/*`, `routes/web/gift-cards.php`.
 - Frontend: `Pages/POS/Partials/GiftCardSaleModal.vue`, `GiftCardCreatedModal.vue`,
   `Components/GiftCards/GiftCardRedeemModal.vue`, `GiftCardArtwork.vue`,
-  `GiftCardPreview.vue`, `GiftCardEnvelope.vue`, `Pages/GiftCards/Public/Show.vue`.
+  `GiftCardPreview.vue`, `GiftCardBack.vue`, `GiftCardFlip.vue`, `GiftCardEnvelope.vue`,
+  `GiftCardReveal.vue`, `GiftCardOrnamentLayer.vue`, `GiftCardPatternLayer.vue`,
+  `Composables/useGiftCardConfetti.js`, `Pages/GiftCards/Public/Show.vue`.
 - Not yet built: physical printing of the cards (a later session).

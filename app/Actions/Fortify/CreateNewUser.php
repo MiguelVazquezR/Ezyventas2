@@ -34,7 +34,7 @@ class CreateNewUser implements CreatesNewUsers
      * history. The starting version includes them, so the account is not born
      * over its own limit.
      */
-    private const TRIAL_TEMPLATE_COUNT = 5;
+    public const TRIAL_TEMPLATE_COUNT = 6;
 
     public function __construct(
         private readonly SeedDemoDataAction $seedDemoDataAction,

@@ -12,6 +12,8 @@ const props = defineProps({
     // Identity the card wears: the business logo, or the one of the platform.
     businessName: { type: String, default: null },
     businessLogoUrl: { type: String, default: null },
+    // Artwork designed by the business in its gift card template.
+    design: { type: Object, default: null },
 });
 
 const emit = defineEmits(['update:visible', 'submit']);
@@ -137,15 +139,15 @@ defineExpose({ resetForm });
 
         <div class="flex flex-col gap-4">
             <!-- The card the customer will hold, updated while the form is filled -->
-            <GiftCardPreview :amount="roundMoney(amount)" :recipient-name="recipientName" :sender-name="senderName"
-                :message="message" :expiry-label="expiryLabel" :business-name="businessName"
+            <GiftCardPreview :design="design" :amount="roundMoney(amount)" :recipient-name="recipientName"
+                :sender-name="senderName" :expiry-label="expiryLabel" :business-name="businessName"
                 :business-logo-url="businessLogoUrl" />
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div class="flex flex-col gap-1.5">
                     <label for="gift-card-amount"
                         class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Monto *</label>
-                    <InputNumber v-model="amount" mode="currency" currency="MXN" locale="es-MX" placeholder="$0.00"
+                    <InputNumber fluid v-model="amount" mode="currency" currency="MXN" locale="es-MX" placeholder="$0.00"
                         :min="0" :max="maxAmount" :minFractionDigits="2" :maxFractionDigits="2" class="w-full"
                         inputId="gift-card-amount" @input="touched = true"
                         :pt="{ input: { root: { class: 'w-full min-w-0 !py-3 !text-2xl !font-light' } } }" />

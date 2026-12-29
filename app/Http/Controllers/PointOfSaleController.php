@@ -21,6 +21,7 @@ use App\Models\Order;
 use App\Models\Transaction;
 use App\Services\Catalog\ProductCatalogService;
 use App\Services\Customers\CustomerReadService;
+use App\Services\GiftCards\GiftCardDesignService;
 use App\Services\SmartCheckout\SmartPosSettingsService;
 use App\Services\Subscriptions\SubscriptionBrandingService;
 use App\Services\TransactionPaymentService;
@@ -63,6 +64,7 @@ class PointOfSaleController extends Controller implements HasMiddleware
         private readonly CustomerReadService $customerReadService,
         private readonly DeliverCounterOrderAction $deliverCounterOrderAction,
         private readonly SubscriptionBrandingService $branding,
+        private readonly GiftCardDesignService $giftCardDesign,
     ) {}
 
     public function index(Request $request): Response
@@ -178,6 +180,9 @@ class PointOfSaleController extends Controller implements HasMiddleware
                 'name' => $this->branding->name($user->branch->subscription),
                 'logo_url' => $this->branding->logoUrl($user->branch->subscription),
             ],
+            // Artwork of the gift card the terminal paints before charging: the
+            // palette, ornament and background the business designed.
+            'giftCardDesign' => $this->giftCardDesign->forSubscription($user->branch->subscription),
             'scale' => [
                 'enabled' => $scaleEnabled,
                 // The scale has no permission of its own: every POS user may use

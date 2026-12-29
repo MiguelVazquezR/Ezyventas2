@@ -10,7 +10,9 @@ import {
     LABEL_FONT_OPTIONS,
     LABEL_SIZE_PRESETS,
     LABEL_ZOOM_PRESETS,
+    MAX_IMAGE_WIDTH_PERCENT,
     MAX_LABEL_SCALE,
+    MIN_IMAGE_WIDTH_PERCENT,
     MIN_LABEL_SCALE,
     TSPL_FONTS,
     defaultLabelScale,
@@ -18,6 +20,8 @@ import {
     formatLabelMm,
     labelCharsThatFit,
     labelDotsPerMm,
+    labelImageWidthMm,
+    labelImageWidthPercent,
     labelMmToDots,
     labelProfile,
     labelTextHeightMm,
@@ -65,6 +69,18 @@ describe('label metrics', () => {
         assert.equal(labelCharsThatFit(50, { fontSize: 3 }, 203), 24);
         assert.equal(labelCharsThatFit(40, { fontSize: 3, xScale: 2 }, 203), 9);
         assert.equal(labelCharsThatFit(0, { fontSize: 3 }, 203), 1);
+    });
+
+    test('an image fills the share of the label the merchant chose', () => {
+        assert.equal(MIN_IMAGE_WIDTH_PERCENT, 10);
+        assert.equal(MAX_IMAGE_WIDTH_PERCENT, 100);
+        assert.equal(labelImageWidthPercent(40), 40);
+        assert.equal(labelImageWidthPercent(undefined), 100);
+        assert.equal(labelImageWidthPercent(4), MIN_IMAGE_WIDTH_PERCENT);
+        assert.equal(labelImageWidthPercent(250), MAX_IMAGE_WIDTH_PERCENT);
+        assert.equal(labelImageWidthMm(50, 40), 20);
+        assert.equal(labelImageWidthMm(50, undefined), 50);
+        assert.equal(labelImageWidthMm(0, 40), 0);
     });
 
     test('a profile reports its millimetres and its dots', () => {

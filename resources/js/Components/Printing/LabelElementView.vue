@@ -4,6 +4,7 @@ import {
     DEFAULT_QR_MAGNIFICATION,
     LABEL_BARCODE_MODULE_DOTS,
     MONOSPACE_ADVANCE_EM,
+    labelImageWidthMm,
     tsplFont,
 } from '@/Support/printing/labelMetrics';
 import { resolvePreviewText, sampleRuns } from '@/Support/printing/sampleData';
@@ -60,7 +61,11 @@ const textStyle = computed(() => {
     };
 });
 
-const imageWidth = computed(() => `${props.profile.widthMm * props.scale}mm`);
+// A logo smaller than the chosen width keeps its own size: the rasterizer
+// only shrinks images, it never enlarges them.
+const imageWidth = computed(
+    () => `${labelImageWidthMm(props.profile.widthMm, data.value.widthPercent) * props.scale}mm`,
+);
 
 /**
  * The image as the label shows it: white and black only, converted by the
@@ -83,8 +88,8 @@ const qrModuleDots = computed(() => Number(data.value.magnification) || DEFAULT_
     <PrintSymbol v-else-if="element.type === 'qr'" kind="qr" :value="previewValue"
         :module-dots="qrModuleDots" :dots-per-mm="profile.dotsPerMm" :scale="scale" />
 
-    <!-- Image: the printer fits it to the width of the label -->
-    <img v-else-if="data.url" :src="imageUrl" alt="" class="block h-auto" :style="{ width: imageWidth }" />
+    <!-- Image: the printer shrinks it to the chosen width of the label -->
+    <img v-else-if="data.url" :src="imageUrl" alt="" class="block h-auto" :style="{ maxWidth: imageWidth }" />
 
     <span v-else
         class="inline-flex items-center gap-1 rounded-sm border border-dashed border-gray-400 bg-gray-50 px-1 py-0.5 text-3xs text-gray-500">

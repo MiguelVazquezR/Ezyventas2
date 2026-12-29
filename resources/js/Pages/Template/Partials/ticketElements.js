@@ -57,7 +57,7 @@ export const TICKET_ELEMENT_TYPES = [
         id: 'local_image',
         label: 'Imagen del negocio',
         icon: 'pi pi-upload',
-        description: 'Un logo desde tu equipo o galería',
+        description: 'El logo de tu suscripción o una imagen de tu galería',
     },
 ];
 

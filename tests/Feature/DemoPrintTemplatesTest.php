@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Actions\Fortify\CreateNewUser;
 use App\Enums\TemplateContextType;
 use App\Enums\TemplateType;
 use App\Models\Branch;
@@ -10,6 +11,7 @@ use App\Models\Product;
 use App\Models\ServiceOrder;
 use App\Models\User;
 use App\Services\Demo\DemoDataSeederService;
+use App\Services\GiftCards\GiftCardDesignService;
 use App\Services\PrintEncoderService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use PHPUnit\Framework\Attributes\Test;
@@ -146,5 +148,34 @@ class DemoPrintTemplatesTest extends TestCase
         $this->assertStringContainsString('Equipo: iPhone 13', $receipt);
         $this->assertStringContainsString('Total del servicio: 850.00', $receipt);
         $this->assertStringNotContainsString('{{', $receipt);
+    }
+
+    #[Test]
+    public function the_gift_card_seeds_the_default_design_of_the_point_of_sale(): void
+    {
+        $card = $this->template('Tarjeta de regalo');
+
+        $this->assertSame(TemplateType::GIFT_CARD, $card->type);
+        $this->assertSame([TemplateContextType::GIFT_CARD->value], $card->contexts());
+        $this->assertSame(GiftCardDesignService::DEFAULT_DESIGN, $card->content['config']);
+        $this->assertSame([], $card->content['elements']);
+
+        // The terminal paints the design of the business without waiting for the
+        // merchant to customize it.
+        $this->assertSame(
+            GiftCardDesignService::DEFAULT_DESIGN,
+            app(GiftCardDesignService::class)->forSubscription($this->branch->subscription),
+        );
+    }
+
+    #[Test]
+    public function a_fresh_account_receives_every_default_template(): void
+    {
+        // The trial limit of templates and the seeded templates grow together:
+        // a seeded account must never arrive with its limit already reached.
+        $seeded = PrintTemplate::query()->where('is_demo', true)->count();
+
+        $this->assertSame(6, $seeded);
+        $this->assertSame($seeded, CreateNewUser::TRIAL_TEMPLATE_COUNT);
     }
 }

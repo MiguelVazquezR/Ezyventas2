@@ -689,6 +689,46 @@ class PrintingApiTest extends TestCase
     }
 
     /**
+     * The size the merchant chose caps the logo of the label: the rasterizer
+     * shrinks the image to that share of the label.
+     */
+    #[Test]
+    public function it_caps_the_logo_of_the_label_to_the_size_of_the_template(): void
+    {
+        $logoUrl = 'https://ezyventas.test/storage/logo.png';
+
+        Http::fake([$logoUrl => Http::response($this->logoBytes(), 200, ['Content-Type' => 'image/png'])]);
+
+        $label = PrintTemplate::factory()->create([
+            'subscription_id' => $this->subscription->id,
+            'name' => 'Etiqueta con logo pequeño',
+            'type' => TemplateType::LABEL,
+            'context_type' => TemplateContextType::PRODUCT->value,
+            'content' => [
+                'config' => ['width' => 50, 'height' => 30, 'gap' => 2, 'dpi' => 203, 'feedLines' => 2],
+                'elements' => [
+                    ['type' => 'local_image', 'data' => ['url' => $logoUrl, 'x' => 2, 'y' => 2, 'widthPercent' => 25]],
+                ],
+            ],
+        ]);
+
+        $response = $this->withToken($this->token)->postJson('/api/v1/print/payload', [
+            'template_id' => $label->id,
+            'data_source_type' => 'product',
+            'data_source_id' => Product::factory()->create(['branch_id' => $this->branch->id])->id,
+        ]);
+
+        $response->assertOk();
+
+        // 25 % of a 50 mm label at 203 dpi is 100 dots: the 120 x 40 logo keeps
+        // its ratio and becomes 100 x 33 (13 bytes per row).
+        $this->assertMatchesRegularExpression(
+            '/BITMAP \d+,\d+,13,33,0,[0-9a-fA-F]+/',
+            $response->json('operations.0.argumentos.0'),
+        );
+    }
+
+    /**
      * When an image cannot be resolved the label still prints, and the response
      * says what was left out so no client tries the impossible.
      */

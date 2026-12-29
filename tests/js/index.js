@@ -37,3 +37,4 @@ import './printing/monochromeImage.test.mjs';
 import './printing/templateOrder.test.mjs';
 import './printing/ticketLayout.test.mjs';
 import './printing/ticketText.test.mjs';
+import './giftCards/giftCardDesign.test.mjs';

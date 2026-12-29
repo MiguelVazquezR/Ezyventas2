@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Enums\TemplateContextType;
 use App\Enums\TemplateType;
+use App\Services\GiftCards\GiftCardDesignService;
 use App\Models\Branch;
 use App\Models\Customer;
 use App\Models\PrintTemplate;
@@ -303,6 +304,54 @@ class PrintTemplateControllerTest extends TestCase
         // Assert
         $response->assertForbidden(); // 403
         $this->assertModelExists($otherTemplate);
+    }
+
+    #[Test]
+    public function it_offers_the_logo_of_the_subscription_in_the_gallery_of_the_editor(): void
+    {
+        Storage::fake('public');
+
+        $this->subscription
+            ->addMedia(UploadedFile::fake()->image('logo.png'))
+            ->toMediaCollection('logo');
+
+        $this->subscription
+            ->addMedia(UploadedFile::fake()->image('galeria.png'))
+            ->toMediaCollection('template-images');
+
+        $response = $this->get(route('print-templates.create', ['type' => 'etiqueta']));
+
+        $response->assertOk()->assertInertia(fn (Assert $page) => $page
+            ->component('Template/CreateLabel')
+            // The logo registered in the subscription comes first and carries no
+            // id: it is managed on /subscription, not in the editor.
+            ->has('templateImages', 2)
+            ->where('templateImages.0.id', null)
+            ->where('templateImages.0.name', 'Logo del negocio')
+            ->where('templateImages.0.is_business_logo', true)
+            ->where('templateImages.0.url', fn ($url) => is_string($url) && str_contains($url, 'logo.png'))
+            ->where('templateImages.1.name', 'galeria')
+            ->where('templateImages.1.is_business_logo', false)
+            ->where('templateImages.1.url', fn ($url) => is_string($url) && str_contains($url, 'galeria.png'))
+        );
+    }
+
+    #[Test]
+    public function it_offers_only_the_gallery_when_the_subscription_has_no_logo(): void
+    {
+        Storage::fake('public');
+
+        $this->subscription
+            ->addMedia(UploadedFile::fake()->image('galeria.png'))
+            ->toMediaCollection('template-images');
+
+        $response = $this->get(route('print-templates.create', ['type' => 'ticket_venta']));
+
+        $response->assertOk()->assertInertia(fn (Assert $page) => $page
+            ->component('Template/CreateTicket')
+            ->has('templateImages', 1)
+            ->where('templateImages.0.is_business_logo', false)
+        );
     }
 
     // --- NUEVAS PRUEBAS AÑADIDAS PARA COBERTURA AL 100% ---
@@ -712,4 +761,161 @@ class PrintTemplateControllerTest extends TestCase
                 ->exists(),
         );
     }
+
+    // --- Gift card: the artwork the point of sale paints while selling ---
+
+    /**
+     * Payload of a gift card design, with the pieces a test wants to change.
+     *
+     * @param  array<string, mixed>  $overrides
+     * @return array<string, mixed>
+     */
+    private function giftCardPayload(array $overrides = []): array
+    {
+        return array_replace_recursive([
+            'name' => 'Tarjeta de regalo de temporada',
+            'type' => TemplateType::GIFT_CARD->value,
+            'context_types' => [TemplateContextType::GIFT_CARD->value],
+            'branch_ids' => [$this->branch->id],
+            'content' => [
+                'config' => [
+                    'from' => '#DB2777',
+                    'to' => '#F472B6',
+                    'accent' => '#FBCFE8',
+                    'ornament' => 'sparkles',
+                    'pattern' => 'gift_box',
+                ],
+                'elements' => [],
+            ],
+        ], $overrides);
+    }
+
+    #[Test]
+    public function it_shows_the_gift_card_editor(): void
+    {
+        $response = $this->get(route('print-templates.create', ['type' => TemplateType::GIFT_CARD->value]));
+
+        $response->assertOk();
+        $response->assertInertia(fn (Assert $page) => $page
+            ->component('Template/CreateGiftCard')
+            ->where('templateType', TemplateType::GIFT_CARD->value)
+            ->has('previewBusiness')
+        );
+    }
+
+    #[Test]
+    public function it_stores_a_gift_card_design(): void
+    {
+        $response = $this->post(route('print-templates.store'), $this->giftCardPayload());
+
+        $response->assertSessionHasNoErrors();
+        $response->assertRedirect(route('print-templates.index'));
+
+        $template = PrintTemplate::where('name', 'Tarjeta de regalo de temporada')->firstOrFail();
+
+        // The design is stored normalized and with nothing to print: the card is
+        // painted by the terminal, not by a print layout.
+        $this->assertSame([
+            'from' => '#DB2777',
+            'to' => '#F472B6',
+            'accent' => '#FBCFE8',
+            'ornament' => 'sparkles',
+            'pattern' => 'gift_box',
+        ], $template->content['config']);
+        $this->assertSame([], $template->content['elements']);
+
+        // The module is forced: a gift card belongs to the point of sale only.
+        $this->assertSame([TemplateContextType::GIFT_CARD->value], $template->contexts());
+        $this->assertSame(TemplateContextType::GIFT_CARD->value, $template->context_type);
+    }
+
+    #[Test]
+    public function it_keeps_a_single_gift_card_per_business(): void
+    {
+        $this->post(route('print-templates.store'), $this->giftCardPayload())->assertSessionHasNoErrors();
+
+        // A second design would never be painted, so the store rejects it.
+        $response = $this->post(route('print-templates.store'), $this->giftCardPayload([
+            'name' => 'Otra tarjeta',
+        ]));
+
+        $response->assertSessionHasErrors('type');
+        $this->assertSame(1, $this->subscription->printTemplates()
+            ->where('type', TemplateType::GIFT_CARD)
+            ->count());
+
+        // Asking for a new one opens the editor of the design that already exists.
+        $existing = $this->subscription->printTemplates()
+            ->where('type', TemplateType::GIFT_CARD)
+            ->firstOrFail();
+
+        $this->get(route('print-templates.create', ['type' => TemplateType::GIFT_CARD->value]))
+            ->assertRedirect(route('print-templates.edit', $existing));
+    }
+
+    #[Test]
+    public function it_rejects_a_gift_card_with_an_invalid_color(): void
+    {
+        $response = $this->post(route('print-templates.store'), $this->giftCardPayload([
+            'content' => ['config' => ['from' => 'naranja']],
+        ]));
+
+        $response->assertSessionHasErrors('content.config.from');
+        $this->assertSame(0, $this->subscription->printTemplates()->count());
+    }
+
+    #[Test]
+    public function it_rejects_a_gift_card_with_an_unknown_ornament_or_pattern(): void
+    {
+        $response = $this->post(route('print-templates.store'), $this->giftCardPayload([
+            'content' => ['config' => ['ornament' => 'unicornio', 'pattern' => 'arcoiris']],
+        ]));
+
+        $response->assertSessionHasErrors(['content.config.ornament', 'content.config.pattern']);
+    }
+
+    #[Test]
+    public function it_updates_the_gift_card_design(): void
+    {
+        $this->post(route('print-templates.store'), $this->giftCardPayload())->assertSessionHasNoErrors();
+
+        $template = $this->subscription->printTemplates()
+            ->where('type', TemplateType::GIFT_CARD)
+            ->firstOrFail();
+
+        $response = $this->put(route('print-templates.update', $template), $this->giftCardPayload([
+            'name' => 'Tarjeta de regalo de aniversario',
+            'content' => ['config' => ['ornament' => 'none', 'pattern' => 'confetti']],
+        ]));
+
+        // Saving the same design again is never a duplicate.
+        $response->assertSessionHasNoErrors();
+        $response->assertRedirect(route('print-templates.index'));
+
+        $template->refresh();
+
+        $this->assertSame('Tarjeta de regalo de aniversario', $template->name);
+        $this->assertSame('none', $template->content['config']['ornament']);
+        $this->assertSame('confetti', $template->content['config']['pattern']);
+    }
+
+    #[Test]
+    public function the_point_of_sale_paints_the_gift_card_design_of_the_business(): void
+    {
+        $this->post(route('print-templates.store'), $this->giftCardPayload())->assertSessionHasNoErrors();
+
+        // The terminal reads the design from the template of the business.
+        $this->app->make(PermissionRegistrar::class)->forgetCachedPermissions();
+        $this->user->givePermissionTo(Permission::create(['name' => 'pos.access', 'module' => 'pos']));
+
+        $response = $this->get(route('pos.index'));
+
+        $response->assertOk();
+        $response->assertInertia(fn (Assert $page) => $page
+            ->where('giftCardDesign.from', '#DB2777')
+            ->where('giftCardDesign.ornament', 'sparkles')
+            ->where('giftCardDesign.pattern', 'gift_box')
+        );
+    }
+
 }

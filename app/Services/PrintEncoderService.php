@@ -378,9 +378,16 @@ class PrintEncoderService
                         break;
                     }
 
+                    // The size the merchant chose caps the picture: it is the
+                    // share of the label width the image may fill, and the
+                    // rasterizer only shrinks it, never enlarges it. A template
+                    // saved before the size existed prints at the full width.
+                    $labelDots = (int) round(($config['width'] ?? 50) * $dotsPerMm);
+                    $maxWidthDots = (int) max(1, round($labelDots * self::imageWidthPercent($element) / 100));
+
                     $bitmap = TsplImageRasterizer::command(
                         (string) $url,
-                        (int) round(($config['width'] ?? 50) * $dotsPerMm),
+                        $maxWidthDots,
                         (int) $x,
                         (int) $y,
                     );

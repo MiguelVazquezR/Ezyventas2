@@ -6,8 +6,12 @@ use App\Enums\TemplateContextType;
 use App\Enums\TemplateType;
 use App\Models\CustomFieldDefinition;
 use App\Models\PrintTemplate;
+use App\Models\Subscription;
+use App\Services\GiftCards\GiftCardDesignService;
 use App\Services\Printing\TemplatePreviewDataService;
+use App\Services\Subscriptions\SubscriptionBrandingService;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controllers\HasMiddleware;
 use Illuminate\Routing\Controllers\Middleware;
@@ -22,6 +26,8 @@ class PrintTemplateController extends Controller implements HasMiddleware
 {
     public function __construct(
         private readonly TemplatePreviewDataService $previewData,
+        private readonly SubscriptionBrandingService $branding,
+        private readonly GiftCardDesignService $giftCardDesign,
     ) {}
 
     public static function middleware(): array
@@ -69,6 +75,7 @@ class PrintTemplateController extends Controller implements HasMiddleware
                 TemplateContextType::SERVICE_ORDER => 'Órdenes de servicio',
                 TemplateContextType::QUOTE => 'Cotizaciones',
                 TemplateContextType::CASH_REGISTER => 'Corte de caja',
+                TemplateContextType::GIFT_CARD => 'Tarjeta de regalo',
                 TemplateContextType::GENERAL => 'General (todos los módulos de venta)',
             }
         ])->values()->toArray();
@@ -118,6 +125,159 @@ class PrintTemplateController extends Controller implements HasMiddleware
         ];
     }
 
+    /**
+     * Validation of the payload shared by the store and the update of a template.
+     *
+     * A gift card keeps a design instead of printable elements, so its config
+     * has to describe the palette, the ornament and the background of the card.
+     *
+     * @return array<string, mixed>
+     */
+    private function templateRules(Request $request, Subscription $subscription): array
+    {
+        $rules = [
+            'name' => 'required|string|max:255',
+            'type' => ['required', Rule::in(array_column(TemplateType::cases(), 'value'))],
+            ...$this->contextRules(),
+            'is_default' => 'boolean',
+            'content' => 'required|array',
+            'content.config' => 'required|array',
+            'content.elements' => 'required|array',
+            'branch_ids' => 'required|array|min:1',
+            'branch_ids.*' => ['required', Rule::in($subscription->branches->pluck('id'))],
+        ];
+
+        if ($request->input('type') !== TemplateType::GIFT_CARD->value) {
+            return $rules;
+        }
+
+        // A gift card has nothing to print: its list of elements is always
+        // empty, and "required" over an empty list would reject it.
+        $rules['content.elements'] = ['array'];
+
+        foreach (GiftCardDesignService::COLOR_KEYS as $color) {
+            $rules["content.config.{$color}"] = ['required', 'string', 'regex:' . GiftCardDesignService::HEX_PATTERN];
+        }
+
+        $rules['content.config.ornament'] = ['required', Rule::in(GiftCardDesignService::ORNAMENTS)];
+        $rules['content.config.pattern'] = ['required', Rule::in(GiftCardDesignService::PATTERNS)];
+
+        return $rules;
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    private function giftCardMessages(): array
+    {
+        $messages = [];
+
+        foreach (['from' => 'el color inicial', 'to' => 'el color final', 'accent' => 'el color del adorno'] as $key => $label) {
+            $messages["content.config.{$key}.required"] = "Elige {$label} de la tarjeta de regalo.";
+            $messages["content.config.{$key}.regex"] = 'Los colores se capturan en formato hexadecimal, por ejemplo #FE6A12.';
+        }
+
+        $messages['content.config.ornament.required'] = 'Elige el adorno de la tarjeta de regalo.';
+        $messages['content.config.ornament.in'] = 'El adorno seleccionado no es válido.';
+        $messages['content.config.pattern.required'] = 'Elige el patrón de fondo de la tarjeta de regalo.';
+        $messages['content.config.pattern.in'] = 'El patrón de fondo seleccionado no es válido.';
+
+        return $messages;
+    }
+
+    /**
+     * The gift card design of the business, if it already has one.
+     */
+    private function giftCardTemplate(Subscription $subscription): ?PrintTemplate
+    {
+        return $subscription->printTemplates()
+            ->where('type', TemplateType::GIFT_CARD)
+            ->orderBy('id')
+            ->first();
+    }
+
+    /**
+     * A business owns a single gift card design: the point of sale picks that
+     * one, so a second copy would never be used.
+     */
+    private function ensureSingleGiftCard(Subscription $subscription, ?int $ignoreId = null): void
+    {
+        $exists = $subscription->printTemplates()
+            ->where('type', TemplateType::GIFT_CARD)
+            ->when($ignoreId, fn ($query) => $query->whereKeyNot($ignoreId))
+            ->exists();
+
+        if ($exists) {
+            throw ValidationException::withMessages([
+                'type' => 'Ya tienes un diseño de tarjeta de regalo. Edita el que ya existe en lugar de crear otro.',
+            ]);
+        }
+    }
+
+    /**
+     * Content saved for a gift card template: the normalized design and no
+     * printable elements, because the card is painted by the point of sale.
+     *
+     * @param  array<string, mixed>  $content
+     * @return array{config: array<string, string>, elements: array<int, mixed>}
+     */
+    private function giftCardContent(array $content): array
+    {
+        return [
+            'config' => $this->giftCardDesign->normalize($content['config'] ?? []),
+            'elements' => [],
+        ];
+    }
+
+    /**
+     * Business the editors show inside their live preview: the very same name
+     * and logo the point of sale paints on a printed document.
+     *
+     * @return array{name: string|null, logo_url: string|null}
+     */
+    private function previewBusiness(Subscription $subscription): array
+    {
+        return [
+            'name' => $this->branding->name($subscription),
+            'logo_url' => $this->branding->logoUrl($subscription),
+        ];
+    }
+
+    /**
+     * Images offered by the "Imagen del negocio" block: the logo registered in
+     * the subscription comes first and the images uploaded to the gallery of the
+     * business follow. The logo is managed on `/subscription`, so it carries no
+     * id and is never listed as a gallery image.
+     *
+     * @return array<int, array{id: int|null, url: string, name: string, is_business_logo: bool}>
+     */
+    private function templateGallery(Subscription $subscription): array
+    {
+        $gallery = [];
+
+        $logo = $subscription->getFirstMedia('logo');
+
+        if ($logo) {
+            $gallery[] = [
+                'id' => null,
+                'url' => $logo->getUrl(),
+                'name' => 'Logo del negocio',
+                'is_business_logo' => true,
+            ];
+        }
+
+        foreach ($subscription->getMedia('template-images') as $media) {
+            $gallery[] = [
+                'id' => $media->id,
+                'url' => $media->getUrl(),
+                'name' => $media->name,
+                'is_business_logo' => false,
+            ];
+        }
+
+        return $gallery;
+    }
+
     public function index(): Response
     {
         $subscription = Auth::user()->branch->subscription;
@@ -136,10 +296,20 @@ class PrintTemplateController extends Controller implements HasMiddleware
         ]);
     }
 
-    public function create(Request $request): Response
+    public function create(Request $request): Response|RedirectResponse
     {
         $type = $request->query('type', 'ticket_venta');
         $subscription = Auth::user()->branch->subscription;
+
+        // One design per business: when it already exists, its editor opens
+        // instead of a second copy the point of sale would never paint.
+        if ($type === TemplateType::GIFT_CARD->value) {
+            $giftCard = $this->giftCardTemplate($subscription);
+
+            if ($giftCard) {
+                return redirect()->route('print-templates.edit', $giftCard);
+            }
+        }
 
         $limitData = $this->getTemplateLimitData();
 
@@ -159,18 +329,20 @@ class PrintTemplateController extends Controller implements HasMiddleware
         $view = match ($type) {
             'etiqueta' => 'Template/CreateLabel',
             'cotizacion', 'recibo_servicio' => 'Template/CreateQuoteTemplate',
+            'tarjeta_regalo' => 'Template/CreateGiftCard',
             default => 'Template/CreateTicket',
         };
 
         return Inertia::render($view, [
             'branches' => $subscription->branches()->get(['id', 'name']),
-            'templateImages' => $subscription->getMedia('template-images')->map(fn($media) => ['id' => $media->id, 'url' => $media->getUrl(), 'name' => $media->name]),
+            'templateImages' => $this->templateGallery($subscription),
             'templateLimit' => $limitData['limit'],
             'templateUsage' => $limitData['usage'],
             'customFieldDefinitions' => $customFieldDefinitions,
             'contextTypes' => $this->getContextOptions(),
             'templateType' => $type,
             'previewData' => $this->previewData->forBranch(Auth::user()->branch, $type),
+            'previewBusiness' => $this->previewBusiness($subscription),
         ]);
     }
 
@@ -185,27 +357,32 @@ class PrintTemplateController extends Controller implements HasMiddleware
 
         $subscription = Auth::user()->branch->subscription;
 
-        $validated = $request->validate([
-            'name' => 'required|string|max:255',
-            'type' => ['required', Rule::in(array_column(TemplateType::cases(), 'value'))],
-            ...$this->contextRules(),
-            'is_default' => 'boolean', 
-            'content' => 'required|array',
-            'content.config' => 'required|array',
-            'content.elements' => 'required|array',
-            'branch_ids' => 'required|array|min:1',
-            'branch_ids.*' => ['required', Rule::in($subscription->branches->pluck('id'))],
-        ], $this->contextMessages());
+        $validated = $request->validate(
+            $this->templateRules($request, $subscription),
+            [...$this->contextMessages(), ...$this->giftCardMessages()],
+        );
 
-        $contexts = $this->resolveContexts($validated);
+        $isGiftCard = $validated['type'] === TemplateType::GIFT_CARD->value;
 
-        DB::transaction(function () use ($validated, $contexts, $subscription) {
+        if ($isGiftCard) {
+            $this->ensureSingleGiftCard($subscription);
+        }
+
+        $contexts = $isGiftCard
+            ? [TemplateContextType::GIFT_CARD->value]
+            : $this->resolveContexts($validated);
+
+        $content = $isGiftCard
+            ? $this->giftCardContent($validated['content'])
+            : $validated['content'];
+
+        DB::transaction(function () use ($validated, $contexts, $content, $subscription) {
             $template = $subscription->printTemplates()->create([
                 'name' => $validated['name'],
                 'type' => $validated['type'],
                 'context_types' => $contexts,
-                'is_default' => $validated['is_default'] ?? false, 
-                'content' => $validated['content'],
+                'is_default' => $validated['is_default'] ?? false,
+                'content' => $content,
             ]);
             $template->branches()->attach($validated['branch_ids']);
         });
@@ -219,27 +396,34 @@ class PrintTemplateController extends Controller implements HasMiddleware
             abort(403);
         }
 
-        $validated = $request->validate([
-            'name' => 'required|string|max:255',
-            'type' => ['required', Rule::in(array_column(TemplateType::cases(), 'value'))],
-            ...$this->contextRules(),
-            'is_default' => 'boolean', 
-            'content' => 'required|array',
-            'content.config' => 'required|array',
-            'content.elements' => 'required|array',
-            'branch_ids' => 'required|array|min:1',
-            'branch_ids.*' => ['required', Rule::in($printTemplate->subscription->branches->pluck('id'))],
-        ], $this->contextMessages());
+        $subscription = $printTemplate->subscription;
 
-        $contexts = $this->resolveContexts($validated);
+        $validated = $request->validate(
+            $this->templateRules($request, $subscription),
+            [...$this->contextMessages(), ...$this->giftCardMessages()],
+        );
 
-        DB::transaction(function () use ($validated, $contexts, $printTemplate) {
+        $isGiftCard = $validated['type'] === TemplateType::GIFT_CARD->value;
+
+        if ($isGiftCard) {
+            $this->ensureSingleGiftCard($subscription, $printTemplate->id);
+        }
+
+        $contexts = $isGiftCard
+            ? [TemplateContextType::GIFT_CARD->value]
+            : $this->resolveContexts($validated);
+
+        $content = $isGiftCard
+            ? $this->giftCardContent($validated['content'])
+            : $validated['content'];
+
+        DB::transaction(function () use ($validated, $contexts, $content, $printTemplate) {
             $printTemplate->update([
                 'name' => $validated['name'],
                 'type' => $validated['type'],
                 'context_types' => $contexts,
-                'is_default' => $validated['is_default'] ?? false, 
-                'content' => $validated['content'],
+                'is_default' => $validated['is_default'] ?? false,
+                'content' => $content,
             ]);
             $printTemplate->branches()->sync($validated['branch_ids']);
         });
@@ -270,6 +454,7 @@ class PrintTemplateController extends Controller implements HasMiddleware
         $view = match ($printTemplate->type->value) {
             'etiqueta' => 'Template/CreateLabel',
             'cotizacion', 'recibo_servicio' => 'Template/CreateQuoteTemplate',
+            'tarjeta_regalo' => 'Template/CreateGiftCard',
             default => 'Template/CreateTicket',
         };
 
@@ -289,21 +474,16 @@ class PrintTemplateController extends Controller implements HasMiddleware
                 ->get()
             : collect();
 
-        $templateImages = $subscription->getMedia('template-images')->map(fn($media) => [
-            'id' => $media->id,
-            'url' => $media->getUrl(),
-            'name' => $media->name,
-        ]);
-
         return Inertia::render($view, [
             'template' => $printTemplate,
             'printTemplate' => $printTemplate,
             'branches' => $subscription->branches()->get(['id', 'name']),
-            'templateImages' => $templateImages,
+            'templateImages' => $this->templateGallery($subscription),
             'customFieldDefinitions' => $customFieldDefinitions,
             'contextTypes' => $this->getContextOptions(),
             'templateType' => $printTemplate->type->value,
             'previewData' => $this->previewData->forBranch(Auth::user()->branch, $printTemplate->type->value),
+            'previewBusiness' => $this->previewBusiness($subscription),
         ]);
     }
 

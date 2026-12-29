@@ -100,6 +100,32 @@ export function labelCharsThatFit(widthMm, { fontSize, xScale } = {}, dpi) {
     return Math.max(1, Math.floor((Number(widthMm) || 0) / characterMm));
 }
 
+/**
+ * Narrowest and widest share of the label an image may fill. The encoder
+ * clamps the percentage to the same range, so the preview never lies.
+ */
+export const MIN_IMAGE_WIDTH_PERCENT = 10;
+export const MAX_IMAGE_WIDTH_PERCENT = 100;
+
+/**
+ * Share of the label width an image fills, clamped to what the encoder
+ * accepts. A template saved before the size existed prints at full width.
+ */
+export function labelImageWidthPercent(widthPercent) {
+    const percent = Number(widthPercent);
+
+    if (!Number.isFinite(percent) || percent <= 0) {
+        return MAX_IMAGE_WIDTH_PERCENT;
+    }
+
+    return Math.min(MAX_IMAGE_WIDTH_PERCENT, Math.max(MIN_IMAGE_WIDTH_PERCENT, percent));
+}
+
+/** Width in millimetres of an image inside a label. */
+export function labelImageWidthMm(widthMm, widthPercent) {
+    return (Number(widthMm) || 0) * (labelImageWidthPercent(widthPercent) / 100);
+}
+
 /** Width of one barcode module: the encoder sends `BARCODE ...,2,2`. */
 export const LABEL_BARCODE_MODULE_DOTS = 2;
 

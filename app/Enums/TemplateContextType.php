@@ -11,5 +11,6 @@ enum TemplateContextType: string
     case QUOTE = 'quote';
     case CUSTOMER = 'customer';
     case CASH_REGISTER = 'cash_register'; // corte y cierre de caja
+    case GIFT_CARD = 'gift_card'; // diseño de la tarjeta de regalo del punto de venta
     case GENERAL = 'general'; // Para plantillas sin variables específicas (ej. solo logo y texto fijo)
 }

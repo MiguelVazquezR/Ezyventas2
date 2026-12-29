@@ -1,8 +1,5 @@
 <script setup>
 import { computed, ref, watch } from 'vue';
-import axios from 'axios';
-import { useToast } from 'primevue/usetoast';
-import { useConfirm } from 'primevue/useconfirm';
 import FormSectionCard from '@/Components/Forms/FormSectionCard.vue';
 import {
     BARCODE_MODULE_DOTS,
@@ -13,6 +10,7 @@ import {
 import { BARCODE_TYPE_OPTIONS, renderSymbol } from '@/Support/printing/symbolImages';
 import { useTemplateVariables } from '@/Composables/useTemplateVariables';
 import { elementLabel, elementTypeMeta, supportsAlignment } from './ticketElements';
+import TemplateImagePicker from './TemplateImagePicker.vue';
 
 /**
  * Properties of the selected block. The physical size of the codes is shown
@@ -23,15 +21,12 @@ const props = defineProps({
     element: { type: Object, default: null },
     /** Paper profile of the template: printable width in millimetres. */
     profile: { type: Object, required: true },
-    /** Images already uploaded to the subscription. */
+    /** Logo of the subscription and images uploaded to the gallery. */
     media: { type: Array, default: () => [] },
     customFieldDefinitions: { type: Array, default: () => [] },
 });
 
 const emit = defineEmits(['remove', 'move', 'uploaded', 'deleted']);
-
-const toast = useToast();
-const confirm = useConfirm();
 
 const alignmentOptions = [
     { icon: 'pi pi-align-left', value: 'left', label: 'Izquierda' },
@@ -42,11 +37,6 @@ const alignmentOptions = [
 const { placeholderOptions } = useTemplateVariables(() => props.customFieldDefinitions);
 
 const variablesPopover = ref(null);
-
-const isUploading = ref(false);
-
-/** Image of the gallery being deleted, so only its own button spins. */
-const deletingId = ref(null);
 
 const data = computed(() => props.element?.data ?? {});
 
@@ -145,90 +135,6 @@ const insertVariable = (placeholder) => {
     props.element.data.text = `${data.value.text ?? ''}${placeholder}`;
     variablesPopover.value?.hide();
 };
-
-const uploadImage = async (event) => {
-    const file = event?.files?.[0];
-
-    if (!file || !props.element) {
-        return;
-    }
-
-    isUploading.value = true;
-
-    const payload = new FormData();
-    payload.append('image', file);
-
-    try {
-        const { data: uploaded } = await axios.post(route('print-templates.media.store'), payload);
-
-        props.element.data.url = uploaded.url;
-        emit('uploaded', uploaded);
-        toast.add({
-            severity: 'success',
-            summary: 'Imagen lista',
-            detail: 'Ya está seleccionada en la plantilla.',
-            life: 2500,
-        });
-    } catch {
-        toast.add({
-            severity: 'error',
-            summary: 'No se pudo subir',
-            detail: 'Revisa que la imagen pese menos de 2 MB.',
-            life: 4000,
-        });
-    } finally {
-        isUploading.value = false;
-    }
-};
-
-/**
- * Removes an image from the gallery of the subscription. The blocks using it
- * are left empty, so the ticket warns instead of printing a broken logo.
- */
-const removeImage = async (image) => {
-    deletingId.value = image.id;
-
-    try {
-        await axios.delete(route('print-templates.media.destroy', image.id));
-
-        if (props.element?.data.url === image.url) {
-            props.element.data.url = '';
-        }
-
-        emit('deleted', image);
-        toast.add({
-            severity: 'success',
-            summary: 'Imagen eliminada',
-            detail: 'Ya no está en tu galería.',
-            life: 2500,
-        });
-    } catch {
-        toast.add({
-            severity: 'error',
-            summary: 'No se pudo eliminar',
-            detail: 'La imagen sigue en tu galería. Intenta de nuevo.',
-            life: 4000,
-        });
-    } finally {
-        deletingId.value = null;
-    }
-};
-
-/**
- * Asks before removing an image: the gallery is shared by every template of the
- * business, so a logo in use elsewhere would disappear too.
- */
-const deleteImage = (image) => {
-    confirm.require({
-        header: 'Eliminar imagen',
-        message: `¿Quitar "${image.name}" de la galería? Las plantillas que la usan se quedan sin logo.`,
-        icon: 'pi pi-exclamation-triangle',
-        acceptLabel: 'Sí, eliminar',
-        rejectLabel: 'Cancelar',
-        acceptClass: 'p-button-danger',
-        accept: () => removeImage(image),
-    });
-};
 </script>
 
 <template>
@@ -302,40 +208,13 @@ const deleteImage = (image) => {
                 </p>
             </div>
 
-            <!-- Image of the business -->
-            <div v-if="element.type === 'local_image'" class="flex flex-col gap-3">
-                <div v-if="media.length" class="grid grid-cols-4 gap-3">
-                    <div v-for="image in media" :key="image.id" class="relative">
-                        <button type="button"
-                            class="block w-full overflow-hidden rounded-xl border-2 bg-white transition-colors"
-                            :class="element.data.url === image.url
-                                ? 'border-accent-orange'
-                                : 'border-transparent hover:border-gray-300'"
-                            @click="element.data.url = image.url">
-                            <img :src="image.url" :alt="image.name" class="h-12 w-full object-contain" />
-                        </button>
-                        <Button type="button" icon="pi pi-trash" rounded severity="danger" size="small"
-                            class="!absolute -right-2 -top-2 !h-6 !w-6 !p-0" aria-label="Eliminar imagen"
-                            v-tooltip.top="'Eliminar imagen'" :loading="deletingId === image.id"
-                            @click.stop="deleteImage(image)" />
-                    </div>
-                </div>
-
-                <p v-else class="m-0 text-xs text-gray-500 dark:text-gray-400">
-                    Todavía no hay imágenes en tu galería.
-                </p>
-
-                <div class="flex flex-wrap items-center gap-2">
-                    <FileUpload mode="basic" accept="image/*" :auto="true" custom-upload choose-label="Subir imagen"
-                        :disabled="isUploading" @uploader="uploadImage" />
-                    <span v-if="isUploading" class="flex items-center gap-1.5 text-xs text-gray-500">
-                        <i class="pi pi-spin pi-spinner !text-xs" aria-hidden="true"></i> Subiendo…
-                    </span>
-                </div>
-
-                <p v-if="media.length" class="m-0 text-xs text-gray-500 dark:text-gray-400">
-                    La papelera quita la imagen de tu galería para todas las plantillas.
-                </p>
+            <!-- Image of the business: logo of the subscription or the gallery -->
+            <div v-if="element.type === 'local_image'" class="flex flex-col gap-1.5">
+                <span class="text-2xs uppercase tracking-widest font-bold text-gray-500 m-0">Imagen</span>
+                <TemplateImagePicker :media="media" :model-value="element.data.url ?? ''"
+                    @update:model-value="(url) => (element.data.url = url)"
+                    @uploaded="(image) => emit('uploaded', image)"
+                    @deleted="(image) => emit('deleted', image)" />
             </div>
 
             <!-- Size of the image: the encoder shrinks it, never enlarges it -->

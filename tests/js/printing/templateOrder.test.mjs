@@ -29,6 +29,13 @@ describe('order of the printing templates', () => {
         assert.ok(typeRank('cotizacion') < typeRank('recibo_servicio'));
     });
 
+    test('the gift card closes the catalogue of the list', () => {
+        // The card is the newest document the merchant designs, so it goes after
+        // the paper documents instead of jumping to the top of the list.
+        assert.ok(typeRank('recibo_servicio') < typeRank('tarjeta_regalo'));
+        assert.ok(typeRank('tarjeta_regalo') < typeRank('documento_raro'));
+    });
+
     test('a type outside the catalogue goes last', () => {
         const sorted = sortTemplates([
             template(1, 'documento_raro', 'Zeta'),

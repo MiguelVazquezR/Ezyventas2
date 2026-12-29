@@ -11,6 +11,7 @@ use App\Models\PrintTemplate;
 use App\Models\Product;
 use App\Models\Service;
 use App\Models\Subscription;
+use App\Services\GiftCards\GiftCardDesignService;
 use App\Support\ProductVariants\VariantImageKey;
 use Illuminate\Support\Str;
 
@@ -445,6 +446,13 @@ class DemoDataSeederService
                 'is_default' => false,
                 'content' => $this->serviceOrderTicketContent(),
             ],
+            [
+                'name' => 'Tarjeta de regalo',
+                'type' => TemplateType::GIFT_CARD,
+                'contexts' => [TemplateContextType::GIFT_CARD->value],
+                'is_default' => true,
+                'content' => $this->giftCardContent(),
+            ],
         ];
 
         foreach ($definitions as $definition) {
@@ -460,6 +468,18 @@ class DemoDataSeederService
 
             $template->branches()->attach($branch->id);
         }
+    }
+
+    /**
+     * Artwork of the gift card: the palette, the ornament and the background the
+     * point of sale paints around the amount, the recipient and the expiry.
+     */
+    private function giftCardContent(): array
+    {
+        return [
+            'config' => GiftCardDesignService::DEFAULT_DESIGN,
+            'elements' => [],
+        ];
     }
 
     /**

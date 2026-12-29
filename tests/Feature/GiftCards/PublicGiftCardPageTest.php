@@ -3,8 +3,12 @@
 namespace Tests\Feature\GiftCards;
 
 use App\Enums\GiftCardStatus;
+use App\Enums\TemplateContextType;
+use App\Enums\TemplateType;
 use App\Models\Branch;
 use App\Models\GiftCard;
+use App\Models\PrintTemplate;
+use App\Services\GiftCards\GiftCardDesignService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Inertia\Testing\AssertableInertia as Assert;
 use PHPUnit\Framework\Attributes\Test;
@@ -61,6 +65,50 @@ class PublicGiftCardPageTest extends TestCase
             ->where('giftCard.public_url', route('gift-cards.public.show', $card->code))
             ->missing('giftCard.recipient_phone')
             ->missing('giftCard.id'));
+    }
+
+    #[Test]
+    public function it_paints_the_default_card_design_until_the_business_customizes_it(): void
+    {
+        $card = $this->makeCard();
+
+        $this->get(route('gift-cards.public.show', $card->code))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('giftCard.design', GiftCardDesignService::DEFAULT_DESIGN));
+    }
+
+    #[Test]
+    public function it_paints_the_gift_card_design_of_the_business(): void
+    {
+        PrintTemplate::factory()->create([
+            'subscription_id' => $this->branch->subscription_id,
+            'name' => 'Tarjeta de regalo de temporada',
+            'type' => TemplateType::GIFT_CARD,
+            'context_type' => TemplateContextType::GIFT_CARD->value,
+            'is_default' => true,
+            'content' => [
+                'config' => [
+                    'from' => '#DB2777',
+                    'to' => '#F472B6',
+                    'accent' => '#FBCFE8',
+                    'ornament' => 'sparkles',
+                    'pattern' => 'gift_box',
+                ],
+                'elements' => [],
+            ],
+        ]);
+
+        $card = $this->makeCard();
+
+        $this->get(route('gift-cards.public.show', $card->code))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('giftCard.design.from', '#DB2777')
+                ->where('giftCard.design.to', '#F472B6')
+                ->where('giftCard.design.accent', '#FBCFE8')
+                ->where('giftCard.design.ornament', 'sparkles')
+                ->where('giftCard.design.pattern', 'gift_box'));
     }
 
     #[Test]

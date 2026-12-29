@@ -9,6 +9,7 @@ export const TEMPLATE_TYPE_CATALOG = {
     etiqueta: { label: 'Etiqueta', icon: 'pi pi-tags', severity: 'warn' },
     cotizacion: { label: 'Cotización', icon: 'pi pi-file-pdf', severity: 'danger' },
     recibo_servicio: { label: 'Recibo de servicio', icon: 'pi pi-wrench', severity: 'success' },
+    tarjeta_regalo: { label: 'Tarjeta de regalo', icon: 'pi pi-gift', severity: 'secondary' },
 };
 
 /** Same catalogue as a list, ready for a select or a tab strip. */

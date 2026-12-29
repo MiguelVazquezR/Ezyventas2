@@ -249,6 +249,17 @@ const applySizePreset = (preset) => {
 
 const handleUploaded = (image) => localImages.value.unshift(image);
 
+/** The gallery entry is gone: no block may keep pointing at the deleted file. */
+const handleMediaDeleted = (image) => {
+    localImages.value = localImages.value.filter((item) => item.id !== image.id);
+
+    form.content.elements.forEach((element) => {
+        if (element.data?.url === image.url) {
+            element.data.url = '';
+        }
+    });
+};
+
 // --- Save --------------------------------------------------------------------
 
 const submit = () => {
@@ -318,7 +329,8 @@ const cancel = () => router.visit(route('print-templates.index'));
                     <div ref="settingsAnchor">
                         <LabelElementSettings v-if="selectedElement" :element="selectedElement" :profile="profile"
                             :media="localImages" :custom-field-definitions="customFieldDefinitions"
-                            @remove="removeElement" @move="moveElement" @uploaded="handleUploaded" />
+                            @remove="removeElement" @move="moveElement" @uploaded="handleUploaded"
+                            @deleted="handleMediaDeleted" />
                     </div>
                 </div>
 

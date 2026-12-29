@@ -30,6 +30,7 @@ class GiftCardService
 
     public function __construct(
         private readonly SubscriptionBrandingService $branding,
+        private readonly GiftCardDesignService $giftCardDesign,
     ) {}
 
     /**
@@ -224,6 +225,7 @@ class GiftCardService
             'expires_at_label' => $giftCard->expires_at?->format('d/m/Y'),
             'business_name' => $this->branding->name($giftCard->subscription),
             'business_logo_url' => $this->branding->logoUrl($giftCard->subscription),
+            'design' => $this->giftCardDesign->forSubscription($giftCard->subscription),
             'public_url' => $this->publicUrl($giftCard),
         ];
     }
